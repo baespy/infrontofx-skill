@@ -38,7 +38,7 @@
 | **`glass_env.sps`** | กระจกหลังคา Skylight, กระจกอาคาร, ราวกันตกกระจก | `DiffuseSampler` (DXT5 alpha 20–45%), `BumpSampler`, `SpecSampler` | `bumpiness=1.0`, `specularIntensityMult=0.125..0.5`, `specularFalloffMult=400.0`, `specularFresnel=0.97` |
 | **`cutout.sps`** / **`cutout_fence.sps`** | รั้วตะแกรง, เหล็กดัดฉลุ, ใบไม้/เถาวัลย์ | `DiffuseSampler` (DXT5 hard alpha) | `HardAlphaBlend=1.0`, `wetnessMultiplier=1.0` |
 | **`emissive.sps`** | โคมไฟ, ป้ายไฟเรืองแสงทั้งวัน | `DiffuseSampler` | `emissiveMultiplier=1.5..3.5` (อย่าเกิน 5.0 ไม่งั้น bloom แตก) |
-| **`emissivenight.sps`** | **แนะนำสุดสำหรับหน้าต่าง/ป้ายไฟกลางแจ้ง!** สว่างเฉพาะกลางคืน | `DiffuseSampler` | `emissiveMultiplier=1.0..2.5` (กลางวันไม่เรืองแสง) |
+| **`emissivenight.sps`** | **แนะนำสุดสำหรับหน้าต่าง/ป้ายไฟกลางแจ้ง!** สว่างเฉพาะกลางคืน | `DiffuseSampler` | `emissiveMultiplier=1.0..2.5` (กลางวันไม่เรืองแสง และ **กลางวันเป็นสีเข้มเกือบดำ**: แถบ LED บางบนขั้นบันได/พื้นสว่างเคยกลายเป็นเส้นจุดดำพาดกลางลาน ให้ซ่อนใต้จมูกบันไดหรือใช้ `Drawable.lights` แทน) |
 | **`emissive_alpha.sps`** / **`emissivestrong_alpha.sps`** | ตัวอักษรไฟนีออนพื้นใส, สัญลักษณ์เรืองแสง | `DiffuseSampler` (DXT5 alpha) | `emissiveMultiplier=1.0..2.5` |
 | **`water_fountain.sps`** / **`water_poolenv.sps`** | บ่อน้ำพุ, สระสะท้อนเงา, ลำธารตกแต่ง | (Water shader ไม่ใช้ diffuse ปกติ) | **สูตรน้ำพุรีสอร์ตใส (`dt1_13_fountainwater.ydr`):** `FogColor=[0.46, 0.78, 0.86, 0.16]`, `SpecularFalloff=2000.0`, `SpecularIntensity=10.0`, `RippleScale=0.20`, `RippleBumpiness=0.55` + ปูพื้นอ่างด้วยหินสีสว่าง (`CREAM`) + ผูก PTFX `core` (`ent_amb_fountain_double`, `ent_amb_fountain_pour`, `ent_amb_water_splash_wide`) ใน `client/fountain.lua` (สตรีมตามระยะ 0.00ms) |
 
@@ -53,6 +53,7 @@
 - **Normal Map (DirectX Convention):** Blender และเครื่องมือ OpenGL ใช้ `+Y` (Green ขึ้นบน) แต่ GTA V RAGE ใช้ **DirectX (`-Y`)**! ก่อนเข้ารหัส `*_n.dds` ต้องกลับช่องสีเขียวเสมอ: `G = 1.0 - G` (สคริปต์ `export_map.py` จัดการให้อัตโนมัติเมื่อชื่อไฟล์ลงท้าย `_n.png`)
 - **TANGENT0 Vertex Stream:** ทุก geometry ที่ใช้ `normal*.sps` หรือ `glass_env.sps` ต้องมี `TANGENT0` ใน Vertex Buffer (Sollumz สร้างให้อัตโนมัติเมื่อ mesh มี `"UVMap 0"` และใช้ shader ตระกูล `normal*` — `inspect_map.py` ตรวจยืนยันให้)
 - **Specular Map (`*_s.png`):** เก็บเป็น grayscale/RGB โดยค่าความสว่าง (0.0–1.0) แทนความแรงสะท้อนแสง (หิน/ปูน `0.12–0.28`, ไม้เคลือบ `0.25–0.45`, กระเบื้อง/หินอ่อน `0.45–0.70`, โลหะ/ทองเหลือง `0.65–0.90`)
+- **หินและปูนผิวด้านกลางแจ้ง (วัดในเกมจริงล่าสุด แทนค่าเริ่ม `map_forge_spec_int = 0.25`):** ตั้ง `specularIntensityMult <= 0.085–0.09` บนทุก shader ของหิน/ปูนด้านโทนสว่าง ค่าสูงกว่านี้ใต้แดด GTA ทำให้ลานครีมดูขาวโพลนแสบตา คู่กับคาลิเบรต albedo ใน `studio-benchmarks.md` (Visual Craft ข้อ 6) ค่า spec map ด้านบนยังใช้กับกระเบื้องเงา หินอ่อน ไม้เคลือบ และโลหะ
 
 ## 4. สูตรไฟฝัง `Drawable.lights` (Verified Production Recipes)
 

@@ -23,7 +23,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 4. Open every `<id>_preview.png` beside its concept and the look criteria in `references/style-toybrand.md`. Reject boxy bodies, stuck-on round faces, crooked clip ears or frames, decimation dents. Refine proportions, light, stars, ears, awnings and edges inside the low-poly budget (2,400-4,800 tris) without auto-decimate; `--lineup` renders `lineup.png` (2400x1200).
 5. Optional art: the text and art helpers of `scripts/blender/kawaii_studio.py` or transparent PNG decals per `references/pipeline.md`.
 6. Validate -> `RESULT fail=0 warn=0` for every file.
-7. Export (no `--factory-startup`; `--max-res 512` for VRAM-tight sets) -> `.ydr`, `.ytyp`, `.ycd`, one shared `.ytd`, PyMateria FVF auto-check -> `RESULT ok=<n> fail=0`.
+7. Export (no `--factory-startup`; `--max-res 512` for VRAM-tight sets) -> `.ydr`, `.ytyp`, `.ycd`, one shared `.ytd`, PyMateria FVF auto-check -> `RESULT ok=<n> fail=0`. Hit props: colliders inside the mesh, then `patch_bounds.py` -> `PATCH_BOUNDS_OK` (`references/pipeline.md` Collision).
 8. Wire in per `references/integration.md` (stream, `data_file "DLC_ITYP_REQUEST"`, spawn code that frees memory); back up every live file first.
 9. Skill edited: `scripts/sync-antigravity.ps1`, then `-Check` (exit 0); if it refuses because the `.agents` copy changed, move those edits into the source first (`-Force` discards them). Report what was checked and what is untested in game.
 
@@ -57,6 +57,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 - [ ] Every preview checked against the look criteria; `lineup.png` rendered
 - [ ] Tris within budget, at most 4 materials, power-of-two textures, one palette
 - [ ] `validate_prop.py` `RESULT fail=0 warn=0` for every file
+- [ ] Nothing floats or overhangs; hit props have tight `NO_DECAL` colliders
 - [ ] Export `RESULT ok=<n> fail=0`; `.ydr`, `.ytyp`, shared `.ytd` written (`.ycd` when animated)
 - [ ] Live files backed up and wired per `references/integration.md`
 - [ ] Skill edits synced (`-Check` exit 0); report names what is untested in game

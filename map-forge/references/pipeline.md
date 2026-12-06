@@ -99,6 +99,11 @@ Sky Map หรือ Custom Island ที่ลอยสูงกลางอา
 | Sollumz หายในสคริปต์ headless `-b` | เรียก `bpy.ops.wm.read_factory_settings(use_empty=True)` หรือใส่ `--factory-startup` | ห้ามใส่ `--factory-startup` ตอน export และล้าง scene ด้วย `bpy.data.objects.remove` แทน |
 | แมพแคช `<<unknown pool>> Pool Full, Size == 256` | ใส่ `e.flags = 1572896` (`524288\|1048576`) หรือ entity เยอะเกิน 200+ ใกล้โซนเมือง + `MAP_TYPE_*` ปนใน `include_flags` | ใช้ `e.flags = 32` ทุกชิ้น, ตัด `MAP_TYPE_*` ออกจาก `include_flags` และคุม entity ลานลอยฟ้า `<= 180` ชิ้น |
 | ป้ายโลโก้เห็นใน Blender แต่หาย/ว่างใน CodeWalker & FiveM | `recalc_face_normals()` กลับ normal ของ open quad หันเข้าด้านใน ทำให้ RAGE ตัดทิ้ง (backface culling) | แยก `explicit_uvs` ออกจาก `recalc_face_normals()`, เช็ก outward normal ใน `.ydr` และเปิด `use_backface_culling = True` ในพรีวิว |
+| prop แบรนด์หายเมื่อมองจากมุมสูง/ถนน | `lod_dist = 55m` สั้นไป หรือ resource prop เริ่มหลังแมพ | `lod_dist >= 120m` และ `ensure [prop]` ก่อน resource แมพใน `server.cfg` |
+| พื้นเดิมกระพริบทะลุลานใหม่, ป้าย/ต้นไม้เดิมยังโผล่, กำแพงล่องหน (แมพบนบล็อกเมือง) | ของ vanilla ยังอยู่ (พื้น ground, ymap ชุด `patchday*`, collision ตึกที่รื้อ) | ตาม `city-parcel.md` หัวข้อ 3: ตัดและกดพื้นเดิม, override ทั้ง `hei_*` และ `patchday*`, ตัด prim `.ybn` ในแปลง |
+| marker/จุดกดลอยกลางอากาศหรือจม | พิกัดสคริปต์ใช้ Z ของพื้นเก่า | raycast `.ybn` ใหม่ด้วย `scripts/blender/probe_floor.py --points` เกณฑ์ `±0.02m` |
+| ลานครีมขาวโพลนแสบตาตอนกลางวัน | albedo sRGB `> 0.85` และ specular สูง | albedo `0.74–0.81`, `specularIntensityMult <= 0.09` บนหินด้าน |
+| เส้นจุดดำพาดลานตอนกลางวัน | แถบ `emissivenight.sps` บางบนพื้นสว่าง | ลบแถบออก หรือซ่อนใต้จมูกบันได |
 | ไฟล์ `.blend` เปิดใน 4.2.3 ไม่ได้ | บันทึกทับด้วย Steam Blender 5.3 (`BLENDER17`) | บันทึกไฟล์ต้นฉบับด้วย 4.2.3 เสมอ (ดู `antigravity.md`) |
 
 ## 8. สิ่งที่พิสูจน์แล้ว (Live In-Game & CodeWalker Verification Log)
@@ -107,3 +112,8 @@ Sky Map หรือ Custom Island ที่ลอยสูงกลางอา
   - ยืนยัน `e.flags = 32` + canonical Rockstar `include_flags` แก้ปัญหา Pool-256 และลด entity จาก 243 → 169
   - ยืนยัน `recalc_face_normals` กับ single-quad sign ทำให้ป้ายหายใน CodeWalker — แยก `explicit_uvs` ออกแก้ขาด 100%
   - ยืนยัน `water_fountain.sps` ค่าเดิม (`FogColor` เข้ม + `SpecularIntensity=1.0`) ดูเป็นสี่เหลี่ยมสีเขียวทึบใน CodeWalker — ปรับเป็นสูตรรีสอร์ต + ปูพื้นอ่างสีสว่าง + PTFX `core` (`client/fountain.lua`) ทำให้น้ำพุใช้งานได้จริงใน FiveM
+- **City Parcel บน `dt1_20` (V3-V8, build 3095):** 7 รอบแก้จากรูปในเกมของเจ้าของ ทุกบั๊กที่หลุดไปถึงเกมเป็นของ vanilla ที่เหลือหรือพิกัดสคริปต์ ไม่ใช่ตัว `.ydr` ใหม่ รายละเอียดและด่าน QA ใน `city-parcel.md`
+  - ยืนยันว่าต้อง override ymap ชุด `patchday*` ด้วย การจมเฉพาะชุด `hei_*` ยังเห็นป้ายโฆษณาและต้นไม้เดิม
+  - ยืนยันว่าตัดสามเหลี่ยมพื้นเดิม + กด vertex คร่อมขอบ `-0.28m` แก้ Z-fighting ได้ `0` vertex โดยกำแพงเดิมไม่เสีย
+  - ยืนยัน AVB (`type_flags 0x20`, `include_flags 0x020001C0`) กันรถได้ครบ 360° โดยคนเดินผ่าน
+  - หลังเปลี่ยน `.ytd`/`.ydr`/`.ybn`/`.ymap` ต้อง restart server และล้าง cache client ไม่งั้นเจ้าของยังเห็นไฟล์เก่า

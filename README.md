@@ -171,7 +171,7 @@ $blender = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
 3. Run `inspect_map.py` on the `stream/` folder until it reports `MAP_INSPECT_PASS fail=0` (RSC7 headers, triangles, vertex formats, vertex colour, lights, `.ybn`, `.ymap` extents and VRAM)
 4. Stream the package with `map-forge/templates/fxmanifest.lua`
 
-**References:** pipeline (`map-forge/references/pipeline.md`), shaders, lighting and vertex colour (`map-forge/references/shaders-lighting-vcol.md`), GTA V prop catalog for dressing (`map-forge/references/gta-prop-catalog.md`), Antigravity and Blender MCP (`map-forge/references/antigravity.md`), free CC0 PBR textures from Poly Haven fetched and converted by `map-forge/scripts/blender/fetch_polyhaven.py` (`map-forge/references/polyhaven-cc0.md`). Smooth curved hero pieces (rims, arc stairs, rails, arches) come from `sculpt-forge/`.
+**References:** pipeline (`map-forge/references/pipeline.md`), shaders, lighting and vertex colour (`map-forge/references/shaders-lighting-vcol.md`), GTA V prop catalog for dressing (`map-forge/references/gta-prop-catalog.md`), Antigravity and Blender MCP (`map-forge/references/antigravity.md`), replacing a real city block with vanilla clearing, anti-vehicle barrier and script coordinate sync (`map-forge/references/city-parcel.md`), free CC0 PBR textures from Poly Haven fetched and converted by `map-forge/scripts/blender/fetch_polyhaven.py` (`map-forge/references/polyhaven-cc0.md`). Smooth curved hero pieces (rims, arc stairs, rails, arches) come from `sculpt-forge/`.
 
 **Status:** `inspect_map.py` passes on the exported packages. Blender renders confirm the look. FPS in game has to be measured with the server running.
 

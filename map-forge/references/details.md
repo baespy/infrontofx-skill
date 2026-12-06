@@ -49,7 +49,10 @@ $skill   = '<project>\.claude\skills\infrontofx\map-forge'
 # 3. ตรวจเฉพาะโฟลเดอร์ stream (ไม่ต้องมี spec ก็ตรวจงบ VRAM/tris/vcol/lights/YBN/YMAP ได้)
 & $blender -b -P "$skill\scripts\blender\inspect_map.py" -- --dir work\my_map\my_map_pkg\stream --json work\my_map\build\inspect_report.json
 
-# 4. ซิงก์ skill ไป .agents\skills\map-forge เมื่อมีการแก้ไข
+# 4. Raycast .ybn: พิกัดสคริปต์/จุดวาร์ป, prop ติดพื้น และ grid พื้นเดินไม่มีรู
+& $blender -b -P "$skill\scriptslender\probe_floor.py" -- --ybn work\my_map\my_map_pkg\stream --points work\my_map\source\points.json --ymap work\my_map\my_map_pkg\stream\my_map.ymap --grid -40,-40,40,40,1.0 --zlo 29.9 --zhi 30.9
+
+# 5. ซิงก์ skill ไป .agents\skills\map-forge เมื่อมีการแก้ไข
 & "$skill\scripts\sync-antigravity.ps1"
 ```
 
@@ -59,6 +62,7 @@ $skill   = '<project>\.claude\skills\infrontofx\map-forge'
 | --- | --- |
 | `scripts/blender/export_map.py` | ส่งออกแมพ FiveM GEN8 อัตโนมัติจาก `map-spec.json` + `.blend` + `.png`: เข้ารหัส Shared `.ytd` (PCA DXT1/DXT5 + กลับช่อง G ของ Normal เป็น DirectX `-Y`), แปลง PBR เป็น Sollumz shader (`normal_spec.sps`/`default.sps`/`emissive.sps`/`emissivenight.sps`/`glass_env.sps`/`cutout.sps`/`water_fountain.sps`), ฝัง `Drawable.lights`, ฝัง collision + สร้าง Static World `.ybn`, สร้าง `.ytyp`, `.ymap` (ผสม custom + vanilla GTA V props), `_manifest.ymf` และ `fxmanifest.lua` |
 | `scripts/blender/inspect_map.py` | เครื่องมือตรวจและวิเคราะห์ binary แมพ FiveM ด้วย PyMateria: เช็ก RSC7, นับ tris/geoms/FVF/`TANGENT0`/`DIFFUSE` (เตือนทันทีถ้าแมพกลางแจ้งมี `G > 40` หรือ tris ทะลุงบ), เช็ก VRAM/mips/format ของ `.ytd`, ตรวจระดับพื้น Z และ `CollisionFlags` ของ `.ybn`, ตรวจ `content_flags`/quaternion/streaming extents ของ `.ymap`, ตรวจ `_manifest.ymf` และสรุปผล `MAP_INSPECT_PASS fail=0` |
+| `scripts/blender/probe_floor.py` | ยิง raycast แนวตั้งลง `.ybn` ด้วย PyMateria: เช็ก Z พื้นใต้พิกัดสคริปต์/จุดวาร์ป (`--points`, เกณฑ์ `tol`), prop ใน `.ymap` ติดพื้น (`NO_FLOOR`/`REAL_FLOAT`), grid พื้นเดินไม่มีรู (`--grid`) และสรุป `PROBE_PASS fail=0` |
 | `scripts/blender/dds_codec.py` | ตัวเข้ารหัส DDS แบบ vectorized PCA DXT1 (BC1, 4 bpp) / DXT5 (BC3, 8 bpp) พร้อม linear mipmaps, RGB bleed กันขอบดำ และ unsharp mip |
 | `scripts/blender/fetch_polyhaven.py` | ค้นหาและดึง texture CC0 จาก Poly Haven ด้วย Python ของ Blender (`--dry-run` ดูอย่างเดียว) แปลงเป็นรูปแบบที่ shader GTA V ต้องการ และจด manifest แหล่งที่มา |
 | `scripts/sync-antigravity.ps1` | ซิงก์ skill จาก `.claude/skills/infrontofx/map-forge` ไป `.agents/skills/map-forge` (`-Check`, `-Force`) |
@@ -74,6 +78,7 @@ $skill   = '<project>\.claude\skills\infrontofx\map-forge'
 | คลัง prop แท้ GTA V ที่ผ่านการใช้งานจริง (ต้นไม้ พุ่มดอกไม้ ไฟถนน ม้านั่ง รั้ว หิน เฟอร์นิเจอร์), ระยะฝังพื้น Z, `_manifest.ymf` และข้อควรระวัง `h4_*` Cayo DLC | `references/gta-prop-catalog.md` |
 | ไปป์ไลน์ Export/Collision/YMAP/YTYP/YBN/YMF/MLO, Quaternion กลับด้านของ GTA V, Shared YTD DXT1/DXT5, การติดตั้ง FiveM และ QA | `references/pipeline.md` |
 | การใช้ Antigravity + Blender MCP (4.2.3 vs 5.3 `BLENDER17`), กฎ `-LiteralPath`, เช็กลิสต์ตรวจภาพ 6 มุม | `references/antigravity.md` |
+| แมพแทนที่บล็อกเมืองจริง: สำรวจแปลง, footprint เต็มแปลง, เคลียร์ของ vanilla (จม prop, `patchday*`, พื้นเดิม Z-fighting, SLOD, collision ล่องหน), AVB กันรถ, ซิงก์พิกัดสคริปต์, QA หลายด่าน | `references/city-parcel.md` |
 | texture PBR และ HDRI ฟรี CC0 จาก Poly Haven: เลือก, แปลง Normal เป็น DirectX `-Y`, roughness เป็น spec, ย่อ pow2, เข้ารหัส DDS, รวมลง Shared `.ytd` | `references/polyhaven-cc0.md` |
 | ชิ้นฮีโร่ที่ต้องโค้งเนียน (ขอบลานโค้งมน, บันไดโค้งจมูกมน, ราวกวาดโค้ง, ซุ้มโค้ง, กระถาง, เกาะออร์แกนิก) | skill `sculpt-forge` ของ infrontofx (ไฟล์ `sculpt-forge/SKILL.md` ในโฟลเดอร์แม่) แล้วกลับมา export ด้วย `scripts/blender/export_map.py` |
 

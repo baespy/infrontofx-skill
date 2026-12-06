@@ -22,7 +22,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 4. Build with the Blender 4.2.3 CLI (saves `BLENDER-v402`, opens in 4.2.3 and 5.3): real architecture (columns, beams, plinths, trusses, roofs, awnings, stairs, fences, planter rims), no bare boxes or cartoon lumps. World-scale tiled UV on `"UVMap 0"`, shaders per `references/shaders-lighting-vcol.md`, Cycles AO baked into `"Color 1"` with `G = 0` outdoors (raise `G` only under lamps or indoors). Separate collider `<id>_col_0` on the real floor (under 0.02 m off at warp points).
 5. Visual QA in at least 6 views (3/4 overview, top-down, player POV at the warp, hero close-up, seating or walkway detail, underside and edges), rendered in 4.2.3 or live in Steam Blender 5.3 MCP per `references/antigravity.md`; open every image.
 6. Export without `--factory-startup` (Sollumz and PyMateria must load) -> `.ydr`, shared `.ytd`, static world `.ybn`, `.ytyp`, `.ymap`, `_manifest.ymf`, resource folder with `fxmanifest.lua` -> `MAP_EXPORT_PASS ydr_ok=<n> fail=0`.
-7. Inspect `stream/` until `MAP_INSPECT_PASS fail=0` (RSC7 headers, FVF `TEXTURE0`/`TANGENT0`/`DIFFUSE`, YTD VRAM and mips, YBN floor Z and `CollisionFlags`, YMAP `content_flags`, quaternions, extents, `_manifest.ymf`).
+7. Inspect `stream/` until `MAP_INSPECT_PASS fail=0` (RSC7, FVF `TEXTURE0`/`TANGENT0`/`DIFFUSE`, YTD VRAM and mips, YBN floor Z and `CollisionFlags`, YMAP `content_flags`, quaternions, extents, `_manifest.ymf`), then `scripts/blender/probe_floor.py` until `PROBE_PASS fail=0` (script points, prop seating, walk grid).
 8. Deliver: place the resource, back up config first, report Blender/PyMateria checks apart from what waits for the owner's server test. Skill edited: `scripts/sync-antigravity.ps1`.
 
 ## Choose
@@ -35,6 +35,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | texture sizes | swatches `4x4`-`32x32` for flat colour and trim, tiles `256` or `512`, `1024` only for the main logo or hero floor; PCA DXT1 opaque, DXT5 only alpha or decals; one shared `.ytd` (0.6-5 MB VRAM) |
 | vertex colour `Color 1` | R daylight ambient + AO, G night artificial light, B indirect AO; outdoor base `(255, 0, 255, 255)`, AO multiplied into R and B |
 | night light | `Drawable.lights` (warm `POINT`, `SPOT` on signs, 12-tri invisible emitter) with `time_flags = NIGHT`, plus GTA lamps `prop_streetlight_11c`, `prop_wall_light_15a`, `prop_ind_light_03c` |
+| map on a real city block | `references/city-parcel.md`: multi-polygon footprint, sink vanilla clutter in `hei_*` and `patchday*`, cut old ground, anti-vehicle barrier, re-sync script coords |
 | sky map (no falling) | embedded `BoundGeometryBVH` in the `.ydr` and a static world `.ybn`; `.ymap` `content_flags = 65` (HAS_ENTITIES_HD + HAS_PHYSICS), `physics_dictionaries = [ybn_name]` |
 | free textures and HDRI | `scripts/blender/fetch_polyhaven.py` (`--dry-run` first) per `references/polyhaven-cc0.md` |
 | curved hero pieces (round rims, arc stairs, sweeping rails, arches, planters, islands) | `sculpt-forge`, then `export_map.py` here |
@@ -56,6 +57,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 - [ ] Six QA views opened and clean
 - [ ] `MAP_EXPORT_PASS ... fail=0` and `MAP_INSPECT_PASS fail=0`; no outdoor `G > 40` warning
 - [ ] Collider within 0.02 m of the floor at warp points; sky maps have both collisions
+- [ ] City block: QA gates in `references/city-parcel.md` all 0, script coords re-synced
 - [ ] Resource placed, config backed up, no `.fxap` touched
 - [ ] Report splits Blender/PyMateria checks from the owner's in-game test; skill edits synced
 
@@ -69,4 +71,5 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | Export, collision, YMAP/YTYP/YBN/YMF, MLO, inverted quaternions, shared YTD, install, QA, proven log | `references/pipeline.md` |
 | Antigravity + Blender MCP (4.2.3 vs 5.3 `BLENDER17`), `-LiteralPath`, 6-view checklist | `references/antigravity.md` |
 | Poly Haven CC0 PBR and HDRI: choose, convert normals, roughness to spec, pow2, DDS, shared `.ytd` | `references/polyhaven-cc0.md` |
+| City block: survey, vanilla clearing, AVB, script coords, QA gates, budgets | `references/city-parcel.md` |
 | Golden rules in full, commands, tool catalog, original Thai steps and rules | `references/details.md` |
