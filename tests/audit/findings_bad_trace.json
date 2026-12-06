@@ -1,0 +1,21 @@
+[
+    {
+        "fingerprint": "bad-trace",
+        "verdict": "confirmed",
+        "surface": "net_event",
+        "title": "Confirmed finding with a broken trace",
+        "description": "The trace does not end at a sink and uses an absolute path.",
+        "trace": [
+            { "kind": "entrypoint", "file": "C:/work/core/sv_main.lua", "line": 10 },
+            { "kind": "propagation", "file": "core/sv_main.lua", "line": 12 }
+        ],
+        "evidence": "None.",
+        "root_cause": "x",
+        "intended_behavior": "y",
+        "conditions": ["z"],
+        "abuse": "a",
+        "remediation": "r",
+        "severity": "medium",
+        "confidence": "low"
+    }
+]

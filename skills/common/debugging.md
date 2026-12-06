@@ -23,6 +23,22 @@
 | works for host, not others | client-only state, missing server sync, wrong routing bucket |
 | export returns nil | provider resource not started before consumer call; export not declared |
 
+## Message To Cause
+
+| Console text | Cause |
+| --- | --- |
+| `No such export <name> in resource <res>` | provider not started yet, wrong side, or the export is not declared; `exports[...]` itself is never nil |
+| a bare `SCRIPT ERROR` from an export call with no message | the error is inside the provider; its message and traceback print under the provider resource |
+| `event <name> was not safe for net` | the event came from the network and this resource never called `RegisterNetEvent` for it |
+| `attempt to yield across a C-call boundary` | an await or `Wait` inside a `table.sort` comparator or `__gc` |
+| `attempt to compare two table values` on `<=` | the metatable defines `__lt` only; add `__le` (server artifact 37850 and later) |
+| `attempt to compare string with number` in a handler | `src <= 0` on a server-triggered event whose `source` is `""` |
+| `Reliable network event overflow.` / `...size overflow: <event>` / `...state bag packet overflow.` | the client passed a rate limiter (`memory/engine-limits.md`); find the event in `netEventLog` and stop the sender |
+| `ERROR 1054` on a join | a migration column was not added (missing grant); see `skills/common/database.md` -> Failure Modes |
+| `server thread hitch warning` | the 50 ms server tick ran late: slow handler or synchronous loop, profile the server |
+| `network thread hitch warning` | the send loop fell behind: event and state bag volume or host load, check `netEventLog` |
+| a handler that sometimes does not fire | the sender is over `netEvent` (50 per second, 200 burst), the event is silently dropped |
+
 ## Tools
 
 - `resmon 1` (client ms), `profiler record 500` + `profiler view`.

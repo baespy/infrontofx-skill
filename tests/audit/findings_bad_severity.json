@@ -1,0 +1,15 @@
+[
+    {
+        "fingerprint": "lead-with-severity",
+        "verdict": "needs_validation",
+        "surface": "export",
+        "title": "Lead that carries a severity",
+        "description": "A lead must not carry a severity.",
+        "trace": [{ "kind": "entrypoint", "file": "core/sv_main.lua", "line": 10 }],
+        "evidence": "Source only.",
+        "claimed_root_cause": "Unknown.",
+        "blockers": ["server.cfg convar"],
+        "validation_plan": { "local": "Read the convar." },
+        "severity": "high"
+    }
+]

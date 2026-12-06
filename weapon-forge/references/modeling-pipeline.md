@@ -16,7 +16,18 @@
 
 Sollumz รุ่นล่าสุดคือ 2.9.0 (ส.ค. 2026) ต้องใช้ Blender 4.2.0 ขึ้นไปตาม manifest ของรุ่นนี้ และติดตั้งเป็น extension จาก `https://repo.sollumz.org/` ([เอกสารติดตั้ง](https://docs.sollumz.org/getting-started/installation)) ตัว add-on จะโหลด `szio` เองเมื่อเปิดใช้ ส่วน `pymateria` เป็นตัวเลือกเฉพาะ Windows ที่ต้องยอมรับ[สัญญาของ Cfx](https://static.cfx.re/PyMateria-License-Agreement.pdf) ใน preferences การติดตั้งเป็นการเปลี่ยนแปลงในเครื่องผู้ใช้ จึงต้องถามก่อน
 
-## forge_weapon.py
+## lib_weapon_craft.py (ทางหลัก: ปั้นอิสระทุกทรง ทุกสไตล์ จากศูนย์)
+
+สำหรับงานสร้างชุดสกินใหม่ทุกแนว (ไม่ต้องยึดติดพรีเซ็ตตายตัว) ให้สร้างสคริปต์เฉพาะชุดที่ `weapon_<id>/source/build_<id>.py` แล้ว `import lib_weapon_craft as wc` (อ่านคู่มือเต็มใน **`references/universal-sculpt-craft.md`**):
+
+- **ประกอบทรงใบมีดและฮาร์ดเซอร์เฟซอิสระ:** `WeaponForge` + `lathe`, `loft`, `blade_loft(z0, z1, shape_fn, hollow_grind=...)` + `glow_spine_strip` (สร้างใบมีดได้ทุกทรงตั้งแต่ drop-point, tanto, katana, karambit, คมคลื่นก้อนเมฆ, กริชหยัก, คริสตัล ไปจนถึงเคียว), `extrude_poly_2d` / `extrude_loops_2d`, `tube_along_path(helix_points(...), aspect=...)`, `puffy_medallion`, `dangling_charm`, `sawback_row`, `rivet_row`
+- **ตัวปั้นชิ้นส่วนออร์แกนิกและประดับ 3D (10 ตัวสร้าง) + โครงหลักรายช่อง (3 ตัวสร้าง):**
+  * ชิ้นส่วนประดับ 3D: `sculpt_bow_3d`, `sculpt_wing_pair` (`angel`/`bat`/`butterfly`/`mecha`), `sculpt_horn_pair` (`oni`/`dragon`/`ram`), `sculpt_crystal_cluster`, `sculpt_crown_3d` (`royal`/`gothic`/`graffiti`), `sculpt_drip_collar`, `sculpt_tsuka_wrap`, `sculpt_animal_ears` (`cat`/`bunny`/`fox`/`bear`), `sculpt_flame_fin`, `sculpt_chain_links` (ข้อโซ่ 3D คล้องกันจริงตามเส้นโค้ง)
+  * โครงหลักพาราเมตริกรายช่อง: `sculpt_knuckle_chassis`, `sculpt_pistol_chassis`, `sculpt_bottle_vessel` (ตรงระยะ `Gun_GripR`/`Gun_Muzzle` และ `validate_model.py` โดยอัตโนมัติ)
+- **ออร์แกนิก/พองเนียน (SDF):** ใช้ `forge.put_sdf_smooth(...)` หลอมชิ้นส่วนด้วย OpenVDB VOXEL remesh ในตัว หรือปั้นชิ้นมาสคอต/ตัวอักษรพองด้วย **`sculpt-forge`** แล้วรวมเข้าด้วย `forge.put_object(...)`
+- **ลายกราฟิก 2D (`DecalCanvas` 21 เมธอด) + วัสดุสมมาตร (`MaterialKit` 14 เชดเดอร์) + ส่งออกครบ 7 ช่อง + `Kill.Prop`:** `DecalCanvas` (Pure-NumPy SDF แก้ `aspect_v` รวม `filigree_scroll`, `petal_scatter`, `tiger_stripes`, `circuit_traces`, `graffiti_drips`, `micro_barcode`, `rivet_seam_plate`, `edge_gleam_fade`), `MaterialKit` (แสง Dual-Softbox หน้า-หลังสมมาตร + `flip_back=True`, รวม `pearl_iridescent`, `damascus_steel`, `quilted_grip`, `obsidian_veins`, `velvet_lacquer`, `glass_shell`), `ScreenCanvas` (`center60_max_alpha=0`), `finish_weapon(...)` และ `finish_kill_prop(...)`
+
+## forge_weapon.py (ตัวช่วยเริ่มต้น / อ้างอิง)
 
 ```powershell
 $b = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
@@ -60,6 +71,18 @@ $b = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
 - สาย/เกลียว: `tube(helix(...), radius)`
 - วางบนก้าน: `badge_on_shaft()` วางบนใบมีด: `badge_on_face()`
 - ส่งเข้าโมเดลด้วย `forge.put(bmesh, key, matrix)` โดย `key` ∈ `primary secondary accent glow grip metal`
+
+## clean_forge.py (สำหรับงานคลีนดีไซเนอร์ / Street-Arcade / Minimal)
+
+เมื่อผู้ใช้ขอสกินแนวคลีน สตรีทอาร์เคด หรือมินิมอล (`street_arcade`, `clean_lux`, `pop_arcade` แบบสะอาด) ให้ใช้ `scripts/blender/clean_forge.py` คู่กับ `references/clean-studio-craft.md` แทน `forge_weapon.py`:
+
+```powershell
+$b = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
+& $b -t 10 -b --factory-startup --python-exit-code 1 -P scripts\blender\clean_forge.py -- --spec spec.json --out DIR --preview --samples 24
+& $b -t 10 -b --factory-startup --python-exit-code 1 -P scripts\blender\clean_forge.py -- --spec spec.json --out DIR --bake 1024 --icons --ydr STREAM_DIR --samples 32
+```
+
+- **จุดเด่น:** คุมซิลูเอต `Poolcue` ตรงเพรียว (`max_radius_xy <= 0.022 m`), `Bottle` มีดดีไซเนอร์กะทัดรัด (`bolster <= 0.044 m`), ขอบหล่อมน `1.4–2.4 mm`, ผิวซาตินไร้จุด noise เลอะเทอะ, ใบมีดไล่เฉดอโนไดซ์, รองรับสวิตช์ `style.checker` (ตารางหมากรุก 2×2), `style.sawback` (สันหยักฟันเลื่อย) และ `style.hangtag` (ป้ายห้อยโซ่ไข่ปลาโลหะแบบ hand-safe) พร้อมเอนจินวาดสติกเกอร์เวกเตอร์ 2D SDF (`GraphicCanvas`) แบบ Pure-NumPy ที่แก้สัดส่วน `aspect_v` แยกรายชิ้น (`<id>_poolcue_atlas.png` และ `<id>_blade_atlas.png`), แสงสมมาตรหน้า-หลัง + พลิก UV หลังไม่ให้ตัวอักษรกลับด้าน, อบ `1024`, เรนเดอร์ไอคอนคู่ `96×96` (`COMPONENT_SKIN_*` + `skin_*`), ใส่โครงกระดูกมาตรฐาน + Sollumz tag และส่งออก `.ydr`/`.ytd` ในคำสั่งเดียว
 
 ## กฎการปั้น Hero Brick / Modular Stud และบทเรียนจากโมเดลจริง
 

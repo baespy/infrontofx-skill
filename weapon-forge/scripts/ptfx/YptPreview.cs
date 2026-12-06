@@ -18,6 +18,7 @@ namespace WeaponForge
         class Sprite
         {
             public int W, H, Cols = 1, Rows = 1;
+            public bool FlatAlpha;
             public float[] A, R, G, B;
             public Sprite Half;
 
@@ -28,7 +29,7 @@ namespace WeaponForge
                 while (s.W / s.Cols >= 6 && (s.W / s.Cols) % 2 == 0 && (s.H / s.Rows) % 2 == 0)
                 {
                     Sprite h = new Sprite();
-                    h.W = s.W / 2; h.H = s.H / 2; h.Cols = s.Cols; h.Rows = s.Rows;
+                    h.W = s.W / 2; h.H = s.H / 2; h.Cols = s.Cols; h.Rows = s.Rows; h.FlatAlpha = s.FlatAlpha;
                     int n = h.W * h.H;
                     h.A = new float[n]; h.R = new float[n]; h.G = new float[n]; h.B = new float[n];
                     for (int y = 0; y < h.H; y++)
@@ -122,7 +123,7 @@ namespace WeaponForge
                 byte[] px = SpriteGen.Pixels(small);
                 bool flat = TexDecode.AlphaIsFlat(px);
                 Sprite s = new Sprite();
-                s.W = w; s.H = h; s.Cols = cols; s.Rows = rows;
+                s.W = w; s.H = h; s.Cols = cols; s.Rows = rows; s.FlatAlpha = flat;
                 s.A = new float[w * h]; s.R = new float[w * h]; s.G = new float[w * h]; s.B = new float[w * h];
                 for (int i = 0; i < w * h; i++)
                 {
@@ -452,7 +453,7 @@ namespace WeaponForge
                         float cr = s.R[si] * (float)r, cg = s.G[si] * (float)g, cb = s.B[si] * (float)b;
                         if (L.Additive)
                         {
-                            float ka = sa2 * (float)addGain;
+                            float ka = s.FlatAlpha ? Math.Min(1f, (float)(a * sup)) * (float)addGain : sa2 * (float)addGain;
                             buf[o] += cr * ka; buf[o + 1] += cg * ka; buf[o + 2] += cb * ka;
                         }
                         else
@@ -532,7 +533,7 @@ namespace WeaponForge
                         float cr = s.R[si] * (float)r, cg = s.G[si] * (float)g, cb = s.B[si] * (float)b;
                         if (L.Additive)
                         {
-                            float k = sa2 * (float)gain;
+                            float k = s.FlatAlpha ? Math.Min(1f, (float)(a * sup)) * (float)thin * (float)gain : sa2 * (float)gain;
                             buf[o] += cr * k; buf[o + 1] += cg * k; buf[o + 2] += cb * k;
                         }
                         else
@@ -681,6 +682,7 @@ namespace WeaponForge
                     }
                     if (gen != null)
                     {
+                        if (t.Num("rgbBlack", 0) != 0 && !gen.Has("rgbBlack")) { gen = gen.Clone(); gen.Set("rgbBlack", 1.0); }
                         if (gen.Str("shape") == "image" && gen.Has("file") && !Path.IsPathRooted(gen.Str("file")) && baseDir != null) gen.Set("file", Path.Combine(baseDir, gen.Str("file")));
                         using (Bitmap b = SpriteGen.Render(gen)) sprites[name] = FromBitmap(b, 1, 1);
                         continue;

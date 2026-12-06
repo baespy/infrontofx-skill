@@ -37,6 +37,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 | designer-toy smooth surface (puffy, filleted, inflated letters, drips) | `sculpt-forge`, then `validate_prop.py` and `export_prop.py` here |
 | studio-grade set | body from a builder, mascot and crown from the organic route |
 | animation preview; `.ycd` without CodeWalker | `scripts/blender/render_anim_preview.py`; `scripts/blender/ycd_rsc7.py` |
+| z-fighting, floating parts, flipped normals, UV overlap check and a 6-angle review sheet on any hard-surface prop; live Blender 5.3 protocol | `weapon-forge/scripts/blender/qa_weapon.py` (no `--slot`, use `--max-tris`), `review_shots.py`, `weapon-forge/references/live-blender-mcp.md` |
 | a whole map or map pieces | `map-forge` |
 
 ## Hard rules

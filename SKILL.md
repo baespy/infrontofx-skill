@@ -55,7 +55,7 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 **Manifest and layout**
 - `fxmanifest.lua`, `config/config.lua` (owner-tuned values), `core/cl_main.lua`, `core/sv_main.lua`; big resources split `core/` into `cl_<feature>.lua`/`sv_<feature>.lua`, one topic each.
 - `lua54 "yes"` (needed by `+=`, `//`). `shared_scripts` starts `"@1nfx_lib/init.lua"`, `"@1nfx_core/imports.lua"` (never `ox_lib`, `er_lib`, `cfxlua-require`); config files in load order, no glob.
-- No `dependencies`/`dependency`, no `escrow_ignore`; start order lives in `server.cfg`. `files` only what the page loads (drop unused images, sounds, svg; keep globs for `Config` image names), never `stream/`; `exports("name", fn)` needs no manifest line.
+- No `dependencies`/`dependency`, `escrow_ignore`, `author`/`description`/`version`; start order in `server.cfg`. `files` only loaded page assets (keep globs for `Config` image names), never `stream/`; `exports("name", fn)` needs no manifest line.
 - `core/sh_*.lua` only as in Choose; never twin `cl_x`/`sv_x` copies or one-side helpers in `sh_`.
 - No micro-resource for tables or helpers the main module owns; no extra `ensure` inside an ensured `[category]` unless order must be forced.
 
@@ -99,6 +99,6 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 | --- | --- |
 | Full Thai rule text, OOP examples, FC migration, field lessons | `references/house-standard.md` |
 | New resource; review | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs`; `checklists/review.md`, `rules/contracts.md` |
-| Topics: architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, debugging, style | `skills/common/<topic>.md` |
-| Framework API, notify; field gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
+| Topics: architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, server-hardening, debugging, style | `skills/common/<topic>.md` |
+| Core API, notify; gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
 | UI: design-system, nui-bridge, dui, vanilla-ui, react-vite, vue-svelte; tokens, MCP | `NUI_DUI.md`, then `skills/ui/<name>.md`; `TOOLING.md` |

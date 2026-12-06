@@ -5,16 +5,21 @@ Every client is hostile. A mod menu can call any `RegisterNetEvent`, any `lib.ca
 ## Contents
 
 - Trust Boundary
+- Event Exposure
 - Give-Value Hardening
 - Give-Value Checklist
 - Payload Bounds
 - Entity, Coords, And Buckets
 - Permissions
+- Identifiers
 - Secrets
 - Atomicity And Yields
 - Built-in Client Events
 - Logging
+- Abuse Handling
 - Third-party Resources
+
+Server hardening (`server.cfg` convars, operator access, HTTP handlers, restarts) is in `skills/common/server-hardening.md`; the audit method and severity rubric are in `checklists/review.md`.
 
 ## Trust Boundary
 
@@ -27,8 +32,17 @@ Every client is hostile. A mod menu can call any `RegisterNetEvent`, any `lib.ca
 | state bag writes from clients | identifiers from `GetPlayerIdentifierByType(src, "license")` |
 
 - Recipient of any value is `src`. Never accept a target id from the client unless the action is admin and ACE-gated.
-- `source` is `0` for server-originated calls and can be `65535` in some paths; reject `src <= 0` in client-only handlers.
+- A server-side `TriggerEvent` reaches a `RegisterNetEvent` handler with `source == ""` (a string; the scheduler sets it from the event origin), a client-sent event carries the numeric player id, and a client handler sees `65535` for server-sent events. Where only a real client may trigger the handler, test `type(src) == "number" and src > 0`; `src <= 0` alone throws on the empty string.
 - Server checks position, items carried, and cooldown itself and throttles every event a client can fire.
+
+## Event Exposure
+
+- `RegisterNetEvent` makes the name callable by every client with any arguments (`RegisterServerEvent` is its deprecated alias). Register a net event only for a deliberate public endpoint.
+- Events raised by the server or the framework use `AddEventHandler` (local only): `playerDropped`, `playerConnecting`, `onResourceStart`, `onResourceStop`, `1nfx_core:playerLoaded`, `1nfx_core:playerDropped`, `txAdmin:events:*`. Registering one of them with `RegisterNetEvent` lets a client fake "character loaded" or "restart warning" (lint rule `net-event-lifecycle`).
+- A net-origin event whose name the resource did not register with `RegisterNetEvent` is dropped with `event <name> was not safe for net` in the console; the fix is the registration on the receiving side, never a wider trust.
+- No dispatcher that runs an export, event, function or `Config` key named by a client string; the client sends an id the server looks up in its own registry.
+- `GetInvokingResource()` names the calling resource for local events and exports; it is never the gate for an event a client can also fire.
+- An export that takes a player `src` verifies the player exists and may do the action, like a net event.
 
 ## Give-Value Hardening
 
@@ -106,7 +120,9 @@ end
 
 - Strings: `type(s) == "string" and #s > 0 and #s <= 64` (or the documented max).
 - Numbers: `tonumber`, then `value == value` (NaN check), range check, `math.floor` for counts.
-- Tables: check `type`, cap list length (`#list <= 50`), never iterate an unbounded client table.
+- Tables: check `type`, cap list length (`#list <= 50`), never iterate an unbounded client table. msgpack allows huge and deeply nested payloads, so cap key count and nesting depth before iterating, `json.encode`-ing, forwarding or storing one; reject an oversized payload, never truncate it silently.
+- A wrong type is rejected, not coerced: a table where a string was expected ends the handler instead of becoming `tostring(value)`. A count that the UI only ever sends as an integer is rejected when `value % 1 ~= 0` instead of being floored.
+- `pcall(json.decode, text)` for any client string; a decode failure is hostile input.
 - Reject unknown enum values: `if not Config.Shops[shopId] then return false end`.
 
 ## Entity, Coords, And Buckets
@@ -132,6 +148,17 @@ end
 - Admin actions: `IsPlayerAceAllowed(src, "infrontofx.admin")` on the server.
 - Job gates: read job on the server (`Core.GetPlayerFromId(src).getJob()`), never from the payload.
 - A UI flag like `isAdmin` means nothing; the server re-checks.
+- A command or export that gives value to another player is ACE-gated on the caller, resolves the target on the server, and logs both identifiers. Test a new grant with `test_ace <principal> <object>` in the server console before relying on it.
+- Confirm a target with `GetPlayerName(target)` or `DoesPlayerExist(target)`; `GetPlayerIdentifiers(target)` returns a table (truthy) even for an invalid id.
+- Check `IsPlayerAceAllowed` on the action path, never in a per-player timer loop (a tight poll has crashed servers, citizenfx/fivem#2547).
+
+## Identifiers
+
+- Identity is `GetPlayerIdentifierByType(src, "license")` (or `license2`) read on the server for the runtime `src`, never a payload field.
+- Keep one primary key scheme per database (a DB keyed by `license` keeps that key). Store every identifier a player connects with next to the account key so a changed license can be matched through `fivem`, `discord` or `steam` and migrated.
+- `xbl` and `live` identifiers were retired in April 2026 (Cfx notice); never key data on them. A `license` can change after the 2026-06-24 Account Security Update, and a player can set an older linked identity back as default.
+- Ban and whitelist on the strongest identifiers plus `GetPlayerToken` values; `ip` is weakest (shared NAT, rotates). Run the check in `playerConnecting` through `deferrals` and call `deferrals.done()` exactly once.
+- `sv_authMinTrust` is effectively a no-op (the always-present `ip:` identifier reports trust 5). `sv_authMaxVariance` below 5 rejects players with no `license` or `steam` identifier.
 
 ## Secrets
 
@@ -141,6 +168,8 @@ end
 - Never place secrets in shared config, NUI files, or client Lua.
 - When a secret is found in code, do not copy it into a report; state only the location.
 - Add server config files to `.gitignore` for public repos.
+- Convars are not a safer place: `set` hides a value from clients but every server resource can read it with `GetConvar`, `setr` is readable by every client, and `sets` is published in `info.json` and the server list. This is why house secrets stay in server-only config files.
+- Lint rule `secret-surface` fails a manifest that lists a secret-named or `*.server.*` file (or a glob that matches one) in `shared_scripts`, `client_scripts` or `files`.
 
 ## Atomicity And Yields
 
@@ -149,13 +178,52 @@ end
 
 ## Built-in Client Events
 
-`weaponDamageEvent`, `explosionEvent`, `startProjectileEvent`, `ptFxEvent`, `clearPedTasksEvent`, `giveWeaponEvent`, `removeWeaponEvent` are client-originated. Validate or `CancelEvent()` them in anti-cheat resources; never use them as proof of a gameplay action.
+`weaponDamageEvent`, `explosionEvent`, `startProjectileEvent`, `ptFxEvent`, `clearPedTasksEvent`, `giveWeaponEvent`, `removeWeaponEvent`, `removeAllWeaponsEvent` are client-originated. Validate or `CancelEvent()` them in anti-cheat resources; never use them as proof of a gameplay action.
+
+- `sender` is the reporting player and arrives as a string: `tonumber(sender)` before comparing it or using it as a table key (so `playerDropped` cleanup finds the key). No field the sender controls (weapon hash, damage, target, owner net id) may grant money, items, kills or eligibility.
+- `weaponDamageEvent` `data.weaponType` is an unsigned 32-bit hash while backtick and `joaat` hashes are signed (`2982836145` against `-1312131151` for `weapon_rpg`, citizenfx/fivem#3827); subtract `0x100000000` when it is above `0x7FFFFFFF` before comparing. `data.weaponDamage` is `0` unless `overrideDefaultDamage` is set, and `data.hitComponent` is only parsed for `damageType >= 2`.
+- `CancelEvent()` stops the server routing the event on, not the other handlers of that event, and it does not reliably undo damage that already applied (citizenfx/fivem#2395); validate the outcome too.
+- `removeAllWeaponsEvent` carries the net id of a ped another player owns: cancel it unless a server-authorized flow expects that sender to disarm that ped, or `block_net_game_event "REMOVE_ALL_WEAPONS_EVENT"`.
+- Rate-limit per `sender` (particles, projectiles, explosions); reject, cancel or log, and never ban on one unverified event. Convars that blunt the abuse are in `skills/common/server-hardening.md`.
+
+```lua
+function GuardServer:OnExplosion(sender, ev)
+    local src = tonumber(sender)
+    if not src or src <= 0 then
+        return
+    end
+    local now = GetGameTimer()
+    if now - (self.ServerState.lastExplosion[src] or 0) < 250 or (tonumber(ev.damageScale) or 0) > 1.0 then
+        CancelEvent()
+        return
+    end
+    self.ServerState.lastExplosion[src] = now
+end
+
+AddEventHandler("explosionEvent", function(sender, ev)
+    GuardServer:OnExplosion(sender, ev)
+end)
+```
+
+`lastExplosion` is a per-player table: clear it in `playerDropped` like every other `[src]` map.
 
 ## Logging
 
 - Log every value mutation with who, what, amount, and where via the module's `Log` method.
-- Do not log secrets or full payloads from clients without truncating.
+- Do not log secrets or full payloads from clients without truncating. Redact keys named `password`, `secret`, `token`, `apikey`, `authorization`, `cookie`, `webhook`; cap depth, string length and key count.
+- Queue and batch logs instead of one request per event, with a capped queue.
+
+## Abuse Handling
+
+- Reject and log invalid input; do not auto-punish for it. Log the rejection with `src`, the event name, the reason and bounded key fields, and rate-limit or batch those logs so logging is not itself a spam path.
+- Keep an append-only audit trail for value mutations (event, actor `src` and identifier, target, item, amount, balance after). A dupe is repaired by reconstruction, and without a trail nobody knows who to roll back.
+- Add a sanity envelope for the economy: alert when a player's money or item delta in a time window passes a plausible ceiling. It catches the exploit nobody predicted; the alert comes before any punishment.
+- A reward, claim, craft, payment or transfer that can be retried carries a request id or a claimed flag stored on the server; a cooldown alone is not replay protection. Make a retry return the original result instead of granting twice.
 
 ## Third-party Resources
 
 Red flags: obfuscated Lua, `load()` of HTTP responses, `PerformHttpRequest` to unknown hosts, `os.execute`, `io.popen`, large base64 blobs. Do not run leaked resources. Do not touch an obfuscated resource's files or manifest.
+
+- The FXServer sandbox blocks `os.execute` and `io.popen` (only an emulated `ls`/`dir`) and limits `SaveResourceFile` to the calling resource. It does not block `load()`: a resource that `load()`s a fetched string is a live backdoor, so that is the red flag to hunt.
+- `server.cfg` grants widen the sandbox: `add_filesystem_permission`, `add_convar_permission`, `add_unsafe_worker_permission`, `add_unsafe_child_process_permission` (a child process escapes the sandbox entirely). Audit them before adding a resource that asks for one.
+- CFX Asset Escrow encrypts Lua, `.yft`, `.ydd` and `.ydr` files; NUI (HTML, CSS, JS) is not covered, so a value in a NUI file is public. A resource that must hide something keeps the value on the server.

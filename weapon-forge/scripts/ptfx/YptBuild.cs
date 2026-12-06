@@ -111,6 +111,7 @@ namespace WeaponForge
                             if (t.Has("width")) g.Add("width", t.Num("width", 256));
                             if (t.Has("height")) g.Add("height", t.Num("height", 256));
                         }
+                        if (t.Num("rgbBlack", 0) != 0 && !g.Has("rgbBlack")) g.Set("rgbBlack", 1.0);
                         if (g.Str("shape") == "image" && g.Has("file") && !Path.IsPathRooted(g.Str("file")) && baseDir != null) g.Set("file", Path.Combine(baseDir, g.Str("file")));
                         art.Add(new KeyValuePair<string, Bitmap>(label, SpriteGen.Render(g)));
                     }

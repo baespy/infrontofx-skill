@@ -14,3 +14,5 @@
 12. Code style: zero comments in Lua/JS/CSS/HTML, only methods (`function Module:Name()`), no top-level `local function`, no file-level constants (literals at the use site, shared tables as module fields), no abbreviated resource-name variables, top-of-file locals limited to `scriptname` and the module table, events named `scriptname .. ":SV:<name>"` / `scriptname .. ":CL:<name>"`.
 13. Run `node scripts/lint-resource.mjs <resource>` - zero errors.
 14. Test: start, restart twice (no duplicate blips/points), spam the action, disconnect mid-action, wrong bucket, far distance.
+15. Boundary list: `node scripts/audit-tools.mjs ledger <resource>` prints every net event, callback, NUI callback, command, export and SQL call. Each server entry validates its payload, and events the server raises (`playerDropped`, `1nfx_core:playerLoaded`) use `AddEventHandler`, not `RegisterNetEvent`.
+16. Plan the `server.cfg` line (after `oxmysql`, `1nfx_lib`, `1nfx_core`, inside an ensured `[category]` when one exists) and the test on a build you have pinned; a native newer than the pinned build gets a build check and a fallback.

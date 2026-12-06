@@ -148,7 +148,7 @@ Viewers and NUI:
 - Strip server-only fields from per-client snapshots that every client requests after a broadcast (airdrop: about 6 KB down to 250 B).
 - An infinite CSS animation hidden by `opacity` or `visibility` keeps painting. Add an idle class after the fade ends. DUI pages pause when not drawn.
 - Countdown `setInterval` and `requestAnimationFrame` loops run only while the UI is open, skip sub-threshold DOM writes, and avoid `[...map.values()]` per frame. A `uiReady` handshake stops after it succeeds.
-- `1nfx_textuihologram:Show` is a per-frame keep-alive and the only way to read hold completion. Do not throttle it; build the prompt table once and reuse it, since exports copy their arguments.
+- `1nfx_textui:ShowHologram` is a per-frame keep-alive and the only way to read hold completion. Do not throttle it; build the prompt table once and reuse it, since exports copy their arguments.
 
 Client fan-out and world ownership (2026-11-24):
 - imports.lua (client) now subscribes lazily. Only a resource that reads or writes `Core.PlayerData` or `Core.PlayerLoaded`, or defines `OnPlayerData`, registers the setPlayerData, playerLoaded, playerSpawnReady and onPlayerLogout handlers (`CoreImport:Subscribe`, metatable `CoreImport.CoreMeta`). Before this, every money, weapon or vehicle change was unpacked in 69 resources; only 5 read it. Inside imports.lua code, use `rawget`/`rawset` on `Core` for those two keys.
@@ -184,3 +184,16 @@ Client fan-out and world ownership (2026-11-24):
 - A 15-native per-frame control-disable loop is about 10 microseconds; not worth a redesign. Count before rebuilding.
 - Read every config-derived budget with a fallback when the consumer is a bare thread loop: a nil compare kills the thread for the session.
 - Cell interest management lessons (growth_garden, 2026-11-25): the server must answer area syncs only after its data load finishes; every failed or lost sync must fall back to a full resync because the server already moved the subscription; a client reconcile must drop held rows the server no longer sends for cells it did send, and refresh newer values of rows it already holds; paging a snapshot must un-subscribe the deferred cells so their live events are not sent before their rows; never iterate a consumed queue with the length operator, keep head and tail counters.
+
+## Lessons Imported From b3sty-skill (2026-11-27)
+
+- Date: 2026-11-27
+- Game build: FXServer 35945 and artifacts 35945/37850 (b3sty); none re-measured on this server
+
+Reported measurements, to re-run with the luabench template before copying a number:
+
+- A resource can sit at 0.00 ms in `resmon` and still flood the network, or send nothing and burn CPU: check CPU (`profiler`) and traffic (`netEventLog`) separately before calling it optimized. `netEventLog 1` lists recent script events with direction, name and bytes (state bags are not listed); `netgraph` shows packets and bytes; `net_statsFile <file>` logs transport stats.
+- A major generational GC collect runs inside whichever frame allocated and stalled the main thread 64-120 ms at an ~80 MB heap and 227 ms at 677 MB; no `collectgarbage` tuning removed it. Allocate less on bulk paths and share methods through one metatable (a full collect over 2048 player objects: 2.5 ms with per-object closures, 0.09 ms with a shared table).
+- Event-pairing by `GetGameTimer()` equality duplicated items in a 512-player harness (71 of 680 paired trades read different values). Never pair by timer equality.
+- Save waves: 150 players per frame with `Wait(0)` between chunks cut the worst frame from 222 ms to 69 ms at 2048 players; oxmysql argument packing was about 31 ms of a 45-50 ms burst (`skills/common/database.md` -> Save Throughput).
+- Realistic roster size matters for dupe and save tests: a 64-player run was clean where 512 players duplicated items.

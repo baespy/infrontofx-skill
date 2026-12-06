@@ -43,7 +43,7 @@ $work = '<project>\work\<set>'
 | sharp low-poly archetypes 2,400-4,800 tris (ATM, sign post, safe, workbench) | prop-forge `forge_prop.py` / `kawaii_studio.py` |
 | map layout ymap/ybn/ytyp, GTA props, lights | map-forge |
 | budget | `size_class` hero 12,000 / medium 6,000 / small 3,000 tris; `budget` overrides |
-| live Blender MCP | exec `sculpt_forge.py` with `__name__ == "__main__"`, call `ns["SculptBuilder"](...)`, `font=` as a full path; 5.x scenes are rebuilt by the 4.2.3 CLI before export |
+| live Blender MCP | exec `sculpt_forge.py` with `__name__ == "__main__"`, call `ns["SculptBuilder"](...)`, `font=` as a full path; 5.x scenes are rebuilt by the 4.2.3 CLI before export; protocol: `weapon-forge/references/live-blender-mcp.md` |
 
 ## Hard rules
 

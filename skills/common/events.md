@@ -11,6 +11,7 @@ scriptname .. ":CL:removeEntity"
 
 - `:SV:` = handled on server, `:CL:` = handled on client. Action in camelCase.
 - Always build from `scriptname` (`local scriptname = GetCurrentResourceName()`); never hardcode the resource name, so a renamed resource keeps working and names never collide.
+- Events the server or the framework raises (`playerDropped`, `onResourceStop`, `1nfx_core:playerLoaded`, `txAdmin:events:*`) are listened to with `AddEventHandler`, never `RegisterNetEvent`; a client could fire them (`skills/common/security.md` -> Event Exposure). The opposite holds on the client: an event the server sends with `TriggerClientEvent` reaches only resources that called `RegisterNetEvent` for that name themselves, so every client resource that listens to `1nfx_core:playerLoaded` or another server-sent name registers it.
 - Third-party events keep their own names (`pNotify:SendNotification`). Framework events use the `1nfx_core:*` names (`1nfx_core:playerLoaded`, `1nfx_core:setJob`); legacy `esx:*` names still fire locally for old resources but new code listens to `1nfx_core:*`.
 
 ## Request / Response - lib.callback
@@ -62,7 +63,7 @@ TriggerClientEvent(scriptname .. ":CL:syncState", src, payload)
 
 ## Validation Order In Every Server Handler
 
-1. `local src = source` (first line, before any yield).
+1. `local src = source` (first line, before any yield). Where the handler is meant for real clients only, reject a non-number or `<= 0` source (`type(src) ~= "number" or src <= 0`): a server-side `TriggerEvent` arrives with `source == ""`.
 2. Throttle: `if self:IsThrottled(src, "buy", Config.General.throttle_ms.buy) then return false end`.
 3. Shape: `type(payload) == "table"`, each field type, string length, numeric range, integer.
 4. Lookup in server catalog (`Config.Shops[shopId]`) - reject unknown ids.
@@ -104,6 +105,7 @@ end)
 - Declare the export inline with `exports("Name", function(...) ... end)` delegating to a module method. Do not leave a global wrapper function behind (`function Name() ... end` followed by `exports("Name", Name)`); convert it to the inline form.
 - Several exports can sit together at the bottom of `core/sv_main.lua` / `core/cl_main.lua`.
 - Validate export input like a net event; other resources are not trusted to pass correct types.
+- Return `false, reason` for a failure, never `nil, reason`: returns are packed and a `nil` first value can drop the rest.
 - Return plain data (no module tables, no functions).
 - Never rename an export that other resources or JS call through `exports[scriptname]`.
 
@@ -124,4 +126,4 @@ end, true)
 
 ## Client Key Binds
 
-Use `lib.addKeybind` or `RegisterKeyMapping` + command so players can rebind; read `IsControlJustReleased` only inside `point:nearby()` or an active-state loop.
+Use `lib.addKeybind` or `RegisterKeyMapping` + command so players can rebind; read `IsControlJustReleased` only inside `point:nearby()` or an active-state loop. A mapping cannot be unregistered: register each once at load, never inside a loop or an event that can refire. For press-and-hold register a `+command` / `-command` pair and keep a flag between them instead of polling. A control that must be rebound is disabled with `DisableControlAction` each frame while active and read with `IsDisabledControlJustPressed`.

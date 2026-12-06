@@ -1,6 +1,6 @@
 {
     "name": "infrontofx-skill",
-    "version": "4.3.0",
+    "version": "4.4.0",
     "description": "infrontofx FiveM toolkit with automatic skill routing (Claude Code hook; AGENTS.md/GEMINI.md for GPT, Gemini, Cursor, Copilot): Lua + NUI/DUI standard, dev-flow, terse, poster-forge, weapon-forge, prop-forge, sculpt-forge, map-forge, perf-forge, perf-architect and help-inf-skills.",
     "author": {
         "name": "baespy"

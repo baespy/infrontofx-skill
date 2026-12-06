@@ -24,6 +24,8 @@ namespace WeaponForge
         class SheetUse { public string Slot; public int Frames; public bool Flipbook; public bool Loops; }
         Dictionary<string, SheetUse> sheetUse = new Dictionary<string, SheetUse>(StringComparer.OrdinalIgnoreCase);
         HashSet<string> externalWanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> usedAsRgb = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> usedAsRgba = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         SheetUse lastSheet;
 
         public DesignCompiler(JObj archetypes) { Archetypes = archetypes; }
@@ -136,12 +138,14 @@ namespace WeaponForge
             return name != null && ((sheets != null && sheets.Has(name)) || (BuiltinSheets != null && BuiltinSheets.Has(name)));
         }
 
-        SheetUse ResolveSheet(string name)
+        SheetUse ResolveSheet(string name, bool rgbBlack)
         {
+            string cacheKey = rgbBlack ? name + "#rgb" : name;
             SheetUse u;
-            if (sheetUse.TryGetValue(name, out u)) return u;
+            if (sheetUse.TryGetValue(cacheKey, out u)) return u;
             JObj sh = (sheets != null && sheets.Has(name) ? sheets.Obj(name) : BuiltinSheets.Obj(name)).Clone();
             sh.Remove("about");
+            if (rgbBlack && !sh.Has("rgbBlack")) sh.Set("rgbBlack", 1.0);
             ResolveGenColours(sh);
             int cols, rows;
             SpriteFx.ParseGrid(sh.Get("grid") ?? "2x2", out cols, out rows);
@@ -171,33 +175,68 @@ namespace WeaponForge
             tj.Add("sheetName", name);
             textures.Add(tj);
             texByName[slot.Name] = tj;
-            sheetUse[name] = u;
+            sheetUse[cacheKey] = u;
             return u;
         }
 
-        string ResolveTexture(JObj L, out bool external, out string defaultTechnique)
+        string ResolveTexture(JObj L, bool wantRgbBlack, out bool external, out string defaultTechnique)
         {
             string t = L.Str("texture") ?? "glow";
             external = false;
-            defaultTechnique = "RGBA_soft";
+            defaultTechnique = wantRgbBlack ? "RGB_soft" : "RGBA_soft";
             lastSheet = null;
-            if (IsSheet(t)) { lastSheet = ResolveSheet(t); return lastSheet.Slot; }
-            if (texByName.ContainsKey(t)) return t;
+            if (IsSheet(t)) { lastSheet = ResolveSheet(t, wantRgbBlack); return lastSheet.Slot; }
+            if (texByName.ContainsKey(t))
+            {
+                JObj tj = texByName[t];
+                bool forceNoRgb = tj.Has("rgbBlack") && tj.Num("rgbBlack", 0) == 0;
+                if (wantRgbBlack && !forceNoRgb)
+                {
+                    if (!usedAsRgba.Contains(t))
+                    {
+                        tj.Set("rgbBlack", 1.0);
+                        usedAsRgb.Add(t);
+                        return t;
+                    }
+                    string rgbKey = t + "_rgb";
+                    if (!texByName.ContainsKey(rgbKey))
+                    {
+                        JObj clone = tj.Clone();
+                        clone.Set("name", rgbKey);
+                        clone.Set("rgbBlack", 1.0);
+                        textures.Add(clone);
+                        texByName[rgbKey] = clone;
+                    }
+                    usedAsRgb.Add(rgbKey);
+                    return rgbKey;
+                }
+                if (forceNoRgb) defaultTechnique = "RGBA_soft";
+                if (!usedAsRgb.Contains(t)) { usedAsRgba.Add(t); return t; }
+                string rgbaKey = t + "_rgba";
+                if (!texByName.ContainsKey(rgbaKey))
+                {
+                    JObj clone = tj.Clone();
+                    clone.Set("name", rgbaKey);
+                    clone.Remove("rgbBlack");
+                    textures.Add(clone);
+                    texByName[rgbaKey] = clone;
+                }
+                usedAsRgba.Add(rgbaKey);
+                return rgbaKey;
+            }
             if (Array.IndexOf(SpriteGen.Shapes, t) >= 0 && t != "image")
             {
                 JObj gen = L.Obj("sprite") == null ? new JObj() : L.Obj("sprite").Clone();
                 ResolveGenColours(gen);
                 gen.Set("shape", t);
                 if (!gen.Has("size")) gen.Set("size", Array.IndexOf(BigSprites, t) >= 0 ? 256.0 : 128.0);
-                string key = dict + "_" + t;
-                if (L.Obj("sprite") != null)
-                {
-                    string sig = Json.Write(gen, false);
-                    int n = 2;
-                    string cand = key;
-                    while (texByName.ContainsKey(cand) && Json.Write(texByName[cand].Obj("gen"), false) != sig) cand = key + "_" + (n++);
-                    key = cand;
-                }
+                if (wantRgbBlack && !gen.Has("rgbBlack")) gen.Set("rgbBlack", 1.0);
+                string key = dict + "_" + t + (wantRgbBlack ? "_rgb" : "");
+                string sig = Json.Write(gen, false);
+                int n = 2;
+                string cand = key;
+                while (texByName.ContainsKey(cand) && Json.Write(texByName[cand].Obj("gen"), false) != sig) cand = key + "_" + (n++);
+                key = cand;
                 if (!texByName.ContainsKey(key))
                 {
                     JObj tj = new JObj();
@@ -209,7 +248,7 @@ namespace WeaponForge
                 return key;
             }
             external = true;
-            if (t.EndsWith("_rgb", StringComparison.OrdinalIgnoreCase) || t == "ptfx_glow" ) defaultTechnique = "RGB_soft";
+            defaultTechnique = (t.EndsWith("_rgb", StringComparison.OrdinalIgnoreCase) || t == "ptfx_glow" || t == "ptfx_fire_v2") ? "RGB_soft" : "RGBA_soft";
             return t;
         }
 
@@ -244,13 +283,18 @@ namespace WeaponForge
             string baseName = UniqueRule(effect.Str("Name") + "_" + (L.Str("name") ?? use));
             double z = scale * L.Num("zoom", 1);
 
-            bool external;
-            string defTech;
-            string tex = ResolveTexture(L, out external, out defTech);
             bool trail = L.Num("trail", 0) != 0 || (L.Get("trail") is bool && (bool)L.Get("trail"));
             bool lit = L.Get("lit") is bool ? (bool)L.Get("lit") : L.Num("lit", 0) != 0;
-            string technique = L.Str("technique") ?? (lit ? "RGBA_lit_soft" : defTech);
             string blend = L.Str("blend") ?? (lit ? "normal" : "add");
+            string explicitTech = L.Str("technique");
+            bool wantRgbBlack = !trail && (
+                (explicitTech != null && explicitTech.StartsWith("RGB", StringComparison.OrdinalIgnoreCase) && !explicitTech.StartsWith("RGBA", StringComparison.OrdinalIgnoreCase))
+                || (explicitTech == null && blend == "add")
+            );
+            bool external;
+            string defTech;
+            string tex = ResolveTexture(L, wantRgbBlack, out external, out defTech);
+            string technique = explicitTech ?? (lit ? (wantRgbBlack && !external ? "RGB_lit_soft" : "RGBA_lit_soft") : defTech);
 
             bool isBurst = L.Has("burst");
             bool hasDistSpawn = L.Has("rateOverDist") || L.Has("rateDistKeys");
@@ -742,6 +786,7 @@ namespace WeaponForge
                 if (tj.Has("height")) gen.Add("height", tj.Num("height", 256));
             }
             if (gen == null) throw new InvalidDataException("texture '" + name + "' needs \"gen\" (procedural sprite), \"file\" (png) or \"data\":{\"from\":...}");
+            if (tj.Num("rgbBlack", 0) != 0 && !gen.Has("rgbBlack")) { gen = gen.Clone(); gen.Set("rgbBlack", 1.0); }
             if (gen.Str("shape") == "image" && gen.Has("file") && !Path.IsPathRooted(gen.Str("file")) && baseDir != null) gen.Set("file", Path.Combine(baseDir, gen.Str("file")));
             using (Bitmap bmp = SpriteGen.Render(gen)) return SpriteGen.Encode(bmp, tj.Str("format"));
         }

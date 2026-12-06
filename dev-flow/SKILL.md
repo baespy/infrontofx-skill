@@ -69,7 +69,7 @@ How to work. How code looks stays in the pack root `SKILL.md` (OOP, no comments,
 | New resource; review checklist | `checklists/new-resource.md`; `checklists/review.md` |
 | Symptom to cause, debug tools | `skills/common/debugging.md` |
 | Optimize order and measuring | `skills/common/performance.md` |
-| Lint a resource; validate the pack | `scripts/lint-resource.mjs`; `scripts/validate-skill.mjs` |
+| Lint a resource; validate the pack; audit ledger, findings, evals | `scripts/lint-resource.mjs`; `scripts/validate-skill.mjs`; `scripts/audit-tools.mjs` (`references/audit-findings-schema.md`) |
 | Token saving and memory | `TOOLING.md` |
 | Original Thai wording of these rules | `references/rules-th.md` |
 

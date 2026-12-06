@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -121,8 +121,82 @@ function testLint() {
     check("lint template has no errors", template.status === 0, template.stdout);
 }
 
+function testAudit() {
+    const dir = join(ROOT, "tests", "audit");
+    const tool = join(ROOT, "scripts", "audit-tools.mjs");
+    const keyPath = join(dir, "EXPECTATIONS.json");
+    const caseDir = join(dir, "cases", "shop_planted");
+    const run = (args) => spawnSync(process.execPath, args, { encoding: "utf8" });
+    const good = run([tool, "validate", join(dir, "findings_good.json")]);
+    check("audit validate accepts good findings", good.status === 0, good.stdout);
+    for (const [file, expected] of [["findings_bad_severity.json", "severity is not allowed"], ["findings_bad_trace.json", "multi-step trace"]]) {
+        const bad = run([tool, "validate", join(dir, file)]);
+        check(`audit validate rejects ${file}`, bad.status === 1 && bad.stdout.includes(expected), bad.stdout);
+    }
+    const score = run([tool, "score", join(dir, "findings_good.json"), keyPath, "shop_planted"]);
+    check("audit score counts recall and no decoy hit", score.stdout.includes("recall 2/10") && score.stdout.includes("decoy hits 0"), score.stdout);
+    const decoy = run([tool, "score", join(dir, "findings_decoy.json"), keyPath, "shop_planted"]);
+    check("audit score reports a decoy hit", decoy.stdout.includes("decoy hits 1"), decoy.stdout);
+    const ledger = run([tool, "ledger", caseDir]);
+    for (const surface of ["net_event", "nui_callback", "command", "sql", "xss"]) {
+        check(`audit ledger lists ${surface}`, new RegExp(`^${surface}\\s`, "m").test(ledger.stdout), ledger.stdout);
+    }
+    const lint = run([join(ROOT, "scripts", "lint-resource.mjs"), caseDir]);
+    const found = [...lint.stdout.matchAll(/^(\S+):\d+ \[\w+\] ([\w-]+)/gm)].map((match) => ({ file: match[1], rule: match[2] }));
+    const key = JSON.parse(readFileSync(keyPath, "utf8"));
+    for (const item of key.cases.shop_planted.filter((entry) => entry.lint_rule)) {
+        check(`lint catches planted ${item.id}`, found.some((hit) => hit.file.endsWith(item.file) && hit.rule === item.lint_rule), lint.stdout);
+    }
+    const newRules = new Set(key.cases.shop_planted.map((entry) => entry.lint_rule).concat(["unvalidated-payload", "players-poll", "loop-no-yield", "asset-wait-unbounded", "not-precedence"]));
+    for (const decoyItem of key.decoys.shop_planted) {
+        const wrong = found.filter((hit) => hit.file.endsWith(decoyItem.file) && newRules.has(hit.rule));
+        check(`lint leaves decoy ${decoyItem.id} alone`, wrong.length === 0, JSON.stringify(wrong));
+    }
+}
+
+function docFiles(dir, list = []) {
+    for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) {
+            docFiles(full, list);
+        } else if (entry.endsWith(".md")) {
+            list.push(full);
+        }
+    }
+    return list;
+}
+
+function testDocExamples() {
+    const tmp = mkdtempSync(join(tmpdir(), "infrontofx-doc-"));
+    const origins = [];
+    for (const folder of ["skills", "memory", "checklists", "rules", "references"]) {
+        for (const file of docFiles(join(ROOT, folder))) {
+            const lines = readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                if (/^\s*```lua\s*$/.test(lines[i])) {
+                    const body = [];
+                    let j = i + 1;
+                    while (j < lines.length && lines[j].trim() !== "```") {
+                        body.push(lines[j++]);
+                    }
+                    writeFileSync(join(tmp, `sv_block_${origins.length}.lua`), body.join("\n") + "\n");
+                    origins.push(`${file.slice(ROOT.length + 1).split("\\").join("/")}:${i + 1}`);
+                    i = j;
+                }
+            }
+        }
+    }
+    const lint = spawnSync(process.execPath, [join(ROOT, "scripts", "lint-resource.mjs"), tmp], { encoding: "utf8" });
+    const structural = new Set(["no-comments", "unbalanced-blocks", "unbalanced-brackets", "syntax-assign"]);
+    const wrong = [...lint.stdout.matchAll(/sv_block_(\d+)\.lua:\d+ \[error\] ([\w-]+)/g)].filter((match) => structural.has(match[2])).map((match) => `${origins[Number(match[1])]} ${match[2]}`);
+    check(`doc lua examples (${origins.length}) have no comments and balanced blocks`, wrong.length === 0, wrong.join("\n"));
+    rmSync(tmp, { recursive: true, force: true });
+}
+
 testHooks();
 testLint();
+testAudit();
+testDocExamples();
 for (const failure of failures) {
     console.log(`FAIL ${failure}`);
 }

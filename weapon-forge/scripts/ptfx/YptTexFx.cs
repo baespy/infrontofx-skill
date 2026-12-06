@@ -12,17 +12,77 @@ namespace WeaponForge
     public static class SpriteFx
     {
         public static readonly string[] AnalyticShapes = new string[] {
-            "shockwave", "ripple", "swirl", "flare", "beam", "nova", "plasma", "fire", "wisp", "energy_slash", "impact", "glitch", "hexgrid", "pixel", "ribbon_line"
+            "shockwave", "ripple", "swirl", "flare", "beam", "nova", "plasma", "fire", "wisp", "energy_slash", "impact", "glitch", "hexgrid", "pixel", "ribbon_line",
+            "cloud_puff", "starburst8", "checker_tile", "ui_card", "bone_cute", "glass_shard", "accretion_ring"
         };
 
         public static readonly string[] PathShapes = new string[] {
             "magic_circle", "wing", "wings", "flower", "sakura", "lotus", "clover", "gear", "eye", "sword", "fang", "web", "sun", "arrow", "splat", "shuriken",
-            "cat", "ghost", "bat", "bone", "holy_cross", "zap", "coin", "dice", "card", "chain", "tomoe", "lantern", "pumpkin", "candy", "anchor"
+            "cat", "ghost", "bat", "bone", "holy_cross", "zap", "coin", "dice", "card", "chain", "tomoe", "lantern", "pumpkin", "candy", "anchor",
+            "bow", "berry", "arc_branch", "dragon_crest"
         };
 
         public static bool IsAnalytic(string shape) { return Array.IndexOf(AnalyticShapes, shape) >= 0; }
 
         static float C(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+        static float SmoothStep(float e0, float e1, float x)
+        {
+            float t = C((x - e0) / (e1 - e0));
+            return t * t * (3f - 2f * t);
+        }
+
+        static float SMin(float a, float b, float k)
+        {
+            float h = C(0.5f + 0.5f * (b - a) / k);
+            return b * (1f - h) + a * h - k * h * (1f - h);
+        }
+
+        static float SdBox(float x, float y, float bx, float by, float r)
+        {
+            float qx = Math.Abs(x) - (bx - r), qy = Math.Abs(y) - (by - r);
+            float ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
+            return (float)Math.Sqrt(ox * ox + oy * oy) + Math.Min(Math.Max(qx, qy), 0) - r;
+        }
+
+        static float SdSeg(float px, float py, float ax, float ay, float bx, float by)
+        {
+            float pax = px - ax, pay = py - ay, bax = bx - ax, bay = by - ay;
+            float denom = bax * bax + bay * bay;
+            float h = denom > 1e-8f ? C((pax * bax + pay * bay) / denom) : 0;
+            float dx = pax - bax * h, dy = pay - bay * h;
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        static float SdTri(float px, float py, float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            float e0x = bx - ax, e0y = by - ay, e1x = cx - bx, e1y = cy - by, e2x = ax - cx, e2y = ay - cy;
+            float v0x = px - ax, v0y = py - ay, v1x = px - bx, v1y = py - by, v2x = px - cx, v2y = py - cy;
+            float d0 = SdSeg(px, py, ax, ay, bx, by);
+            float d1 = SdSeg(px, py, bx, by, cx, cy);
+            float d2 = SdSeg(px, py, cx, cy, ax, ay);
+            float d = Math.Min(d0, Math.Min(d1, d2));
+            float s = e0x * e2y - e0y * e2x >= 0 ? 1f : -1f;
+            float c0 = (e0x * v0y - e0y * v0x) * s;
+            float c1 = (e1x * v1y - e1y * v1x) * s;
+            float c2 = (e2x * v2y - e2y * v2x) * s;
+            return (c0 <= 0 && c1 <= 0 && c2 <= 0) ? -d : d;
+        }
+
+        static float SdPoly(float px, float py, float[] vx, float[] vy)
+        {
+            int len = vx.Length;
+            float minD = 1e9f;
+            bool inside = false;
+            for (int i = 0, j = len - 1; i < len; j = i++)
+            {
+                float d = SdSeg(px, py, vx[j], vy[j], vx[i], vy[i]);
+                if (d < minD) minD = d;
+                if (((vy[i] > py) != (vy[j] > py)) && (px < (vx[j] - vx[i]) * (py - vy[i]) / (vy[j] - vy[i] + 1e-12f) + vx[i]))
+                    inside = !inside;
+            }
+            return inside ? -minD : minD;
+        }
 
         // Noise that scrolls by (dx, dy) while phase runs 0 to 1 and arrives exactly where it started, so a looping
         // flipbook has no jump between its last and first frame. Two scrolled copies are cross-faded; the division
@@ -41,6 +101,8 @@ namespace WeaponForge
         public static float[] Analytic(string shape, JObj g, int n, int seed)
         {
             float[] m = new float[n * n];
+            bool useShade = shape == "cloud_puff" || shape == "checker_tile" || shape == "ui_card" || shape == "bone_cute" || shape == "glass_shard";
+            float[] shade = useShade ? new float[n * n] : null;
             float th = (float)g.Num("thickness", 0.08);
             float r0 = (float)g.Num("radius", 0.70);
             float phase = (float)g.Num("phase", 0);
@@ -53,9 +115,49 @@ namespace WeaponForge
             double rotRad = g.Num("rotation", 0) * Math.PI / 180;
             float rc = (float)Math.Cos(rotRad), rs = (float)Math.Sin(rotRad), asp = (float)Math.Max(0.05, g.Num("aspect", 1));
             const float TwoPi = 6.2831853f;
+            float aa = Math.Max(0.012f, 2.2f / n);
+            float[] clX = null, clY = null, clR = null;
+            if (shape == "cloud_puff")
+            {
+                clX = new float[] { 0.00f, -0.34f, 0.34f, -0.47f, 0.47f };
+                clY = new float[] { -0.22f, -0.05f, -0.04f, 0.20f, 0.20f };
+                clR = new float[] { 0.34f, 0.27f, 0.27f, 0.24f, 0.24f };
+                if (seed != 7)
+                {
+                    for (int k = 0; k < 5; k++)
+                    {
+                        clX[k] += (SpriteGen.Hash(k, 1, seed) - 0.5f) * 0.12f;
+                        clY[k] += (SpriteGen.Hash(k, 2, seed) - 0.5f) * 0.10f;
+                        clR[k] *= 0.90f + SpriteGen.Hash(k, 3, seed) * 0.20f;
+                        if (Math.Abs(clX[k]) + clR[k] > 0.84f) clR[k] = Math.Max(0.16f, 0.84f - Math.Abs(clX[k]));
+                        if (Math.Abs(clY[k]) + clR[k] > 0.78f) clR[k] = Math.Max(0.16f, 0.78f - Math.Abs(clY[k]));
+                    }
+                }
+            }
+            float[] eqH = null;
+            if (shape == "ui_card")
+            {
+                eqH = new float[] { 0.10f, 0.19f, 0.13f, 0.21f, 0.11f };
+                if (seed != 7)
+                    for (int k = 0; k < 5; k++) eqH[k] = 0.07f + SpriteGen.Hash(k, 9, seed) * 0.15f;
+            }
+            float[] shVx = null, shVy = null;
+            if (shape == "glass_shard")
+            {
+                shVx = new float[] { 0.03f, 0.37f, 0.27f, -0.04f, -0.35f, -0.26f };
+                shVy = new float[] { -0.88f, -0.30f, 0.34f, 0.88f, 0.24f, -0.38f };
+                if (seed != 7)
+                    for (int k = 0; k < 6; k++)
+                    {
+                        shVx[k] += (SpriteGen.Hash(k, 4, seed) - 0.5f) * 0.14f;
+                        shVy[k] += (SpriteGen.Hash(k, 5, seed) - 0.5f) * 0.10f;
+                    }
+            }
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
+                    int idx = y * n + x;
+                    if (shade != null) shade[idx] = 1.0f;
                     float u0 = (x + 0.5f) / n * 2 - 1, v0 = (y + 0.5f) / n * 2 - 1;
                     float u = (u0 * rc + v0 * rs) / asp, v = -u0 * rs + v0 * rc;
                     float r = (float)Math.Sqrt(u * u + v * v);
@@ -98,9 +200,8 @@ namespace WeaponForge
                             float vs = Exp(-(u * u) / (fth * fth * 0.055f)) * Pow(C(1 - Math.Abs(v) * 1.45f), 2.2) * 0.65f;
                             float du = (u + v) * 0.7071068f, dv = (v - u) * 0.7071068f;
                             float diag = (Exp(-(dv * dv) / (fth * fth * 0.04f)) * Pow(C(1 - Math.Abs(du) * 2.3f), 2.2) + Exp(-(du * du) / (fth * fth * 0.04f)) * Pow(C(1 - Math.Abs(dv) * 2.3f), 2.2)) * 0.35f;
-                            float core = Exp(-r * r * 36f) + Exp(-r * r * 8f) * 0.22f;
-                            float halo = Exp(-Math.Pow((r - 0.38f) / 0.022f, 2)) * 0.10f;
-                            val = (hs + vs + diag + core + halo) * C((1 - Math.Max(Math.Abs(u), Math.Abs(v))) * 9);
+                            float core = Exp(-r * r * 44f) + Exp(-r * r * 14f) * 0.20f;
+                            val = (hs + vs + diag + core) * C((1 - Math.Max(Math.Abs(u), Math.Abs(v))) * 9);
                             break;
                         }
                         case "beam":
@@ -256,10 +357,290 @@ namespace WeaponForge
                             val = (lu < 0.44f && lv < 0.44f) ? 0.7f + 0.3f * SpriteGen.Hash(ix, iy, seed + 4) : 0;
                             break;
                         }
+                        case "cloud_puff":
+                        {
+                            float d = SdBox(u, v - 0.23f, 0.45f, 0.19f, 0.15f);
+                            float lobeHi = 0;
+                            for (int k = 0; k < 5; k++)
+                            {
+                                float dx = u - clX[k], dy = v - clY[k];
+                                float dist = (float)Math.Sqrt(dx * dx + dy * dy);
+                                d = SMin(d, dist - clR[k], 0.052f);
+                                float lr = dist / Math.Max(0.05f, clR[k]);
+                                if (lr < 1.15f)
+                                {
+                                    float lx = dx / clR[k], ly = dy / clR[k];
+                                    float dome = SmoothStep(1.12f, 0.0f, lr) * C(0.62f - 0.32f * lx - 0.58f * ly);
+                                    if (dome > lobeHi) lobeHi = dome;
+                                }
+                            }
+                            float softE = Math.Max(aa, 0.028f);
+                            val = SmoothStep(softE, -softE, d);
+                            if (val > 0.001f)
+                            {
+                                float topLight = SmoothStep(0.46f, -0.45f, v);
+                                float belly = SmoothStep(0.14f, 0.44f, v) * SmoothStep(0.24f, 0.0f, -d);
+                                float rimTop = SmoothStep(0.10f, 0.0f, Math.Abs(d + 0.04f)) * SmoothStep(0.15f, -0.35f, v) * 0.08f;
+                                float fluff = (SpriteGen.Fbm(u * 5.5f + 2.1f, v * 5.5f - 3.3f, seed + 13) - 0.5f) * 0.045f;
+                                shade[idx] = C(0.83f + 0.11f * topLight + 0.09f * lobeHi + rimTop - 0.11f * belly + fluff);
+                            }
+                            break;
+                        }
+                        case "starburst8":
+                        {
+                            // Razor-sharp 8-point lens flare (zero circular polka-dot disc!).
+                            float scaleTh = (float)(g.Has("pinch") ? g.Num("pinch", 0.42) / 0.42 : 1.0) * (th / 0.08f);
+                            float wu = 0.0032f + 0.044f * Pow(C(1f - Math.Abs(u) / 0.90f), 2.9) * scaleTh;
+                            float wv = 0.0032f + 0.044f * Pow(C(1f - Math.Abs(v) / 0.90f), 2.9) * scaleTh;
+                            float spH = (Exp(-Math.Abs(v) / (wu * 0.44f)) + Exp(-Math.Abs(v) / (wu * 1.10f)) * 0.20f) * Pow(C(1f - Math.Abs(u) / 0.92f), 1.45);
+                            float spV = (Exp(-Math.Abs(u) / (wv * 0.44f)) + Exp(-Math.Abs(u) / (wv * 1.10f)) * 0.20f) * Pow(C(1f - Math.Abs(v) / 0.92f), 1.45);
+                            float du = (u + v) * 0.7071068f, dv = (v - u) * 0.7071068f;
+                            float wd1 = 0.0030f + 0.034f * Pow(C(1f - Math.Abs(du) / 0.62f), 2.6) * scaleTh;
+                            float wd2 = 0.0030f + 0.034f * Pow(C(1f - Math.Abs(dv) / 0.62f), 2.6) * scaleTh;
+                            float spD1 = (Exp(-Math.Abs(dv) / (wd1 * 0.44f)) + Exp(-Math.Abs(dv) / (wd1 * 1.05f)) * 0.18f) * Pow(C(1f - Math.Abs(du) / 0.64f), 1.40) * 0.86f;
+                            float spD2 = (Exp(-Math.Abs(du) / (wd2 * 0.44f)) + Exp(-Math.Abs(du) / (wd2 * 1.05f)) * 0.18f) * Pow(C(1f - Math.Abs(dv) / 0.64f), 1.40) * 0.86f;
+                            float core = Exp(-r * r * 64f) * 1.15f + Exp(-r * r * 22f) * 0.18f;
+                            val = Math.Max(Math.Max(spH, spV), Math.Max(spD1, spD2)) + core;
+                            break;
+                        }
+                        case "checker_tile":
+                        {
+                            float d = SdBox(u, v, 0.72f, 0.72f, 0.07f);
+                            val = SmoothStep(aa * 0.6f, -aa * 0.6f, d);
+                            if (val > 0.001f)
+                            {
+                                float sx = SmoothStep(-aa * 0.5f, aa * 0.5f, u);
+                                float sy = SmoothStep(-aa * 0.5f, aa * 0.5f, v);
+                                float isWhite = (1f - sx) * (1f - sy) + sx * sy;
+                                float rim = SmoothStep(0.052f, 0.014f, Math.Abs(d)) * 0.34f;
+                                float darkTone = 0.09f + rim;
+                                float whiteTone = 0.96f + 0.04f * SmoothStep(0.75f, -0.75f, u + v);
+                                shade[idx] = darkTone + (whiteTone - darkTone) * isWhite;
+                            }
+                            break;
+                        }
+                        case "ui_card":
+                        {
+                            float dCard = SdBox(u, v, 0.80f, 0.60f, 0.10f);
+                            float inCard = SmoothStep(aa, -aa, dCard);
+                            float frame = SmoothStep(0.028f + aa, 0.020f - aa, Math.Abs(dCard + 0.016f));
+                            if (inCard <= 0.001f && frame <= 0.001f) break;
+                            float sheen = SmoothStep(0.20f, 0.0f, Math.Abs(u * 0.65f + v * 0.75f + 0.10f)) * 0.16f;
+                            float ca2 = inCard * (0.34f + sheen * 0.4f);
+                            float sh = 0.28f + sheen;
+                            if (inCard > 0.01f)
+                            {
+                                float hdr = SmoothStep(-0.29f + aa, -0.31f - aa, v);
+                                if (hdr > 0) { ca2 = Math.Max(ca2, inCard * (0.34f + 0.22f * hdr)); sh = Math.Max(sh, 0.30f + 0.28f * hdr); }
+                                float div = SmoothStep(0.016f + aa, 0.010f - aa, Math.Abs(v + 0.30f)) * inCard;
+                                if (div > 0) { ca2 = Math.Max(ca2, div * 0.92f); sh = Math.Max(sh, 0.92f * div); }
+                                for (int k = 0; k < 3; k++)
+                                {
+                                    float dx = u - (-0.60f + k * 0.13f), dy = v + 0.45f;
+                                    float dm = SmoothStep(0.044f + aa, 0.044f - aa, (float)Math.Sqrt(dx * dx + dy * dy));
+                                    if (dm > 0) { ca2 = Math.Max(ca2, dm); sh = Math.Max(sh, dm); }
+                                }
+                                float pill = SmoothStep(aa, -aa, SdBox(u - 0.42f, v + 0.45f, 0.22f, 0.036f, 0.032f));
+                                if (pill > 0) { ca2 = Math.Max(ca2, pill * 0.94f); sh = Math.Max(sh, pill * 0.96f); }
+                                float prx = u + 0.37f, pry = v - 0.03f;
+                                float prd = (float)Math.Sqrt(prx * prx + pry * pry);
+                                float pRing = SmoothStep(0.024f + aa, 0.016f - aa, Math.Abs(prd - 0.20f));
+                                float pTri = SmoothStep(aa, -aa, SdTri(u, v, -0.43f, -0.08f, -0.43f, 0.14f, -0.25f, 0.03f));
+                                float play = Math.Max(pRing, pTri);
+                                if (play > 0) { ca2 = Math.Max(ca2, play); sh = Math.Max(sh, play); }
+                                for (int k = 0; k < 5; k++)
+                                {
+                                    float bx = 0.02f + k * 0.14f;
+                                    float bm = SmoothStep(aa, -aa, SdBox(u - bx, v - 0.03f, 0.038f, eqH[k], 0.026f));
+                                    if (bm > 0) { ca2 = Math.Max(ca2, bm * 0.96f); sh = Math.Max(sh, bm); }
+                                }
+                                float track = SmoothStep(aa, -aa, SdBox(u, v - 0.41f, 0.64f, 0.024f, 0.020f));
+                                if (track > 0) { ca2 = Math.Max(ca2, track * 0.58f); sh = Math.Max(sh, track * 0.60f); }
+                                float prog = SmoothStep(aa, -aa, SdBox(u + 0.24f, v - 0.41f, 0.40f, 0.028f, 0.022f));
+                                if (prog > 0) { ca2 = Math.Max(ca2, prog * 0.98f); sh = Math.Max(sh, prog); }
+                                float kx = u - 0.16f, ky = v - 0.41f;
+                                float knob = SmoothStep(0.060f + aa, 0.060f - aa, (float)Math.Sqrt(kx * kx + ky * ky));
+                                if (knob > 0) { ca2 = Math.Max(ca2, knob); sh = Math.Max(sh, knob); }
+                            }
+                            if (frame > 0) { ca2 = Math.Max(ca2, frame * 0.98f); sh = Math.Max(sh, frame); }
+                            val = ca2;
+                            shade[idx] = C(sh);
+                            break;
+                        }
+                        case "bone_cute":
+                        {
+                            float au = Math.Abs(u), av = Math.Abs(v);
+                            float dKnobTop = (float)Math.Sqrt((au - 0.50f) * (au - 0.50f) + (v + 0.21f) * (v + 0.21f)) - 0.265f;
+                            float dKnobBot = (float)Math.Sqrt((au - 0.50f) * (au - 0.50f) + (v - 0.21f) * (v - 0.21f)) - 0.265f;
+                            float dKnobs = SMin(dKnobTop, dKnobBot, 0.055f);
+                            float waist = 0.165f + 0.095f * Math.Min(1f, (u * u) / 0.25f);
+                            float dShaft = SdBox(u, v, 0.50f, waist, 0.10f);
+                            float d = SMin(dKnobs, dShaft, 0.095f);
+                            val = SmoothStep(aa * 0.8f, -aa * 0.8f, d);
+                            if (val > 0.001f)
+                            {
+                                float puff = SmoothStep(0.0f, 0.16f, -d);
+                                float topHi = SmoothStep(0.36f, -0.36f, v);
+                                float shine1 = Exp(-((u + 0.54f) * (u + 0.54f) / 0.016f + (v + 0.27f) * (v + 0.27f) / 0.009f)) * 0.18f;
+                                float shine2 = Exp(-(u * u / 0.10f + (v + 0.09f) * (v + 0.09f) / 0.006f)) * 0.12f;
+                                shade[idx] = C(0.79f + 0.14f * topHi * (0.45f + 0.55f * puff) + 0.07f * puff + shine1 + shine2);
+                            }
+                            break;
+                        }
+                        case "glass_shard":
+                        {
+                            float d = SdPoly(u, v, shVx, shVy);
+                            float maskShard = SmoothStep(aa * 0.7f, -aa * 0.7f, d);
+                            if (maskShard <= 0.001f) break;
+                            float spineX = 0.03f - 0.04f * v;
+                            float crossY = -0.06f + 0.28f * u;
+                            float sideL = SmoothStep(aa, -aa, u - spineX);
+                            float sideT = SmoothStep(aa, -aa, v - crossY);
+                            float fTopL = 0.96f, fTopR = 0.74f, fBotL = 0.62f, fBotR = 0.86f;
+                            float topRow = fTopR + (fTopL - fTopR) * sideL;
+                            float botRow = fBotR + (fBotL - fBotR) * sideL;
+                            float facet = botRow + (topRow - botRow) * sideT;
+                            float ridge = Math.Max(SmoothStep(0.036f, 0.0f, Math.Abs(u - spineX)), SmoothStep(0.034f, 0.0f, Math.Abs(v - crossY)) * 0.85f);
+                            float bevel = SmoothStep(0.062f, 0.0f, -d);
+                            float glint = Math.Max(ridge * 0.92f, bevel);
+                            shade[idx] = C(facet + (1.0f - facet) * glint);
+                            val = maskShard * C(0.86f + 0.14f * glint);
+                            break;
+                        }
+                        case "accretion_ring":
+                        {
+                            // Razor glowing photon ring + high-contrast spiral filaments (zero murky filled puddle!).
+                            float dRim = r - 0.44f;
+                            float photonRim = dRim < 0 ? Exp(-(dRim * dRim) / 0.00075f) : Exp(-(dRim * dRim) / 0.0032f);
+                            float rimShimmer = 0.68f + 0.52f * LoopFbm(ca * 5.0f + 3f, sa * 5.0f + 7f, 2f, -2f, phase, seed);
+                            float logR = (float)Math.Log(Math.Max(0.22f, r));
+                            float arm1 = Pow(C(0.5f + 0.5f * (float)Math.Cos(4f * (a - 4.4f * logR) - phase * TwoPi)), 4.6);
+                            float arm2 = Pow(C(0.5f + 0.5f * (float)Math.Cos(8f * (a - 5.2f * logR) - phase * TwoPi + 1.3f)), 6.0) * 0.55f;
+                            float diskEnv = SmoothStep(0.38f, 0.48f, r) * SmoothStep(0.90f, 0.52f, r);
+                            float dust = Pow(C(LoopFbm(u * 5.2f + 5f, v * 5.2f - 3f, 2f, -2f, phase, seed + 17) * 1.35f - 0.22f), 1.5);
+                            float outerArc = Exp(-Math.Pow((r - 0.74f) / 0.024f, 2)) * Pow(arm1, 0.8) * 0.72f;
+                            float voidCut = SmoothStep(0.32f, 0.40f, r);
+                            val = (photonRim * rimShimmer * 1.15f + (arm1 * 0.88f + arm2) * diskEnv * dust + outerArc) * voidCut * SmoothStep(0.94f, 0.80f, r);
+                            break;
+                        }
                     }
-                    m[y * n + x] = C(val);
+                    m[idx] = C(val);
                 }
+            if (shade != null) SpriteGen.SetShade(shade);
             return m;
+        }
+
+        public static float[] PathShade(string shape, JObj g, int n, int seed, float[] mask)
+        {
+            if (shape != "bow" && shape != "berry" && shape != "dragon_crest") return null;
+            float[] shade = new float[n * n];
+            float fit = (float)g.Num("fit", 0.92);
+            double rotRad = g.Num("rotation", 0) * Math.PI / 180;
+            float rc = (float)Math.Cos(rotRad), rs = (float)Math.Sin(rotRad), asp = (float)Math.Max(0.05, g.Num("aspect", 1));
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int idx = y * n + x;
+                    float m = mask[idx];
+                    if (m <= 0.001f) { shade[idx] = 1.0f; continue; }
+                    float u0 = ((x + 0.5f) / n * 2 - 1) / fit, v0 = ((y + 0.5f) / n * 2 - 1) / fit;
+                    float u = (u0 * rc + v0 * rs) / asp, v = -u0 * rs + v0 * rc;
+                    if (shape == "bow")
+                    {
+                        float topSheen = SmoothStep(0.75f, -0.50f, v);
+                        float knotBoost = Exp(-(u * u / 0.04f + (v + 0.07f) * (v + 0.07f) / 0.03f)) * 0.14f;
+                        float loopHi = Exp(-((Math.Abs(u) - 0.46f) * (Math.Abs(u) - 0.46f) / 0.06f + (v + 0.24f) * (v + 0.24f) / 0.04f)) * 0.12f;
+                        shade[idx] = C(0.80f + 0.14f * topSheen + knotBoost + loopHi);
+                    }
+                    else if (shape == "berry")
+                    {
+                        float sh = 0.88f + 0.08f * SmoothStep(-0.15f, -0.78f, v);
+                        if (v > 0.10f)
+                        {
+                            float cx = u < -0.01f ? -0.34f : 0.30f;
+                            float cy = u < -0.01f ? 0.42f : 0.46f;
+                            float dx = (u - cx) / 0.31f, dy = (v - cy) / 0.29f;
+                            float d2 = dx * dx + dy * dy;
+                            float baseShade = 0.66f + 0.16f * C(0.62f - 0.35f * dx - 0.55f * dy) * SmoothStep(1.1f, 0.15f, d2);
+                            float rLoc = (float)Math.Sqrt(dx * dx + dy * dy);
+                            float ang = (float)Math.Atan2(dy, dx);
+                            float cres = SmoothStep(0.16f, 0.04f, Math.Abs(rLoc - 0.62f)) * SmoothStep(0.62f, 0.14f, Math.Abs(ang + 2.35f));
+                            float dot = SmoothStep(0.18f, 0.08f, (float)Math.Sqrt((dx + 0.22f) * (dx + 0.22f) + (dy + 0.62f) * (dy + 0.62f)));
+                            float gloss = Math.Max(cres, dot);
+                            sh = C(baseShade + (1.0f - baseShade) * gloss);
+                        }
+                        shade[idx] = sh;
+                    }
+                    else
+                    {
+                        float ridge = Exp(-(u * u) / 0.09f) * 0.14f;
+                        float hornTip = SmoothStep(-0.20f, -0.82f, v) * 0.12f;
+                        shade[idx] = C(0.80f + ridge + hornTip);
+                    }
+                }
+            return shade;
+        }
+
+        static double ClampLim(double v, double lim) { return v < -lim ? -lim : v > lim ? lim : v; }
+
+        static void BranchArc(GraphicsPath target, Random rnd, double x0, double y0, double x1, double y1, double width, double jag, int depth, bool taperBoth)
+        {
+            int segs = depth >= 2 ? 12 : 8;
+            PointF[] pts = new PointF[segs + 1];
+            double dx = x1 - x0, dy = y1 - y0;
+            double len0 = Math.Sqrt(dx * dx + dy * dy);
+            if (len0 < 1e-4) return;
+            double nx = -dy, ny = dx;
+            double curOff = 0;
+            int zig = rnd.Next(2) == 0 ? 1 : -1;
+            for (int i = 0; i <= segs; i++)
+            {
+                double t = (double)i / segs;
+                double env = Math.Sin(Math.PI * t);
+                if (i == 0 || i == segs) curOff = 0;
+                else
+                {
+                    if (i % 2 == 1) zig = -zig;
+                    double kick = zig * (0.28 + rnd.NextDouble() * 0.72) * jag * (0.55 + 0.75 * env);
+                    curOff = curOff * 0.22 + kick * 0.58;
+                }
+                double px = ClampLim(x0 + dx * t + nx * curOff, 0.82);
+                double py = ClampLim(y0 + dy * t + ny * curOff, 0.84);
+                pts[i] = SpriteGen.P(px, py);
+            }
+            PointF[] poly = new PointF[(segs + 1) * 2];
+            for (int i = 0; i <= segs; i++)
+            {
+                double t = (double)i / segs;
+                int i0 = Math.Max(0, i - 1), i1 = Math.Min(segs, i + 1);
+                double tx = pts[i1].X - pts[i0].X, ty = pts[i1].Y - pts[i0].Y;
+                double tl = Math.Sqrt(tx * tx + ty * ty);
+                if (tl < 1e-5) { tx = dx; ty = dy; tl = len0; }
+                double pxn = -ty / tl, pyn = tx / tl;
+                double prof = taperBoth
+                    ? Math.Pow(Math.Sin(Math.PI * Math.Min(0.996, Math.Max(0.004, t))), 0.42)
+                    : Math.Pow(1.0 - t * 0.94, 0.72);
+                double flicker = (i == 0 || i == segs) ? 0.24 : (0.82 + 0.34 * ((i * 5) % 3 == 0 ? 1.0 : 0.55));
+                double hw = Math.Max(0.0022, width * 0.5 * prof * flicker);
+                poly[i] = SpriteGen.P(pts[i].X + pxn * hw, pts[i].Y + pyn * hw);
+                poly[(segs + 1) * 2 - 1 - i] = SpriteGen.P(pts[i].X - pxn * hw, pts[i].Y - pyn * hw);
+            }
+            target.AddPolygon(poly);
+            if (depth <= 0) return;
+            int forks = depth >= 2 ? 4 : (1 + rnd.Next(2));
+            for (int b = 0; b < forks; b++)
+            {
+                int at = depth >= 2
+                    ? Math.Min(segs - 2, Math.Max(2, (int)Math.Round(segs * (0.18 + b * 0.21 + (rnd.NextDouble() - 0.5) * 0.06))))
+                    : (2 + rnd.Next(Math.Max(1, segs - 3)));
+                double dirSign = (b % 2 == 0 ? 1.0 : -1.0);
+                double spread = depth >= 2 ? (0.48 + rnd.NextDouble() * 0.44) : (0.42 + rnd.NextDouble() * 0.50);
+                double ang = Math.Atan2(dy, dx) + dirSign * spread;
+                double blen = len0 * (depth >= 2 ? (0.36 + rnd.NextDouble() * 0.22) : (0.32 + rnd.NextDouble() * 0.24));
+                double bx = ClampLim(pts[at].X + Math.Cos(ang) * blen, 0.80);
+                double by = ClampLim(pts[at].Y + Math.Sin(ang) * blen, 0.82);
+                BranchArc(target, rnd, pts[at].X, pts[at].Y, bx, by, width * 0.56, jag * 1.15, depth - 1, false);
+            }
         }
 
         static float Sample(float[] m, int n, float x, float y)
@@ -954,6 +1335,145 @@ namespace WeaponForge
                     p.AddPolygon(new PointF[] { SpriteGen.P(-0.14, 0.70), SpriteGen.P(0.14, 0.70), SpriteGen.P(0, 0.90) });
                     return p;
                 }
+                case "bow":
+                {
+                    foreach (int s in new int[] { -1, 1 })
+                    {
+                        using (GraphicsPath loop = new GraphicsPath(FillMode.Winding))
+                        {
+                            loop.AddBezier(SpriteGen.P(0.08 * s, -0.14), SpriteGen.P(0.34 * s, -0.64), SpriteGen.P(0.86 * s, -0.56), SpriteGen.P(0.84 * s, -0.06));
+                            loop.AddBezier(SpriteGen.P(0.84 * s, -0.06), SpriteGen.P(0.82 * s, 0.32), SpriteGen.P(0.34 * s, 0.24), SpriteGen.P(0.08 * s, 0.04));
+                            loop.CloseFigure();
+                            p.AddPath(loop, false);
+                        }
+                        using (GraphicsPath tail = new GraphicsPath(FillMode.Winding))
+                        {
+                            tail.AddBezier(SpriteGen.P(0.08 * s, 0.04), SpriteGen.P(0.28 * s, 0.28), SpriteGen.P(0.48 * s, 0.54), SpriteGen.P(0.66 * s, 0.78));
+                            tail.AddLine(SpriteGen.P(0.66 * s, 0.78), SpriteGen.P(0.40 * s, 0.63));
+                            tail.AddLine(SpriteGen.P(0.40 * s, 0.63), SpriteGen.P(0.22 * s, 0.84));
+                            tail.AddBezier(SpriteGen.P(0.22 * s, 0.84), SpriteGen.P(0.14 * s, 0.54), SpriteGen.P(0.08 * s, 0.30), SpriteGen.P(0.03 * s, 0.08));
+                            tail.CloseFigure();
+                            p.AddPath(tail, false);
+                        }
+                    }
+                    Region r = new Region(p);
+                    using (GraphicsPath cut = new GraphicsPath(FillMode.Winding))
+                    {
+                        foreach (int s in new int[] { -1, 1 })
+                        {
+                            using (GraphicsPath fold = SpriteGen.Curve(false, 0.4f, 0.26 * s, -0.09, 0.42 * s, -0.13, 0.57 * s, -0.12))
+                            {
+                                SpriteGen.WidenPath(fold, 0.056, LineCap.Round, LineCap.Round);
+                                cut.AddPath(fold, false);
+                            }
+                        }
+                        using (GraphicsPath knotGap = RoundRect(-0.22, -0.25, 0.44, 0.37, 0.16)) cut.AddPath(knotGap, false);
+                        r.Exclude(cut);
+                    }
+                    using (GraphicsPath knot = RoundRect(-0.17, -0.20, 0.34, 0.27, 0.12)) r.Union(knot);
+                    p.Dispose();
+                    SpriteGen.SetRegion(r);
+                    return new GraphicsPath();
+                }
+                case "berry":
+                {
+                    p.AddEllipse(-0.65f, 0.13f, 0.62f, 0.58f);
+                    using (GraphicsPath stL = SpriteGen.Curve(false, 0.5f, -0.33, 0.18, -0.24, -0.34, 0.00, -0.78))
+                    {
+                        SpriteGen.WidenPath(stL, 0.068, LineCap.Round, LineCap.Round);
+                        p.AddPath(stL, false);
+                    }
+                    using (GraphicsPath stR = SpriteGen.Curve(false, 0.5f, 0.29, 0.22, 0.22, -0.30, 0.00, -0.78))
+                    {
+                        SpriteGen.WidenPath(stR, 0.068, LineCap.Round, LineCap.Round);
+                        p.AddPath(stR, false);
+                    }
+                    using (GraphicsPath leaf = new GraphicsPath(FillMode.Winding))
+                    {
+                        leaf.AddBezier(SpriteGen.P(0.02, -0.70), SpriteGen.P(0.34, -0.84), SpriteGen.P(0.64, -0.66), SpriteGen.P(0.72, -0.36));
+                        leaf.AddBezier(SpriteGen.P(0.72, -0.36), SpriteGen.P(0.42, -0.34), SpriteGen.P(0.16, -0.46), SpriteGen.P(0.02, -0.70));
+                        leaf.CloseFigure();
+                        p.AddPath(leaf, false);
+                    }
+                    Region r = new Region(p);
+                    using (GraphicsPath gap = new GraphicsPath())
+                    {
+                        gap.AddEllipse(-0.055f, 0.13f, 0.70f, 0.66f);
+                        using (GraphicsPath vein = SpriteGen.Curve(false, 0.3f, 0.16, -0.64, 0.36, -0.57, 0.54, -0.48))
+                        {
+                            SpriteGen.WidenPath(vein, 0.030, LineCap.Round, LineCap.Round);
+                            gap.AddPath(vein, false);
+                        }
+                        r.Exclude(gap);
+                    }
+                    using (GraphicsPath rBerry = new GraphicsPath())
+                    {
+                        rBerry.AddEllipse(-0.01f, 0.17f, 0.62f, 0.58f);
+                        r.Union(rBerry);
+                    }
+                    p.Dispose();
+                    SpriteGen.SetRegion(r);
+                    return new GraphicsPath();
+                }
+                case "arc_branch":
+                {
+                    double ath = g.Has("thickness") ? thick * 0.62 : 0.048;
+                    double jag = g.Num("jag", 0.24);
+                    double sx0 = -0.10 + rnd.NextDouble() * 0.20, sx1 = -0.12 + rnd.NextDouble() * 0.24;
+                    BranchArc(p, rnd, sx0, -0.85, sx1, 0.85, ath, jag, (int)g.Num("branches", 2), true);
+                    BranchArc(p, rnd, sx0 + 0.04, -0.74, sx1 - 0.04, 0.76, ath * 0.36, jag * 1.35, 1, true);
+                    return p;
+                }
+                case "dragon_crest":
+                {
+                    double[] half = new double[] {
+                        0.00, -0.76,
+                        0.12, -0.48,
+                        0.32, -0.58,
+                        0.48, -0.74,
+                        0.58, -0.88,
+                        0.72, -0.62,
+                        0.62, -0.34,
+                        0.46, -0.22,
+                        0.84, -0.18,
+                        0.60, 0.00,
+                        0.76, 0.18,
+                        0.46, 0.26,
+                        0.42, 0.46,
+                        0.30, 0.74,
+                        0.21, 0.42,
+                        0.13, 0.56,
+                        0.00, 0.88
+                    };
+                    List<PointF> pts = new List<PointF>();
+                    for (int i = 0; i < half.Length; i += 2) pts.Add(SpriteGen.P(half[i], half[i + 1]));
+                    for (int i = half.Length - 4; i >= 2; i -= 2) pts.Add(SpriteGen.P(-half[i], half[i + 1]));
+                    p.AddPolygon(pts.ToArray());
+                    Region r = new Region(p);
+                    using (GraphicsPath cut = new GraphicsPath(FillMode.Winding))
+                    {
+                        foreach (int s in new int[] { -1, 1 })
+                        {
+                            cut.AddPolygon(new PointF[] {
+                                SpriteGen.P(0.12 * s, 0.02), SpriteGen.P(0.42 * s, -0.16),
+                                SpriteGen.P(0.37 * s, 0.05), SpriteGen.P(0.15 * s, 0.11)
+                            });
+                            cut.AddPolygon(new PointF[] {
+                                SpriteGen.P(0.08 * s, 0.28), SpriteGen.P(0.16 * s, 0.34),
+                                SpriteGen.P(0.12 * s, 0.44), SpriteGen.P(0.06 * s, 0.36)
+                            });
+                        }
+                        cut.AddPolygon(new PointF[] {
+                            SpriteGen.P(0, -0.52), SpriteGen.P(0.10, -0.36),
+                            SpriteGen.P(0, -0.20), SpriteGen.P(-0.10, -0.36)
+                        });
+                        r.Exclude(cut);
+                    }
+                    using (GraphicsPath gem = SpriteGen.Polygon(0, -0.45, 0.052, -0.36, 0, -0.27, -0.052, -0.36)) r.Union(gem);
+                    p.Dispose();
+                    SpriteGen.SetRegion(r);
+                    return new GraphicsPath();
+                }
             }
             p.Dispose();
             return null;
@@ -1083,16 +1603,18 @@ namespace WeaponForge
             int cellPx = 16;
             while (cellPx < Math.Max(cw, ch)) cellPx *= 2;
             float pad = (float)sheet.Num("pad", 0.04);
+            bool rgbBlack = sheet.Num("rgbBlack", 0) != 0;
             Bitmap bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
             using (Graphics gr = Graphics.FromImage(bmp))
             {
-                gr.Clear(Color.Transparent);
+                gr.Clear(rgbBlack ? Color.Black : Color.Transparent);
                 gr.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 gr.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 for (int i = 0; i < have; i++)
                 {
                     JObj gen = FrameGen(sheet, i, have);
                     gen.Set("size", (double)cellPx);
+                    if (rgbBlack) gen.Set("rgbBlack", 1.0);
                     using (Bitmap cell = SpriteGen.Render(gen))
                     {
                         int cx = i % cols, cy = i / cols;
@@ -1102,6 +1624,7 @@ namespace WeaponForge
                     }
                 }
             }
+            if (rgbBlack) SpriteGen.FlattenToBlack(bmp);
             frames = have;
             return bmp;
         }

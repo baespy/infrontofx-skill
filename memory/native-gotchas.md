@@ -90,3 +90,35 @@
 - Symptom: trying to pre-hash texture dictionary names for streaming polls gains nothing.
 - Cause: the native only takes a string, passed by pointer with no allocation per call. `HasModelLoaded` already takes a precomputed `joaat`.
 - Fix: cut the number of polls instead (1nfx_roadblack: skip applied entries, slower scan, fewer applies per frame).
+
+### AddReplaceTexture overwritten by +hi / +hidr HD TXD bind
+
+- Date: 2026-11-27
+- Game build: 3095
+- Symptom: a district road TXD (e.g. `koreatownrd`) stays vanilla grey right beside black `globalroads` decals after approaching or flying in fast, even though `AddReplaceTexture` ran when the base TXD streamed in at distance.
+- Cause: GTA V streams `<base>+hi` / `<base>+hidr` closer to the camera and binds HD texture pointers onto the base `pgDictionary<grcTexture>` (`CHDTxdAssetBinding`), overwriting prior `AddReplaceTexture` entries while `HasStreamedTextureDictLoaded("<base>")` stays true (and `HasStreamedTextureDictLoaded("<base>+hi")` may not surface reliably). Unbinding HD when moving away also reverts pointers.
+- Fix: link `<base>` <-> `<base>+hi`/`+hidr` pairs, re-apply `<base>` whenever its `+hi`/`+hidr` finishes applying or unloads, plus schedule a short post-apply HD settle (`1500 ms`) and lightweight movement/stop resync on already-loaded active pairs (1nfx_roadblack).
+
+### GetEntityModel returns 0 inside entityCreating
+
+- Date: 2026-11-27
+- Game build: reported for FiveM artifact 30707 (client-created vehicles, citizenfx/fivem#4053), RedM 1491 (peds and objects, #2944, #2241); imported from b3sty-skill, not reproduced on this server
+- Symptom: `GetEntityModel(entity)` is `0` for a valid network entity while `entityCreating` runs, so a model allowlist rejects legitimate entities.
+- Cause: creation data may not have reached the server when the event fires.
+- Fix: never reject or `CancelEvent()` on a `0` model. Check what is known at creation (type, source, routing bucket) and recheck the model in `entityCreated` or a thread keyed by the handle; once the entity exists it cannot be cancelled, so delete it after `DoesEntityExist` if the recheck fails. Never `Wait` inside `entityCreating`.
+
+### Named native BOOL returns: conflicting evidence
+
+- Date: 2026-11-27
+- Game build: any
+- Symptom: two sources disagree. This server (2026-11-23, `IsVehicleTyreBurst`) saw `true` and `false` from a named native, so `== 1` never matched. b3sty-skill reports `1` or `false` from named natives and bare `Citizen.InvokeNative`, and `1` or `0` with `Citizen.ResultAsInteger()`, where `0` is truthy.
+- Cause: not settled; it may depend on the native or the artifact codegen.
+- Fix: test BOOL with plain truthiness (`if native(x) then`) for named natives, never `== true` or `== 1`; with `ResultAsInteger` compare `~= 0`. Print `type(native(x))` once on the running build before writing a stricter comparison.
+
+### Server InvokeNative with a game hash returns nothing
+
+- Date: 2026-11-27
+- Game build: any
+- Symptom: `Citizen.InvokeNative(<game hash>, ...)` on the server returns `false` or nothing and never errors.
+- Cause: server natives, including the OneSync entity set, are registered under Cfx hashes; a client game hash hits no handler.
+- Fix: use the named server native or move the call to the client.

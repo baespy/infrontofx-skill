@@ -78,9 +78,13 @@ The house standard for FiveM Lua and NUI/DUI. The goal: every resource behaves e
 node scripts/lint-resource.mjs <resource-folder>
 node scripts/new-resource.mjs <name> --destination <path>
 node scripts/validate-skill.mjs
+node scripts/audit-tools.mjs ledger <resource-folder>
+node scripts/audit-tools.mjs validate <findings.json>
 ```
 
-The linter checks for comments, balanced blocks, `FC` usage, file-level `local function` and constants, undeclared `scriptname`, string-built SQL, hard-coded webhooks, NUI callbacks that never call `cb`, and manifest problems.
+The linter checks for comments, balanced blocks, `FC` usage, file-level `local function` and constants, undeclared `scriptname`, string-built SQL, hard-coded webhooks, NUI callbacks that never call `cb`, and manifest problems. It also flags trust and lifecycle problems that need a human to confirm: client amounts reaching money or item grants, unvalidated payloads, `source` read after a yield, server events registered as net events, commands that grant value with no permission check, secret files in client-distributed manifest lists, `-1` broadcasts and `GetPlayers()` scans inside loops, loops that never yield, asset waits with no timeout and player-keyed tables nothing clears.
+
+`scripts/audit-tools.mjs` lists every untrusted boundary of a resource (the audit ledger), validates a `findings.json` against `references/audit-findings-schema.md`, and scores an audit against the planted-bug cases in `tests/audit/`. Material studied from other public repositories is credited in `references/credits.md`.
 
 ---
 

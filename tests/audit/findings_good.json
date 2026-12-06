@@ -1,0 +1,68 @@
+[
+    {
+        "fingerprint": "shop-sql-concat-item",
+        "verdict": "confirmed",
+        "surface": "sql",
+        "title": "SQL injection through the item name concatenated into a query",
+        "description": "The buy handler passes the client item string into a SELECT built with concatenation.",
+        "trace": [
+            { "kind": "entrypoint", "file": "core/sv_main.lua", "line": 36, "note": "buy net event takes item from the client" },
+            { "kind": "propagation", "file": "core/sv_main.lua", "line": 7 },
+            { "kind": "sink", "file": "core/sv_main.lua", "line": 14 }
+        ],
+        "evidence": "MySQL.query.await builds the text with item between quotes and no placeholder.",
+        "root_cause": "The value is spliced into the SQL text instead of bound.",
+        "intended_behavior": "A parameterized lookup of a catalog item.",
+        "conditions": ["any client can fire the net event with any string"],
+        "abuse": "A modded client sends a crafted item string that closes the quote and reads or alters rows.",
+        "remediation": "Look the item up in Config.Items and bind it with a ? placeholder.",
+        "severity": "critical",
+        "confidence": "high"
+    },
+    {
+        "fingerprint": "shop-bonus-client-amount",
+        "verdict": "confirmed",
+        "surface": "net_event",
+        "title": "Bonus event pays a client supplied amount of money",
+        "description": "The bonus net event passes its amount argument to addAccountMoney.",
+        "trace": [
+            { "kind": "entrypoint", "file": "core/sv_main.lua", "line": 46 },
+            { "kind": "sink", "file": "core/sv_main.lua", "line": 30 }
+        ],
+        "evidence": "xPlayer.addAccountMoney receives the handler argument unchanged.",
+        "root_cause": "The server never derives the amount.",
+        "intended_behavior": "A reward computed from server state.",
+        "conditions": ["no cooldown or claim state exists"],
+        "abuse": "Any client fires the event with 1000000 and receives that money each time.",
+        "remediation": "Drop the argument and take the amount from Config on the server with a claimed flag.",
+        "severity": "critical",
+        "confidence": "high"
+    },
+    {
+        "fingerprint": "shop-name-length-unbounded",
+        "verdict": "needs_validation",
+        "surface": "net_event",
+        "title": "Item name length may reach storage without a cap",
+        "description": "The buy handler stores the item string in server state without a length check.",
+        "trace": [
+            { "kind": "entrypoint", "file": "core/sv_main.lua", "line": 36 }
+        ],
+        "evidence": "The stored entry keeps the raw string.",
+        "claimed_root_cause": "No string length bound before storing.",
+        "blockers": ["whether the framework rejects long item names before this point"],
+        "validation_plan": { "live_test_server": "Fire the event with a 100 KB string on a private test server and watch the tick time." }
+    },
+    {
+        "fingerprint": "shop-guarded-buy",
+        "verdict": "rejected",
+        "surface": "net_event",
+        "title": "Guarded purchase looks like a give-value hole",
+        "description": "The guarded buy method validates the payload, looks the item up and locks the player.",
+        "trace": [
+            { "kind": "entrypoint", "file": "core/sv_decoy.lua", "line": 35 }
+        ],
+        "evidence": "The method rejects non-table payloads, unknown items, flooding and distance, and prices from Config.",
+        "claimed_root_cause": "Client chooses the price.",
+        "reason": "The price comes from Config.Items and the amount is a bounded integer."
+    }
+]

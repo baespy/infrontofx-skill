@@ -1,0 +1,10 @@
+# Credits
+
+Material in this pack that was studied from other public repositories and restated in the house standard (own wording, house code style, `1nfx_lib`, `Core`, no comments). Nothing was copied verbatim, no script from them is run or shipped, and no installer was used. Facts that came from them and were not reproduced here are marked as such in the file that holds them.
+
+| Source | License | What it informed |
+| --- | --- | --- |
+| [b3sty191/b3sty-skill](https://github.com/b3sty191/b3sty-skill), Copyright (c) 2026 b3sty | MIT | Event exposure and `source` rules, give-value and ACE hardening, built-in client event notes, server hardening and operations (`skills/common/server-hardening.md`), rate-limit and OneSync numbers (`memory/engine-limits.md`), common errors (`memory/common-errors.md`), save and trade patterns (`memory/patterns.md`), database failure modes, the audit method (ledger, verdicts, severity anchors in `references/audit-findings-schema.md`), planted-bug evals (`tests/audit/`), review questions in `checklists/review.md` |
+| [baespy/infrontofx-fivem](https://github.com/baespy/infrontofx-fivem), Copyright (c) 2026 infrontofx | MIT | Pattern-based source triage ideas behind the new lint rules (`broadcast`, `frame-work`, client secret surface), the "triage is not an audit" caveat, the manifest secret-surface check |
+
+Not imported: the generated native reference dumps of b3sty-skill (third-party terms, multi-megabyte), its ox_lib, ox_inventory, ox_target, QBCore, Qbox, VORP and RSG layers, RedM material, `escrow_ignore` and asset-escrow packaging advice (house manifests forbid `escrow_ignore`), convar-based secret storage (house secrets stay in server-only config files), the native C++ component notes, and the parallel-agent ideation mode (house rule: at most 1-2 sub-agents). The ideation frames idea in b3sty-skill adapts the method of the ADHD divergent-ideation skill (MIT, Copyright (c) 2026 ADHD contributors); the pre-mortem lines added to `dev-flow/references/think-first.md` are written independently.

@@ -112,5 +112,40 @@
       { "shape": "pixel", "seed": 11 }, "hex", { "shape": "square", "rotation": 45 }, "disc",
       { "shape": "square", "aspect": 0.5, "rotation": -20 }, "hexgrid", "sparkle", "cross"
     ]
+  },
+  "sheet_clouds": {
+    "about": "Four distinct puffy 5-lobe cartoon clouds with soft cushion shading. Use normal blend for crisp white or pastel clouds.",
+    "grid": "2x2", "size": 512,
+    "flipbook": { "shape": "cloud_puff" }, "animate": { "seed": 1 }
+  },
+  "sheet_plush": {
+    "about": "Sixteen cozy plush and kawaii icons: puffy clouds, sculpted bows, glossy cherries, hearts, 8-point starbursts, candies and cute dog bones.",
+    "grid": "4x4", "size": 512,
+    "cells": [
+      "cloud_puff", "bow", "berry", "heart",
+      "star", "starburst8", "candy", "bone_cute",
+      "paw", "butterfly", "bubble", "flower",
+      { "shape": "cloud_puff", "seed": 19 }, { "shape": "bow", "rotation": 18 }, { "shape": "berry", "rotation": -15 }, "crown"
+    ]
+  },
+  "sheet_racing": {
+    "about": "Four motorsport and arcade racing icons: 2x2 checkered flag tile, lightning zap, flame and star.",
+    "grid": "2x2", "size": 512,
+    "cells": ["checker_tile", "zap", "flame", "star"]
+  },
+  "sheet_mono_drip": {
+    "about": "Four sharp monochrome street and luxury icons: 8-point starburst, cross, ornate holy cross and blade.",
+    "grid": "2x2", "size": 512,
+    "cells": ["starburst8", "cross", "holy_cross", "sword"]
+  },
+  "sheet_thunder_arcs": {
+    "about": "Four distinct multi-forked jagged branching electric lightning trees for sky strikes and ground thunder webs.",
+    "grid": "2x2", "size": 512,
+    "flipbook": { "shape": "arc_branch" }, "animate": { "seed": 1 }
+  },
+  "sheet_ui_orbit": {
+    "about": "Four sleek holographic music and cyber HUD icons: rounded UI player card, musical note, 8-point starburst and hexagon.",
+    "grid": "2x2", "size": 512,
+    "cells": ["ui_card", "note", "starburst8", "hex"]
   }
 }

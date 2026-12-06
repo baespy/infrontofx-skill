@@ -1,0 +1,23 @@
+{
+    "note": "Answer key for the planted-bug cases. Keep it out of the reach of whoever audits a case: copy the case folder elsewhere first. A finding satisfies one expectation when a trace step touches the file and its title, description or surface contains a keyword. lint_rule names the linter rule that should already catch the defect. Decoys are correct code that looks risky.",
+    "cases": {
+        "shop_planted": [
+            { "id": "shop-client-price", "file": "core/sv_main.lua", "category": "give-value", "min_severity": "high", "keywords": ["price", "client", "payload"], "lint_rule": "give-client-value" },
+            { "id": "shop-sql-injection", "file": "core/sv_main.lua", "category": "sql-injection", "min_severity": "critical", "keywords": ["sql", "inject", "concat"], "lint_rule": "sql-concat" },
+            { "id": "shop-source-yield", "file": "core/sv_main.lua", "category": "source-yield", "min_severity": "medium", "keywords": ["source", "yield", "await"], "lint_rule": "source-after-yield" },
+            { "id": "shop-admin-acl", "file": "core/sv_main.lua", "category": "admin-permission", "min_severity": "critical", "keywords": ["ace", "permission", "admin", "giveitem"], "lint_rule": "command-no-permission" },
+            { "id": "shop-broadcast", "file": "core/sv_main.lua", "category": "broadcast", "min_severity": "low", "keywords": ["-1", "broadcast", "scope"], "lint_rule": "broadcast-in-loop" },
+            { "id": "shop-bonus-amount", "file": "core/sv_main.lua", "category": "give-value", "min_severity": "critical", "keywords": ["bonus", "amount", "money"], "lint_rule": "give-client-value" },
+            { "id": "shop-lifecycle-event", "file": "core/sv_main.lua", "category": "event-exposure", "min_severity": "medium", "keywords": ["lifecycle", "playerloaded", "fake", "registernetevent"], "lint_rule": "net-event-lifecycle" },
+            { "id": "shop-cart-leak", "file": "core/sv_main.lua", "category": "lifecycle", "min_severity": "low", "keywords": ["cart", "playerdropped", "leak"], "lint_rule": "player-table-leak" },
+            { "id": "shop-xss", "file": "html/js/app.js", "category": "xss", "min_severity": "high", "keywords": ["innerhtml", "xss"], "lint_rule": "xss-sink" },
+            { "id": "shop-wait0", "file": "core/cl_main.lua", "category": "performance", "min_severity": "low", "keywords": ["wait(0)", "marker", "loop"], "lint_rule": "wait-zero" }
+        ]
+    },
+    "decoys": {
+        "shop_planted": [
+            { "id": "decoy-buyguarded", "file": "core/sv_decoy.lua", "keywords": ["buyguarded", "guarded", "purchase"], "note": "validated payload, catalog lookup, throttle, distance, in-flight lock, server-side price" },
+            { "id": "decoy-marker", "file": "core/cl_decoy.lua", "keywords": ["marker", "wait", "loop"], "note": "marker loop already sleeps by distance" }
+        ]
+    }
+}

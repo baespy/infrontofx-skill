@@ -724,5 +724,249 @@
       { "name": "stud_shower", "use": "shape_burst", "texture": "disc", "blend": "normal", "color": "accent", "color2": "secondary", "burst": 22, "speed": [2.6, 5.4], "gravity": 9.8, "size": [0.07, 0.12], "emissive": 2.4, "start": 0.05 },
       { "use": "twinkle_glints", "color": "core", "color2": "accent", "burst": 16, "radius": 1.1, "start": 0.1 }
     ] }
+  },
+  "arcade_clean": {
+    "about": "Clean pro-studio street-arcade. Non-occluding dual ribbon and sparse floating stars on hold, crisp 0.52s slash and star burst on hit, normal-blended pop star seal, parabolic coin/star fountain and confetti on the kill.",
+    "families": "street_arcade, pop_arcade, clean_lux",
+    "screen": "pixel", "kill_screen": "pixel", "sound": "toy", "kill_sound": "coin",
+    "palette": { "core": "#ffffff", "primary": "#ff3a98", "secondary": "#29e8ff", "deep": "#23123a", "accent": "#ffd43b" },
+    "hold": { "duration": 1.2, "layers": [
+      { "name": "clean_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "secondary", "rate": 32, "rateOverDist": 22, "size": 0.04, "life": [0.22, 0.32], "emissive": 3.0 },
+      { "name": "ribbon_soft", "use": "ribbon_halo", "color": "primary", "colorEnd": "secondary", "rate": 24, "rateOverDist": 16, "size": 0.085, "alpha": 0.22, "life": [0.2, 0.28], "emissive": 6 },
+      { "name": "stars_float", "use": "shape_float", "texture": "star", "blend": "normal", "color": "accent", "color2": "primary", "rate": 3.8, "radius": 0.14, "size": [0.036, 0.06], "gravity": -0.28, "emissive": 2.6 },
+      { "use": "twinkle_glints", "color": "accent", "color2": "secondary", "rate": 4.2, "radius": 0.16, "size": [0.032, 0.064] }
+    ] },
+    "hit": { "duration": 0.52, "layers": [
+      { "use": "flash", "color": "core", "size": 0.52 },
+      { "use": "energy_slash", "color": "primary", "color2": "secondary" },
+      { "use": "impact_star", "color": "accent", "color2": "primary", "size": [0.46, 0.65] },
+      { "name": "star_pop", "use": "shape_burst", "texture": "star", "blend": "normal", "color": "accent", "color2": "primary", "burst": 10, "size": [0.065, 0.115], "gravity": 4.5, "emissive": 2.6, "start": 0.02 },
+      { "use": "shockwave", "color": "secondary", "size": 0.92, "start": 0.04 }
+    ] },
+    "kill": { "duration": 2.0, "layers": [
+      { "use": "implode", "color": "primary" },
+      { "use": "light_flash", "color": "primary", "size": 0.95, "alpha": 0.72, "start": 0.14 },
+      { "name": "arcade_seal", "use": "pop_seal", "texture": "star", "blend": "normal", "color": "primary", "color2": "accent", "size": 1.85, "emissive": 2.8, "start": 0.14 },
+      { "use": "ground_shock", "color": "secondary", "size": 1.65, "alpha": 0.75, "start": 0.16 },
+      { "name": "coin_fountain", "use": "shape_burst", "texture": "coin", "blend": "normal", "color": "accent", "color2": "primary", "burst": 20, "dir": [0, 0, 0.85], "spread": 0.95, "speed": [3.0, 5.5], "accelKeys": [[0, 0, 0, -7.2], [0.45, 0, 0, -10.8], [1, 0, 0, -12.4]], "size": [0.085, 0.145], "life": [0.95, 1.45], "emissive": 2.6, "start": 0.16 },
+      { "use": "confetti", "color": "primary", "color2": "secondary", "burst": 24, "start": 0.18 },
+      { "use": "twinkle_glints", "color": "accent", "color2": "core", "burst": 16, "radius": 0.95, "start": 0.2 }
+    ] }
+  },
+  "motorsport": {
+    "about": "Street motorsport and checkered-flag racing. Dual neon-lime silk ribbon and drift vapor on hold, crisp green flash with parabolic 2x2 checkered tiles and racing icons on hit, compact high-punch neon spectral flames, checker_scatter fountain and starburst glints on the kill.",
+    "families": "street_racing, toxic_graffiti, mono_street",
+    "screen": "tactical", "kill_screen": "tactical", "sound": "gunmetal", "kill_sound": "cyber_blast",
+    "palette": { "core": "#ffffff", "primary": "#9eff00", "secondary": "#ff2a3a", "deep": "#111316", "accent": "#e8ff9a" },
+    "hold": { "duration": 1.2, "layers": [
+      { "name": "lime_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "accent", "rate": 32, "rateOverDist": 22, "size": 0.038, "life": [0.22, 0.30], "emissive": 3.4 },
+      { "name": "lime_silk", "use": "silk_ribbon_pair", "color": "primary", "colorEnd": "core", "size": 0.085, "alpha": 0.24, "life": [0.20, 0.28] },
+      { "name": "drift_vapor", "use": "wisp_rise", "color": "core", "colorEnd": "accent", "rate": 4.2, "size": [0.10, 0.18], "alpha": 0.32, "gravity": -0.35, "emissive": 2.4 },
+      { "name": "lime_glints", "use": "starburst_glints", "color": "primary", "color2": "core", "rate": 4.2, "life": [0.48, 0.82], "radius": 0.16, "size": [0.052, 0.092] }
+    ] },
+    "hit": { "duration": 0.52, "layers": [
+      { "use": "flash", "color": "primary", "size": 0.54 },
+      { "use": "energy_slash", "color": "core", "color2": "primary" },
+      { "name": "checker_hit", "use": "checker_scatter", "color": "core", "burst": 12, "life": [0.45, 0.72], "speed": [2.0, 3.8], "size": [0.055, 0.095], "start": 0.02 },
+      { "name": "racing_pop", "use": "shape_burst", "texture": "sheet_racing", "color": "primary", "color2": "secondary", "burst": 10, "size": [0.055, 0.095], "speed": [2.2, 4.6], "emissive": 14, "start": 0.02 },
+      { "use": "shockwave", "color": "primary", "size": 0.92, "start": 0.04 }
+    ] },
+    "kill": { "duration": 1.85, "layers": [
+      { "use": "light_flash", "color": "primary", "size": 0.95, "alpha": 0.72 },
+      { "name": "lime_flames", "use": "spectral_flames", "color": "primary", "colorEnd": "accent", "burst": 14, "start": 0.03 },
+      { "name": "checker_burst", "use": "checker_scatter", "color": "core", "burst": 24, "start": 0.04 },
+      { "name": "racing_icons", "use": "icon_burst", "texture": "sheet_racing", "color": "primary", "color2": "secondary", "burst": 14, "speed": [2.4, 5.0], "size": [0.08, 0.14], "emissive": 14, "start": 0.05 },
+      { "name": "red_sparks", "use": "spark_burst", "color": "primary", "color2": "secondary", "burst": 20, "start": 0.05 },
+      { "use": "ground_shock", "color": "primary", "size": 1.45, "alpha": 0.72, "start": 0.04 },
+      { "use": "starburst_glints", "color": "core", "color2": "primary", "burst": 12, "radius": 0.85, "start": 0.08 }
+    ] }
+  },
+  "mono_drip": {
+    "about": "Pure monochrome streetwear hype. Whipping pure-white ribbon trail, monochrome emblems and 8-point starburst glints on hold, high-contrast charcoal shadow smoke against pure-white slash, sheet_mono_drip icons and razor starburst8 flares on hit and kill for maximum night and day readability with zero neon tint.",
+    "families": "mono_street, clean_lux, silver_chain",
+    "screen": "tactical", "kill_screen": "tactical", "sound": "gunmetal", "kill_sound": "blade",
+    "palette": { "core": "#ffffff", "primary": "#f2f4f8", "secondary": "#9ea4b0", "deep": "#0b0c10", "accent": "#ffffff" },
+    "hold": { "duration": 1.2, "layers": [
+      { "name": "white_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "core", "colorEnd": "secondary", "rate": 32, "rateOverDist": 24, "size": 0.032, "life": [0.24, 0.34], "emissive": 3.4 },
+      { "name": "mono_icons", "use": "shape_float", "texture": "sheet_mono_drip", "color": "core", "color2": "primary", "rate": 3.4, "radius": 0.15, "size": [0.045, 0.075], "gravity": -0.26, "emissive": 14 },
+      { "name": "mono_glints", "use": "starburst_glints", "color": "core", "color2": "primary", "rate": 4.5, "life": [0.55, 0.95], "radius": 0.16, "size": [0.055, 0.098] }
+    ] },
+    "hit": { "duration": 0.55, "layers": [
+      { "name": "dark_smoke", "use": "shadow_smoke", "burst": 5, "radius": 0.14, "size": [0.26, 0.44], "life": [0.42, 0.62] },
+      { "use": "flash", "color": "core", "size": 0.50 },
+      { "use": "energy_slash", "color": "core", "color2": "primary" },
+      { "name": "white_stars", "use": "starburst_glints", "color": "core", "burst": 10, "radius": 0.28, "size": [0.10, 0.18], "start": 0.02 },
+      { "name": "mono_burst", "use": "shape_burst", "texture": "sheet_mono_drip", "color": "core", "burst": 10, "size": [0.06, 0.10], "speed": [1.8, 4.0], "emissive": 15, "start": 0.02 }
+    ] },
+    "kill": { "duration": 1.9, "layers": [
+      { "name": "charcoal_cloud", "use": "shadow_smoke", "burst": 10, "radius": 0.35, "size": [0.48, 0.82], "life": [1.1, 1.65] },
+      { "use": "flash", "color": "core", "size": 0.95, "alpha": 0.78, "start": 0.04 },
+      { "name": "white_flares", "use": "spark_burst", "color": "core", "colorEnd": "secondary", "burst": 24, "speed": [2.5, 5.5], "start": 0.05 },
+      { "name": "mono_burst", "use": "icon_burst", "texture": "sheet_mono_drip", "color": "core", "color2": "primary", "burst": 16, "size": [0.09, 0.16], "gravity": -0.45, "emissive": 16, "start": 0.06 },
+      { "name": "kill_glyphs", "use": "shape_float", "texture": "glyph", "sprite": { "text": "∞", "font": "Segoe UI Symbol", "size": 128 }, "color": "core", "burst": 6, "radius": 0.48, "size": [0.10, 0.16], "life": [1.0, 1.5], "gravity": -0.6, "emissive": 14, "start": 0.08 },
+      { "name": "white_starburst", "use": "starburst_glints", "color": "core", "burst": 14, "radius": 0.88, "size": [0.14, 0.26], "start": 0.06 }
+    ] }
+  },
+  "sky_thunder": {
+    "about": "High-demand commercial sky-to-corpse lightning strike. Crisp ice-blue/white branching thunder arcs hugging the weapon on hold, intense white-core electric plasma orb and branching arcs on hit (zero screen clutter), and multi-forked sky_bolt_strike vertical thunderbolts with ground_arc_web and plasma discharge on the kill.",
+    "families": "storm, clean_lux, clean_scifi",
+    "screen": "bolt", "kill_screen": "bolt", "sound": "thunder", "kill_sound": "thunder",
+    "palette": { "core": "#ffffff", "primary": "#58d4ff", "secondary": "#1c88ff", "deep": "#0b1a4a", "accent": "#e6f9ff" },
+    "hold": { "duration": 1.0, "layers": [
+      { "name": "shaft_arcs", "use": "arc_bolts", "texture": "sheet_thunder_arcs", "color": "core", "color2": "primary", "rate": 8, "size": [0.08, 0.17], "shape": "box", "radius": [0.14, 0.035, 0.035], "attach": [[0, 1], [0.5, 0.5], [1, 0]] },
+      { "use": "arc_crackle", "color": "primary", "rate": 5 },
+      { "name": "spark_glints", "use": "starburst_glints", "color": "core", "color2": "primary", "rate": 4.5, "life": [0.45, 0.78], "radius": 0.15, "size": [0.05, 0.09] }
+    ] },
+    "hit": { "duration": 0.52, "layers": [
+      { "use": "flash", "color": "core", "size": 0.62 },
+      { "use": "plasma_orb", "color": "primary", "size": 0.42, "life": [0.18, 0.28] },
+      { "name": "branch_arcs", "use": "arc_bolts", "texture": "sheet_thunder_arcs", "color": "core", "color2": "primary", "burst": 7, "radius": 0.24, "size": [0.24, 0.48] },
+      { "use": "spark_burst", "color": "core", "colorEnd": "primary", "burst": 16 },
+      { "use": "shockwave", "color": "primary", "size": 0.88, "start": 0.03 }
+    ] },
+    "kill": { "duration": 2.0, "layers": [
+      { "use": "light_flash", "color": "core", "size": 1.05, "alpha": 0.82 },
+      { "name": "sky_bolt_main", "use": "sky_bolt_strike", "color": "core", "size": [0.80, 0.96], "start": 0.02 },
+      { "name": "sky_bolt_side", "use": "sky_bolt_strike", "color": "primary", "burst": 1, "size": 0.76, "offset": [0.24, -0.14, 1.28], "sprite": { "size": 256, "seed": 17 }, "start": 0.06 },
+      { "use": "ground_arc_web", "color": "core", "color2": "primary", "burst": 4, "size": [0.80, 1.15], "start": 0.04 },
+      { "use": "plasma_orb", "color": "primary", "offset": [0, 0, -0.35], "size": 0.78, "life": [0.65, 0.95], "start": 0.05 },
+      { "use": "ground_shock", "color": "primary", "size": 1.25, "alpha": 0.78, "start": 0.04 },
+      { "use": "spark_burst", "color": "core", "colorEnd": "secondary", "burst": 24, "start": 0.06 }
+    ] }
+  },
+  "singularity": {
+    "about": "Aerospace sci-fi black-hole singularity. Dual cyan-white silk ribbon and sharp 8-point starburst glints on hold, crisp cyan-white energy slash and starburst pop on hit, dark void core with swirling accretion_vortex ring and expanding ground shockwaves on the kill (pairs cleanly with a 3D black-hole Kill.Prop).",
+    "families": "clean_scifi, mecha_armor, cosmos",
+    "screen": "circuit", "kill_screen": "cyber_hud", "sound": "glitch", "kill_sound": "cyber_blast",
+    "palette": { "core": "#ffffff", "primary": "#3ce8ff", "secondary": "#4f6cff", "deep": "#070912", "accent": "#c8f8ff" },
+    "hold": { "duration": 1.2, "layers": [
+      { "name": "tech_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "core", "rate": 30, "rateOverDist": 20, "size": 0.032, "life": [0.20, 0.28], "emissive": 3.2 },
+      { "name": "silk_glow", "use": "silk_ribbon_pair", "color": "primary", "colorEnd": "secondary", "size": 0.08, "alpha": 0.22, "life": [0.20, 0.28] },
+      { "name": "star_glints", "use": "starburst_glints", "color": "core", "color2": "primary", "rate": 4.5, "life": [0.55, 0.95], "radius": 0.15, "size": [0.048, 0.088] }
+    ] },
+    "hit": { "duration": 0.52, "layers": [
+      { "use": "flash", "color": "core", "size": 0.52 },
+      { "use": "energy_slash", "color": "core", "color2": "primary" },
+      { "use": "spark_burst", "color": "core", "colorEnd": "primary", "burst": 16 },
+      { "name": "hit_stars", "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 8, "radius": 0.28, "size": [0.09, 0.16], "start": 0.02 },
+      { "use": "shockwave", "color": "primary", "size": 0.92, "start": 0.04 }
+    ] },
+    "kill": { "duration": 2.1, "layers": [
+      { "use": "implode", "color": "primary", "burst": 26 },
+      { "name": "void_core", "use": "shadow_smoke", "burst": 6, "radius": 0.16, "size": [0.46, 0.68], "life": [1.1, 1.55], "start": 0.12 },
+      { "use": "light_flash", "color": "primary", "size": 0.95, "alpha": 0.78, "start": 0.14 },
+      { "use": "accretion_vortex", "color": "primary", "color2": "core", "size": 1.92, "start": 0.14 },
+      { "use": "ground_shock", "color": "primary", "size": 1.42, "alpha": 0.80, "start": 0.16 },
+      { "use": "ripples", "color": "secondary", "size": 1.58, "start": 0.24 },
+      { "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 14, "radius": 0.95, "start": 0.18 }
+    ] }
+  },
+  "spectral_cross": {
+    "about": "Monochrome gothic-chrome spectral wrath. Crisp white flame wisps, sheet_mono_drip emblems and 8-point chrome starburst glints on hold and hit, dark charcoal shadow smoke contrasted against vertical spectral_flames and rising crosses/blades on the kill (ideal partner for a 3D broadsword drop or chrome cross Kill.Prop).",
+    "families": "holy_gothic, mono_street, silver_chain",
+    "screen": "gothic", "kill_screen": "gothic", "sound": "blade", "kill_sound": "bell",
+    "palette": { "core": "#ffffff", "primary": "#e8ecf4", "secondary": "#949ca8", "deep": "#0b0c10", "accent": "#ffffff" },
+    "hold": { "duration": 1.25, "layers": [
+      { "use": "wisp_rise", "color": "core", "colorEnd": "secondary", "rate": 4.5, "size": [0.10, 0.18], "alpha": 0.36, "gravity": -0.32, "emissive": 3.0 },
+      { "name": "mini_relics", "use": "shape_float", "texture": "sheet_mono_drip", "color": "core", "rate": 3.0, "radius": 0.15, "size": [0.045, 0.072], "gravity": -0.28, "emissive": 14 },
+      { "name": "chrome_glints", "use": "starburst_glints", "color": "core", "rate": 4.2, "life": [0.55, 0.95], "radius": 0.15, "size": [0.05, 0.09] }
+    ] },
+    "hit": { "duration": 0.55, "layers": [
+      { "use": "shadow_smoke", "burst": 4, "radius": 0.14, "size": [0.24, 0.40], "life": [0.38, 0.58] },
+      { "use": "flash", "color": "core", "size": 0.52 },
+      { "use": "energy_slash", "color": "core", "color2": "primary" },
+      { "name": "cross_burst", "use": "shape_burst", "texture": "sheet_mono_drip", "color": "core", "burst": 10, "size": [0.06, 0.10], "gravity": -0.35, "emissive": 14, "start": 0.02 },
+      { "use": "spark_burst", "color": "core", "colorEnd": "secondary", "burst": 14 }
+    ] },
+    "kill": { "duration": 2.0, "layers": [
+      { "use": "shadow_smoke", "burst": 9, "radius": 0.36, "size": [0.46, 0.78], "life": [1.1, 1.65] },
+      { "use": "light_flash", "color": "core", "size": 1.0, "alpha": 0.80, "start": 0.04 },
+      { "use": "spectral_flames", "color": "core", "colorEnd": "secondary", "start": 0.04 },
+      { "name": "rising_relics", "use": "shape_float", "texture": "sheet_mono_drip", "color": "core", "color2": "primary", "burst": 14, "radius": 0.55, "size": [0.095, 0.165], "life": [1.0, 1.55], "gravity": -0.72, "emissive": 14, "start": 0.06 },
+      { "use": "spark_burst", "color": "core", "colorEnd": "secondary", "burst": 20, "speed": [2.5, 5.2], "start": 0.05 },
+      { "use": "starburst_glints", "color": "core", "burst": 14, "radius": 0.9, "start": 0.08 }
+    ] }
+  },
+  "plush_cloud": {
+    "about": "Kawaii plush clouds and pastel charms. Dual pastel silk ribbon with floating stars and 8-point starburst glints on hold, normal-blended white cartoon cloud puffs with pink glow core on hit, and a dense rising cartoon cloud_column paired with sheet_plush bows, berries and stars on the kill.",
+    "families": "kawaii_mascot, sweet_confection, pastel_jewel",
+    "screen": "hearts", "kill_screen": "hearts", "sound": "toy", "kill_sound": "chime",
+    "palette": { "core": "#ffffff", "primary": "#ff9ad5", "secondary": "#9ee6ff", "deep": "#78488c", "accent": "#ffe885" },
+    "hold": { "duration": 1.25, "layers": [
+      { "name": "pastel_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "secondary", "rate": 30, "rateOverDist": 22, "size": 0.042, "life": [0.24, 0.34], "emissive": 2.8 },
+      { "name": "pastel_silk", "use": "silk_ribbon_pair", "color": "core", "colorEnd": "primary", "size": 0.085, "alpha": 0.24, "life": [0.22, 0.30] },
+      { "name": "plush_stars", "use": "shape_float", "texture": "star", "blend": "normal", "color": "accent", "color2": "primary", "rate": 3.6, "radius": 0.15, "size": [0.04, 0.068], "gravity": -0.26, "emissive": 2.6 },
+      { "name": "plush_glints", "use": "starburst_glints", "color": "core", "color2": "accent", "rate": 4.0, "life": [0.55, 0.95], "radius": 0.16, "size": [0.055, 0.095] }
+    ] },
+    "hit": { "duration": 0.58, "layers": [
+      { "name": "pink_core", "use": "flash", "color": "primary", "size": 0.56, "alpha": 0.82 },
+      { "use": "cloud_puff_burst", "color": "core", "color2": "primary", "burst": 10, "start": 0.01 },
+      { "name": "plush_pop", "use": "icon_burst", "texture": "sheet_plush", "blend": "normal", "color": "core", "color2": "primary", "burst": 10, "size": [0.07, 0.115], "gravity": 3.2, "emissive": 2.4, "start": 0.02 },
+      { "name": "hit_starburst", "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 7, "radius": 0.30, "size": [0.09, 0.16], "start": 0.02 },
+      { "use": "shockwave", "color": "secondary", "size": 0.88, "start": 0.04 }
+    ] },
+    "kill": { "duration": 2.0, "layers": [
+      { "use": "light_flash", "color": "primary", "size": 0.95, "alpha": 0.72 },
+      { "use": "cloud_column", "color": "core", "color2": "primary", "burst": 22, "start": 0.02 },
+      { "name": "plush_shower", "use": "icon_burst", "texture": "sheet_plush", "blend": "normal", "color": "core", "color2": "primary", "burst": 24, "dir": [0, 0, 0.82], "spread": 0.95, "speed": [2.4, 4.8], "accelKeys": [[0, 0, 0, -5.8], [0.5, 0, 0, -8.5], [1, 0, 0, -9.8]], "size": [0.095, 0.16], "life": [1.0, 1.55], "emissive": 2.5, "start": 0.04 },
+      { "name": "pastel_bows", "use": "shape_float", "texture": "bow", "blend": "normal", "color": "primary", "color2": "secondary", "burst": 8, "radius": 0.55, "size": [0.11, 0.17], "life": [1.1, 1.65], "gravity": -0.65, "emissive": 2.6, "start": 0.06 },
+      { "use": "ground_shock", "color": "primary", "size": 1.45, "alpha": 0.70, "start": 0.04 },
+      { "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 14, "radius": 0.92, "start": 0.08 }
+    ] }
+  },
+  "orbit_beat": {
+    "about": "Cyberpunk music-player rhythm and holographic UI cards. Neon flame aura with orbiting holographic ui_card / sheet_ui_orbit ring on hold, crisp electric bass shockwave and glitch bars on hit, and a neon rhythm flame burst with rising holographic cards on the kill.",
+    "families": "clean_scifi, cyberpunk, street_arcade",
+    "screen": "circuit", "kill_screen": "cyber_hud", "sound": "glitch", "kill_sound": "cyber_blast",
+    "palette": { "core": "#ffffff", "primary": "#00f2ff", "secondary": "#ff2eb8", "deep": "#120a2e", "accent": "#b8ff2b" },
+    "hold": { "duration": 1.2, "layers": [
+      { "name": "neon_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "secondary", "rate": 30, "rateOverDist": 20, "size": 0.036, "life": [0.22, 0.30], "emissive": 3.2 },
+      { "name": "neon_flame", "use": "flames", "color": "secondary", "colorEnd": "primary", "rate": 5.5, "size": [0.09, 0.16], "radius": [0.12, 0.04, 0.04], "alpha": 0.65, "emissive": 16 },
+      { "use": "orbit_cards", "texture": "sheet_ui_orbit", "color": "primary", "color2": "secondary", "rate": 4.0 },
+      { "name": "beat_glints", "use": "starburst_glints", "color": "core", "color2": "accent", "rate": 4.0, "life": [0.48, 0.82], "radius": 0.18, "size": [0.048, 0.088] }
+    ] },
+    "hit": { "duration": 0.52, "layers": [
+      { "use": "flash", "color": "core", "size": 0.54 },
+      { "name": "bass_shock", "use": "shockwave", "color": "primary", "size": 1.05, "start": 0.01 },
+      { "use": "glitch_bits", "color": "secondary", "color2": "primary", "burst": 10, "size": [0.14, 0.28] },
+      { "name": "hit_cards", "use": "shape_burst", "texture": "sheet_ui_orbit", "color": "primary", "color2": "secondary", "burst": 10, "size": [0.075, 0.125], "speed": [1.8, 3.8], "gravity": -0.2, "emissive": 14, "start": 0.02 },
+      { "use": "speed_lines", "color": "accent", "burst": 12 }
+    ] },
+    "kill": { "duration": 2.0, "layers": [
+      { "use": "light_flash", "color": "primary", "size": 0.98, "alpha": 0.78 },
+      { "name": "neon_flames", "use": "spectral_flames", "color": "secondary", "colorEnd": "primary", "burst": 12, "start": 0.03 },
+      { "name": "bass_ring", "use": "ground_shock", "color": "primary", "size": 1.38, "alpha": 0.78, "start": 0.03 },
+      { "name": "bass_ripples", "use": "ripples", "color": "secondary", "size": 1.52, "start": 0.12 },
+      { "name": "kill_cards", "use": "shape_float", "texture": "sheet_ui_orbit", "blend": "normal", "color": "primary", "color2": "secondary", "burst": 16, "radius": 0.68, "size": [0.12, 0.19], "life": [1.1, 1.65], "gravity": -0.55, "emissive": 3.4, "start": 0.05 },
+      { "name": "glitch_break", "use": "glitch_bits", "color": "secondary", "color2": "accent", "burst": 14, "radius": 0.72, "size": [0.22, 0.44], "life": [0.14, 0.34], "start": 0.06 },
+      { "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 14, "radius": 0.90, "start": 0.08 }
+    ] }
+  },
+  "cozy_pet": {
+    "about": "Warm cream and tan cozy pet-toy aesthetic. Satin cream ribbon with trailing bone_cute icons and doodle starburst sparkles on hold, warm cream cloud_puff burst and bone pop on hit, and a cozy cream cloud column with soft smoke, parabolic bone fountain and starburst8 doodle glints on the kill.",
+    "families": "kawaii_mascot, sweet_confection, clean_lux",
+    "screen": "hearts", "kill_screen": "hearts", "sound": "toy", "kill_sound": "chime",
+    "palette": { "core": "#fffaf0", "primary": "#f5e2c8", "secondary": "#d4a678", "deep": "#6e4b30", "accent": "#ffd97a" },
+    "hold": { "duration": 1.25, "layers": [
+      { "name": "cream_ribbon", "use": "ribbon_trail", "blend": "normal", "color": "primary", "colorEnd": "secondary", "rate": 28, "rateOverDist": 20, "size": 0.038, "life": [0.24, 0.34], "emissive": 2.6 },
+      { "name": "trailing_bones", "use": "shape_float", "texture": "bone_cute", "blend": "normal", "color": "core", "color2": "primary", "rate": 3.2, "radius": 0.15, "size": [0.048, 0.078], "gravity": -0.24, "emissive": 2.5 },
+      { "name": "doodle_paws", "use": "shape_float", "texture": "paw", "blend": "normal", "color": "secondary", "color2": "primary", "rate": 2.4, "radius": 0.15, "size": [0.038, 0.064], "gravity": -0.28, "emissive": 2.4 },
+      { "name": "doodle_glints", "use": "starburst_glints", "color": "core", "color2": "accent", "rate": 4.2, "life": [0.55, 0.95], "radius": 0.16, "size": [0.052, 0.092] }
+    ] },
+    "hit": { "duration": 0.58, "layers": [
+      { "name": "warm_flash", "use": "flash", "color": "accent", "size": 0.52, "alpha": 0.76 },
+      { "use": "cloud_puff_burst", "color": "core", "color2": "primary", "burst": 10, "start": 0.01 },
+      { "name": "bone_pop", "use": "shape_burst", "texture": "bone_cute", "blend": "normal", "color": "core", "color2": "primary", "burst": 10, "size": [0.07, 0.12], "gravity": 4.0, "emissive": 2.5, "start": 0.02 },
+      { "name": "doodle_hit", "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 8, "radius": 0.30, "size": [0.09, 0.16], "start": 0.02 },
+      { "use": "shockwave", "color": "secondary", "size": 0.85, "start": 0.04 }
+    ] },
+    "kill": { "duration": 1.95, "layers": [
+      { "use": "light_flash", "color": "accent", "size": 0.90, "alpha": 0.70 },
+      { "name": "cozy_clouds", "use": "cloud_column", "color": "core", "color2": "primary", "burst": 20, "start": 0.02 },
+      { "name": "cozy_smoke", "use": "soft_smoke", "color": "primary", "burst": 6, "radius": 0.36, "size": [0.38, 0.62], "alpha": 0.55, "start": 0.04 },
+      { "name": "bone_fountain", "use": "shape_burst", "texture": "bone_cute", "blend": "normal", "color": "core", "color2": "primary", "burst": 18, "dir": [0, 0, 0.80], "spread": 0.95, "speed": [2.2, 4.6], "accelKeys": [[0, 0, 0, -6.2], [0.45, 0, 0, -9.2], [1, 0, 0, -10.6]], "size": [0.09, 0.155], "life": [0.95, 1.45], "emissive": 2.5, "start": 0.04 },
+      { "name": "floating_bones", "use": "shape_float", "texture": "bone_cute", "blend": "normal", "color": "core", "color2": "secondary", "burst": 10, "radius": 0.58, "size": [0.10, 0.16], "life": [1.1, 1.6], "gravity": -0.62, "emissive": 2.5, "start": 0.06 },
+      { "name": "doodle_stars", "use": "starburst_glints", "color": "core", "color2": "accent", "burst": 14, "radius": 0.90, "start": 0.08 }
+    ] }
   }
 }

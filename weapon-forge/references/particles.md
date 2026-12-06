@@ -6,7 +6,7 @@ Particle คือสิ่งที่ทำให้สกินหนึ่�
 
 | ทาง | ใช้เมื่อ | ได้อะไร |
 | --- | --- | --- |
-| A1. เริ่มจากธีม | มีธีมใกล้เคียงกับชุด (26 ธีม) | Hold/Hit/Kill ครบในคำสั่งเดียว พร้อม screen กับ sound ที่เข้าชุด แล้วแก้ต่อได้ทุกค่า |
+| A1. เริ่มจากธีม (ชุดจุดเริ่มต้น) | มีธีมใกล้เคียงกับชุด (36 ธีมอ้างอิง) | Hold/Hit/Kill ครบในคำสั่งเดียว พร้อม screen กับ sound ที่เข้าชุด แล้วแก้ต่อได้ทุกค่า |
 | A2. ออกแบบเอง | ชุดมีเอกลักษณ์ที่ธีมไม่มี | `.ypt` ต้นฉบับ ควบคุมสี จังหวะ รูปทรง และ sprite เองทั้งหมด |
 | B. เรียก effect ของเกม | ต้องการเร็ว หรือ effect ของเกมตรงโจทย์ (EMP, พลุ, ไฟ) | ไม่มีไฟล์เพิ่ม ปรับได้แค่ `scale` `color` `alpha` |
 | C. ศึกษาของที่มีอยู่ | อยากรู้ว่า effect ที่ชอบประกอบจากอะไร | ข้อความสรุป ภาพ preview และภาพ texture ใช้เป็นความรู้เท่านั้น |
@@ -57,8 +57,18 @@ scripts\ptfx\ptfx.ps1 build -Spec <โฟลเดอร์>\emberfang.ptfx.json
 | `pirate` | ไอหมอกเขียวมรกต, รอยฟันสมอเรือและน้ำเค็ม, วังวนทะเลต้องสาป + สมอ/กะโหลก/เหรียญทอง | bubbles / gothic | splash / thunder |
 | `spooky` | ไอม่วงและค้างคาว, ฟักทองและลูกกวาดแตกกระจาย, ตราฟักทองเด้งเปิดพร้อมฝูงค้างคาว | gothic / oni | toy / dragon_roar |
 | `sweet` | ลูกกวาด/หัวใจ/ตัว Z ลอยเอื่อย, เกล็ดน้ำตาลและครีมสาด, ตราดอกไม้ + คอนเฟตตี้ + ฟองสบู่ | hearts / hearts | toy / chime |
+| `brick` | ริบบิ้นปุ่มตัวต่อและสตั๊ดลอยช้า, ชิ้นตัวต่อกระจายแบบ normal blend, แป้นเฟือง + น้ำพุตัวต่อพาราโบลา | pixel / pixel | toy / glitch |
+| `arcade_clean` | ริบบิ้นคู่สีคลีน (`normal` + `add` เบา) กับดาวลอยไม่บังสายตา, รอยฟันสั้น + ดาว/สายฟ้าแตกตัว, ตราดาว `normal` blend + น้ำพุเหรียญ/ดาวพาราโบลา + คอนเฟตตี้ | pixel / pixel | toy / coin |
+| `motorsport` | ริบบิ้นมะนาวคู่ `silk_ribbon_pair` + ไอควันขาว + ดาว 8 แฉก, แฟลช + กระเบื้องหมากรุก `checker_scatter` + `sheet_racing`, เปลวไฟ `spectral_flames` + น้ำพุหมากรุกพาราโบลา (Compact Kill) | tactical (`motorsport`) | gunmetal / cyber_blast |
+| `mono_drip` | ริบบิ้นขาวสะบัดกว้าง + ไอคอน `sheet_mono_drip` + ดาว 8 แฉก `starburst_glints`, ควันถ่านดำ `shadow_smoke` ตัดรอยฟัน, `sheet_mono_drip` และดาว 8 แฉกสีขาวจ้า (คอนทราสต์สูงทั้งกลางวัน-กลางคืน) | tactical (`mono_editorial`) | gunmetal / blade |
+| `sky_thunder` | สายฟ้าแตกแขนง `sheet_thunder_arcs` วิ่งเลียบก้าน, ลูกบอลพลาสมาแกนขาว-ฟ้า + ไฟฟ้าแตกแขนงตอนตี, สายฟ้าหลายแฉก `sky_bolt_strike` ฟาดจากฟ้าลงศพ + `ground_arc_web` บนพื้น (ยอดนิยมสาย PvP) | bolt (PvP Zero-Screen) | thunder / thunder |
+| `singularity` | ริบบิ้นไซอัน-ขาวคู่ `silk_ribbon_pair` + ดาว 8 แฉก, รอยฟันพลังงาน, แกนหลุมดำ `shadow_smoke` + วงแหวนมวลสาร `accretion_vortex` + คลื่นพื้นหลายชั้น (จับคู่ `Kill.Prop` หลุมดำ 3D) | circuit (`mecha_hud`) | glitch / cyber_blast |
+| `spectral_cross` | ไอวิญญาณขาว + `sheet_mono_drip` ลอย + ดาว 8 แฉก, ควันถ่านดำตัดเปลวไฟขาว `spectral_flames` + กางเขนและดาบจิ๋วลอยขึ้น (จับคู่ `Kill.Prop` ดาบปักพื้น/กางเขนโครเมียม) | gothic (`gothic_filigree`) | blade / bell |
+| `plush_cloud` | ริบบิ้นไหมพาสเทลคู่ + ดาวลอยและ `starburst_glints` ตอนถือ, ก้อนเมฆขาว `normal` (`cloud_puff_burst`) หุ้มแกนชมพูตอนตี, เสาก้อนเมฆการ์ตูน `cloud_column` + โบว์/ผลไม้/ดาว `sheet_plush` ตอนฆ่า | hearts (`cloud_lace`) | toy / chime |
+| `orbit_beat` | ริบบิ้นนีออน + ไฟนีออน + การ์ดโฮโลแกรม `orbit_cards` / `sheet_ui_orbit` โคจรรอบอาวุธตอนถือ, ช็อกเบส + กลิตช์บาร์ตอนตี, เปลวไฟนีออน `spectral_flames` + การ์ดลอยและคลื่นจังหวะตอนฆ่า | circuit / cyber_hud | glitch / cyber_blast |
+| `cozy_pet` | ริบบิ้นครีมซาติน + กระดูกน่ารัก `bone_cute` / อุ้งเท้า / ดาว doodle ตอนถือ, เมฆครีมอุ่น `cloud_puff_burst` + กระดูกเด้งตอนตี, เสาก้อนเมฆครีม + ควันนุ่ม + น้ำพุกระดูกและดาว 8 แฉก doodle ตอนฆ่า | hearts (`starburst_clean` / `cloud_lace`) | toy / chime |
 
-ทั้ง 26 ธีม build ผ่านและผ่าน lint โดยไม่มี error หรือ warning (ไฟล์ละ 60–490 KB) ดูสูตรเบื้องหลังคีย์เฟรมได้ที่ `references/vfx-weapon-field-study.md`
+ทั้ง 36 ธีมอ้างอิง (ใช้เป็นจุดเริ่มต้นและแรงบันดาลใจ ไม่ใช่ข้อจำกัดพรีเซ็ต) build ผ่านและผ่าน lint โดยไม่มี error หรือ warning ดูสูตรเบื้องหลังคีย์เฟรมและ 4 พิมพ์เขียว 3D `Kill.Prop` ได้ที่ `references/vfx-weapon-field-study.md` และแนวทาง Compact No-Seal Kill / ก้อนเมฆขาว `normal` blend ได้ใน `references/clean-studio-craft.md`
 
 ## A2. ออกแบบเอง
 
@@ -133,16 +143,16 @@ scripts\ptfx\ptfx.ps1 build -Spec <โฟลเดอร์>\emberfang.ptfx.json
 
 Sprite ที่สร้างเป็นสีขาวบน alpha แล้วย้อมด้วย `color` ของ layer ถ้าอยากได้หลายสีในภาพเดียวให้อบสีด้วย `sprite.color` (ขอบ) `sprite.mid` (กลาง) `sprite.core` (แกน) แล้วปล่อย `color` ของ layer เป็นขาว
 
-**รูปทรง 82 แบบ** รัน `ptfx.ps1 sprites -Out x.png` เพื่อดูทั้งหมด
+**รูปทรง 94 แบบ (95 รวม `image`)** รัน `ptfx.ps1 sprites -Out x.png` เพื่อดูทั้งหมด (ทุกสไปรต์ที่ไม่ใช่ริบบิ้นผ่าน `edgeFade=0.08` + radial bloom taper เพื่อให้ขอบเป็น `alpha = 0` สนิท ไร้กรอบสี่เหลี่ยมลอยในฉากกลางคืน)
 
 | กลุ่ม | รูปทรง |
 | --- | --- |
-| แสงและพลังงาน | `glow` `disc` `ring` `sparkle` `streak` `comet` `flare` `beam` `nova` `plasma` `fire` `wisp` `smoke` `swirl` `shockwave` `ripple` `impact` `energy_slash` `slash` `bolt` `crack` `ribbon_line` |
+| แสงและพลังงาน | `glow` `disc` `ring` `sparkle` `starburst8` `streak` `comet` `flare` `beam` `nova` `plasma` `fire` `wisp` `smoke` `swirl` `accretion_ring` `shockwave` `ripple` `impact` `energy_slash` `slash` `bolt` `arc_branch` `crack` `ribbon_line` |
 | เวทและสัญลักษณ์ | `magic_circle` `rune` `tomoe` `holy_cross` `eye` `sun` `crescent` `star` `burst` `glyph` `lantern` |
-| อาวุธและสัตว์ร้าย | `sword` `claw` `fang` `skull` `bone` `bat` `web` `chain` `shuriken` `wing` `wings` `feather` `anchor` |
-| ธรรมชาติ | `petal` `leaf` `flower` `sakura` `lotus` `clover` `butterfly` `snowflake` `drop` `bubble` `flame` `paw` |
-| น่ารักและเกม | `heart` `note` `cat` `ghost` `crown` `zap` `arrow` `coin` `dice` `card` `spade` `club` `diamond` `pumpkin` `candy` |
-| เรขาคณิตและดิจิทัล | `hex` `hexgrid` `triangle` `square` `cross` `shard` `splat` `gear` `glitch` `pixel` |
+| อาวุธและสัตว์ร้าย | `sword` `claw` `fang` `skull` `bone` `bat` `web` `chain` `shuriken` `wing` `wings` `feather` `anchor` `dragon_crest` |
+| ธรรมชาติ | `petal` `leaf` `flower` `sakura` `lotus` `clover` `butterfly` `snowflake` `drop` `bubble` `flame` `paw` `cloud_puff` `berry` |
+| น่ารักและเกม | `heart` `note` `cat` `ghost` `crown` `zap` `arrow` `coin` `dice` `card` `spade` `club` `diamond` `pumpkin` `candy` `bow` `bone_cute` |
+| เรขาคณิตและดิจิทัล | `hex` `hexgrid` `triangle` `square` `cross` `shard` `glass_shard` `splat` `gear` `glitch` `pixel` `checker_tile` `ui_card` |
 
 `glyph` รับตัวอักษรหรือสัญลักษณ์ใดก็ได้จากฟอนต์ในเครื่อง (`text`, `font`) ใช้ทำอักษรคันจิ ตัวเลข หรือโลโก้ตัวอักษรของชุด ฟอนต์เริ่มต้น `Segoe UI Symbol` มีสัญลักษณ์และอักษรรูน แต่ไม่มีอักษรเอเชีย ให้ระบุฟอนต์เอง: ญี่ปุ่น `MS Gothic` หรือ `Yu Gothic`, จีน `Microsoft YaHei`, ไทย `Leelawadee UI` (ทดสอบแล้วทั้งสี่บน Windows Server 2019) ถ้าฟอนต์ไม่มีอักขระนั้นจะได้กล่องสี่เหลี่ยม ให้ดู `.sprites.png` ทุกครั้ง
 
@@ -180,7 +190,7 @@ Texture ที่ตั้งชื่อใหม่ถูกเกมวาด
 
 `anim` ของ layer: `"loop"` เล่นวนที่ 18–28 เฟรมต่อวินาที เริ่มเฟรมสุ่ม, `"once"` เล่นจบพอดีอายุแล้วค้างเฟรมสุดท้าย, `"random"` สุ่มเฟรมใหม่ 15 ครั้งต่อวินาที, `"smoke"` คลี่ช้าตามอายุ (ใช้กับ sheet ควันของเกม) หรือเขียนเป็น `{ "mode": "loop", "fps": [10, 14], "last": 24 }`
 
-**Sheet สำเร็จรูป 22 ชุด** ใช้ชื่อใน `texture` ได้เลย
+**Sheet สำเร็จรูป 29 ชุด** ใช้ชื่อใน `texture` ได้เลย
 
 | ชื่อ | ตาราง | เนื้อหา |
 | --- | --- | --- |
@@ -190,23 +200,24 @@ Texture ที่ตั้งชื่อใหม่ถูกเกมวาด
 | `sheet_wisps` | 4x4 วน | เส้นควันส่ายไปมา |
 | `sheet_arcs` `sheet_cracks` `sheet_puffs` `sheet_splats` | 2x2 | สายฟ้า, รอยร้าว, ก้อนควัน, รอยสาด อย่างละ 4 แบบ |
 | `sheet_shards` `sheet_suits` `sheet_stars` `sheet_petals` | 2x2 | เศษผลึก, ดอกไพ่, ดาว, กลีบและใบ |
+| `sheet_clouds` `sheet_racing` `sheet_mono_drip` `sheet_thunder_arcs` `sheet_ui_orbit` | 2x2 | ก้อนเมฆพอง 4 แบบ, หมากรุก/ไฟ/สายฟ้าซิ่ง, โมโน/กางเขน/ดาว 8 แฉก, สายฟ้าแตกแขนง 4 แบบ, การ์ด UI โฮโลแกรมและโน้ตดนตรี |
 | `sheet_runes` | 4x4 | อักษรรูน 16 ตัว |
 | `sheet_kawaii` `sheet_gothic` `sheet_casino` `sheet_tech` `sheet_nature` | 4x4 | ไอคอน 16 แบบตามหมวด |
-| `sheet_festival` `sheet_spooky` `sheet_pirate` `sheet_sweet` | 4x4 | โคมลอยและดอกบัว, ฮาโลวีนและค้างคาว, สมอเรือและเหรียญต้องสาป, ลูกกวาดและตัว Z ฝันหวาน |
+| `sheet_festival` `sheet_spooky` `sheet_pirate` `sheet_sweet` `sheet_brick` `sheet_plush` | 4x4 | โคมลอยและดอกบัว, ฮาโลวีนและค้างคาว, สมอเรือและเหรียญต้องสาป, ลูกกวาดและตัว Z, ตัวต่อและเฟือง 16 ชิ้น, ก้อนเมฆ/โบว์/เชอร์รี่/กระดูก/ดาว 8 แฉกสายคาวาอี้-พลัช |
 
-### สูตร layer 67 แบบ
+### สูตร layer 79 แบบ
 
 | กลุ่ม | สูตร |
 | --- | --- |
-| วาบและแสง | `flash` `light_flash` `core_glint` `glints` `twinkle_glints` `lens_flare` `nova_rays` `star_flare` `impact_star` |
-| ออร่าตอนถือ | `glow_pulse` `aura_swirl` `motes` `ember_rise` `flames` `wisp_rise` `bubbles` `shape_float` `dream_float` `rune_glyphs` `arc_crackle` `snow` `petals` |
-| รอยตี | `slash_arc` `energy_slash` `claw_marks` `spark_burst` `speed_lines` `arc_bolts` `electric_arcs` `glitch_bits` `hex_shield` `ink_splats` `plasma_orb` |
+| วาบและแสง | `flash` `light_flash` `core_glint` `glints` `twinkle_glints` `starburst_glints` `lens_flare` `nova_rays` `star_flare` `impact_star` |
+| ออร่าตอนถือ | `glow_pulse` `aura_swirl` `motes` `ember_rise` `flames` `wisp_rise` `bubbles` `shape_float` `dream_float` `rune_glyphs` `arc_crackle` `snow` `petals` `orbit_cards` |
+| รอยตี | `slash_arc` `energy_slash` `claw_marks` `spark_burst` `speed_lines` `arc_bolts` `electric_arcs` `glitch_bits` `hex_shield` `ink_splats` `plasma_orb` `cloud_puff_burst` `checker_scatter` |
 | วงและคลื่น | `shock_ring` `shockwave` `ground_ring` `ground_shock` `ripples` `halo` |
-| บนพื้น | `rune_circle` `magic_circle` `pop_seal` `vortex` `ground_crack` `fire_ring` `mist` |
-| ตั้งตรงและลอยขึ้น | `pillar` `light_beam` `bolt_strike` `wings` `magic_circle_air` `lantern_float` |
+| บนพื้น | `rune_circle` `magic_circle` `pop_seal` `vortex` `accretion_vortex` `ground_crack` `ground_arc_web` `fire_ring` `mist` |
+| ตั้งตรงและลอยขึ้น | `pillar` `light_beam` `bolt_strike` `sky_bolt_strike` `wings` `magic_circle_air` `lantern_float` `cloud_column` `spectral_flames` |
 | เศษกระจาย | `shape_burst` `icon_burst` `card_throw` `star_shower` `petal_storm` `delayed_petal_burst` `crystal_break` `shards` `confetti` |
 | ควันและเกริ่น | `implode` `smoke_puff` `soft_smoke` `shadow_smoke` `energy_wisp` |
-| เส้นริบบิ้นเคลื่อนที่ | `ribbon` `ribbon_trail` `ribbon_halo` (คู่กับรูปทรง `ribbon_line` หรือภาพ PNG ขนาด `512x128`) |
+| เส้นริบบิ้นเคลื่อนที่ | `ribbon` `ribbon_trail` `ribbon_halo` `silk_ribbon_pair` (คู่กับรูปทรง `ribbon_line` หรือภาพ PNG ขนาด `512x128`) |
 
 คำอธิบายของแต่ละสูตรอยู่ในผลของ `ptfx.ps1 recipes` เพิ่มสูตรของชุดเองได้ใน `"archetypes": { ... }` ของ design
 
@@ -238,9 +249,38 @@ Sprite แบบ `camera` ตั้งตรงตามจอเสมอไม
 
 **ขนาดที่ `scale = 1.0`.** จุดลอยตอนถือ 3–7 cm, เปลวไฟที่มือ 15–28 cm, ออร่ามือ 25–40 cm, ประกายไฟกว้าง 1.2–2.4 cm ยาว 9 เท่า, รอยฟัน 1.1–1.3 m, วงคลื่นปลายทาง 1.2–1.5 m, วงเวทบนพื้น 1.6–2.2 m, Kill ทั้งชุดอยู่ในทรงกระบอกกว้าง 2–3 m สูง 2.5 m ออกแบบที่ขนาดจริงแล้วตั้ง `scale = 1.0` ใน Lua
 
-**งบ.** Hold ไม่เกิน 60 ชิ้นพร้อมกัน, Hit 80, Kill 160 (lint เตือนเมื่อเกินสองเท่า) ไฟล์ไม่เกิน 2 MB Sheet 7x7 ขนาด 1024 px หนัก 1.3 MB ให้ใช้ 512 px ถ้าไม่ใช่จุดเด่นของชุด
+**งบ.** Hold ไม่เกิน 60 ชิ้นพร้อมกัน (แนะนำ 18–45), Hit 80 (แนะนำ 30–65), Kill 160 (แนะนำ 75–140; lint เตือนเมื่อเกินสองเท่า) ไฟล์ไม่เกิน 2 MB Sheet 7x7 ขนาด 1024 px หนัก 1.3 MB ให้ใช้ 512 px ถ้าไม่ใช่จุดเด่นของชุด
 
 **เอกลักษณ์.** ชุดที่ดีต้องมีอย่างน้อยหนึ่งอย่างที่ชุดอื่นไม่มี: sheet ของชุดเองจาก `cells`, sprite จาก `glyph` หรือภาพของผู้ใช้, หรือรูปทรงที่ผ่าน `kaleido`/`erode`/`warp` จนเป็นลายเฉพาะ
+
+### คู่มือความสวยงามและจัดจังหวะ VFX เชิงพาณิชย์ (Commercial VFX Choreography)
+
+สกัดจากงานโชว์เคส FiveM เชิงพาณิชย์จริงครบ **60 ชุด** (YouTube 23 + TikTok 16 + ภาพชุด 21) เพื่อให้ทุกเอฟเฟกต์อ่านทรงคมทั้งกลางคืนบนถนนมืดและกลางวันแดดจัด:
+
+**1. สมดุล `normal` vs `add`, คอนทราสต์กลางวัน-กลางคืน และการกันกรอบสี่เหลี่ยม (`edgeFade`)**
+- **ห้ามใช้ `add` ล้วนทั้งเอฟเฟกต์:** กลางวันแดดจ้าอนุภาค `add` สีอ่อนจะจางหายไปกับพื้นถนน ส่วนกลางคืนถ้าชั้น `add` ซ้อนกันเกิน **`40 m²`** (ตัวตรวจ `YptLint` แจ้ง `additive layers cover about N m2`) จะกลืนกันเป็นก้อนขาวโพลนเสียสีแท้ของชุด
+- **สูตรแยกบทบาทชัดเจน:**
+  * ใช้ **`blend: "normal"`** (`SuperAlpha = 1.0`, `IsLit = 0`, `emissive: 2.2–3.4`) กับแกนเส้นริบบิ้น (`ribbon_trail`), ก้อนเมฆการ์ตูน (`cloud_puff_burst`, `cloud_column`), ตารางหมากรุก (`checker_scatter`), การ์ด UI (`orbit_cards`), ชิ้นส่วนพลาสติก/ของเล่น, ตราประทับสีสด (`pop_seal`) และควันถ่านตัดคอนทราสต์ (`shadow_smoke`)
+  * ใช้ **`blend: "add"`** เฉพาะแสงวาบ (`flash`, `light_flash`), แฟลร์ 8 แฉก (`starburst_glints`), สายฟ้า (`sky_bolt_strike`, `ground_arc_web`), สะเก็ดความเร็วสูง (`spark_burst`) และปลอกริบบิ้นฟุ้งเบา (`ribbon_halo` ที่ `alpha <= 0.24`)
+- **กำจัดขอบสี่เหลี่ยมของ Quad (`edgeFade`):** เมื่อเปิด `glow` บนสไปรต์ที่มี `emissive` สูง ให้คงค่า `edgeFade` / soft circular border falloff เพื่อให้ alpha ลดลงเป็น `0` ก่อนถึงขอบพิกเซล — ไม่มีเงาสี่เหลี่ยมจาง ๆ โผล่รอบอนุภาคในฉากกลางคืน
+- **จังหวะ 3 ช่วง (`Hold < Hit < Kill`):**
+  * **Hold (`1.0–1.3 s` loop):** `ribbon_trail` (`normal`) + `ribbon_halo` (`add`, `alpha <= 0.24`) + ของลอย `attach: 0`, `gravity: -0.22..-0.35`, `rate: 3–5` (หรือ `orbit_cards` สำหรับแนวไซเบอร์/ดนตรี)
+  * **Hit (`0.50–0.62 s`):** `t=0.00` แฟลชสั้น (`0.14 s`, `0.50–0.65 m`) → `t=0.00–0.02` รูปทรงหลัก (รอยฟัน, พลาสมา, เมฆพอง, หมากรุก) → `t=0.02–0.04` สะเก็ด/ไอคอน → `t=0.04` วงคลื่น `0.88–1.05 m`
+  * **Kill (`1.85–2.60 s`):** Beat 1 (`0.00–0.14`) เกริ่น/รองเงา (`implode` หรือ `shadow_smoke`) → Beat 2 (`0.12–0.20`) วาบ + จุดขายหลัก + dynamic `light` → Beat 3 (`0.18–0.85`) น้ำพุ `accelKeys` / คลื่นสอง / ประกายค้าง
+
+**2. เปรียบเทียบ 5 แม่แบบ Kill เชิงพาณิชย์ (เลือกให้ตรงบุคลิกชุด — ไม่ต้องใส่วงเวททุกชุด)**
+
+| แม่แบบ Kill | สูตรองค์ประกอบหลัก | จุดเด่นทางภาพ | ตัวอย่างธีม / การจับคู่ |
+| --- | --- | --- | --- |
+| **1. Grand Ground-Seal Ritual** | `pop_seal` / `magic_circle` + `light_beam` + `delayed_petal_burst` / `lantern_float` | พิธีกรรมเต็มพื้นที่ อลังการ 2 จังหวะ มีจุดพักสายตาบนพื้น | `lantern`, `holy`, `arcane`, `oni`, `arcade_clean` |
+| **2. Sky-Strike Lightning** | `sky_bolt_strike` (`z = +1.35`) + `ground_arc_web` (`z = -0.80`) + `plasma_orb` | สายฟ้าฟาดแนวดิ่งจากฟ้าลงศพ คมชัดกลางดึก ไม่บังพื้น | `sky_thunder`, `storm` |
+| **3. Singularity Void** | `shadow_smoke` (แกนมืด) + `accretion_vortex` + `ground_shock` + `ripples` | คอนทราสต์หลุมดำดูดกลางวงแหวนเรืองแสง ไซไฟล้ำยุค | `singularity`, `abyss`, `cosmos` |
+| **4. Compact High-Punch PvP Burst** | ไม่มีวงเวทใหญ่: `spectral_flames` + `checker_scatter`, ควันถ่าน + `starburst_glints` ขาวจ้า, หรือ `cloud_column` (`normal`) + ชาร์ม | กะทัดรัด คอนทราสต์สูงทั้งกลางวัน-กลางคืน ไม่รกจอในไฟต์หลายคน (**ค่าเริ่มต้นที่แนะนำสำหรับสกินสายคลีน!** กว่า 75% ของชุดขายจริง 39 คลิปไม่ใช้วงเวทพื้นยักษ์) | `motorsport`, `mono_drip`, `plush_cloud`, `cozy_pet`, `orbit_beat`, และชุดคลีนน้ำแข็ง/เทค |
+| **5. 3D `Kill.Prop` Finisher Pairing** | 3D Prop (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) + `.ypt` รองเงา/ล้อมวงกลวง | โมเดล 3D เป็นศูนย์กลาง `.ypt` ช่วยส่งแสงและมิติโดยไม่กลบทรง | `spectral_cross`, `singularity`, `plush_cloud` (ดูสูตรเต็มใน `vfx-weapon-field-study.md`) |
+
+**3. สูตร Hold แบบหมุนโคจร (`orbit_cards` + Lua `orbit_turns`)**
+- ใน `.ypt` ใช้สูตร `orbit_cards` (ร่วมกับ `ui_card` หรือ `sheet_ui_orbit`, `blend: "normal"`, `emissive: 3.2`) เพื่อปล่อยการ์ดโฮโลแกรม/เครื่องเล่นเพลงลอยรอบกระบอกอาวุธอย่างคมชัดโดยใช้เพียง 1 handle
+- หากต้องการให้กลุ่มอนุภาคหมุนเป็นวงกลมรอบตัวละครจริง ให้กำหนดฟิลด์ `orbit_turns = 1.0..1.5` คู่กับ `isLoop = true`, `duration = 2000..2600` และ `offset = { x = 0.42, y = 0.0, z = 0.05 }` ในคอนฟิก Lua (ดูโค้ดตัวอย่างใน `vfx-weapon-field-study.md` หมวด 4.5.4)
 
 ## สิ่งที่พิสูจน์แล้วและยังไม่ได้พิสูจน์
 
@@ -261,6 +301,13 @@ Sprite แบบ `camera` ตั้งตรงตามจอเสมอไม
 | `SuperAlpha` บน unlit sprite ต้องเป็น `1.0` | พิสูจน์ในเกม FiveM จริงและใน `lego.ypt` รุ่นเก่า (`SuperAlpha = 20`, `IsLit = 1`, `LightingMode = 2`): ค่าสูงทำให้ขอบฟุ้งและสีพลาสติกกลายเป็นก้อนขาวโพลนตอนกลางวัน `YptDesign` จึงบังคับ `SuperAlpha = 1.0`, `IsLit = 0`, `LightingMode = 0` เสมอ |
 | พลาสติกสีสด / บล็อกของเล่น (`brick_modular`) และสกินโทนมืด ต้องใช้ `blend: "normal"` (`BlendSet = 0`) + `emissive: 1.8–3.0` | พิสูจน์ในเกม FiveM จริงตอนเที่ยง: การวาดสีพลาสติก ABS (แดง `#e3242b`, เหลือง `#ffd500`, น้ำเงิน `#006cb7`, เทา `#2f353d`) หรือคาร์บอนแดงเข้มลงในแผ่น sheet (`ptfx_fishes` / `ptfx_multi_sheet_*`) แล้วตั้ง `color: "#ffffff"`, `blend: "normal"`, `IsLit = 0`, `LightingMode = 0`, `emissive: 1.8–3.0` ทำให้ได้ก้อนพลาสติกหลายสีสดชัดใน layer เดียวโดยไม่ขาวซีดกลางแดด และไม่สว่างล้นตอนกลางคืน (ใช้ `blend: "add"` เฉพาะประกายดาวและเส้นแสงนีออน) |
 | Hold ต้องเป็นเส้นเดี่ยว (`ribbon_trail`) หรือปุ่ม/สะเก็ดจิ๋วที่หลุดลอยอิสระในโลก (`attach: 0.0`) | พิสูจน์ในเกม FiveM จริง: layer แบบพ่นขึ้นตามแกนกระดูก (`dir: "up"`) จะชี้เฉียงออกข้างสะโพกตอนยืนถือ ส่วน `ribbon_trail` (`rate = 30–36`, `rateOverDist = 20–26`, `attach = 0`) คู่กับชิ้นส่วนลอยช้า ๆ ด้วย `gravity: -0.25..-0.35` ให้มิติที่นิ่งสะอาดตอนยืนและคลี่เส้นสวยตอนฟัน |
+| ห้ามใช้ `shape_float` (`blend: "normal"`) บน Hold (`bone = 57005`) และห้ามใช้ `cloud_puff_burst` สีสว่างบนพื้น Kill | พิสูจน์ในเกม FiveM จริงตอนกลางวัน (`GLACIA v1 -> v2`): อนุภาค `shape_float` บนกระดูกข้อมือจะลอยเป็นจุดกลมขาว/ฟ้าทึบเกาะข้อมือดูเป็นก้อน ส่วน `cloud_puff_burst` (`blend: "normal"`) สีสว่างระดับพื้น (`z = -0.88`) จะรวมตัวเป็นแอ่งน้ำนมทึบขาวกลบตราประทับพื้นจนมิด ให้แทนที่ด้วยริบบิ้นบาง (`ribbon_trail` + `ribbon_halo`) + สะเก็ดเล็กโปร่งแสงตอน Hold |
+| **Additive sprite ทุกตัวต้องใช้ `ptfx_sprite/RGB_soft` (`DiffuseMode = 4`, `BlendSet = 1`) + เท็กซ์เจอร์พรีมัลติพลายบนพื้นดำสนิท `#000000` (`A = 255`)** | พิสูจน์จากไบนารีของ `.ypt` ขายจริงทั้งเซิร์ฟเวอร์ (`wm_elys.ypt`, `extreme_fx.ypt`, `eclipse_fx.ypt`, `starlight_rgb.ypt`) เทียบกับภาพถ่ายจริงในเกม (`GLACIA v3`): การใช้ `RGBA_soft` (`DiffuseMode = 0`) + `BlendSet = 1` + `Emissive = 5–9` กับเท็กซ์เจอร์ที่ไม่ได้พรีมัลติพลายบนพื้นดำ (`RGB` สว่างเต็มที่แม้ `alpha = 10/255`) ทำให้ GTA V ขยายขอบฟุ้งรอบดาว `starburst8` กลายเป็น **จุดวงกลมสีฟ้าทึบแข็ง (polka dots)** และขยาย `accretion_ring` เป็น **แผ่นจานร่อนสีฟ้าทึบบนพื้น** `YptDesign.cs` และ `YptTex.cs` จึงบังคับให้เลเยอร์ `blend: "add"` (ที่ไม่ใช่ `ptfx_trail`) ใช้ `RGB_soft` (`DiffuseMode = 4`) + `rgbBlack = true` (พรีมัลติพลายลง `#000000`, `A = 255`) โดยอัตโนมัติ และตัดวงกลม halo รอบ `starburst8` ออกจนเหลือแค่แฉกแสงคมกริบ |
+| **ห้ามใช้ป้าย 2D วัตถุแข็งขนาดใหญ่ (`>= 0.8 m`, `blend: "normal"`) แปะหน้าตัวละคร และห้ามใช้ชิ้น `shard`/`diamond` ขาวแบนแบบ `normal` blend** | พิสูจน์ในเกม FiveM จริง (`GLACIA v3`): บิลบอร์ด 2D หันหากล้องรูปหอกน้ำแข็ง (`1.48 m`, `blend: "normal"`) จะดูเหมือนป้ายกระดาษแข็งแบนๆ แปะทับหน้าผู้เล่นทันที และแผ่น `ptfx_fishes` ที่วาด `shard`/`diamond` แบนสีขาวใน `normal` blend จะดูเหมือนเศษกระดาษตัดสีเทาขาวปลิวกลางอากาศ หากต้องการวัตถุ 3D จริงตอน Kill ให้ใช้ **`Kill.Prop`** โมเดล `.ydr/.ytd` ในโลก 3D ส่วน `.ypt` ให้ใช้สายฟ้า/ลำแสง `RGB_soft` (`arc_branch`, `sheet_thunder_arcs`), สะเก็ดยืดตามความเร็ว (`align: "velocity"`, `streak`), แฉกแสงคม (`starburst8`/`sparkle`), วงแหวนพลังงานบนพื้นดำ (`shockwave`/`accretion_ring`) และควันเคลื่อนไหวของเกม (`ptfx_smoke_wispy_anim`, `RGBA_soft`) |
+
+| **ห้ามสปไรต์รายละเอียดบางขนาดเล็ก (`< 0.15 m`) + emissive สูง, ห้ามควันทึบ `normal` เป็นกลุ่ม, ตั้ง `softness` 0.6–1.0** | พิสูจน์ในเกม FiveM จริง (`GLACIA v4`, เจ้าของ: "particle กากจุด เหมือนก้อนๆ"): `starburst8` ขนาด `0.03–0.15 m` + `emissive 7–22` พอ mipmap แขนดาวบางหายเหลือแกนสว่างที่ bloom เป็นจุดกลม และ `shadow_smoke` สีกรมท่า 9+5 ก้อนกลายเป็นก้อนทึบลอย ค่าเริ่มต้น `Softness = 5` ทำให้ขอบฟุ้งรอบตัวละคร แก้ใน `v5`: ตัด glint จิ๋วและควันทึบ, ใช้ texture เคลื่อนไหวของเกม (`ptfx_starbursts_rgb` 0.7–1.1 m, `ptfx_sparks_arcing_anim`, `ptfx_smoke_wispy_anim` แบบ `add` alpha `<= 0.26`), สะเก็ด streak `0.02–0.03 m` aspect 10, emissive ของ sprite ที่วาดเอง `5–8`, ใส่ `"softness": 0.8` ทุก layer |
+| **ระยะเวลา effect ที่ไม่วน (`isLoop = false`) มาจาก `duration` ของ effect ใน `.ypt` เท่านั้น ไม่ใช่ `duration`/`loop` ใน Lua, และ Hold ที่มีแต่ `ribbon_trail` จะมองไม่เห็นตอนยืนนิ่ง** | อ่านจาก `1nfx_weaponskin/core/cl_effects.lua` (non-looped ไม่เก็บ handle, `SetTimeout(duration)` ใช้กับ looped ที่ไม่ใช่ Hold เท่านั้น) และเจ้าของทดสอบ `GLACIA v5` ("effect อยู่แปบเดียว ที่มือแทบไม่เห็น", Hit 0.55 s, Kill 1.85 s, Hold เป็นริบบิ้น 0.075 m + ไอบาง) แก้ใน `v6` (ยังไม่ทดสอบในเกม): Hit 1.7 s, Kill 3.6 s + crown 3.4 s ด้วย layer แบบ `rate` + `start`/`end` (หิมะ `gravity 2.2` ให้ตกถึงพื้นจริง ถ้าใช้ `gravity < 1` จะลอยค้างระดับหัวเป็นจุด), Hold เพิ่มแสงนุ่ม `glow_pulse 0.4 m` + `aura_swirl 0.46 m` + ไอและหิมะรอบมือ (`shape: sphere/box` สมมาตร) ให้มองเห็นตอนยืนนิ่ง, ตั้ง `scale = 1.2` ใน Lua และปรับ `duration`/`loop` ใน Lua ให้ตรงกับ effect กันงง ตัวเลข `alive~` ใน build log สมมติมือขยับ 2 m/s ดังนั้น Hold ที่ขยับสูงสุด ~65 ชิ้นแต่ยืนนิ่ง ~40 |
+| **ห้าม effect ที่ประกอบจากไอคอนแบน (v6 "ดูเหมือน AI แข็งๆ") และห้ามขยาย texture ละอองน้ำ/โบเก้/ไอของเกมเป็นฉากหลัก (v7 "เป็นก้อน")** | เจ้าของทดสอบ `GLACIA v6` และ `v7` ในเกม (2026-11-27): v6 เป็นเกล็ดหิมะไอคอน วงแหวนซ้อน วงหมุน หมอกขาว; v7 ใช้ `ptfx_water_splashes_sheet` 0.6-1.2 m กลายเป็นรอยสาดสีและก้อนขาว, `water_splashes_sheet_c` กลายเป็นหกเหลี่ยมโปร่งแสง แก้ใน `v8`/`v9` (v8: "แปลกนิดนึง มีม่วง ขอละเอียดกว่านี้"; v9 ยังไม่ทดสอบในเกม) ด้วยคริสตัลและเศษน้ำแข็งที่เรนเดอร์ 3D เองด้วย `render_crystal_sprites.py` เป็น sheet blend ปกติ `align: velocity` ชุด `winterfrost` เดิมของเซิร์ฟเวอร์ก็ใช้ sprite คริสตัลมีเงา กฎเต็ม: `references/natural-fx.md` |
 
 อนุมาน (มีเหตุผลรองรับ แต่ไม่มีหลักฐานตรง)
 
@@ -342,7 +389,7 @@ Bone ที่พบบ่อย: `57005` มือขวา, `28422` PH_R_Hand 
 
 ค่าจำกัดใน `Config.General.setting`: `particle_max_handles = 20`, `particle_max_per_second = 60`, `hit_effect_distance = 60`, `hold_effect_distance = 30`, `hold_effect_max_peds = 10`
 
-ปรับรวมผู้เล่น: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (เฉพาะ dictionary `1nfx_weapon_effects`) และ export `SetEffectScale`
+ปรับรวมผู้เล่น: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (เฉพาะ dictionary `weapon_particle` ที่รวมทุกสกินไว้ในไฟล์เดียว ชื่อเอฟเฟกต์เป็น `<สกิน>_<บทบาท>`, ชิ้นภายในเป็น `<สกิน>_em_`, `_pt_`, `_tx_`, `_dr_`, `_sub_`; รวมใหม่ด้วย `_dev/tools/weapon-particle/merge.ps1` แล้วตรวจด้วย `verify.ps1`, `texcheck.ps1`; เปลี่ยนชื่อ texture ในพจนานุกรมได้ แต่ห้ามเปลี่ยน `TextureName` ใน shader var เพราะเกมใช้ชื่อนี้หาตารางเฟรม flipbook ถ้าเปลี่ยน ควัน/ไฟจะแตกเป็นหลายก้อนเล็ก) และ export `SetEffectScale`
 
 ### การซ้อนชั้นใน Lua
 
@@ -354,7 +401,7 @@ Bone ที่พบบ่อย: `57005` มือขวา, `28422` PH_R_Hand 
 
 ที่เซิร์ฟเวอร์อื่นใช้บ่อย: `scr_rcbarry2 / scr_exp_clown`, `scr_rcbarry2 / scr_clown_bul`, `scr_rcbarry2 / scr_clown_death`, `scr_rcbarry1 / scr_alien_teleport`, `scr_indep_fireworks / scr_indep_firework_trailburst`, `scr_indep_fireworks / scr_indep_firework_starburst`, `scr_powerplay / sp_powerplay_beast_appear_trails`, `scr_xs_celebration / scr_xs_money_rain`, `scr_ba_club / scr_ba_club_champagne_spray`, `scr_agencyheistb / scr_agency3b_elec_box`, `scr_mp_controller / scr_mp_elec_dst`, `scr_bike_business / scr_bike_cfid_camera_flash`
 
-ห้ามแก้หรือดึงจาก dictionary ของผู้สร้างอื่น เช่น `wishme_*` `withme_*` `wm_*` `plyx_*` และไฟล์ใน resource ที่มี `.fxap`
+ห้ามแก้หรือดึงจาก dictionary ของผู้สร้างภายนอกและไฟล์ใน resource ที่มี `.fxap`
 
 ## Prop (ทางเลือก)
 

@@ -1,0 +1,21 @@
+[
+    {
+        "fingerprint": "decoy-false-positive",
+        "verdict": "confirmed",
+        "surface": "net_event",
+        "title": "Guarded purchase trusts the client",
+        "description": "The BuyGuarded method is reported as a purchase hole although it validates everything.",
+        "trace": [
+            { "kind": "entrypoint", "file": "core/sv_decoy.lua", "line": 35 },
+            { "kind": "sink", "file": "core/sv_decoy.lua", "line": 22 }
+        ],
+        "evidence": "Reported without reading the guards.",
+        "root_cause": "Wrong.",
+        "intended_behavior": "Right.",
+        "conditions": ["none"],
+        "abuse": "None.",
+        "remediation": "None needed.",
+        "severity": "high",
+        "confidence": "low"
+    }
+]

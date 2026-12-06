@@ -36,7 +36,7 @@ core/sv_main.lua
 ```
 
 - resource ใหญ่ให้แตก `core/` ตามหน้าที่ (`cl_<feature>.lua`, `sv_<feature>.lua`) ไฟล์ละเรื่องเดียว
-- manifest: `lua54 "yes"`, รายการแรกใน `shared_scripts` คือ `"@1nfx_lib/init.lua"` ตามด้วย `"@1nfx_core/imports.lua"` (แทนที่ `ox_lib`, `er_lib`, `cfxlua-require`), `files` ใส่เฉพาะไฟล์ที่หน้าเว็บอ้างถึงจริง ห้ามมี `dependencies`/`dependency` และห้ามมี `escrow_ignore` ลำดับ start ตั้งใน `server.cfg`
+- manifest: `lua54 "yes"`, รายการแรกใน `shared_scripts` คือ `"@1nfx_lib/init.lua"` ตามด้วย `"@1nfx_core/imports.lua"` (แทนที่ `ox_lib`, `er_lib`, `cfxlua-require`), `files` ใส่เฉพาะไฟล์ที่หน้าเว็บอ้างถึงจริง ห้ามมี `dependencies`/`dependency`, `escrow_ignore`, `author`, `description`, `version` (เจ้าของสั่ง 2026-11-27) ลำดับ start ตั้งใน `server.cfg`
 - ตรรกะบริสุทธิ์ที่ใช้ร่วมกันทั้ง client และ server จริงๆ (เช่น คำนวณโซน, แปลงเวลา, codec, normalize สูตร) ให้แยกไว้ใน `core/sh_<domain>.lua` ภายใต้ `shared_scripts` เป็น `<Module>Shared = {}` แล้วผูก `setmetatable(Module, { __index = <Module>Shared })` ทั้งสองฝั่ง ห้ามก๊อปไฟล์เหมือนกันเป็นคู่แฝด `cl_<x>.lua` + `sv_<x>.lua` และห้ามเอา helper ที่ใช้แค่ฝั่งเดียวไปใส่ `sh_*.lua`
 - ห้ามแยกตารางเทียบค่าหรือ helper เล็กๆ ออกเป็น resource แยกต่างหากเมื่อโมดูลหลักมีอยู่แล้ว และห้าม `ensure <resource>` รายตัวซ้ำใน `server.cfg` เมื่ออยู่ในโฟลเดอร์ `[category]` ที่ถูก `ensure` แล้ว เว้นแต่ต้องบังคับลำดับเปิดก่อนหมวดนั้นจริงๆ
 - export ที่ประกาศด้วย `exports("name", fn)` ในโค้ดแล้ว ไม่ต้องซ้ำใน manifest
@@ -94,6 +94,8 @@ end
 - global มีได้แค่ `Config` และตารางโมดูลของ resource เท่านั้น (`Module` / `ModuleServer` และ `<Module>Shared` ใน `core/sh_*.lua` กรณีมีตรรกะร่วมสองฝั่ง)
 - ประกาศ `Config = {}` ครั้งเดียวใน `config/config.lua` แล้วกำหนดแต่ละตารางย่อยตรงๆ (`Config.General = { ... }`, `Config.Text = { ... }`) ห้ามเขียน `Config.X = Config.X or {}`, `if not Config.X then Config.X = {} end` หรือ loop รวมค่า default ซ้อนในไฟล์ config และต้องระบุไฟล์ config ใน manifest เรียงตามลำดับโหลดจริง ไม่ใช้ glob
 - ห้ามทิ้ง key หรือไฟล์ตายใน `config/` ที่ `core/` ไม่ได้อ่านจริง และห้ามสร้างไฟล์ config แยกสำหรับค่า tuning ภายในหรือโหมดจำลองที่ไม่ได้ให้เจ้าของเซิร์ฟปรับจริง
+- จัดรูปตารางใน `config/` ให้อ่านง่าย (เจ้าของสั่ง 2026-11-27): ตารางที่มีสมาชิก 3 ตัวขึ้นไป หรือมีตารางซ้อนที่ไม่ว่าง หรือยาวเกิน 100 ตัวอักษร ให้ขึ้นบรรทัดละ 1 สมาชิก เปิดปีกกาท้ายบรรทัดเดิม ปิดปีกกาบรรทัดเดียว และมี comma ท้ายทุกสมาชิก; ตารางเล็ก 1-2 สมาชิกที่สั้น (`{ 0, 24 }`, `{ admin = true, superadmin = true }`, `{ coords = vector3(...), radius = 25.0 }`) เขียนบรรทัดเดียวได้
+- log และของรางวัล (เจ้าของสั่ง 2026-11-27): ชื่อ event, สี, ข้อความ template และชื่อ resource ของ log เขียนเป็นค่าตรงๆ ใน method ที่ส่ง log ไม่ทำเป็น key ใน config; ตารางของรางวัล/ไอเทมที่ได้รับอยู่ใน `config/config.lua` ที่ใช้ร่วมสองฝั่ง ไม่แยกไฟล์ `config.server.lua` เฉพาะรางวัล; `config.server.lua` เก็บได้เฉพาะ secret (webhook, token, channel id, คำตอบที่ห้ามให้ client เห็น) และค่าตรวจ anti-cheat เท่านั้น ถ้าว่างให้ลบไฟล์และบรรทัดใน manifest
 - ห้ามมีตัวแปร global ของสถานะ เช่น `itemCount = itemCount or {}` หรือ `scriptname = GetCurrentResourceName()` ในไฟล์ config ให้เก็บเป็น field ของโมดูล (`Module.PlayerState.itemCount`) และให้แต่ละไฟล์ที่ใช้ประกาศ `local scriptname` เอง
 - ตรวจค่าคงที่ระดับไฟล์ด้วย regex `(?m)^local [A-Z][A-Z0-9_]* = ` ต้องไม่เจอ
 - ดึง `xPlayer` ครั้งเดียวต่อหนึ่งงาน แล้วเช็ก nil ก่อนใช้

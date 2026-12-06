@@ -74,6 +74,10 @@ $itemsFile = FirstExisting @(
 )
 $hasEsx = [bool]$itemsFile
 $invFile = FirstExisting @(
+    (Join-Path $Root '1nfx_inventory\config\config.items.lua'),
+    (Join-Path $Root '[1nfx]\1nfx_inventory\config\config.items.lua'),
+    (Join-Path $Root '[resources]\[1nfx]\1nfx_inventory\config\config.items.lua'),
+    $(if ($rootParent) { Join-Path $rootParent '[1nfx]\1nfx_inventory\config\config.items.lua' } else { '' }),
     (Join-Path $Root '1nfx_inventory\config\config.item.lua'),
     (Join-Path $Root '[1nfx]\1nfx_inventory\config\config.item.lua'),
     (Join-Path $Root '[resources]\[1nfx]\1nfx_inventory\config\config.item.lua'),
@@ -244,11 +248,20 @@ foreach ($p in $pairs) {
 }
 
 $effectDir = if ($hasSkinRes) { Join-Path $skinRes 'html\img\effect' } elseif ($pkgDir) { Join-Path $pkgDir.FullName 'assets\effect' } else { "" }
+$previewEffectDir = FirstExisting @(
+    (Join-Path $Root '1nfx_preview\html\img\effect'),
+    (Join-Path $Root '[1nfx]\1nfx_preview\html\img\effect'),
+    (Join-Path $Root '[resources]\[1nfx]\1nfx_preview\html\img\effect'),
+    $(if ($rootParent) { Join-Path $rootParent '[1nfx]\1nfx_preview\html\img\effect' } else { '' })
+)
 foreach ($m in [regex]::Matches($lua, '(image|sound)\s*=\s*"([^"]+)"')) {
     $file = $m.Groups[2].Value
     if ($file -notmatch '^[\w.-]+$') { Fail "file name rejected by NUI validFile: $file"; continue }
     $found = (Test-Path -LiteralPath (Join-Path $effectDir $file)) -or ($hasSkinRes -and (Test-Path -LiteralPath (Join-Path $skinRes "html\sound\$file")))
     if ($found) { Pass "effect file $file" } else { Fail "effect file missing: $effectDir/$file" }
+    if ($previewEffectDir) {
+        if (Test-Path -LiteralPath (Join-Path $previewEffectDir $file)) { Pass "preview effect file $file" } else { Warn "preview effect file missing: $previewEffectDir/$file" }
+    }
 }
 
 $dictionaries = @{}

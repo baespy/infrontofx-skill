@@ -4,13 +4,16 @@
 
 - Docs `GET_ENTITY_COORDS` -> Lua `GetEntityCoords`.
 - Leading underscore names drop the underscore.
-- Hash-only natives: `Citizen.InvokeNative(0x1234ABCD, ...)`. Name the call site through a module method (`self:SetPedFlagX(ped)`) instead of a comment.
+- Hash-only natives: `Citizen.InvokeNative(0x1234ABCD, ...)`. Name the call site through a module method (`self:SetPedFlagX(ped)`) instead of a comment. A hash-only name also exists as a global, `N_0x1234abcd...`.
+- The conversion is `lower`, `0x` to `n_0x`, each `_` before a letter collapses into that letter uppercased, first letter uppercased. An `_` before a digit does not collapse (`..._INDEX_2` becomes `...Index_2`); when a call is `nil`, check `type(FunctionName)` in the console. A name newer than the artifact's codegen needs `Citizen.InvokeNative` with the doc hash, on the client only.
+- On the server `Citizen.InvokeNative` with a game hash hits no handler and silently returns nothing: server natives (including the OneSync entity set) use Cfx hashes.
 - Official reference: https://docs.fivem.net/natives/
 
 ## Return Values
 
 - `Citizen.InvokeNative` BOOL returns `1` / `0`. `0` is truthy in Lua: compare `== 1`.
 - Some natives return `false` or `0` for missing entities; always check `entity ~= 0 and DoesEntityExist(entity)`.
+- An integer return through `InvokeNative` needs `Citizen.ResultAsInteger()` so a real `0` is not read as `false`; with it a BOOL is `1` or `0`, and `0` is truthy. Named natives were reported to return `1` or `false` for BOOL in one source and `true` or `false` in another (`memory/native-gotchas.md` -> Named native BOOL returns: conflicting evidence), so test with plain truthiness (`if native(x) then`), never `== true` or `== 1`, until the call is checked on the running build.
 
 ## Floats
 

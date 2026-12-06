@@ -29,6 +29,8 @@ namespace WeaponForge
 
         [ThreadStatic] static Region pendingRegion;
         internal static void SetRegion(Region r) { pendingRegion = r; }
+        [ThreadStatic] static float[] pendingShade;
+        internal static void SetShade(float[] s) { pendingShade = s; }
 
         internal static float Clamp(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
@@ -133,7 +135,7 @@ namespace WeaponForge
             return g;
         }
 
-        static void Stroke(GraphicsPath target, Random rnd, double x0, double y0, double x1, double y1, double width, double jag, int depth, bool taperRoot)
+        internal static void Stroke(GraphicsPath target, Random rnd, double x0, double y0, double x1, double y1, double width, double jag, int depth, bool taperRoot)
         {
             int segs = 18;
             PointF[] pts = new PointF[segs + 1];
@@ -600,7 +602,7 @@ namespace WeaponForge
                             float wd2 = 0.0055f + 0.022f * (float)Math.Pow(Clamp(1 - Math.Abs(dv) * 1.85f), 2.1) * scaleTh;
                             float spD1 = (float)(Math.Exp(-Math.Abs(dv) / wd1) * Math.Pow(Clamp(1 - Math.Abs(du) * 1.85f), 1.65)) * 0.52f;
                             float spD2 = (float)(Math.Exp(-Math.Abs(du) / wd2) * Math.Pow(Clamp(1 - Math.Abs(dv) * 1.85f), 1.65)) * 0.52f;
-                            float core = (float)Math.Exp(-r * r * 38f) + (float)Math.Exp(-r * r * 8.5f) * 0.20f;
+                            float core = (float)Math.Exp(-r * r * 52f) + (float)Math.Exp(-r * r * 18f) * 0.16f;
                             val = Math.Max(Math.Max(spH, spV), Math.Max(spD1, spD2)) + core * 0.85f;
                             break;
                         }
@@ -644,9 +646,33 @@ namespace WeaponForge
             return m;
         }
 
+        public static void FlattenToBlack(Bitmap bmp)
+        {
+            int w = bmp.Width, h = bmp.Height;
+            BitmapData bd = bmp.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            byte[] px = new byte[w * h * 4];
+            for (int y = 0; y < h; y++) Marshal.Copy(new IntPtr(bd.Scan0.ToInt64() + (long)y * bd.Stride), px, y * w * 4, w * 4);
+            for (int i = 0; i < px.Length; i += 4)
+            {
+                int a = px[i + 3];
+                if (a == 0) { px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = 255; }
+                else
+                {
+                    int b = (px[i] * a + 127) / 255;
+                    int g2 = (px[i + 1] * a + 127) / 255;
+                    int r = (px[i + 2] * a + 127) / 255;
+                    if (r <= 2 && g2 <= 2 && b <= 2) { r = 0; g2 = 0; b = 0; }
+                    px[i] = (byte)b; px[i + 1] = (byte)g2; px[i + 2] = (byte)r; px[i + 3] = 255;
+                }
+            }
+            for (int y = 0; y < h; y++) Marshal.Copy(px, y * w * 4, new IntPtr(bd.Scan0.ToInt64() + (long)y * bd.Stride), w * 4);
+            bmp.UnlockBits(bd);
+        }
+
         public static Bitmap Render(JObj g)
         {
             string shape = g.Str("shape") ?? "glow";
+            bool rgbBlack = g.Num("rgbBlack", 0) != 0;
             int n = (int)g.Num("size", 256);
             if (n < 16 || n > 2048 || (n & (n - 1)) != 0) throw new InvalidDataException("sprite size must be a power of two between 16 and 2048");
             int seed = (int)g.Num("seed", 7);
@@ -670,6 +696,7 @@ namespace WeaponForge
                             gr.InterpolationMode = InterpolationMode.NearestNeighbor;
                             gr.DrawImage(src, new Rectangle(0, 0, outW, outH), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel);
                         }
+                        if (rgbBlack) FlattenToBlack(exact);
                         return exact;
                     }
                     Bitmap dst = new Bitmap(outW, outH, PixelFormat.Format32bppArgb);
@@ -691,17 +718,22 @@ namespace WeaponForge
                             gr.DrawImage(src, new Rectangle((outW - dw) / 2, (outH - dh) / 2, dw, dh), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, ia);
                         }
                     }
+                    if (rgbBlack) FlattenToBlack(dst);
                     return dst;
                 }
             }
             bool baseAnalytic = shape == "glow" || shape == "disc" || shape == "ring" || shape == "sparkle" || shape == "streak" || shape == "comet" || shape == "smoke";
             bool fxAnalytic = SpriteFx.IsAnalytic(shape);
             bool analytic = baseAnalytic || fxAnalytic;
+            pendingShade = null;
             float[] mask = baseAnalytic ? AnalyticMask(shape, g, n, rnd, seed) : fxAnalytic ? SpriteFx.Analytic(shape, g, n, seed) : PathMask(shape, g, n, rnd);
+            float[] shade = pendingShade;
+            pendingShade = null;
             mask = SpriteFx.Modify(mask, n, g, seed);
-            double defGlow = analytic ? 0 : (shape == "bolt" || shape == "crack" || shape == "rune" || shape == "magic_circle" || shape == "slash" || shape == "claw" || shape == "snowflake" || shape == "tomoe" ? 0.024 : 0.015);
+            if (shade == null && !analytic) shade = SpriteFx.PathShade(shape, g, n, seed, mask);
+            double defGlow = analytic ? 0 : (shape == "arc_branch" ? 0.030 : (shape == "bolt" || shape == "crack" || shape == "rune" || shape == "magic_circle" || shape == "slash" || shape == "claw" || shape == "snowflake" || shape == "tomoe" ? 0.024 : (shape == "bow" || shape == "berry" ? 0.006 : (shape == "dragon_crest" ? 0.018 : 0.015))));
             float glowR = (float)g.Num("glow", defGlow);
-            float glowS = (float)g.Num("glowStrength", 0.55);
+            float glowS = (float)g.Num("glowStrength", shape == "arc_branch" ? 0.72 : 0.55);
             float[] haloInner = null, haloOuter = null;
             if (glowR > 0)
             {
@@ -712,13 +744,13 @@ namespace WeaponForge
             }
             float[] coreMask = (float[])mask.Clone();
             if (!analytic) Blur(coreMask, n, n, Math.Max(1, n / 88));
-            bool flatFill = analytic || g.Num("flat", 0) != 0 || g.Num("toon", 0) > 0;
+            bool flatFill = analytic || g.Num("flat", 0) != 0 || g.Num("toon", 0) > 0 || shape == "bow" || shape == "berry" || shape == "dragon_crest";
             Color outer = ParseColor(g.Str("color"), Color.White);
             Color inner = ParseColor(g.Str("core"), g.Has("color") ? Color.White : outer);
             bool hasMid = g.Has("mid");
             Color mid = ParseColor(g.Str("mid"), outer);
             float corePow = (float)g.Num("corePower", 1.5);
-            float edgeFade = (float)g.Num("edgeFade", shape == "ribbon_line" ? 0.0 : 0.06);
+            float edgeFade = (float)g.Num("edgeFade", shape == "ribbon_line" ? 0.0 : 0.08);
             bool hollow = g.Num("hollow", 0) != 0;
             byte[] px = new byte[n * n * 4];
             for (int y = 0; y < n; y++)
@@ -734,26 +766,78 @@ namespace WeaponForge
                         float rim = Clamp(m - coreMask[i] * 0.52f) * 0.55f;
                         m = Clamp(m * brush + rim);
                     }
-                    float bloom = haloInner == null ? 0 : (haloInner[i] * 0.62f + haloOuter[i] * 0.28f) * glowS;
-                    float a = Clamp(m + bloom * (1 - m * 0.85f));
                     float border = Math.Max(Math.Abs(u), Math.Abs(v));
-                    if (edgeFade > 0) a *= Clamp((1 - border) / edgeFade);
+                    float rDist = (float)Math.Sqrt(u * u + v * v);
+                    float bloom = 0;
+                    if (haloInner != null)
+                    {
+                        bloom = (haloInner[i] * 0.62f + haloOuter[i] * 0.28f) * glowS;
+                        if (edgeFade > 0)
+                        {
+                            float bFade = Math.Max(edgeFade * 2.2f, Math.Min(0.32f, glowR * 4.0f + 0.10f));
+                            float eb = Clamp((0.97f - border) / bFade);
+                            eb = eb * eb * (3f - 2f * eb);
+                            float er = Clamp((1.14f - rDist) / 0.26f);
+                            er = er * er * (3f - 2f * er);
+                            bloom *= eb * er;
+                        }
+                    }
+                    float a = Clamp(m + bloom * (1 - m * 0.85f));
+                    if (edgeFade > 0)
+                    {
+                        float e = Clamp((0.985f - border) / Math.Max(0.015f, edgeFade));
+                        e = e * e * (3f - 2f * e);
+                        a *= e;
+                        if (border > 0.85f && a < 0.005f) a = 0;
+                    }
                     float hot = analytic ? m : Clamp(coreMask[i] * 0.72f + m * 0.38f);
                     float t = (float)Math.Pow(hot, corePow);
+                    float sh = (shade != null && i < shade.Length) ? Clamp(shade[i]) : 1.0f;
+                    float cr, cg, cb;
                     if (hasMid)
                     {
                         Color c0 = t < 0.5f ? outer : mid, c1 = t < 0.5f ? mid : inner;
                         float tt = t < 0.5f ? t * 2 : (t - 0.5f) * 2;
-                        px[i * 4 + 0] = (byte)(c0.B + (c1.B - c0.B) * tt);
-                        px[i * 4 + 1] = (byte)(c0.G + (c1.G - c0.G) * tt);
-                        px[i * 4 + 2] = (byte)(c0.R + (c1.R - c0.R) * tt);
-                        px[i * 4 + 3] = (byte)(a * 255f + 0.5f);
-                        continue;
+                        cb = c0.B + (c1.B - c0.B) * tt;
+                        cg = c0.G + (c1.G - c0.G) * tt;
+                        cr = c0.R + (c1.R - c0.R) * tt;
                     }
-                    px[i * 4 + 0] = (byte)(outer.B + (inner.B - outer.B) * t);
-                    px[i * 4 + 1] = (byte)(outer.G + (inner.G - outer.G) * t);
-                    px[i * 4 + 2] = (byte)(outer.R + (inner.R - outer.R) * t);
-                    px[i * 4 + 3] = (byte)(a * 255f + 0.5f);
+                    else
+                    {
+                        cb = outer.B + (inner.B - outer.B) * t;
+                        cg = outer.G + (inner.G - outer.G) * t;
+                        cr = outer.R + (inner.R - outer.R) * t;
+                    }
+                    if (rgbBlack)
+                    {
+                        float lum = a * sh;
+                        int rOut = (int)(cr * lum + 0.5f);
+                        int gOut = (int)(cg * lum + 0.5f);
+                        int bOut = (int)(cb * lum + 0.5f);
+                        if (rOut <= 2 && gOut <= 2 && bOut <= 2) { rOut = 0; gOut = 0; bOut = 0; }
+                        px[i * 4 + 0] = (byte)Math.Min(255, Math.Max(0, bOut));
+                        px[i * 4 + 1] = (byte)Math.Min(255, Math.Max(0, gOut));
+                        px[i * 4 + 2] = (byte)Math.Min(255, Math.Max(0, rOut));
+                        px[i * 4 + 3] = 255;
+                    }
+                    else
+                    {
+                        byte ba = (byte)(a * 255f + 0.5f);
+                        if (ba == 0)
+                        {
+                            px[i * 4 + 0] = 0;
+                            px[i * 4 + 1] = 0;
+                            px[i * 4 + 2] = 0;
+                            px[i * 4 + 3] = 0;
+                        }
+                        else
+                        {
+                            px[i * 4 + 0] = (byte)Math.Min(255, Math.Max(0, (int)(cb * sh + 0.5f)));
+                            px[i * 4 + 1] = (byte)Math.Min(255, Math.Max(0, (int)(cg * sh + 0.5f)));
+                            px[i * 4 + 2] = (byte)Math.Min(255, Math.Max(0, (int)(cr * sh + 0.5f)));
+                            px[i * 4 + 3] = ba;
+                        }
+                    }
                 }
             Bitmap bmp = new Bitmap(n, n, PixelFormat.Format32bppArgb);
             BitmapData bd = bmp.LockBits(new Rectangle(0, 0, n, n), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
