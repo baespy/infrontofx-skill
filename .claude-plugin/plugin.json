@@ -1,6 +1,6 @@
 {
     "name": "infrontofx-skill",
-    "version": "5.0.0",
+    "version": "5.1.0",
     "description": "infrontofx FiveM toolkit for Claude Code with automatic skill routing: Lua and NUI/DUI standard, dev-flow, ui-forge, terse, poster-forge, weapon-forge, prop-forge, sculpt-forge, map-forge, perf-forge, perf-architect and help-inf-skills.",
     "author": {
         "name": "baespy"

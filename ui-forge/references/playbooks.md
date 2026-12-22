@@ -39,3 +39,5 @@ The full guides of the original skills, adapted to NUI. The short files (`refere
 | styles, palettes, font pairs, UX rules (ui-ux-pro-max) | `node ui-forge/scripts/ui-search.mjs "<page and mood>"` |
 
 Overview of the impeccable way of working: `references/impeccable/impeccable.md`. Order when two files disagree: the owner, then `SKILL.md` of this skill, then the page's direction, then the playbook. Values that differ between playbooks (easing, durations, how much colour, weights) are examples: pick once in the page's tokens and stay with them.
+
+Websites, mobile apps, landing pages, iOS or Android looks (also for an in-game phone), banners and slides: the unchanged originals, listed in `originals/README.md` at the pack root.

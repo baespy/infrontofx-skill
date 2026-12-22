@@ -13,5 +13,6 @@ dev-flow	design or plan	ออกแบบระบบ|ระบบใหม่|
 dev-flow	handoff	สรุปส่งต่อ|ส่งต่องาน	handoff
 weapon-forge	Blender MCP setup		blender mcp|blender-mcp|rust-blender-mcp
 dev-flow	way of working	คิดก่อนทำ|โค้ดน้อยที่สุด	superpowers|ponytail|brainstorm|brainstorming
+infrontofx	outside FiveM: originals/README.md	เว็บไซต์|หน้าเว็บ|แลนดิ้ง|แอปมือถือ|บอทดิส|บอท discord	landing page|websites?|web app|mobile app|discord bot|react native|swiftui|flutter|worktree|tdd
 infrontofx	code standard	เขียนใหม่|รีไรต์|แยกสคริป|สคริป|สร้าง resource|ทำ ui|ทำเมนู	rewrite|optimi[sz]e|resources?|lua|fxmanifest|nui|dui|html|ui|config|events?|exports|callbacks?|1nfx_[a-z0-9_]+
 terse	short replies	ตอบสั้น|โหมดสั้น|สั้นโหด	terse|caveman
