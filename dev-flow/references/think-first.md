@@ -1,35 +1,35 @@
 # Think First
 
-ใช้ก่อนเขียนระบบใหม่ ก่อนรีไรต์ resource ที่ยังไม่เคยอ่าน และเมื่อโจทย์อ่านได้มากกว่าหนึ่งทาง งานที่โจทย์ครบอยู่แล้วไม่ต้องผ่านไฟล์นี้
+Use before writing a new system, before rewriting a resource you have not read, and when the request can be read more than one way. Tasks with a complete brief need not go through this file
 
-## อ่านก่อนถาม
+## Read before asking
 
-1. อ่านทุกไฟล์ของ resource ที่เกี่ยว: `fxmanifest.lua`, config, core และหน้าเว็บ
-2. หาผู้เรียกจากนอก resource ด้วยคำสั่งใน `references/plan.md` แล้วเก็บรายการสัญญาเดิมด้วยคำสั่งใน `references/verify.md`
-3. เปิด `PROGRESS.md` ของเจ้าของ และ `memory/` ของ infrontofx ดูว่าเรื่องนี้เคยตัดสินไว้แล้วหรือยัง
-4. หา resource [1nfx] ที่ผ่านมาตรฐานแล้วและทำงานคล้ายกัน ใช้เป็นแบบ ไม่คิดโครงใหม่เอง
+1. Read every file of the related resource: `fxmanifest.lua`, config, core and web pages
+2. Find callers from outside the resource with the commands in `references/plan.md`, then collect the existing contract list with the commands in `references/verify.md`
+3. Open the owner's `PROGRESS.md` and infrontofx's `memory/` to see whether this was already decided
+4. Find a [1nfx] resource that already passed the standard and does similar work; use it as the model rather than inventing a new structure
 
-ข้อเท็จจริง (ไฟล์ไหน ใครเรียก ค่าเท่าไร) ต้องหาเอง ห้ามถามเจ้าของ ส่วนสิ่งที่ผู้เล่นควรเห็นเป็นการตัดสินใจของเจ้าของ
+Facts (which file, who calls, what value) you must find yourself; never ask the owner. What players should see is the owner's decision
 
-## ถามเมื่อไร
+## When to ask
 
-ถามเฉพาะเรื่องที่ทำให้ของที่สร้างออกมาต่างกันจริง และโจทย์ ของเดิม `memory/` หรือ `PROGRESS.md` ไม่ได้บอกไว้
+Ask only about things that really change what gets built and that the request, existing code, `memory/` or `PROGRESS.md` do not state
 
-| ถาม | ไม่ถาม ตัดสินเองตามมาตรฐาน |
+| Ask | Do not ask, decide by the standard |
 | --- | --- |
-| เก็บถาวรใน DB หรือหายเมื่อออกเกม | ชื่อไฟล์ การแตกไฟล์ใน core |
-| ใครใช้ได้ ทุกคน job ไหน หรือแอดมิน | ใช้ส่วนไหนของ `1nfx_lib` |
-| ทุกคนเห็น หรือเฉพาะคนในโซนหรือ bucket เดียวกัน | ช่วง `Wait`, การรวม loop, การ cache |
-| ราคา รางวัล cooldown ที่ทั้งโจทย์และของเดิมไม่มี | ชื่อ event, ชื่อ method, รูปแบบ NUI |
-| UI ใหม่ยึดหน้าตาของ UI ตัวไหน เมื่อมีหลายแบบให้เลือก | สไตล์โค้ดและวิธี optimize |
+| Persist in DB or vanish on logout | File names, how core is split into files |
+| Who can use it: everyone, which job, or admins | Which parts of `1nfx_lib` to use |
+| Everyone sees it, or only people in the same zone or bucket | `Wait` intervals, loop merging, caching |
+| Prices, rewards, cooldowns given by neither the request nor existing code | Event names, method names, NUI format |
+| Which existing UI's look a new UI follows, when several exist to choose from | Code style and optimization method |
 
-กติกาการถาม:
+Asking rules:
 
-1. ไม่เกิน 3 ข้อในข้อความเดียว เรียงเลขข้อ
-2. ทุกข้อมีคำตอบที่แนะนำ เจ้าของตอบ "ใช่" คำเดียวแล้วใช้ที่แนะนำได้ทุกข้อ
-3. ระหว่างรอ ทำส่วนที่ไม่ขึ้นกับคำตอบไปก่อน (สำรอง อ่าน วางโครง เขียนสเปกส่วนที่ชัดแล้ว)
-4. เรื่องที่ไม่ถึงขั้นต้องถาม เขียน `สมมติ: ...` บรรทัดละข้อไว้ต้นรายงานแล้วทำต่อ เจ้าของแก้ได้ในประโยคเดียว
-5. ถามเกิน 3 ข้อได้เฉพาะเมื่อเจ้าของสั่ง "ถามให้สุด" หรือ "ซักมาเลย" ให้ถามเป็นรอบ แต่ละรอบถามทุกข้อที่ข้อที่มันขึ้นอยู่ได้คำตอบแล้ว จนไม่เหลือข้อที่ต้องเดา
+1. No more than 3 items in one message, numbered
+2. Every item has a recommended answer; the owner can reply just "ใช่" (yes) to take all recommendations
+3. While waiting, do the parts that do not depend on the answer (back up, read, scaffold, write the clear parts of the spec)
+4. Matters not worth asking: write `สมมติ: ...` (assumption), one per line, at the top of the report and continue; the owner can correct in one sentence
+5. More than 3 questions only when the owner orders "ถามให้สุด" (ask everything) or "ซักมาเลย" (grill me): ask in rounds, each round asking every question whose dependencies are answered, until nothing needs guessing
 
 ```text
 1. รางวัลรายวันเก็บลง DB ถาวร หรือหายเมื่อออกเกม? แนะนำ: ถาวร ตาราง <resource>_claims
@@ -38,13 +38,13 @@
 ตอบ "ใช่" = ใช้ที่แนะนำทุกข้อ
 ```
 
-## โจทย์อ่านได้สองทาง
+## Requests readable two ways
 
-วางทั้งสองทาง ทางละบรรทัด พร้อมสิ่งที่ผู้เล่นเห็นต่างกัน แล้วบอกทางที่แนะนำ ถ้าของเดิมหรือ `memory/` ตัดสินไว้แล้ว ใช้ตามนั้นและบอกในรายงานโดยไม่ถาม
+Lay out both readings, one line each, with what players would see differently, then state the recommended one. If existing code or `memory/` already decided, follow it and say so in the report without asking
 
-## สเปกระบบใหม่
+## New system spec
 
-เขียนจากโจทย์และของที่อ่านมา ไม่สัมภาษณ์เจ้าของ เก็บที่ `<project>/_dev/<YYYY-MM-DD>/<resource>/spec.md` (ไม่อยู่ในโฟลเดอร์ resource) แล้วใช้เป็นต้นทางของ `references/plan.md`
+Write it from the request and what you read, without interviewing the owner. Save to `<project>/_dev/<YYYY-MM-DD>/<resource>/spec.md` (not inside the resource folder) and use it as the source for `references/plan.md`
 
 ```markdown
 # <resource>
@@ -98,38 +98,38 @@
 - <สิ่งที่ไม่ทำรอบนี้>
 ```
 
-กติกา NUI และ DUI ละเอียดอยู่ที่ไฟล์ `NUI_DUI.md` ของ infrontofx
+Detailed NUI and DUI rules are in infrontofx's `NUI_DUI.md`
 
-## งบ network ที่ 1,600 คน
+## Network budget at 1,600 players
 
-คิดเป็นตัวเลขก่อนเขียน: ข้อความต่อวินาที = ครั้งต่อวินาที × จำนวนผู้รับ
+Compute in numbers before writing: messages per second = times per second × number of recipients
 
-| แบบ | ข้อความต่อวินาที |
+| Pattern | Messages per second |
 | --- | --- |
-| ส่งถึง `-1` ทุก 500 ms | 2 × 1,600 = 3,200 |
-| ส่งเฉพาะ 40 คนในโซน ทุก 500 ms | 2 × 40 = 80 |
-| ส่งเฉพาะ 40 คนในโซน เมื่อค่าเปลี่ยน (เฉลี่ยทุก 5 วินาที) | 0.2 × 40 = 8 |
+| Send to `-1` every 500 ms | 2 × 1,600 = 3,200 |
+| Send only to 40 players in the zone every 500 ms | 2 × 40 = 80 |
+| Send only to 40 players in the zone on value change (on average every 5 seconds) | 0.2 × 40 = 8 |
 
-- ส่งเฉพาะคนที่ใช้ฟีเจอร์อยู่ (เปิด UI อยู่ อยู่ในโซน อยู่ bucket เดียวกัน) และเฉพาะเมื่อค่าเปลี่ยน ไม่มีคนดูให้หยุดส่ง
-- คนเข้ามาใหม่ได้ snapshot ครั้งเดียว ต่อจากนั้นส่งเฉพาะส่วนที่เปลี่ยน
-- payload หลาย KB ใช้ latent event และกำหนด bandwidth ต่อผู้รับ
-- state bag ใช้ key เล็กแยกกัน ไม่ยัด table ใหญ่ไว้ใน key เดียว
-- รายละเอียดอยู่ที่ไฟล์ `skills/common/networking.md` และ `skills/common/performance.md` ของ infrontofx
+- Send only to players using the feature (UI open, in zone, same bucket) and only on value change; stop sending when nobody watches
+- Newcomers get one snapshot, then only changes
+- Payloads of several KB use latent events with a set bandwidth per recipient
+- State bags use small separate keys; do not cram a big table into one key
+- Details are in infrontofx's `skills/common/networking.md` and `skills/common/performance.md`
 
-## ซักตัวเองเงียบๆ ก่อนลงมือ
+## Grill yourself silently before starting
 
-ตอบจากโค้ดและผล grep ไม่ถามเจ้าของ ข้อที่ตอบไม่ได้และทำให้ของที่สร้างต่างกัน ให้กลายเป็นหนึ่งในสามคำถาม
+Answer from code and grep results, do not ask the owner. Items you cannot answer that change what gets built become one of the three questions
 
-- [ ] ใครเรียกโค้ดนี้บ้าง ทั้งใน resource และนอก resource
-- [ ] client ส่งค่าอะไรมา ถ้าโกงแต่ละค่าได้ ผู้เล่นได้อะไร และ server ตรวจค่านั้นที่บรรทัดไหน
-- [ ] ผู้เล่นออกเกมระหว่าง await, resource restart กลางงาน, สองคนกดพร้อมกัน, กดรัว แต่ละกรณีเกิดอะไร
-- [ ] ที่ 1,600 คน งานนี้คูณกับอะไร (loop × คน, query × คน, ข้อความ × ผู้รับ)
-- [ ] มีอยู่แล้วใน `1nfx_lib`, `1nfx_core` หรือ resource อื่นไหม ระบบที่ซ้ำต้องมีเจ้าของที่เดียว
-- [ ] state ไหนต้องถาวร state ไหนหายเมื่อออกเกมได้ และรอดตอน restart resource ไหม
-- [ ] ต้องล้างอะไรตอน `onResourceStop` และ `playerDropped`
-- [ ] ถ้ามีคนเขียนโปรแกรมยิง event ทุกตัวด้วยค่าอะไรก็ได้ตลอดเวลา ระบบนี้พังตรงไหน (ตอบจากรายการ event ที่ `node scripts/audit-tools.mjs ledger <resource>` พิมพ์)
-- [ ] resource restart หรือเซิร์ฟ restart กลางงาน แล้วอะไรทำค้างครึ่งเดียว ทำซ้ำสองรอบ หรือหาย
-- [ ] ของทุกชนิดที่ระบบสร้างได้ มีทางออกที่หักลบกันครบไหม (แหล่งที่มา ทางที่ใช้ ทางที่โอน) ถ้าบวกรวมแล้วต้องเท่ากันแต่เท่ากันไม่ได้ แปลว่ามีทางปั๊ม
-- [ ] ตี 3 มีคนเรียกเพราะระบบนี้พัง จะรู้ได้จากอะไร (log ที่มี `src` กับ identifier) และมันปิดตัวเองแบบไม่เสียของไหม
-- [ ] มีทางที่สั้นกว่านี้และผลในเกมเท่ากันไหม
-- [ ] จะพิสูจน์ว่าเสร็จด้วยอะไร ถ้าตอบไม่ได้แปลว่าเป้ายังไม่ชัด ให้เขียนเป้าก่อน
+- [ ] Who calls this code, inside and outside the resource
+- [ ] What values does the client send; if each can be faked, what does the player gain, and on which line does the server check it
+- [ ] Player leaves during await, resource restarts mid-task, two players press at once, rapid presses: what happens in each case
+- [ ] At 1,600 players, what does this multiply by (loop × players, query × players, messages × recipients)
+- [ ] Does it already exist in `1nfx_lib`, `1nfx_core` or another resource; duplicated systems need a single owner
+- [ ] Which state must persist, which may vanish on logout, and does it survive a resource restart
+- [ ] What must be cleaned on `onResourceStop` and `playerDropped`
+- [ ] If someone writes a program firing every event with arbitrary values nonstop, where does this system break (answer from the event list printed by `node scripts/audit-tools.mjs ledger <resource>`)
+- [ ] If the resource or server restarts mid-task, what is left half done, done twice or lost
+- [ ] Does every kind of thing the system can create have exits that balance (sources, uses, transfers); if the sums must be equal but cannot be, there is a way to pump
+- [ ] Someone calls at 3 AM because this system broke: how would you know (logs with `src` and identifier), and does it shut itself off without losing items
+- [ ] Is there a shorter way with the same in-game result
+- [ ] What will prove it is done; if you cannot answer, the goal is still unclear, so write the goal first

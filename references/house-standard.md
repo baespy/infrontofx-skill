@@ -30,7 +30,7 @@ The owner's full rule text, examples and lessons, moved here from `SKILL.md` on 
 
 ```
 fxmanifest.lua
-config/config.lua     ค่าที่เจ้าของเซิร์ฟปรับ
+config/config.lua     values the owner tunes
 core/cl_main.lua
 core/sv_main.lua
 ```

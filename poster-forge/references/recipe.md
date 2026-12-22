@@ -26,9 +26,9 @@ Result: a big head/half body filling a one-color dark-toned image, torn-paper X-
 ## Original step list
 
 1. **Take the brief:** need the title, main image, prize list and quantities (if any), server name and contact channels, image size. Ask only for what is missing. Factual text such as prices, quantities, dates, links must come from the owner only
-2. **Set up the job folder:** `<workdir>\posters\<ชื่องาน>\`, copy images into it, never modify originals
+2. **Set up the job folder:** `<workdir>\posters\<job>\`, copy images into it, never modify originals
 3. **View every image** to choose pose, face direction and matching colors
-4. **Generate missing images:** if there is no main image or it lacks impact, follow the "Generating images with AI" section
+4. **Generate missing images:** if there is no main image or it lacks impact, follow the "Tools and AI generation" page (`references/tools.md`)
 5. **Prepare cut-outs:** if an image still has a background, use `cutout.ps1` and open the `.check.jpg` every time. Magenta inside the character means holes: lower `-Tolerance`. For too busy a background ask the owner for a transparent PNG, or use the `fade` option to blend edges
 6. **Choose a style:** read `references/support-styles.md` and choose A (big face) or B (gun thrust); view target images in `references/targets/` first every time. If the owner does not specify, use A for general tiers and B for Gang. Pick colors from the logo or the character's outfit
 6.5. **Follow the owner-confirmed samples** (`references/support-styles.md`, section "Owner-confirmed direction"): generate the X-slab background per tier (`agy-gen.ps1`), generate the medium close-up character from the owner's image, cut the green background, crop horizontally, `upscale.ps1`, character filling to the bottom edge, translucent cards on a dark translucent panel center-bottom, `grainTop`. The owner has already criticized "แถบสีดำด้านล่าง เสื้อตัวละครขาด การ์ดทึบ วงคลื่น" (black band at the bottom, clothes cut off, opaque cards, wave rings)
@@ -51,7 +51,7 @@ Compose a PNG poster from existing images or images generated with Gemini via `s
 
 **Scope:** only the two square Support poster styles in `references/support-styles.md`. If the owner asks for another kind (gacha, ranking, mascot, banner), say it is outside this skill's scope and ask whether to do style A or B instead
 **What it can do:** generate green screen characters, color grading, rim light, effects, text, item cards, footer
-**Limits:** Claude cannot draw images itself; every generation is a paid API call and needs `GEMINI_API_KEY`. Without a key see the "Generating images with AI" section
+**Limits:** Claude cannot draw images itself; every generation is a paid API call and needs `GEMINI_API_KEY`. Without a key see the "Tools and AI generation" page (`references/tools.md`)
 
 ## Original prompt-only rules
 
@@ -64,7 +64,7 @@ If the owner asks only for a prompt (e.g. turn a character image into AAA Semi-R
 
 ## Original series rules
 
-For one series (e.g. Family, Gang, Lady) keep `theme`, `layout`, `seed` and logo, changing only images, title and list. Name files `<ชุด>-<ชื่อ>.png`. For several aspect ratios make a spec per size and check every size
+For one series (e.g. Family, Gang, Lady) keep `theme`, `layout`, `seed` and logo, changing only images, title and list. Name files `<set>-<name>.png`. For several aspect ratios make a spec per size and check every size
 
 ## Original checklist
 

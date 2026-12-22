@@ -1,72 +1,72 @@
-# Natural FX (ไม่ให้ดูเป็น AI / แข็ง / เป็นก้อน)
+# Natural FX (not AI-looking / stiff / clumpy)
 
-เจ้าของทดสอบ GLACIA ในเกมวันที่ 2026-11-27 สามรอบ ผลตัดสินที่ใช้เป็นกฎได้:
+The owner tested GLACIA in game on 2026-11-27 over three rounds. Verdicts usable as rules:
 
-| รอบ | สิ่งที่ใช้ | คำตัดสินของเจ้าของ | สาเหตุ |
+| Round | What was used | Owner's verdict | Cause |
 | --- | --- | --- | --- |
-| v6 | sprite วาดเอง: ไอคอนเกล็ดหิมะ, วงแหวนซ้อน, วงหมุน, หมอกขาว | "ดูเหมือน AI แข็งๆ ไม่เป็นธรรมชาติ" | รูปทรงเวกเตอร์สมมาตร แบน ไม่มีเงา |
-| v7 | texture ละอองน้ำ/โบเก้/ไอของเกมขนาดใหญ่ (0.3-1.2 m), emissive 3-5 | "เป็นก้อน ยังไม่เป็นธรรมชาติ" | `ptfx_water_splashes_sheet` ขยายใหญ่กลายเป็นรอยสาดสี และก้อนขาวทึบ, `ptfx_water_splashes_sheet_c` กลายเป็นหกเหลี่ยมโปร่งแสงเหมือนลูกบาศก์พลาสติก, ไอ additive ขาวรวมเป็นมวลเดียว |
-| v8 | คริสตัล/เศษน้ำแข็งที่เรนเดอร์ 3D เอง (Cycles) เป็น sheet 4x4 ขนาดเริ่มต้น | "แปลกนิดนึง มีม่วงๆ ที่ไม่ควรมี ขอให้ละเอียดกว่านี้" (ทิศทางถูก) | sheet 4x4 ปกติเป็น 512 px = ช่องละ 128 px หยาบเกิน; สีน้ำเงินเข้มจัด (`#0a3f9a`, `#1072e8`) เพี้ยนเป็นม่วงใน timecycle ของเซิร์ฟเวอร์; คริสตัลซ้อนกันที่สะโพกกลายเป็นคราบสีน้ำเงิน; ไอขาวเป็นเงาผี |
-| v9 | v8 + `"size": 1024` (ช่อง 256 px), คริสตัลสีฟ้าเขียวน้ำแข็งใส (`--tint #bdeeff --deep #1486d6`) มีเบเวลและเนื้อขุ่น, ตัดไอ/หมอกทั้งหมด, วงพุ่งคริสตัลกว้างขึ้นห่างตัว | ยังไม่ทดสอบ | |
-| v9 (ผลทดสอบ) | ดู v9 ข้างบน | "particle ที่มือม่วงๆ ยังมีอยู่" | ขอบริบบิ้น (น้ำเงินเข้ม) กับสี sprite คริสตัลที่เพี้ยนเป็นม่วงอ่อนในเกม แก้ใน v9b: recolor ริบบิ้นเป็นฟ้าเขียว (สำรอง `glacia_v4_ribbon.orig.png`), เรนเดอร์คริสตัลด้วย `--gain 0.7,1.12,0.9` (ยังไม่ทดสอบ) |
+| v6 | Hand-drawn sprites: snowflake icons, stacked rings, spinning rings, white fog | "ดูเหมือน AI แข็งๆ ไม่เป็นธรรมชาติ" (looks AI, stiff, unnatural) | Symmetric flat vector shapes without shadow |
+| v7 | Large game water-mist/bokeh/vapor textures (0.3-1.2 m), emissive 3-5 | "เป็นก้อน ยังไม่เป็นธรรมชาติ" (clumpy, still unnatural) | `ptfx_water_splashes_sheet` scaled up became paint splats and solid white lumps, `ptfx_water_splashes_sheet_c` became translucent hexagons like plastic cubes, white additive vapor merged into one mass |
+| v8 | Own 3D-rendered crystals/ice shards (Cycles) as a 4x4 sheet at default size | "แปลกนิดนึง มีม่วงๆ ที่ไม่ควรมี ขอให้ละเอียดกว่านี้" (a bit odd, unwanted purple, want more detail) (right direction) | A 4x4 sheet is normally 512 px = 128 px per cell, too coarse; very saturated deep blue (`#0a3f9a`, `#1072e8`) shifted to purple in the server's timecycle; crystals stacked at the hips became a blue smear; white vapor looked like ghosts |
+| v9 | v8 + `"size": 1024` (256 px cells), clear ice teal crystals (`--tint #bdeeff --deep #1486d6`) with bevel and cloudy body, all vapor/fog removed, crystal burst ring wider and away from the body | Not tested yet | |
+| v9 (test result) | See v9 above | "particle ที่มือม่วงๆ ยังมีอยู่" (purple particles at the hand remain) | Ribbon edge (deep blue) and crystal sprite color shifting to light purple in game. Fixed in v9b: recolored ribbon to teal (backup `glacia_v4_ribbon.orig.png`), rendered crystals with `--gain 0.7,1.12,0.9` (not tested) |
 
-## กฎ
+## Rules
 
-| กฎ | เหตุผล |
+| Rule | Reason |
 | --- | --- |
-| ห้ามขยาย texture ละอองน้ำ ไอ หรือโบเก้ของเกมเกิน ~0.2 m เป็นฉากหลักของ Hit/Kill | พิสูจน์ในเกมว่ากลายเป็นก้อนหรือรอยสาด texture พวกนี้ออกแบบมาให้เล็กและเร็ว |
-| ห้ามไอคอนแบน (เกล็ดหิมะ, วงแหวน, วงหมุน) เป็น layer หลัก | ดูเหมือน AI/คลิปอาร์ต |
-| องค์ประกอบหลักคือชิ้นเดี่ยวที่มีเงาและมวลจริง (เรนเดอร์ 3D ด้วย `scripts/blender/render_crystal_sprites.py`) | ชุด `winterfrost` เดิมของเซิร์ฟเวอร์ก็ใช้ sprite คริสตัลที่มีเงาแบบนี้ (blend ปกติ, `RGBA_lit`) ไม่ใช่ละอองหรือไอคอนเส้น |
-| ชิ้นที่บิน ใช้ `align: velocity` และ `dir` ตามแรง ไม่หมุนอิสระ | ปลายคริสตัลนำทิศ ดูเป็นของจริงมากกว่าหมุนรอบตัว |
-| ทุกชิ้นสุ่มขนาด อายุ แรงเหวี่ยง; เกิดเหลื่อมกันด้วย `rate` ใน `start`/`end` ไม่ใช่ `burst` พร้อมกันหมด | ความไม่พร้อมกันคือความเป็นธรรมชาติ |
-| ไอเป็นแค่เครื่องเคียง: ฟ้าน้ำแข็ง `#b9e4ff`, alpha `<= 0.16`, ขนาดเล็ก | ไอขาว additive ใหญ่ = ก้อน |
-| ประกายใช้ `ptfx_starbursts_rgb` ขนาด `>= 0.14 m` emissive `~3` และ `alphaKeys` สั่นหลายจังหวะ | จิ๋วกว่านี้ + emissive สูง = จุดกลมเรืองแสง |
-| Lint `NOTE ... additive layers cover about N m2` ต้องเป็น 0 | additive ทับกันขาวจ้า |
-| ใส่ `"size": 1024` ใน sheet 4x4 ที่เป็นรูปเรนเดอร์ (ช่อง 256 px) ถ้าไม่ใส่จะได้ 512 px (ช่อง 128 px) หยาบ | ไฟล์ `.ypt` ยังราว 0.3 MB |
-| ห้ามสีน้ำเงินเข้มจัดที่ B สูงมาก G ต่ำ (`#0a3f9a`, `#1072e8`) ใน sprite และพาเลต ใช้ฟ้าเขียวที่ G >= 0.6 (`#19a3e8`, `#1486d6`) | timecycle ของเซิร์ฟเวอร์ดันน้ำเงินจัดเป็นม่วง (เจ้าของเห็น "ม่วงๆ") |
-| ห้ามไอ/หมอก additive ใกล้ตัวคน | กลายเป็นเงาผีขาว |
-| ขอบโปร่งของ texture ที่วาดเอง (ริบบิ้น, sprite) ต้องเป็นสีฟ้าเขียวเหมือนกลาง ห้ามขอบน้ำเงินเข้ม (`RGB 10,56,138`) | พบใน `glacia_v4_ribbon.png`: ขอบน้ำเงินเข้ม alpha ต่ำ × emissive 2.8 เป็นเส้นชมพู-ม่วงบนผิวมือ (additive ฟ้าบนผิวแดง = ชมพู) ตรวจก่อนใช้: สุ่มสีตามขวางของ PNG ที่ alpha 1-80 ต้อง `G >= 150` |
-| ในเกมนี้สี sprite ที่เรนเดอร์ออกมา `R133 G200 B248` เพี้ยนเป็นม่วงอ่อน (ราว `R150 G165 B225`) ใช้ `--gain 0.7,1.12,0.9` ให้ได้ฟ้าเขียว (`R93 G224 B228`) | ค่า timecycle/grade ของเซิร์ฟเวอร์ดัน G ลง ดูรูปจริงในเกมแล้วปรับ gain ตามเซิร์ฟเวอร์ |
-| วงเกิดของคริสตัลที่พุ่งจากพื้นต้องห่างตัว (`inner >= 0.5`, `radius ~1.0`) | ใกล้กว่านี้ซ้อนกันที่สะโพกเป็นคราบสี |
-| เพิ่มความละเอียดด้วยขนาดเล็กหลายระดับ (คริสตัล 0.2-0.55, เศษ 0.07-0.2, ฝุ่นเศษ 0.025-0.06) ไม่ใช่ก้อนใหญ่ขึ้น | ความละเอียดคือจำนวนชิ้นเล็กที่เหลื่อมกัน |
+| Never scale game water-mist, vapor or bokeh textures beyond ~0.2 m as the main Hit/Kill element | Proven in game to become lumps or splats; these textures are designed to be small and fast |
+| Never use flat icons (snowflake, ring, spinner) as the main layer | Looks like AI/clip art |
+| The main element is single pieces with real shadow and mass (3D rendered with `scripts/blender/render_crystal_sprites.py`) | The server's original `winterfrost` set also uses shaded crystal sprites like this (normal blend, `RGBA_lit`), not mist or line icons |
+| Flying pieces use `align: velocity` and `dir` along the force, no free spinning | Crystal tips leading the direction look more real than tumbling |
+| Randomize every piece's size, life and force; stagger births with `rate` over `start`/`end`, not all at once with `burst` | Asynchrony is what looks natural |
+| Vapor is only a side dish: ice blue `#b9e4ff`, alpha `<= 0.16`, small size | Large white additive vapor = lumps |
+| Sparkles use `ptfx_starbursts_rgb` size `>= 0.14 m`, emissive `~3` and multi-beat flickering `alphaKeys` | Smaller + high emissive = round glowing dots |
+| Lint `NOTE ... additive layers cover about N m2` must be 0 | Overlapping additive blows out white |
+| Put `"size": 1024` on 4x4 sheets of rendered images (256 px cells); without it you get 512 px (128 px cells), coarse | The `.ypt` file is still about 0.3 MB |
+| No very saturated deep blue with very high B and low G (`#0a3f9a`, `#1072e8`) in sprites or palettes; use teal with G >= 0.6 (`#19a3e8`, `#1486d6`) | The server's timecycle pushes saturated blue to purple (owner saw "ม่วงๆ", purplish) |
+| No additive vapor/fog near players | Becomes a white ghost |
+| Transparent edges of self-drawn textures (ribbon, sprite) must be the same teal as the center; no deep blue edges (`RGB 10,56,138`) | Found in `glacia_v4_ribbon.png`: low-alpha deep blue edge × emissive 2.8 is a pink-purple line on hand skin (blue additive on red skin = pink). Check before use: sample colors across the PNG at alpha 1-80, must have `G >= 150` |
+| In this game a sprite color rendered as `R133 G200 B248` shifts to light purple (about `R150 G165 B225`); use `--gain 0.7,1.12,0.9` to get teal (`R93 G224 B228`) | The server's timecycle/grade pushes G down; view real in-game shots and tune gain per server |
+| The spawn ring of crystals bursting from the ground must be away from the body (`inner >= 0.5`, `radius ~1.0`) | Closer stacks at the hips into a color smear |
+| Add detail with several small size tiers (crystals 0.2-0.55, shards 0.07-0.2, shard dust 0.025-0.06), not bigger lumps | Detail is many small overlapping pieces |
 
-## เรนเดอร์ sprite คริสตัลของเราเอง
+## Rendering our own crystal sprites
 
-`scripts/blender/render_crystal_sprites.py` (Blender 4.2.3 headless, Cycles CPU, 16 ชิ้น 256 px ใช้เวลาไม่ถึงนาที):
+`scripts/blender/render_crystal_sprites.py` (Blender 4.2.3 headless, Cycles CPU, 16 pieces at 256 px, under a minute):
 
 ```
 blender -b --factory-startup -t 10 --python-exit-code 1 -P render_crystal_sprites.py -- --out <weapon_x\source\fx3d\ice> --prefix <set>_ice --crystals 8 --shards 8 --size 256 --samples 96 --tint "#bdeeff" --deep "#1486d6" --gain 0.7,1.12,0.9 --preview <contact.png>
 ```
 
-ได้ `<prefix>_crystal_0..7.png` (กลุ่มคริสตัลตั้งตรง ฐานอยู่ล่าง) กับ `<prefix>_shard_0..7.png` (เศษบางยาวแนวตั้ง) แก้สีด้วย `--tint`/`--deep` (ไฟแดง/ทองได้ แต่หลีกเลี่ยงน้ำเงินเข้มจัด) แล้วเปิด `--preview` ดูก่อนทุกครั้ง: ไฮไลต์ขาวเป็นแท่งตรงคือแสงสะท้อนแรงเกิน ลดพลังงานไฟในสคริปต์
+Produces `<prefix>_crystal_0..7.png` (upright crystal clusters, base at bottom) and `<prefix>_shard_0..7.png` (thin long vertical shards). Recolor with `--tint`/`--deep` (red/gold lights work, but avoid very deep blue), then always view `--preview` first: straight white highlight bars mean reflections are too strong, lower the light energy in the script
 
-ใส่ใน design เป็น sheet 4x4 (เศษคริสตัล 8 ช่อง = เฟรม 0-7, เศษบาง = เฟรม 8-15):
+Add to design as a 4x4 sheet (8 crystal cells = frames 0-7, thin shards = frames 8-15):
 
 ```
 "sheets": { "ice": { "grid": "4x4", "cells": [ { "shape": "image", "file": "fx3d/ice/<set>_ice_crystal_0.png" }, ... ] } }
 { "texture": "ice", "blend": "normal", "lit": false, "frames": [0, 7], "align": "velocity", "size": [0.16, 0.32], "emissive": 2.0 }
 ```
 
-ใช้ `frames: [0, 7]` กับคริสตัล และ `[8, 15]` กับเศษ (สุ่มช่องต่อชิ้น)
+Use `frames: [0, 7]` for crystals and `[8, 15]` for shards (random cell per piece)
 
-## ดู preview ด้วย texture เกมจริง
+## Preview with real game textures
 
-`ptfx.ps1 build -Spec <design.json> -Out <stream> -Core <core.ypt>` วาด preview ด้วย texture เกมจริง ไม่ใช่ภาพแทน มีสำเนา `core.ypt` ที่ `resources\[resources]\[1nfx]\1nfx_timecycle\stream\core.ypt` ใช้ดูรูปทรงได้แต่ไม่ใช่ความสว่างกลางวัน ดูภาพ texture เกมด้วย `ptfx.ps1 textures -Path <core.ypt> -Out <โฟลเดอร์ชั่วคราว>` เพื่อศึกษาเท่านั้น ห้ามนำภาพของคนอื่นใส่ในชุดของเรา
+`ptfx.ps1 build -Spec <design.json> -Out <stream> -Core <core.ypt>` draws the preview with real game textures, not stand-ins. A copy of `core.ypt` is at `resources\[resources]\[1nfx]\1nfx_timecycle\stream\core.ypt`; good for shapes but not daylight brightness. View game texture images with `ptfx.ps1 textures -Path <core.ypt> -Out <temp folder>` for study only; never put others' images into our sets
 
-## Texture เกมที่ปลอดภัยเมื่อเล็กและเป็นเครื่องเคียง
+## Game textures safe when small and as side elements
 
-| Texture | ใช้ |
+| Texture | Use |
 | --- | --- |
-| `ptfx_cig_smoke_sheet` 2x2 `[0,3]` | ไอเส้นพลิ้วจางมาก size `<= 0.45` alpha `<= 0.16` |
-| `ptfx_sparks_arcing_anim` 2x2 | สายฟ้า (สูตร `electric_arcs`) |
-| `ptfx_starbursts_rgb` | แสงวาบ/ประกาย (สูตร `star_flare`) |
-| `ptfx_multi_sheet_004_debris` 4x4 `[8,15]` | เศษแก้วโปร่ง size `0.04-0.14` (ถ้าไม่เรนเดอร์เอง) |
+| `ptfx_cig_smoke_sheet` 2x2 `[0,3]` | Very faint wavy vapor lines, size `<= 0.45` alpha `<= 0.16` |
+| `ptfx_sparks_arcing_anim` 2x2 | Lightning (recipe `electric_arcs`) |
+| `ptfx_starbursts_rgb` | Flash/sparkle (recipe `star_flare`) |
+| `ptfx_multi_sheet_004_debris` 4x4 `[8,15]` | Translucent glass shards size `0.04-0.14` (if not rendering your own) |
 
-## สูตร GLACIA v9 (ยังไม่ทดสอบในเกม ณ 2026-11-27)
+## GLACIA v9 recipe (not tested in game as of 2026-11-27)
 
-| ช่วง | ส่วนประกอบ |
+| Phase | Components |
 | --- | --- |
-| Hold | `ribbon_trail` + halo, แสงนุ่มที่มือ, เศษและคริสตัลจิ๋วหลุดร่วงช้า, ประกายระยิบ `star_flare`, ฝุ่นเศษละเอียด |
-| Hit | วาบ + `energy_slash`, คริสตัล 8 ชิ้นพุ่ง (`align velocity`), เศษ 12 ชิ้น, สายฟ้า, สะเก็ดเส้น, เศษละเอียด 24 ชิ้น |
-| Kill | วาบ, สายฟ้าฟาด, คริสตัล ~25 ชิ้นพุ่งขึ้นจากพื้นรอบเหยื่อเหลื่อมกัน (0.25 วินาที), เศษแตก 26 ชิ้น, ฝนเศษ, ฝุ่นเศษละเอียดตกลง, สายฟ้าแลบ |
-| Kill crown | เสาแสง, สะเก็ด, ประกายลอยขึ้น, คริสตัลร่วง, เศษระลอกหลัง |
+| Hold | `ribbon_trail` + halo, soft light at the hand, tiny shards and crystals slowly falling off, twinkling `star_flare`, fine shard dust |
+| Hit | Flash + `energy_slash`, 8 crystals bursting (`align velocity`), 12 shards, lightning, line flecks, 24 fine shards |
+| Kill | Flash, lightning strike, ~25 crystals bursting up from the ground around the victim staggered (0.25 s), 26 breaking shards, shard rain, fine shard dust falling, lightning flicker |
+| Kill crown | Light pillar, flecks, sparks floating up, falling crystals, trailing shard wave |

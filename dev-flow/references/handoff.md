@@ -1,12 +1,12 @@
 # Handoff
 
-เขียนบันทึกส่งต่อเมื่อจบเซสชัน ก่อน context เต็มหรือถูกบีบอัด เมื่อหยุดกลาง resource หรือเมื่อเจ้าของพิมพ์ "สรุปส่งต่อ" หรือ "handoff" เป้าหมายคือเซสชันใหม่ทำต่อได้ทันทีจากบันทึก โดยไม่ต้องอ่านแชตเดิม
+Write a handoff note at session end, before context fills or is compacted, when stopping mid-resource, or when the owner types "สรุปส่งต่อ" or "handoff". The goal is that a new session can continue immediately from the note without reading the old chat
 
-## ที่เขียน
+## Where to write
 
-`PROGRESS.md` ของเจ้าของ อยู่ที่ราก `<project>` นอก repo ของชุดนี้ ถ้ายังไม่มีให้สร้าง เพิ่มต่อท้ายเสมอ ไม่เขียนทับของเดิม และไม่เขียนความคืบหน้าลง `SKILL.md`
+The owner's `PROGRESS.md`, at the `<project>` root outside this pack's repo; create it if missing. Always append, never overwrite, and never write progress into `SKILL.md`
 
-## แม่แบบ
+## Template
 
 ```markdown
 ## <YYYY-MM-DD> <หัวข้องาน>
@@ -22,42 +22,42 @@
 - ขั้นถัดไป: <การกระทำเดียวที่ทำได้ทันที> ใช้ <โหมดหรือ skill ที่ต้องเปิด>
 ```
 
-กติกา:
+Rules:
 
-- ชี้ไปที่ไฟล์ ไม่คัดลอกโค้ดลงบันทึก
-- ของจริงตรงทุกตัวอักษร: พาธ ชื่อ event และ export ตัวเลขพร้อมหน่วย ข้อความ error
-- secret ห้ามลง บอกแค่ตำแหน่งไฟล์ ไม่ใส่ข้อมูลส่วนตัวของผู้เล่นหรือที่อยู่เซิร์ฟเวอร์
-- งานค้างกลาง resource บอกให้ชัดว่าไฟล์ไหนแก้แล้ว ไฟล์ไหนยัง และ backup ยังเป็นสภาพก่อนเริ่มงานหรือไม่
-- บรรทัด checkpoint ระหว่างทางจาก `references/plan.md` รวมเป็นรายการเดียวตอนปิดงาน
-- "ขั้นถัดไป" ต้องเป็นการกระทำที่ทำได้เลย ไม่ใช่ "ทำต่อ" หรือ "ตรวจอีกรอบ"
+- Point to files; do not copy code into notes
+- Real things exact to the character: paths, event and export names, numbers with units, error messages
+- Never write secrets, only the file location; no player personal data or server addresses
+- Work stopped mid-resource: state clearly which files are edited, which are not, and whether the backup is still the pre-work state
+- Checkpoint lines from `references/plan.md` are merged into one list at close
+- "ขั้นถัดไป" (next step) must be an immediately doable action, not "continue" or "check again"
 
-## อะไรไปที่ไหน
+## What goes where
 
-| ข้อมูล | ที่ |
+| Information | Where |
 | --- | --- |
-| ความคืบหน้า บทเรียนต่อ resource ผลวัด หนี้เทคนิค | `PROGRESS.md` ของเจ้าของ |
-| พฤติกรรมของ engine, native, exploit หรือ pattern ที่ใช้ได้ทุกเซิร์ฟ | `memory/` ของ infrontofx |
-| คำสั่งใหม่ของเจ้าของที่เป็นกฎถาวร | `SKILL.md` ของ infrontofx หรือของ sub-skill ที่เกี่ยว |
-| ความชอบและการตัดสินใจเฉพาะโปรเจกต์ | ความจำส่วนตัวของผู้ช่วย ไม่ลง repo สาธารณะ |
-| secret, ข้อมูลส่วนตัว, ที่อยู่เซิร์ฟเวอร์ | ไม่บันทึกที่ไหนเลย |
+| Progress, per-resource lessons, measurements, tech debt | owner's `PROGRESS.md` |
+| Engine, native, exploit or pattern behavior valid on every server | infrontofx's `memory/` |
+| New owner orders that are permanent rules | infrontofx's or the relevant sub-skill's `SKILL.md` |
+| Project-specific preferences and decisions | the assistant's private memory, never in a public repo |
+| secrets, personal data, server addresses | not recorded anywhere |
 
-เขียนที่เดียว ห้ามซ้ำสองที่ ตามกติกาความจำในไฟล์ `TOOLING.md` ของ infrontofx
+Write in one place only, never duplicate in two, per the memory rules in infrontofx's `TOOLING.md`
 
-## เมื่อไรลง memory/ ของ infrontofx
+## When to write into infrontofx's memory/
 
-ลงเมื่อครบทั้งสามข้อ:
+When all three hold:
 
-1. เป็นข้อเท็จจริงที่ยืนยันแล้ว ทำซ้ำได้ หรือเจ้าของยืนยันในเกม ไม่ใช่ข้อสงสัย
-2. ใช้ได้กับเซิร์ฟ FiveM อื่นด้วย ไม่ผูกกับ resource หรือข้อมูลของเซิร์ฟนี้
-3. ไม่มี secret ชื่อคน หรือพาธของเครื่อง
+1. A verified fact, reproducible or owner-confirmed in game, not a suspicion
+2. Valid on other FiveM servers too, not tied to this server's resources or data
+3. No secrets, people's names or machine paths
 
-เลือกไฟล์ตามชนิดของเรื่อง:
+Choose the file by topic type:
 
-| เรื่อง | ไฟล์ของ infrontofx |
+| Topic | infrontofx file |
 | --- | --- |
-| native และพฤติกรรมของ engine | `memory/native-gotchas.md` |
-| ช่องโหว่และวิธีปิด | `memory/security-exploits.md` |
-| แพตเทิร์นที่ใช้ซ้ำได้ | `memory/patterns.md` |
-| ผลวิจัย perf ที่มีแหล่งอ้าง | `memory/performance-research.md` |
+| native and engine behavior | `memory/native-gotchas.md` |
+| vulnerabilities and fixes | `memory/security-exploits.md` |
+| reusable patterns | `memory/patterns.md` |
+| sourced perf research | `memory/performance-research.md` |
 
-ทุกรายการต้องมี `Date:` และ `Game build:` ตามรูปแบบใน `memory/README.md` เพื่อให้ปลดทิ้งได้เมื่อ FXServer หรือ game build เปลี่ยน ค่า game build ใช้ค่า `sv_enforceGameBuild` ใน `server.cfg` ถ้าไม่ได้ตั้งไว้ ให้เขียนว่าเป็นค่าเริ่มต้นพร้อมเวอร์ชันของ FXServer
+Every entry needs `Date:` and `Game build:` in the format of `memory/README.md` so it can be retired when FXServer or game build changes. The game build value is `sv_enforceGameBuild` in `server.cfg`; if unset, write that it is the default together with the FXServer version

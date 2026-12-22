@@ -1,26 +1,26 @@
 ﻿# Image prompts
 
-สูตรสำหรับ `scripts/generate.ps1` เขียนพรอมต์เป็นภาษาอังกฤษ และเติมส่วนใน `<...>` จากโจทย์
+Recipes for `scripts/generate.ps1`; write prompts in English and fill the `<...>` parts from the brief
 
-## หลักที่ทำให้ภาพไม่จืด
+## Principles that keep images from being bland
 
-งานอ้างอิงมีพลังเพราะการจัดกล้องและแสง ไม่ได้มาจากคำว่า high quality ให้ระบุสิ่งเหล่านี้เสมอ
+Reference work is powerful because of camera and lighting setup, not the words high quality. Always specify these
 
-- **ระยะภาพ:** ครอประยะใกล้ ถึงอกหรือเอว อย่าเจนยืนเต็มตัวนิ่ง ๆ
-- **ของพุ่งเข้ากล้อง:** มือหรือของที่ถือใหญ่มากด้านหน้า ใบหน้าคมอยู่ด้านหลัง ใช้คำว่า strong foreshortening กับเลนส์กว้าง
-- **แสง:** แสงขอบแรงสีเดียวกับธีมจากด้านหลัง แสงหลักนุ่มที่หน้า เงาดำลึก
-- **ผิวและผม:** semi-realistic game render, visible skin pores, fine hair strands ป้องกันหน้าเรียบแบบภาพ AI ทั่วไป
+- **Framing:** close crop, to chest or waist; never generate a still full-body standing pose
+- **Something thrust at the camera:** hand or held item very large in front, face sharp behind; use strong foreshortening with a wide lens
+- **Light:** strong rim light in the theme color from behind, soft key light on the face, deep black shadows
+- **Skin and hair:** semi-realistic game render, visible skin pores, fine hair strands, to avoid the flat face of generic AI images
 
-## รูปอ้างอิง
+## Reference images
 
-- ลำดับ `-Ref` คือ image 1, image 2 ตามที่อ้างในพรอมต์
-- รูปตัวละครของเจ้าของงาน 1-3 มุม เป็นภาพแรก ๆ
-- รูปอารมณ์ได้ไม่เกิน 1 รูป และต้องเขียนว่าใช้เฉพาะแสงและอารมณ์
-- ห้ามป้อนภาพรวมหลายโปสเตอร์ในรูปเดียว สไตล์จะถูกเฉลี่ยจนจืด
+- `-Ref` order is image 1, image 2 as referenced in the prompt
+- 1-3 angles of the job owner's character as the first images
+- No more than 1 mood image, and state it is for light and mood only
+- Never feed one image combining several posters; the style averages into blandness
 
-## ท้ายพรอมต์ที่ต้องมี
+## Required prompt ending
 
-ใช้ปิดท้ายภาพตัวละครและของประกอบทุกครั้ง เพื่อให้ตัดพื้นได้:
+Close every character and prop image with this so the background can be cut:
 
 ```text
 Isolated on a perfectly flat solid #00FF00 background with no gradient and no floor shadow.
@@ -28,92 +28,92 @@ No green light on the subject. Keep the whole silhouette inside the frame except
 No text, no logo, no UI, no watermark.
 ```
 
-ธีม `toxic` หรือของสีเขียว: อย่าใช้แสงขอบสีเขียวตอนเจน ให้สั่งแสงขอบสีขาว แล้วเติมสีด้วย `rim` และ `grade` ในสเปก `-Chroma` จะลดสีเขียวทั้งภาพ ถ้าตัวแบบมีสีเขียวจริงให้เปลี่ยนไปใช้พื้นสีเรียบอื่นและ `cutout.ps1` แบบปกติ
+`toxic` theme or green items: do not use green rim light when generating; order white rim light and add color with `rim` and `grade` in the spec. `-Chroma` reduces green across the whole image; if the subject really has green, switch to another flat background color and plain `cutout.ps1`
 
-## สูตร
+## Recipes
 
-เติม `<ท้ายพรอมต์>` ด้วยบล็อกด้านบน
+Fill `<prompt ending>` with the block above
 
-### 1. ยื่นมือหรืออาวุธเข้ากล้อง (Support, Gang)
+### 1. Hand or weapon thrust at camera (Support, Gang)
 
-`-Aspect 1:1 -Ref <ตัวละคร>,<รูปอารมณ์>`
+`-Aspect 1:1 -Ref <character>,<mood image>`
 
 ```text
 Use image 1 for the character's identity: same face, hair and outfit.
 Use image 2 for lighting and mood only. Do not copy its character or layout.
 
 Promotional key art for an online roleplay game. Close-up three-quarter view.
-<ตัวละคร> leans toward the camera, thrusting <มือหรือของที่ถือ> forward in strong
+<character> leans toward the camera, thrusting <hand or held item> forward in strong
 foreshortening: it is huge in the foreground, the face sharp behind it.
 Cropped at the chest. Low camera angle, 35mm wide lens.
 
 Semi-realistic game render, visible skin pores, fine hair strands.
-Hard saturated <สีธีม> rim light from behind, soft white key light on the face, deep crushed blacks.
+Hard saturated <theme color> rim light from behind, soft white key light on the face, deep crushed blacks.
 
-<ท้ายพรอมต์>
+<prompt ending>
 ```
 
-### 2. หน้าใหญ่นิ่ง ๆ (Welfare จตุรัส)
+### 2. Big calm face (square Welfare)
 
-`-Aspect 1:1 -Ref <ตัวละคร>`
+`-Aspect 1:1 -Ref <character>`
 
 ```text
 Use image 1 for the character's identity: same face, hair and outfit.
 
-Extreme close portrait of <ตัวละคร>, head tilted slightly down, looking past the camera,
-<อุปกรณ์ เช่น dark sunglasses>. Cropped at the shoulders, the head fills most of the frame.
+Extreme close portrait of <character>, head tilted slightly down, looking past the camera,
+<accessory, e.g. dark sunglasses>. Cropped at the shoulders, the head fills most of the frame.
 85mm lens. Semi-realistic game render, visible skin pores, fine hair strands.
-Strong <สีธีม> rim light on one side of the face and hair, the other side falling into shadow,
+Strong <theme color> rim light on one side of the face and hair, the other side falling into shadow,
 small lens flare at the edge of the jaw.
 
-<ท้ายพรอมต์>
+<prompt ending>
 ```
 
-### 3. คู่หรือกลุ่ม (ไม่เกิน 3 คน)
+### 3. Couple or group (no more than 3 people)
 
-`-Aspect 4:5 -Ref <คนที่1>,<คนที่2>`
+`-Aspect 4:5 -Ref <person 1>,<person 2>`
 
 ```text
 Use image 1 and image 2 for the identities of the two characters. Keep each face and outfit.
 
-Dynamic promotional group shot for an online roleplay game. <คนที่1> in the foreground,
-large, reaching toward the camera. <คนที่2> behind and higher, in a mid-air or seated pose.
+Dynamic promotional group shot for an online roleplay game. <person 1> in the foreground,
+large, reaching toward the camera. <person 2> behind and higher, in a mid-air or seated pose.
 Clear separation between the figures, no overlapping faces. Wide lens, low angle.
-Semi-realistic game render. <สีธีม> rim light on both figures, deep shadows.
+Semi-realistic game render. <theme color> rim light on both figures, deep shadows.
 
-<ท้ายพรอมต์>
+<prompt ending>
 ```
 
-### 5. รถหรือของประกอบ
+### 5. Vehicle or prop
 
-`-Aspect 16:9 -Ref <รูปรถหรือของ>`
+`-Aspect 16:9 -Ref <vehicle or item image>`
 
 ```text
 Use image 1 as the exact design of the object. Do not change its shape.
 
-<วัตถุ>, dramatic low front three-quarter view, wide lens, glossy reflections,
-hard <สีธีม> rim light outlining the silhouette, dark underside.
+<object>, dramatic low front three-quarter view, wide lens, glossy reflections,
+hard <theme color> rim light outlining the silhouette, dark underside.
 
-<ท้ายพรอมต์>
+<prompt ending>
 ```
 
-### 6. พื้นหลัง
+### 6. Background
 
-`-Aspect 16:9` หรือ `1:1` ใส่ในสเปกที่ `background.image` ไม่ต้องตัดพื้น
+`-Aspect 16:9` or `1:1`, put in the spec at `background.image`, no background cut needed
 
 ```text
 Atmospheric background plate for a game poster, no people and no vehicles.
-<สถานที่ เช่น night city street, orchard, school hallway>. Strong depth of field blur,
-<สีธีม> palette, one bright light source at <ตำแหน่ง>, darker on the side reserved for text.
+<place, e.g. night city street, orchard, school hallway>. Strong depth of field blur,
+<theme color> palette, one bright light source at <position>, darker on the side reserved for text.
 No text, no logo, no UI, no watermark.
 ```
 
-## แก้ต่อจากภาพเดิม
+## Continue editing the same image
 
-ใส่ภาพที่เกือบใช่เป็น `-Ref` ตัวแรก แล้วเขียนเฉพาะสิ่งที่เปลี่ยน:
+Pass the nearly right image as the first `-Ref` and write only what changes:
 
 ```text
 Keep the character, pose, framing and background exactly the same.
-Only change: <สิ่งที่ต้องแก้ เช่น make the rim light stronger / fix the hand so it has five natural fingers>.
+Only change: <what to fix, e.g. make the rim light stronger / fix the hand so it has five natural fingers>.
 ```
 

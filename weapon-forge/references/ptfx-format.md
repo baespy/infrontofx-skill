@@ -49,16 +49,16 @@ Running `lint` on other creators' files finds many errors (unused rules, duplica
 ## Hierarchy
 
 ```
-ptxFxList (ไฟล์)
-├─ texture dictionary        ภาพที่ฝังมา
-├─ drawable dictionary       โมเดลของ ptfx_model (ตัวสร้างเว้นว่าง)
-├─ effect rules              ชื่อที่ Lua เรียก
-│   └─ event emitters        ช่วงเวลา StartRatio–EndRatio ของแต่ละ layer
-│       ├─ emitter rule      เกิดที่ไหน กี่ชิ้น อายุเท่าไร เร็วแค่ไหน
-│       │   └─ domains       creation (จุดเกิด), target (ทิศ), attractor
-│       └─ particle rule     หน้าตาและพฤติกรรม
+ptxFxList (file)
+├─ texture dictionary        embedded images
+├─ drawable dictionary       models for ptfx_model (the builder leaves it empty)
+├─ effect rules              names Lua calls
+│   └─ event emitters        StartRatio–EndRatio window of each layer
+│       ├─ emitter rule      where, how many, lifetime, speed
+│       │   └─ domains       creation (spawn point), target (direction), attractor
+│       └─ particle rule     look and behaviour
 │           ├─ behaviours    Age, Velocity, Size, Colour, Rotation, ...
-│           └─ shader vars   texture และค่าของ shader
+│           └─ shader vars   textures and shader values
 ```
 
 Emitter rules and particle rules can be shared by several events. Every dictionary is sorted by joaat of the name, ascending

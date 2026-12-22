@@ -1,99 +1,99 @@
 ﻿# Spec reference
 
-## ระดับบนสุด
+## Top level
 
-| ฟิลด์ | ค่า |
+| Field | Value |
 | --- | --- |
-| `size` | `16:9` 1920×1080, `1:1` 1920×1920, `6:5` 2592×2160, `2:1` 2000×1000, `3:2` 2048×1365, `4:5` 1536×1920, `9:16` 1080×1920, `cover` 2000×761 หรือ `[w,h]` |
-| `layout` | `square-support` (สไตล์ A), `gun-support` (สไตล์ B) ตัวอื่น `hero-right` `hero-left` `hero-center` `pack-grid` `product` มีในเอนจินแต่ไม่ใช้กับงานของ skill นี้ |
+| `size` | `16:9` 1920×1080, `1:1` 1920×1920, `6:5` 2592×2160, `2:1` 2000×1000, `3:2` 2048×1365, `4:5` 1536×1920, `9:16` 1080×1920, `cover` 2000×761 or `[w,h]` |
+| `layout` | `square-support` (style A), `gun-support` (style B); others `hero-right` `hero-left` `hero-center` `pack-grid` `product` exist in the engine but are not used for this skill's work |
 | `theme` | `crimson`, `cobalt`, `violet`, `toxic`, `ember`, `rose`, `haunt`, `teal`, `pastel`, `ocean` |
-| `accent`, `accent2` | สี hex แทนสีของธีม |
-| `seed` | ตัวเลข เปลี่ยนรูปแบบเอฟเฟกต์แบบสุ่ม ถ้าไม่เปลี่ยนจะได้ภาพเดิม |
-| `grain` | ความแรงเม็ดฟิล์ม ค่าเริ่มต้น `.22`, `0` คือปิด |
-| `vignette` | ความมืดที่มุม ค่าเริ่มต้น `.55`, `0` คือปิด |
-| `shade` | เงาหลังข้อความ `left`, `right`, `bottom`, `none` |
+| `accent`, `accent2` | hex colors replacing theme colors |
+| `seed` | Number; changes the random effect pattern; unchanged gives the same image |
+| `grain` | Film grain strength, default `.22`, `0` = off |
+| `vignette` | Corner darkness, default `.55`, `0` = off |
+| `shade` | Shadow behind text `left`, `right`, `bottom`, `none` |
 
 ## `background`
 
-| ฟิลด์ | ค่า |
+| Field | Value |
 | --- | --- |
-| `image` | รูปพื้นหลัง ถ้าไม่ใส่จะสร้างจากธีม |
-| `blur`, `brightness`, `tint` | ค่าปรับรูปพื้นหลัง `tint` คือความเข้มของสีธีม |
+| `image` | Background image; if omitted, generated from theme |
+| `blur`, `brightness`, `tint` | Background image adjustments; `tint` is theme color intensity |
 | `shape` | `diagonal`, `triangle`, `burst`, `none` |
-| `ghost`, `ghostAlpha`, `ghostX`, `ghostY`, `ghostSize` | ตัวอักษรยักษ์จางเป็นพื้นหลัง (สไตล์ B ใช้ `W`) `ghostAlpha` 0.2 |
-| `weave` | ลายผ้าทอละเอียด (ตารางสลับ) `true` หรือ 0-1 (0.32) |
-| `swirl`, `swirlX`, `swirlY` | วงแหวนแสงซ้อนกันหลังตัวละคร ความแรง 0-1+ ตำแหน่งเป็นสัดส่วนภาพ (**ผู้ใช้สั่งเอาออก ตั้ง 0 หรือไม่ใส่ในงาน Support**) |
-| `image` | path ภาพพื้นหลัง (เจนด้วย Gemini ให้ฟุ้ง) ใช้คู่ `shape "none"`, `tint 0`, `brightness` |
-| `watermark`, `wmAlpha`, `wmSize`, `wmX`, `wmY`, `wmRotate` | รูปโลโก้ยักษ์จางเป็นพื้นหลัง (ขาวดำ โหมด screen) `wmAlpha` 0.07 |
-| `texture` | ลายผ้าทอเฉียง `true` หรือความแรง 0-1 (0.32) |
-| `lightX`, `lightY` | จุดกำเนิดแสง |
-| `clouds` | ความแรงหมอกเมื่อไม่มีรูปพื้นหลัง ค่าเริ่มต้น `1` |
-| `ground`, `groundY` | `true` เพื่อเพิ่มพื้นถนนมืดด้านล่าง |
+| `ghost`, `ghostAlpha`, `ghostX`, `ghostY`, `ghostSize` | Faint giant letters as background (style B uses `W`), `ghostAlpha` 0.2 |
+| `weave` | Fine woven fabric pattern (alternating grid), `true` or 0-1 (0.32) |
+| `swirl`, `swirlX`, `swirlY` | Stacked light rings behind the character, strength 0-1+, position as fraction of image (**the owner ordered it removed; set 0 or omit in Support work**) |
+| `image` | Background image path (generated hazy with Gemini), used with `shape "none"`, `tint 0`, `brightness` |
+| `watermark`, `wmAlpha`, `wmSize`, `wmX`, `wmY`, `wmRotate` | Faint giant logo as background (black-white, screen mode), `wmAlpha` 0.07 |
+| `texture` | Diagonal woven pattern, `true` or strength 0-1 (0.32) |
+| `lightX`, `lightY` | Light origin |
+| `clouds` | Fog strength when there is no background image, default `1` |
+| `ground`, `groundY` | `true` to add a dark road floor at the bottom |
 
 ## `fx`
 
-`lightning`, `sparks`, `bokeh`, `bokehFront`, `arcs`, `streaks`, `spikes` เป็นจำนวน (`bokeh` จุดเบลอชั้นหลัง 3 ความลึก, `bokehFront` จุดเบลอใหญ่ชั้นหน้าอยู่ขอบภาพ, `arcs` เส้นพลังงานเรืองแสงชั้นหลัง ตั้งช่วงแนวตั้งด้วย `arcsY [บน,ล่าง]`), `focus` คือ `[x,y]` ที่เอฟเฟกต์พุ่งเข้าหา, `flare` คือ `[x,y,รัศมี]`
+`lightning`, `sparks`, `bokeh`, `bokehFront`, `arcs`, `streaks`, `spikes` are counts (`bokeh` blurred dots in the back layer at 3 depths, `bokehFront` large front blurred dots at image edges, `arcs` glowing energy lines in the back layer, set vertical range with `arcsY [top,bottom]`), `focus` is `[x,y]` effects rush toward, `flare` is `[x,y,radius]`
 
-## `heroes` และ `props`
+## `heroes` and `props`
 
-`heroes` เรียงจากหลังไปหน้า และรับค่าตำแหน่งเริ่มต้นจาก layout ส่วน `props` ต้องระบุตำแหน่งเอง ใช้กับของลอยหรือรถ เพิ่ม `"behind": true` เพื่อวางหลังตัวละคร
+`heroes` are ordered back to front and take default positions from the layout; `props` must specify position, used for floating items or vehicles; add `"behind": true` to place behind the character
 
-| ฟิลด์ | ความหมาย |
+| Field | Meaning |
 | --- | --- |
-| `src` | รูป PNG โปร่งใส |
-| `x`, `y` | ตำแหน่งกึ่งกลางแนวนอน และตำแหน่งขอบล่าง |
-| `h` หรือ `w` | ความสูงหรือความกว้างเทียบกับภาพ |
-| `flip`, `rotate` | กลับซ้ายขวา, หมุนเป็นองศา |
-| `grade` | ย้อมสีธีม ค่าเริ่มต้น `.32`, `0` คือคงสีจริง |
-| `rim` | แสงขอบ `false` หรือตัวเลขความแรง |
-| `glow`, `glowSize` | แสงฟุ้งรอบตัว |
-| `opacity`, `blur` | ใช้ทำเงาตัวละครใหญ่ด้านหลัง |
-| `soften` | ความนุ่มของขอบตัด ค่าเริ่มต้น 1 `0` คือปิด |
-| `bright`, `contrast`, `saturate` | ตัวคูณ CSS filter ของตัวละคร (เช่น `bright 1.1`) ใช้กับชุดขาวที่ดูหม่น |
-| `fade` | `{"bottom":.3,"left":.2}` ไล่จางจากขอบ ใช้กับรูปที่ไม่ได้ตัดพื้นหลัง |
+| `src` | Transparent PNG |
+| `x`, `y` | Horizontal center position and bottom edge position |
+| `h` or `w` | Height or width relative to the image |
+| `flip`, `rotate` | Mirror horizontally, rotate in degrees |
+| `grade` | Theme color wash, default `.32`, `0` keeps true color |
+| `rim` | Rim light, `false` or strength number |
+| `glow`, `glowSize` | Glow around the body |
+| `opacity`, `blur` | For a large character shadow behind |
+| `soften` | Softness of cut edges, default 1, `0` = off |
+| `bright`, `contrast`, `saturate` | CSS filter multipliers on the character (e.g. `bright 1.1`), for white outfits that look dull |
+| `fade` | `{"bottom":.3,"left":.2}` fade from edges, for images without background removal |
 
 ## `title`
 
-| ฟิลด์ | ความหมาย |
+| Field | Meaning |
 | --- | --- |
 | `style` | `stack`, `tone`, `racing`, `gold`, `neon`, `bubble` |
-| `lines` | ข้อความ หรือ `{ "t": "...", "scale": 1, "color": "a" }` โดย `color` เป็น `a`, `a2` หรือ hex |
-| `kicker`, `sub`, `note` | ข้อความเหนือหัวข้อ, คำรองคาบใต้หัวข้อ, บรรทัดข้อมูล |
-| `script` | ลายเซ็นพาดทับ ใช้ตัวอักษรละตินเท่านั้น `scriptColor`, `scriptX`, `scriptY`, `scriptWidth` |
-| `width` | ความกว้างเทียบกับคอลัมน์ ค่าเริ่มต้น `1` |
-| `justify` | `false` เพื่อให้ทุกบรรทัดขนาดเท่ากัน |
-| `textAlign` | จัดข้อความภายในบล็อก |
-| `behindHero` | `true` วางคอลัมน์ข้อความไว้หลังตัวละคร เหมาะกับคำใหญ่ ต้องตรวจว่ายังอ่านออก |
+| `lines` | Text or `{ "t": "...", "scale": 1, "color": "a" }` where `color` is `a`, `a2` or hex |
+| `kicker`, `sub`, `note` | Text above title, letterspaced subword under title, info line |
+| `script` | Signature across, Latin letters only; `scriptColor`, `scriptX`, `scriptY`, `scriptWidth` |
+| `width` | Width relative to the column, default `1` |
+| `justify` | `false` to make every line the same size |
+| `textAlign` | Text alignment within the block |
+| `behindHero` | `true` puts the text column behind the character, good for big words; check it is still readable |
 
-## ส่วนอื่น
+## Other sections
 
-| ฟิลด์ | ค่า |
+| Field | Value |
 | --- | --- |
-| `column` | `{x,w,top,bottom,justify,align}` ย้ายคอลัมน์ข้อความ |
-| `badge`, `badgeSize` | แถบข้อความไล่จาง เช่น วันที่กิจกรรม |
-| `items` | `{style,cols,gap,w,x,y,list:[{name,qty,img}]}` โดย `style` เป็น `stripe`, `chamfer`, `dark`, `glass`, `hex` |
-| `panel` | `[x,y,w,h]` แผงโปร่งแสงหลังการ์ด (ค่าเริ่มต้นตาม layout `gun-support`) `false` ปิด |
-| `items.opacity` | **0-1** การ์ดสไตล์ `tag` โปร่งแสงแบบกระจกฝ้า (ขอบเป็นเส้นบาง พื้นการ์ดโปร่งตามค่า) 0.5 = ครึ่งหนึ่ง ไม่ใส่ = ทึบ |
-| `items.cardLogo` | path โลโก้ใช้เป็นพื้นหลังการ์ดสไตล์ `stripe` เห็นครึ่งเดียว แทนลายขีด |
-| `logo` | `{src,w,corner}` โดย `corner` เป็น `tl`, `tr`, `bl`, `br` |
-| `footer` | `{style,size,x,y,align,socials:[{type,text}]}` โดย `style` เป็น `chips`, `pill`, `slash` และ `type` เป็น `facebook`, `discord`, `tiktok` |
+| `column` | `{x,w,top,bottom,justify,align}` moves the text column |
+| `badge`, `badgeSize` | Fading text strip, e.g. event date |
+| `items` | `{style,cols,gap,w,x,y,list:[{name,qty,img}]}` where `style` is `stripe`, `chamfer`, `dark`, `glass`, `hex` |
+| `panel` | `[x,y,w,h]` translucent panel behind cards (default per `gun-support` layout), `false` disables |
+| `items.opacity` | **0-1** translucent frosted-glass cards in `tag` style (thin border, card background translucent per value); 0.5 = half; omitted = opaque |
+| `items.cardLogo` | Logo path used as card background in `stripe` style, half visible, replacing the stripes |
+| `logo` | `{src,w,corner}` where `corner` is `tl`, `tr`, `bl`, `br` |
+| `footer` | `{style,size,x,y,align,socials:[{type,text}]}` where `style` is `chips`, `pill`, `slash` and `type` is `facebook`, `discord`, `tiktok` |
 
-## ข้อความจากตัวเรนเดอร์
+## Renderer messages
 
-| ข้อความ | แก้อย่างไร |
+| Message | Fix |
 | --- | --- |
-| `image not found` | ตรวจ path เทียบกับไฟล์สเปก |
-| `low-res subject` / `low-res item` | ขอรูปใหญ่กว่า หรือแจ้งผู้ใช้ว่าภาพจะนุ่ม |
-| `column content is taller` | ลดการ์ด เปลี่ยน `cols` หรือขยาย `column` |
-| `overflows the poster` | ลดขนาดหรือย้ายตำแหน่ง |
-| `no hardware GPU` หรือ `did not confirm a hardware GPU` | การ์ดจอใช้ไม่ได้ ตรวจไดรเวอร์หรือการเชื่อมต่อแบบ remote ห้ามเปลี่ยนไปเรนเดอร์ด้วยซอฟต์แวร์ |
+| `image not found` | Check path relative to the spec file |
+| `low-res subject` / `low-res item` | Ask for a larger image or tell the owner it will be soft |
+| `column content is taller` | Fewer cards, change `cols` or widen `column` |
+| `overflows the poster` | Shrink or move |
+| `no hardware GPU` or `did not confirm a hardware GPU` | GPU unusable; check drivers or remote connection; never switch to software rendering |
 
 
 
-## ระดับสเปกบนสุดที่เพิ่ม (ไม่อยู่ในตารางด้านบน)
+## Added top-level spec keys (not in the tables above)
 
-| คีย์ | ความหมาย |
+| Key | Meaning |
 | --- | --- |
-| `bloom` | {blur, bright, saturate, alpha} แสงฟุ้งทั้งภาพ (สำเนาเบลอสว่างซ้อนแบบ screen) ใช้ `alpha` .2 ถ้าเกิน .25 หน้าไหม้ |
-| `frontShade` | [บน,ล่าง] สัดส่วนจากขอบล่าง ทับค่า layout (square-support เดิม [.6,.34] ทำให้ตัวละครคล้ำ) `false` = ปิด |
+| `bloom` | {blur, bright, saturate, alpha} whole-image glow (bright blurred copy screened over), use `alpha` .2; above .25 faces burn out |
+| `frontShade` | [top,bottom] fraction from the bottom edge, overrides the layout value (square-support originally [.6,.34] made the character dull), `false` = off |
 

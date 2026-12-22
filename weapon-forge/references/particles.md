@@ -17,8 +17,8 @@ All routes can be mixed in one skin. Work for sale should always end at A2: star
 
 ```powershell
 scripts\ptfx\ptfx.ps1 themes                                   # list themes
-scripts\ptfx\ptfx.ps1 new -Theme inferno -Name emberfang -Out <โฟลเดอร์> -Colors "primary=#ff5a14"
-scripts\ptfx\ptfx.ps1 build -Spec <โฟลเดอร์>\emberfang.ptfx.json -Out <weapon_x\stream>
+scripts\ptfx\ptfx.ps1 new -Theme inferno -Name emberfang -Out <folder> -Colors "primary=#ff5a14"
+scripts\ptfx\ptfx.ps1 build -Spec <folder>\emberfang.ptfx.json -Out <weapon_x\stream>
 ```
 
 `new` writes a design with dictionary `<name>_fx` and effects `<name>_hold` (looped), `<name>_hit`, `<name>_kill`. Edit the palette and layers in that file directly, or put it in a skin spec and let `new-skin.ps1` run the whole chain:
@@ -333,7 +333,7 @@ Not yet proven
 ```powershell
 scripts\ptfx\ptfx.ps1 inspect -Path <file.ypt>              # text summary: layers, textures, timing, every keyframe
 scripts\ptfx\ptfx.ps1 preview -Path <file.ypt>              # simulated image using that file's real textures
-scripts\ptfx\ptfx.ps1 textures -Path <file.ypt> -Out <โฟลเดอร์>   # extract every texture as PNG
+scripts\ptfx\ptfx.ps1 textures -Path <file.ypt> -Out <folder>   # extract every texture as PNG
 scripts\ptfx\ptfx.ps1 lint -Path <file.ypt>                 # check any file with the same criteria as build
 scripts\ptfx\ptfx.ps1 decompile -Path <file.ypt> -Out x.json
 ```
@@ -389,7 +389,7 @@ Common bones: `57005` right hand, `28422` PH_R_Hand (Hold default), `24818` ches
 
 Limits in `Config.General.setting`: `particle_max_handles = 20`, `particle_max_per_second = 60`, `hit_effect_distance = 60`, `hold_effect_distance = 30`, `hold_effect_max_peds = 10`
 
-Player-wide tuning: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (only the `weapon_particle` dictionary that merges every skin into one file; effect names are `<สกิน>_<บทบาท>`, internal pieces are `<สกิน>_em_`, `_pt_`, `_tx_`, `_dr_`, `_sub_`; re-merge with `_dev/tools/weapon-particle/merge.ps1` then verify with `verify.ps1`, `texcheck.ps1`; texture names in the dictionary may be renamed, but never change `TextureName` in shader vars because the game uses that name to find the flipbook frame table; if changed, smoke/fire break into many small blobs) and the export `SetEffectScale`
+Player-wide tuning: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (only the `weapon_particle` dictionary that merges every skin into one file; effect names are `<skin>_<role>`, internal pieces are `<skin>_em_`, `_pt_`, `_tx_`, `_dr_`, `_sub_`; re-merge with `_dev/tools/weapon-particle/merge.ps1` then verify with `verify.ps1`, `texcheck.ps1`; texture names in the dictionary may be renamed, but never change `TextureName` in shader vars because the game uses that name to find the flipbook frame table; if changed, smoke/fire break into many small blobs) and the export `SetEffectScale`
 
 ### Layering in Lua
 
