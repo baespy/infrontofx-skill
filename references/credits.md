@@ -21,6 +21,8 @@ Material in this pack that was studied from other public repositories and restat
 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Apache-2.0 | Started from npm by the `infrontofx-nui` plugin, not copied |
 | [Fontsource](https://github.com/fontsource/fontsource) | MIT; each font keeps its own licence (OFL for the listed Thai fonts) | Downloaded on request by `ui-forge/scripts/get-font.mjs`, nothing included |
 
+Unchanged copies of the seven skills above that allow it, with their licences and commits: `originals/README.md`.
+
 Not imported: the generated native reference dumps of b3sty-skill (third-party terms, multi-megabyte), its ox_lib, ox_inventory, ox_target, QBCore, Qbox, VORP and RSG layers, RedM material, `escrow_ignore` and asset-escrow packaging advice (house manifests forbid `escrow_ignore`), convar-based secret storage (house secrets stay in server-only config files), the native C++ component notes, and the parallel-agent ideation mode (house rule: at most 1-2 sub-agents). The ideation frames idea in b3sty-skill adapts the method of the ADHD divergent-ideation skill (MIT, Copyright (c) 2026 ADHD contributors); the pre-mortem lines added to `dev-flow/references/think-first.md` are written independently.
 
 ## MIT licence text

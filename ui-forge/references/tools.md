@@ -16,7 +16,9 @@ A warning can be right to ignore; say why in the report.
 
 ## ui-search.mjs
 
-`node ui-forge/scripts/ui-search.mjs "<page and mood>" [--domain style|color|type|ux|product|reasoning|chart] [-n 3]` searches the ui-ux-pro-max data in `assets/ui-ux-pro-max/`. Without `--domain` it prints matching products, their reasoning, styles, palettes and font pairs together. `fivem-pages.csv` there maps FiveM pages and Thai words to the nearest product types; add a row when a page is missing.
+`node ui-forge/scripts/ui-search.mjs "<page and mood>" [--domain style|color|type|ux|product|reasoning|chart|font|icon] [-n 3]` searches the ui-ux-pro-max data in `assets/ui-ux-pro-max/`. Without `--domain` it prints matching products, their reasoning, styles, palettes and font pairs together. `fivem-pages.csv` there maps FiveM pages and Thai words to the nearest product types; add a row when a page is missing.
+
+For work outside FiveM the rest of the data is there too: `--domain landing|platform|ux-platform|app|react|gsap` (landing pages, platform and dashboard styles, mobile rules, native apps, React speed, GSAP presets) and `--stack <name>` for 23 stacks such as `react`, `vue`, `nextjs`, `svelte`, `html-tailwind`, `flutter`, `swiftui`. Run it without words to see every name. `--domain font` searches 1,934 Google Fonts; Thai ones have `thai` in Subsets.
 
 ## get-font.mjs
 

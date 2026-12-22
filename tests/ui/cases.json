@@ -6,6 +6,9 @@
         ["อู่รถ", "Automotive/Car Dealership"],
         ["hospital", "Medical Clinic"],
         ["brutalism poster --domain style", "### Brutalism"],
-        ["loading button --domain ux", "Loading Buttons"]
+        ["loading button --domain ux", "Loading Buttons"],
+        ["hero --domain landing", "Section Order"],
+        ["serif thai --domain font", "thai"],
+        ["icon button label --domain app", "Icon Button Labels"]
     ]
 }

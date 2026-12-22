@@ -14,6 +14,14 @@ const REQUIRED = [
     "README.md",
     "LICENSE",
     "references/skill-map.md",
+    "originals/README.md",
+    "originals/ui-ux-pro-max/LICENSE",
+    "originals/unslop/LICENSE",
+    "originals/impeccable/LICENSE",
+    "originals/ponytail/LICENSE",
+    "originals/superpowers/LICENSE",
+    "originals/ui-craft/LICENSE",
+    "originals/caveman/LICENSE",
     "ui-forge/references/screens.md",
     "ui-forge/references/polish.md",
     "ui-forge/references/motion.md",
@@ -127,7 +135,7 @@ const FORBIDDEN = [
 ];
 const LINK_PREFIXES = ["skills/", "memory/", "references/", "rules/", "checklists/", "templates/", "scripts/"];
 const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
-const SKIP_MARKDOWN_DIRS = new Set(["node_modules", ".git", "templates", ...SUB_SKILLS]);
+const SKIP_MARKDOWN_DIRS = new Set(["node_modules", ".git", "templates", "originals", ...SUB_SKILLS]);
 const failures = [];
 
 const read = (path) => readFileSync(join(ROOT, path), "utf8");

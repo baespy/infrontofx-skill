@@ -9,7 +9,7 @@ FiveM `1nfx_*` house standard (Lua 5.4, `1nfx_lib`, `1nfx_core`, NUI/DUI) and pa
 
 ## Auto-route
 
-Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` here. Load only matching rows.
+Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
 
 | Task signal | Load |
 | --- | --- |
@@ -25,6 +25,7 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 | Support or welfare poster (โปสเตอร์) | `poster-forge/SKILL.md` |
 | Lag, FPS, stutter (แลค); outside-the-box design (คิดนอกกรอบ) | `perf-forge/SKILL.md`; `perf-architect/SKILL.md` |
 | Which skills exist, or an outside skill's name (มี skill อะไรบ้าง) | `help-inf-skills/SKILL.md` |
+| Not FiveM: website, app, bot (เว็บไซต์) | `originals/README.md` |
 | Owner asks for short replies (ตอบสั้น) | `terse/SKILL.md` (stays on) |
 
 ## Quick path
@@ -35,7 +36,7 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 4. Optimize; delete dead code (unloaded files, uncalled callbacks, preview or mock modes) only after grep proves no caller.
 5. `node scripts/lint-resource.mjs <resource>` (node not on PATH: `<project>\.tools\node\node.exe`). Pass = `0 error(s)`, exit 0, warnings handled.
 6. Diff contracts against the backup with `dev-flow/references/verify.md`: no unexplained `<=`, every called method defined.
-7. Report in Thai with that file's template (ตรวจแล้ว, ต้องลองในเกม included), append to `PROGRESS.md`, go on if the owner said so.
+7. Report in Thai with that file's template (ตรวจแล้ว, ต้องลองในเกม included), append to `PROGRESS.md`, go on if told.
 
 ## Choose
 
@@ -91,10 +92,10 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 
 - [ ] Backup exists
 - [ ] Lint passed
-- [ ] Contracts intact, called methods defined, behaviour unchanged or each change reported
+- [ ] Contracts intact, called methods defined, behaviour changes reported
 - [ ] `dev-flow` verify after the last edit; report has ตรวจแล้ว, ต้องลองในเกม
 - [ ] New owner rule or lesson recorded in this pack
-- [ ] Pack edited: `node scripts/validate-skill.mjs` prints `infrontofx validation passed.`
+- [ ] Pack edited: `node scripts/validate-skill.mjs` passes
 
 ## References
 
