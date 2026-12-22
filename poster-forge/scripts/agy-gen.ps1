@@ -19,6 +19,7 @@ param(
   [int]$TimeoutSec = 420
 )
 $ErrorActionPreference = 'Stop'
+if ($env:INFRONTOFX_CACHE) { New-Item -ItemType Directory -Force -Path $env:INFRONTOFX_CACHE | Out-Null; $env:TEMP = $env:INFRONTOFX_CACHE; $env:TMP = $env:INFRONTOFX_CACHE }
 $agy = Join-Path $env:USERPROFILE '.gemini\bin\agy.exe'
 if (-not (Test-Path -LiteralPath $agy)) { throw 'agy.exe not found (Antigravity CLI).' }
 $brain = Join-Path $env:USERPROFILE '.gemini\antigravity-cli\brain'

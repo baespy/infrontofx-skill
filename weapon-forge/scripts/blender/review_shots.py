@@ -142,7 +142,7 @@ class ReviewShots:
         if not obs:
             raise ValueError("nothing to render")
         sc = bpy.context.scene
-        out = bpy.path.abspath(out) if out else os.path.join(os.path.dirname(bpy.data.filepath) or tempfile.gettempdir(), "review_sheet.png")
+        out = bpy.path.abspath(out) if out else os.path.join(os.path.dirname(bpy.data.filepath) or os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "review_sheet.png")
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         lo, hi, pts = self.bounds(obs)
         center = (lo + hi) * 0.5
@@ -166,7 +166,9 @@ class ReviewShots:
         temp_objs = []
         cam_data = None
         world = None
-        tmpdir = tempfile.mkdtemp(prefix="review_")
+        if os.environ.get("INFRONTOFX_CACHE"):
+            os.makedirs(os.environ["INFRONTOFX_CACHE"], exist_ok=True)
+        tmpdir = tempfile.mkdtemp(prefix="review_", dir=os.environ.get("INFRONTOFX_CACHE") or None)
         notes = []
         paths = []
         try:

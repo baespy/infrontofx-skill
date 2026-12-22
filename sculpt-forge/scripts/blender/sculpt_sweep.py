@@ -2319,7 +2319,7 @@ def main():
     if "--demo" not in argv:
         print("SWEEP_USAGE blender -b --factory-startup -P sculpt_sweep.py -- --demo --out <dir> [--export] [--no-render] [--quick] [--map-forge <dir>] [--blender <exe>]", flush=True)
         return
-    opts = {"--out": os.path.join(tempfile.gettempdir(), "sculpt_sweep_demo"), "--map-forge": "", "--blender": bpy.app.binary_path, "--prefix": "1nfx_sweep", "--samples": "48"}
+    opts = {"--out": os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "sculpt_sweep_demo"), "--map-forge": "", "--blender": bpy.app.binary_path, "--prefix": "1nfx_sweep", "--samples": "48"}
     for i, a in enumerate(argv):
         if a in opts and i + 1 < len(argv):
             opts[a] = argv[i + 1]

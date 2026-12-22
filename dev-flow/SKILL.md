@@ -1,6 +1,6 @@
 ---
 name: dev-flow
-description: FiveM work discipline - think first, plan per resource, debug to the root cause, verify with fresh evidence, review, audit, hand off. Use for บั๊ก, error, ไม่ทำงาน, F8 or server logs, ออกแบบระบบใหม่, วางแผน, รีวิว, audit, ตรวจงาน, สรุปส่งต่อ, handoff, and before saying any code task is done. Not for code style (use infrontofx) or 3D assets (use the forge skills).
+description: FiveM work discipline - think first, plan per resource, debug to the root cause, verify with fresh evidence, review, audit, hand off. Use for บั๊ก, error, brainstorm, ponytail, superpowers, ไม่ทำงาน, F8 or server logs, ออกแบบระบบใหม่, วางแผน, รีวิว, audit, ตรวจงาน, สรุปส่งต่อ, handoff, and before saying any code task is done. Not for code style (use infrontofx) or 3D assets (use the forge skills).
 ---
 
 # Dev Flow
@@ -29,6 +29,8 @@ How to work. How code looks stays in the pack root `SKILL.md` (OOP, no comments,
 | รีวิว, audit, whole folder, review received from elsewhere | review vs backup, folder audit, debt ledger, take review | `references/review-audit.md` |
 | สรุปส่งต่อ, handoff, session end, context nearly full | write `PROGRESS.md`, pick what goes to `memory/` | `references/handoff.md` |
 
+- The short files come first. Full guides when the work is large, stuck, or named by the owner: brainstorm `references/superpowers/brainstorming.md`; write-plan, execute-plan `references/superpowers/writing-plans.md`, `references/superpowers/executing-plans.md`; stubborn bug `references/superpowers/systematic-debugging.md`; verification `references/superpowers/verification-before-completion.md`; review `references/superpowers/requesting-code-review.md`, `references/superpowers/receiving-code-review.md`; ponytail, YAGNI `references/ponytail/ponytail.md`, `-review`, `-audit`, `-debt` beside it.
+- Level: **normal** by default. **lean** ("เขียนให้น้อย", "ponytail"): before writing, name the rung of Least code that solves it; the report says what was left out and when it would be needed. **lean audit** ("หาของตัดทิ้ง"): change nothing, list deletable code by lines saved with the grep that proves no caller.
 - Big task order: think-first (new or unclear) -> plan -> step by step -> verify -> handoff. A bug on the way inserts debug.
 - Edit depth follows the owner's word: "แก้บั๊ก" touches only the broken path and lists other findings at the end of the report; "รีไรต์" or "optimize" applies the full infrontofx standard (strip comments, delete dead code after grep) with contracts unchanged.
 
@@ -71,6 +73,5 @@ How to work. How code looks stays in the pack root `SKILL.md` (OOP, no comments,
 | Optimize order and measuring | `skills/common/performance.md` |
 | Lint a resource; validate the pack; audit ledger, findings, evals | `scripts/lint-resource.mjs`; `scripts/validate-skill.mjs`; `scripts/audit-tools.mjs` (`references/audit-findings-schema.md`) |
 | Token saving and memory | `TOOLING.md` |
-| Original Thai wording of these rules | `references/rules-th.md` |
 
 Open pack-root files from the root; never copy their content here.

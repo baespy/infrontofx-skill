@@ -5,7 +5,7 @@ param(
 
 if (-not $Root) {
     $cur = Split-Path $PSScriptRoot -Parent
-    while ($cur -and (Split-Path $cur -Leaf) -notin @('.claude', '.agents')) {
+    while ($cur -and (Split-Path $cur -Leaf) -ne '.claude') {
         $cur = Split-Path $cur -Parent
     }
     $ws = if ($cur) { Split-Path $cur -Parent } else { (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..\..')).ProviderPath }

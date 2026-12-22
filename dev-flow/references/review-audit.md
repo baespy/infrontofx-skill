@@ -1,41 +1,41 @@
-# Review และ Audit
+# Review and Audit
 
-รีวิวแบบ lazy senior คือคิดแบบคนที่ต้องตื่นมาแก้ตอนระบบพัง และอยากให้มีโค้ดน้อยที่สุด เช็กลิสต์รายข้ออยู่ที่ไฟล์ `checklists/review.md` ของ infrontofx ไฟล์นี้บอกวิธีรีวิว วิธีรายงาน การออดิตทั้งโฟลเดอร์ บัญชีหนี้เทคนิค และการรับรีวิวจากที่อื่น
+Lazy senior review means thinking like the person who must get up to fix it when the system breaks, and who wants as little code as possible. The item-by-item checklist is in infrontofx's `checklists/review.md`; this file covers how to review, how to report, auditing a whole folder, the tech debt ledger and receiving reviews from elsewhere
 
-## รีวิวหนึ่ง resource เทียบ backup
+## Reviewing one resource against backup
 
-1. ยืนยันว่ามี backup และ `git -c core.autocrlf=false diff --no-index --stat <backup> <resource>` ไม่ว่าง ถ้าไม่มี backup ให้รีวิวทั้ง resource และบอกในรายงาน
-2. อ่าน diff แล้วอ่านโค้ดที่มันแตะ: ผู้เรียกของทุก method ที่เปลี่ยน, อีกฝั่งของทุก event, JS ที่เรียก NUI callback และ resource อื่นที่เรียก export (คำสั่งหาผู้เรียกอยู่ใน `references/plan.md`)
-3. รัน lint, รายการสัญญา และ method ครบ ตาม `references/verify.md`
-4. ไล่ตามลำดับของเช็กลิสต์รีวิว: authority -> boundaries -> lifecycle -> performance -> style แล้วจบด้วยหัวข้อ "ล่าโค้ดที่ลบได้" ทุกครั้ง
-5. ตัดสินแยกสองแกน ห้ามรวมกัน
-   - **แกนมาตรฐาน** กฎใน `SKILL.md` ของ infrontofx, เช็กลิสต์รีวิว และผล lint
-   - **แกนโจทย์** ทำครบตามที่เจ้าของขอไหม ทำเกินไหม สัญญาและสิ่งที่ผู้เล่นเห็นยังเหมือน backup ไหม
-6. คิดที่โหลด 1,600 คน เว้นแต่ resource นั้นใช้เฉพาะแอดมิน และบอกโหลดที่สมมติไว้ในรายงาน
+1. Confirm a backup exists and `git -c core.autocrlf=false diff --no-index --stat <backup> <resource>` is not empty. Without a backup, review the whole resource and say so in the report
+2. Read the diff, then the code it touches: callers of every changed method, the other side of every event, JS that calls NUI callbacks, and other resources that call exports (caller search commands are in `references/plan.md`)
+3. Run lint, the contract list and method completeness per `references/verify.md`
+4. Walk the review checklist in order: authority -> boundaries -> lifecycle -> performance -> style, then always finish with the "Hunting deletable code" section
+5. Judge on two separate axes, never merged
+   - **Standards axis**: rules in infrontofx `SKILL.md`, the review checklist and lint results
+   - **Task axis**: is everything the owner asked done, is anything extra, do contracts and player-visible behavior still match the backup
+6. Think at a load of 1,600 players unless the resource is admin-only, and state the assumed load in the report
 
-ทุกข้อที่รายงานต้องมีกรณีจริง (จำนวนคน ค่าที่ส่ง จังหวะเวลา) เช่น "สองคนกดรับพร้อมกันระหว่าง await ได้รางวัลคนละสองชิ้น" ไม่มีกรณีจริงไม่ใช่ข้อค้นพบ อ่านบรรทัดซ้ำก่อนรายงานว่าผู้เรียกมีอยู่จริง ค่าเป็น nil ได้จริง และโค้ดไม่ถูกใช้จริง ไม่รายงานรสนิยม ไม่เขียน "ลองพิจารณา"
+Every reported item needs a real case (player count, values sent, timing), e.g. "two players press claim at once during await and each gets two rewards". No real case, no finding. Re-read the lines before reporting that the caller exists, the value can really be nil, and the code is really unused. Do not report taste; do not write "consider"
 
-## ล่าโค้ดที่ลบได้
+## Hunting deletable code
 
-ถามทุก block ว่า "ลบได้ไหม" ก่อนถามว่า "แก้ยังไง"
+Ask of every block "can this be deleted" before "how to fix it"
 
-| เจอ | ทำ |
+| Found | Do |
 | --- | --- |
-| ของตาย: method, callback หรือ event ที่ไม่มีใครเรียก, ไฟล์ที่ manifest ไม่โหลด, key ใน `Config` ที่ core ไม่อ่าน, โหมด preview หรือ mock | grep ทั้งโปรเจกต์รวมไฟล์ build ของหน้าเว็บก่อน แล้วลบ |
-| ตัวห่อบรรทัดเดียวที่แค่ส่งต่อ export หรือ event | เขียนคำสั่งจริงตรงจุดที่เรียก |
-| เขียนซ้ำของที่ `1nfx_lib` มีแล้ว: loop วัดระยะ, throttle หรือ lock ทำเอง, คู่ event ไป-กลับ, spawn และลบ entity เอง, เรียก `PlayerPedId()` ซ้ำใน loop, LRU หรือ heap ทำเอง | `lib.points` `lib.zones` `lib.grid`, `lib.guard`, `lib.callback`, `lib.spawn`, `cache`, `lru` `heap` `ringbuffer` |
-| loop ซ้ำ: `while true` หลายตัวจังหวะเดียวกัน, ส่ง NUI ข้อมูลเดียวกันจากสอง loop | loop กลางตัวเดียวที่มีตัวนับต่อหัวข้อ |
-| fallback หลายชั้น, เช็ก `GetResourceState` กับ provider ที่ต้องมีอยู่แล้ว | เหลือทางเดียวที่เซิร์ฟมีจริง |
+| Dead things: methods, callbacks or events nobody calls, files the manifest does not load, `Config` keys core does not read, preview or mock modes | grep the whole project including web build files first, then delete |
+| One-line wrapper that only forwards an export or event | Write the real call at the call site |
+| Rewriting what `1nfx_lib` already has: distance loops, hand-made throttle or lock, event round-trip pairs, own spawn and entity deletion, repeated `PlayerPedId()` in loops, own LRU or heap | `lib.points` `lib.zones` `lib.grid`, `lib.guard`, `lib.callback`, `lib.spawn`, `cache`, `lru` `heap` `ringbuffer` |
+| Duplicate loops: several `while true` at the same rhythm, the same NUI data sent from two loops | One central loop with per-topic counters |
+| Multi-layer fallbacks, `GetResourceState` checks on providers that must already exist | Keep the single path the server really has |
 
-สรุปยอดเป็น `ลดได้ราว -N บรรทัด`
+Summarize the total as `ลดได้ราว -N บรรทัด`
 
-## รูปแบบรายงานรีวิว
+## Review report format
 
-- สามกลุ่ม **ต้องแก้** (บั๊ก ช่องโหว่ ของหรือเงินงอก ข้อมูลหาย พังที่โหลดจริง), **ควรแก้** (ช้าจริง ซ้ำ โค้ดที่ไม่ควรมี ผิดมาตรฐาน), **มีก็ดี** (เร็วขึ้นเล็กน้อย เขียนสั้นลง) กลุ่มที่ว่างไม่ต้องเขียน
-- เลขข้อต่อเนื่องข้ามกลุ่ม เจ้าของสั่ง "แก้ 2, 5" ได้ทันที
-- ทุกข้อมี `ไฟล์:บรรทัด`, ปัญหาพร้อมกรณีจริง, วิธีแก้ที่เล็กที่สุด (ลบได้ยิ่งดี) และผลถ้าไม่แก้
-- แกนมาตรฐานกับแกนโจทย์อยู่คนละหัวข้อ
-- ปิดท้ายด้วยผลตัดสิน ยอดที่ลดได้ และสิ่งที่ยังไม่ได้ตรวจ
+- Three groups: **ต้องแก้** (must fix: bugs, vulnerabilities, item or money duplication, data loss, breaks under real load), **ควรแก้** (should fix: really slow, duplication, code that should not exist, standards violations), **มีก็ดี** (nice to have: slightly faster, shorter code). Omit empty groups
+- Item numbers run continuously across groups so the owner can order "แก้ 2, 5" (fix 2, 5) right away
+- Every item has `ไฟล์:บรรทัด`, the problem with a real case, the smallest fix (deletion is best) and the consequence if not fixed
+- Standards axis and task axis are separate sections
+- End with the verdict, the total lines saved and what was not checked
 
 ```text
 แกนมาตรฐาน
@@ -52,11 +52,11 @@
 ยังไม่ได้ตรวจ: html/ ที่เป็นไฟล์ build
 ```
 
-หลังรีวิว ข้อที่เป็นบั๊ก ช่องโหว่ หรือ perf แก้ได้เลยโดยไม่ต้องถามไม่ว่าอยู่กลุ่มไหน (ทีละ resource สำรองก่อน) แล้วรายงานพร้อมหลักฐานตาม `references/verify.md` ข้อที่ต้องเปลี่ยนสัญญาหรือเปลี่ยนสิ่งที่ผู้เล่นเห็นรอเจ้าของตัดสิน ข้อที่เหลือรอคำสั่งแบบ "แก้ 2, 5" เว้นแต่งานนั้นเป็นการรีไรต์หรือ optimize อยู่แล้ว
+After review, items that are bugs, vulnerabilities or perf may be fixed without asking whatever group they are in (one resource at a time, back up first), then reported with evidence per `references/verify.md`. Items that change a contract or what players see wait for the owner's decision. The rest wait for an order like "แก้ 2, 5", unless the job is already a rewrite or optimize
 
-## ออดิตทั้งโฟลเดอร์
+## Auditing a whole folder
 
-ใช้กับโฟลเดอร์ใหญ่ เช่น `resources/[resources]/[1nfx]` resource ที่มีไฟล์ `.fxap` (escrow) หรือถูก obfuscate ให้ข้าม ห้ามเปิดแกะหรือแก้
+For large folders such as `resources/[resources]/[1nfx]`. Skip resources with `.fxap` files (escrow) or obfuscated ones; never open, unpack or edit them
 
 ```powershell
 $pack = "<project>\.claude\skills\infrontofx"
@@ -66,23 +66,23 @@ $lua = $res | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -
 $show = { "{0}:{1}  {2}" -f $_.Path.Substring($root.Length + 1), $_.LineNumber, $_.Line.Trim() }
 ```
 
-**1. lint ทุกตัว** บรรทัดสรุปต่อ resource แล้วนับกฎที่เจอบ่อยที่สุด
+**1. Lint them all**: one summary line per resource, then count the most frequent rules
 
 ```powershell
 $res | ForEach-Object { "{0,-28} {1}" -f $_.Name, (node "$pack\scripts\lint-resource.mjs" $_.FullName | Select-Object -Last 1) }
 node "$pack\scripts\lint-resource.mjs" @($res.FullName) | Select-String -Pattern '\[(error|warn)\] ([\w-]+)' | ForEach-Object { $_.Matches[0].Groups[1].Value + " " + $_.Matches[0].Groups[2].Value } | Group-Object | Sort-Object Count -Descending | ForEach-Object { "{0,5} {1}" -f $_.Count, $_.Name }
 ```
 
-**2. ค้นจุดเสี่ยงที่ lint จับไม่หมด**
+**2. Search for risk spots lint does not fully catch**
 
-| บล็อก | มองหา | ทำไมสำคัญที่ 1,600 คน | กฎ lint ที่ช่วย |
+| Block | Look for | Why it matters at 1,600 players | Helping lint rule |
 | --- | --- | --- | --- |
-| A | `Wait(0)` ตอนว่าง | กิน CPU ของทุก client ตลอดเวลา | `wait-zero` |
-| B | `TriggerClientEvent` ถึง `-1` ใน loop หรือ timer | ข้อความคูณจำนวนคนทุกรอบ | `broadcast-in-loop`, `latent-broadcast` |
-| C | query DB ใน loop | await ต่อแถวหรือต่อคน server ค้างเป็นช่วง | ไม่มี |
-| D | ตาราง `[src]` แต่ไม่มี `playerDropped` | หน่วยความจำโตไม่หยุด id ที่ถูกใช้ซ้ำได้ค่าของคนเก่า | `player-table-leak` |
-| E | handler ฝั่ง server รับค่าแบบ price, amount, reward, coords | ปั๊มของ ปั๊มเงิน วาร์ป ถ้า server ไม่ตรวจเอง | `client-identity`, `client-economy`, `give-client-value`, `unvalidated-payload`, `source-after-yield`, `command-no-permission`, `net-event-lifecycle` |
-| F | ตาราง `FC` และค่าคงที่ระดับไฟล์ | ผิดมาตรฐาน มีชั้นห่อซ้อน | `no-fc`, `no-config-function`, `no-file-constant` |
+| A | `Wait(0)` while idle | Burns every client's CPU all the time | `wait-zero` |
+| B | `TriggerClientEvent` to `-1` in a loop or timer | Messages multiply by player count every round | `broadcast-in-loop`, `latent-broadcast` |
+| C | DB query in a loop | await per row or per player; server stalls in bursts | none |
+| D | `[src]` table without `playerDropped` | Memory grows without end; reused ids get the old player's values | `player-table-leak` |
+| E | Server handler receiving values like price, amount, reward, coords | Item duping, money pumping, warping if the server does not check itself | `client-identity`, `client-economy`, `give-client-value`, `unvalidated-payload`, `source-after-yield`, `command-no-permission`, `net-event-lifecycle` |
+| F | `FC` table and file-level constants | Violates the standard, extra wrapper layers | `no-fc`, `no-config-function`, `no-file-constant` |
 
 ```powershell
 "A"; $lua | Select-String -Pattern '\bWait\(\s*0\s*\)' | Group-Object { $_.Path.Substring($root.Length + 1).Split('\')[0] } | Sort-Object Count -Descending | ForEach-Object { "{0,5} {1}" -f $_.Count, $_.Name }
@@ -93,11 +93,11 @@ node "$pack\scripts\lint-resource.mjs" @($res.FullName) | Select-String -Pattern
 "F"; $lua | Select-String -Pattern '\bFC\b|^local [A-Z][A-Z0-9_]* = ' -CaseSensitive | ForEach-Object $show
 ```
 
-`Select-String` ไม่สนตัวพิมพ์เล็กใหญ่เป็นค่าเริ่มต้น บล็อก F จึงต้องมี `-CaseSensitive` ไม่อย่างนั้นจะจับ `local scriptname =` ไปด้วย
+`Select-String` is case-insensitive by default, so block F needs `-CaseSensitive`, otherwise it also matches `local scriptname =`
 
-**3. ยืนยันทุกจุด** ผลค้นจับเกินได้ (loop ที่ปิดไปแล้วก่อน query, amount ที่ server ตรวจอยู่แล้ว) เปิดอ่านบรรทัดจริงทุกจุด แล้วใส่กรณีจริงตามกติการีวิวก่อนนับเป็นข้อค้นพบ
+**3. Confirm every spot**: search results can over-match (loop closed before the query, amount the server already checks). Open and read the real line for each, and add a real case per the review rules before counting it as a finding
 
-**4. รายงานเป็นตารางเดียว** เรียงจากร้ายแรงที่สุด ไม่เกิน 20 แถวต่อ resource ที่เหลือสรุปเป็นจำนวน ลำดับความร้ายแรง: ช่องโหว่ ของหรือเงินงอก ข้อมูลหาย > พังหรือกระตุกเมื่อคนเยอะ > ผิดบางกรณี > เปลือง CPU ตอนว่าง > ผิดมาตรฐานหรือลบได้
+**4. Report as one table**, most severe first, no more than 20 rows per resource, the rest summarized as a count. Severity order: vulnerability, item or money duplication, data loss > crash or stutter under many players > wrong in some cases > idle CPU waste > standards violation or deletable
 
 ```text
 | # | ระดับ | resource | ไฟล์:บรรทัด | ปัญหา (กรณีจริง) | ที่ 1,600 คน | แก้ |
@@ -106,25 +106,25 @@ node "$pack\scripts\lint-resource.mjs" @($res.FullName) | Select-String -Pattern
 | 2 | ต้องแก้ | <resource> | core/sv_state.lua:210 | ส่งถึง -1 ทุกครั้งที่จำนวนคนในโซนเปลี่ยน | 1,600 ข้อความต่อครั้ง | ส่งเฉพาะคนในโซน |
 ```
 
-**5. แก้ตามลำดับในตาราง** ทีละ resource ตาม `references/plan.md` สำรองก่อนทุกตัว
+**5. Fix in table order**, one resource at a time per `references/plan.md`, backing up each first
 
-## ออดิตเต็มแบบมีบัญชีหน่วยและคำตัดสิน
+## Full audit with unit ledger and verdicts
 
-ใช้เมื่อเจ้าของสั่ง "audit", "ตรวจความปลอดภัยทั้ง resource" หรือก่อนส่ง resource ให้คนอื่นใช้ รีวิวปกติใช้เช็กลิสต์กับแม่แบบด้านบนก็พอ ไม่ต้องทำครบห้าขั้นนี้ รายละเอียดฟิลด์และระดับความร้ายแรงอยู่ที่ `references/audit-findings-schema.md`
+Use when the owner orders "audit", "ตรวจความปลอดภัยทั้ง resource" (security check of the whole resource), or before giving a resource to others. For a normal review the checklist and template above are enough; these steps are not needed. Field and severity details are in `references/audit-findings-schema.md`
 
-1. **ขอบเขต** ระบุ resource ฝั่งที่ตรวจ framework DB NUI ที่เกี่ยวข้อง ส่วนที่ไม่ได้เปิดอ่านให้เขียนว่า "ไม่ได้ตรวจ" ห้ามเขียนว่า "สะอาด"
-2. **บัญชีหน่วย** รัน `node scripts/audit-tools.mjs ledger <resource> --out <project>\_dev\<YYYY-MM-DD>\<resource>\ledger.json` (เก็บนอกโฟลเดอร์ resource) ได้รายการ net event, callback, NUI callback, command, export, `SetHttpHandler`, SQL, state bag handler, built-in client event และ XSS sink พร้อม `ไฟล์:บรรทัด` ตัวนี้เหมารวมเกินจริงโดยตั้งใจ บัญชีคือหลักฐานว่าตรวจครอบคลุมแค่ไหน ปิดหน่วยหลังอ่าน handler ถึง sink แล้วเท่านั้น และเพิ่มหน่วยเองเมื่อมีจุดที่สแกนไม่เห็น (ชื่อ event ที่ต่อสตริง, การเรียกอ้อม)
-3. **ไล่หน่วยจนได้คำตัดสิน** เริ่มจากหน่วยที่คนไม่น่าไว้ใจที่สุด แล้วหน่วยที่ถือของมีค่า (เงิน ของ ข้อมูลข้ามผู้เล่น คำสั่งแอดมิน) แล้วที่เหลือ ตอบทีละข้อ: server ตัดสินราคา จำนวน เป้าหมาย สิทธิ์เองไหม; ตรวจชนิด ช่วง NaN ความยาว ความลึกของ table และเก็บ `src` ก่อน yield ไหม; throttle, lock, ระยะ, บันทึก; ล้างตอน `playerDropped` กับ `onResourceStop`; Wait(0), scan ทุก tick, broadcast ถึง `-1`, SQL ใน loop
-4. **พิสูจน์ค้านทุกข้อก่อนรับ** อ่านเส้นทางใหม่ตั้งแต่ต้นโดยพยายามหักล้าง: มีจุดเข้าที่ผู้เล่นเรียกได้จริง ทุกขั้นกลาง และ sink จริงไหม ชื่อ native ตรงกับ build ไหม ข้อที่ผ่านสายตาเดียวยังไม่ใช่ข้อค้นพบ ถ้าใช้ agent ช่วยหักล้างให้ไม่เกิน 1-2 ตัวตามกฎของชุด และเป็นตัวที่ไม่ได้เป็นคนเจอข้อนั้น
-5. **คำตัดสินสามแบบ** `confirmed` มีเส้นทางครบและผลที่เกิดชัด เป็นแบบเดียวที่มีระดับความร้ายแรง; `needs_validation` มีหลักฐานจากซอร์สแต่ติดข้อเท็จจริงที่ซอร์สบอกไม่ได้ (ผลบน FXServer จริง, convar, ACE, เวอร์ชัน) ต้องระบุสิ่งที่ขาดและวิธีตรวจ ไม่ใส่ระดับ; `rejected` พิสูจน์แล้วว่าไม่จริง เก็บไว้กันรายงานซ้ำ ข้อที่ต้องรันจริงให้ลองบนเซิร์ฟทดสอบส่วนตัวกับบัญชีปลอม ไม่ลองบนเซิร์ฟจริง
-6. **ระดับความร้ายแรง** คิดจากโอกาสคูณผลที่พิสูจน์ได้ ไม่เกินผลที่เห็นจริง: critical = ใครก็ได้เงินหรือของไม่จำกัด รัน SQL หรือคำสั่งแอดมินโดยไม่มีด่าน; high = ผู้เล่นเอาชนะด่านเดียวที่มีผลจริง (ข้ามสิทธิ์ ขโมยของข้ามผู้เล่น XSS ที่สั่ง NUI callback ของคนอื่นได้ ทำเซิร์ฟล่มจากระยะไกล); medium = ผิดขอบเขตจริงแต่กระทบแคบ; low = รั่วข้อมูลที่ไม่ลับ หรือเสียแรง CPU จริงแต่ไม่กระทบความปลอดภัย; หัวข้อที่เป็นแค่แนวปฏิบัติที่ดีกว่าและไม่มีทางโจมตีให้เขียนเป็นหมายเหตุ ไม่นับเป็นข้อค้นพบ
-7. **รายงาน** เขียน `findings.json` ตามโครงใน `references/audit-findings-schema.md` แล้วรัน `node scripts/audit-tools.mjs validate findings.json` ให้ผ่านก่อนเขียนข้อความ รายงานเป็นไทยใช้แม่แบบด้านบน แต่เรียงตามคำตัดสินแล้วระดับ ปิดด้วยตัวเลขบัญชีหน่วย (ปิดแล้ว/ติดข้อสงสัย/ติดค้าง/ข้าม) ผลที่ได้ศูนย์ข้อ confirmed ใช้ได้ ให้บอกขอบเขตกับสิ่งที่ยังพิสูจน์ไม่ได้ ห้ามเติมข้อ low ให้ดูเยอะ
+1. **Scope**: state the resource, sides checked, framework, DB and NUI involved. Write parts not opened as "ไม่ได้ตรวจ" (not checked), never "สะอาด" (clean)
+2. **Unit ledger**: run `node scripts/audit-tools.mjs ledger <resource> --out <project>\_dev\<YYYY-MM-DD>\<resource>\ledger.json` (kept outside the resource folder). It lists net events, callbacks, NUI callbacks, commands, exports, `SetHttpHandler`, SQL, state bag handlers, built-in client events and XSS sinks with `ไฟล์:บรรทัด`. It deliberately over-includes. The ledger is the evidence of coverage: close a unit only after reading from handler to sink, and add units yourself for what the scan cannot see (string-concatenated event names, indirect calls)
+3. **Work units until each has a verdict**: start with the units reachable by the least trusted people, then units holding valuables (money, items, cross-player data, admin commands), then the rest. Answer one by one: does the server decide price, quantity, target, permission itself; does it check type, range, NaN, length, table depth, and save `src` before yield; throttle, lock, distance, logging; cleanup on `playerDropped` and `onResourceStop`; Wait(0), per-tick scans, broadcast to `-1`, SQL in loops
+4. **Disprove every item before accepting**: re-read the path from the start trying to refute it: is there an entry point a player can really call, every intermediate step and a real sink; do native names match the build. An item seen by only one pair of eyes is not yet a finding. If using agents to refute, no more than 1-2 per the pack's rule, and one that did not find that item
+5. **Three verdicts**: `confirmed` has a complete path and clear impact, the only kind with a severity; `needs_validation` has source evidence but hinges on a fact the source cannot tell (behavior on a real FXServer, convar, ACE, version): state what is missing and how to check, no severity; `rejected` is proven false, kept to prevent re-reporting. Items needing a real run are tried on a private test server with fake accounts, never on the live server
+6. **Severity**: likelihood times proven impact, never beyond the observed impact: critical = anyone gets unlimited money or items, runs SQL or admin commands with no gate; high = a player defeats the only gate that matters (bypass permission, steal items across players, XSS that fires others' NUI callbacks, remotely crash the server); medium = real boundary violation with narrow impact; low = leak of non-secret data, or real CPU waste without security impact; topics that are just better practice with no attack path are written as notes, not findings
+7. **Report**: write `findings.json` per the structure in `references/audit-findings-schema.md`, then pass `node scripts/audit-tools.mjs validate findings.json` before writing prose. Report in Thai using the template above, but sorted by verdict then severity, closing with ledger numbers (ปิดแล้ว/ติดข้อสงสัย/ติดค้าง/ข้าม: closed / in doubt / pending / skipped). Zero confirmed findings is acceptable: state the scope and what could not be proven; never pad with low items to look thorough
 
-ชุดทดสอบความแม่นของการออดิตอยู่ที่ `tests/audit/` (resource ที่ฝังบั๊กพร้อมของลวง และเฉลย) ก่อนเชื่อวิธีออดิตแบบใหม่หรือ rule ใหม่ ให้ก๊อป case ออกจากชุดไปตรวจแล้วรัน `node scripts/audit-tools.mjs score <findings.json> tests/audit/EXPECTATIONS.json shop_planted` ข้อที่พลาดแปลว่า rule หรือบัญชียังอ่อน ให้แก้ตรงนั้น ไม่แก้เฉลย
+Audit accuracy tests are in `tests/audit/` (resources with planted bugs plus decoys, with an answer key). Before trusting a new audit method or rule, copy a case out of the set, audit it, then run `node scripts/audit-tools.mjs score <findings.json> tests/audit/EXPECTATIONS.json shop_planted`. A missed item means the rule or ledger is still weak: fix that, not the answer key
 
-## บัญชีหนี้เทคนิค
+## Tech debt ledger
 
-ทางลัดที่ตั้งใจทิ้งไว้จดเป็นแถวใน `PROGRESS.md` ของเจ้าของ หัวข้อ "หนี้เทคนิค" ห้ามเขียน comment แบบ `TODO` หรือ `shortcut:` ในโค้ด
+Intentional shortcuts are recorded as rows in the owner's `PROGRESS.md` under the "หนี้เทคนิค" (tech debt) heading; never write `TODO` or `shortcut:` comments in code
 
 ```markdown
 ## หนี้เทคนิค
@@ -133,17 +133,17 @@ node "$pack\scripts\lint-resource.mjs" @($res.FullName) | Select-String -Pattern
 | <resource>/core/sv_main.lua:Save | เขียน DB ทั้งก้อนทุก 60 วินาที | ราว 300 แถว | เกิน 1,000 แถว หรือ save นานเกิน 50 ms |
 ```
 
-- ทุกแถวต้องมีช่อง "ยกระดับเมื่อ" แถวที่ไม่มีคือข้อค้นพบในตัวมันเอง
-- อ่านบัญชีนี้ก่อนเริ่มออดิตทุกครั้ง แถวที่ถึงเงื่อนไขแล้วขึ้นเป็นข้อ "ต้องแก้"
-- จ่ายหนี้แล้วลบแถวนั้นออก
+- Every row needs the "ยกระดับเมื่อ" (upgrade when) field; a row without it is a finding in itself
+- Read this ledger before starting every audit; rows that have met their condition become "ต้องแก้" items
+- Once paid off, delete the row
 
-## รับรีวิวจากที่อื่น
+## Receiving reviews from elsewhere
 
-ใช้เมื่อเจ้าของส่งผลรีวิวจาก agent อื่น เครื่องมืออื่น หรือคนอื่นมาให้
+When the owner hands over review results from another agent, tool or person
 
-1. เขียนแต่ละข้อใหม่ด้วยคำของตัวเองเพื่อยืนยันว่าเข้าใจตรง ข้อที่ไม่ชัดให้ถามเฉพาะข้อนั้น
-2. ตรวจทางเทคนิคกับโค้ดจริงก่อนรับ: เปิดบรรทัดนั้น grep ผู้เรียก รัน lint หรือวงทดสอบ
-3. ข้อที่ผิด ขัดกฎของชุด หรือขัดสัญญา ให้แย้งพร้อมหลักฐาน (บรรทัด ผล grep กฎที่ขัด) เช่น ข้อเสนอให้เพิ่ม comment, ตัวห่อหรือ abstraction, `dependencies` ใน manifest หรือตรวจค่าซ้อนทุกชั้น
-4. ก่อนสร้างของ "ให้ถูกหลัก" ตามรีวิว grep ดูว่ามีคนใช้จริงไหม ไม่มีคนใช้ไม่ต้องสร้าง
-5. ทำข้อที่ขวางงานก่อน ต่อด้วยข้อง่าย แล้วข้อซับซ้อน ตรวจทีละข้อ
-6. ตอบเป็น `แก้แล้ว: <ข้อ> <หลักฐาน>` หรือ `ไม่แก้: <ข้อ> เพราะ <หลักฐาน>` ไม่ขอบคุณ ไม่ชมรีวิว และไม่รับข้อที่ยังไม่ได้ตรวจ
+1. Rewrite each item in your own words to confirm understanding; ask only about unclear items
+2. Verify technically against real code before accepting: open the line, grep callers, run lint or the test loop
+3. Push back with evidence (line, grep output, violated rule) on items that are wrong, violate pack rules or break contracts, e.g. suggestions to add comments, wrappers or abstractions, `dependencies` in the manifest, or re-validation at every layer
+4. Before building something to "do it properly" per a review, grep whether anyone uses it; no users, no build
+5. Do blocking items first, then easy ones, then complex ones, checking one at a time
+6. Answer as `แก้แล้ว: <ข้อ> <หลักฐาน>` or `ไม่แก้: <ข้อ> เพราะ <หลักฐาน>` (fixed: item, evidence / not fixed: item, because evidence). No thanks, no praising the review, and do not accept unverified items

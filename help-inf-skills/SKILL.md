@@ -12,13 +12,15 @@ Answers "what can I use" from the files on disk, never from memory, so the list 
 1. Run `node scripts/list-skills.mjs --json` from the pack root (node not on PATH: `<project>\.tools\node\node.exe`). It reads `.claude-plugin/plugin.json`, every listed `SKILL.md`, project skills next to the pack, and `hooks/skill-routes.tsv`.
 2. With no argument, reply in Thai: first line `infrontofx-skill v<version>: <n> skills`, then the groups below, one line per skill (what it does in plain Thai, how to call it, 2-4 Thai trigger words from `thai`).
 3. With an argument that names a skill or a task (`/help-inf-skills perf`), show only the matching skills and summarise that skill's Quick path in 3-5 Thai lines.
-4. End with how calling works (Calling) in 2-3 lines.
+4. An argument that names an outside skill (impeccable, ponytail, superpowers, caveman, unslop, ...): answer from `../references/skill-map.md` with the skill to use here, and load it if there is a task.
+5. End with how calling works (Calling) in 2-3 lines.
 
 ## Groups
 
 | Group (Thai heading) | Skills |
 | --- | --- |
 | เขียนโค้ด FiveM | `infrontofx`, `dev-flow`, `terse` |
+| หน้าตา UI | `ui-forge` |
 | ความลื่น / performance | `perf-forge`, `perf-architect` |
 | ปั้น 3D และแมพ | `sculpt-forge`, `prop-forge`, `map-forge`, `weapon-forge` |
 | กราฟิก | `poster-forge` |

@@ -4,35 +4,35 @@ The golden rules with every number, original intro, step list, commands and tool
 
 ## Golden rules
 
-Original heading: กฎทองของแมพระดับสตูดิโอ (สรุป 6 ข้อที่เปลี่ยนจากงานดู "กาก/การ์ตูน" เป็นงานโปร)
+Original heading: Golden rules of studio-grade maps (the 6 things that turn "junk/cartoon" work into professional work)
 
-1. **แยกหน้าที่ชัดเจน (Hero Shell 5-15% + Native GTA V Props 85-95%):** ปั้น `.ydr` เองเฉพาะโครงสร้างสถาปัตยกรรมหลัก (พื้นลาน ขอบทาง บันได ศาลา หลังคา ซุ้ม ป้ายแบรนด์ น้ำพุ) ส่วนต้นไม้ พุ่มไม้ ดอกไม้ โคมไฟถนน ม้านั่ง ถังขยะ เสาจราจร รั้ว ให้ใช้ **prop แท้ของ GTA V** วางใน `.ymap` (ได้ใบไม้สมจริง, ลมพัด, ไฟถนนเปิดอัตโนมัติตอนกลางคืน และ **กิน VRAM เพิ่ม 0 MB**)
-2. **ห้ามใช้ Smart-UV Single Atlas กับลานกว้าง:** ลาน 60-120 เมตรที่ยัดลง atlas เดียวจะได้ความละเอียดแค่ ~10 px/m (ดูเป็นพลาสติกเบลอ/วุ้น) ให้ใช้ **World-Scale Tiled PBR** (`1 UV = 1.5–4.0 เมตร`) คู่ `normal_spec.sps` (Diffuse + DirectX `-Y` Normal + Specular) เพื่อความคมระดับ 250-500 px/m
-3. **เทคนิค micro-swatch + Shared YTD คุม VRAM 0.6–5 MB:** สีเรียบ/ขอบเหล็ก/trim ใช้ swatch เล็ก `4x4`–`32x32` px, พื้นผิว tile ใช้ `256x256` หรือ `512x512` (สูงสุด `1024x1024` เฉพาะโลโก้หลักหรือพื้นฮีโร่), เข้ารหัส **PCA DXT1 (4 bpp)** สำหรับผิวทึบและ **DXT5 (8 bpp)** เฉพาะแผ่น alpha/decal รวมลง `.ytd` เดียว
-4. **RAGE Vertex Color (`Color 1`) แยกแสงกลางวัน/กลางคืน (`#FF00FF`):** ใน GTA V ช่อง `R` = แสงฟ้ากลางวัน (Natural Ambient + AO), `G` = แสงไฟประดิษฐ์กลางคืน (Artificial Ambient), `B` = Indirect/General AO — ผนัง/พื้นกลางแจ้ง **ต้องตั้ง `G = 0`** (ค่าฐาน `(255, 0, 255, 255)` แล้วคูณ Cycles AO ลง `R` กับ `B`) เพื่อให้กลางวันมีมิติเงาซอกและกลางคืนมืดสมจริงไม่เรืองแสงเป็นพลาสติก
-5. **แสงจริงตอนกลางคืน:** ฝังไฟ `Drawable.lights` (`POINT` อบอุ่น / `SPOT` ยิงป้าย / 12-tri invisible emitter) พร้อม `time_flags = NIGHT` คู่กับเสาไฟ GTA V (`prop_streetlight_11c`, `prop_wall_light_15a`, `prop_ind_light_03c`)
-6. **กันตกพื้น 100% สำหรับ Sky Map:** ทำ Dual Collision ทั้ง embedded `BoundGeometryBVH` ใน `.ydr` และ **Static World `.ybn`** พิกัดโลกจริง ผูกใน `.ymap` ด้วย `content_flags = 65` (`HAS_ENTITIES_HD | HAS_PHYSICS`) และ `physics_dictionaries = [ybn_name]`
+1. **Clear division of roles (Hero Shell 5-15% + Native GTA V Props 85-95%):** model `.ydr` yourself only for the main architecture (plaza floor, curbs, stairs, pavilion, roof, arches, brand signs, fountain); for trees, shrubs, flowers, street lamps, benches, bins, bollards and fences use **genuine GTA V props** placed in `.ymap` (realistic leaves, wind, street lights turning on automatically at night, and **0 MB extra VRAM**)
+2. **Never use a Smart-UV Single Atlas on large plazas:** a 60-120 m plaza crammed into one atlas gets only ~10 px/m (looks like blurry/jelly plastic); use **World-Scale Tiled PBR** (`1 UV = 1.5–4.0 m`) with `normal_spec.sps` (Diffuse + DirectX `-Y` Normal + Specular) for 250-500 px/m sharpness
+3. **micro-swatch + Shared YTD technique keeps VRAM 0.6–5 MB:** flat colors/steel edges/trim use small `4x4`–`32x32` px swatches, tiled surfaces use `256x256` or `512x512` (max `1024x1024` only for the main logo or hero floor), encoded as **PCA DXT1 (4 bpp)** for opaque surfaces and **DXT5 (8 bpp)** only for alpha/decal sheets, packed into one `.ytd`
+4. **RAGE Vertex Color (`Color 1`) separates day/night light (`#FF00FF`):** in GTA V channel `R` = daytime sky light (Natural Ambient + AO), `G` = artificial light at night (Artificial Ambient), `B` = Indirect/General AO. Outdoor walls/floors **must set `G = 0`** (base `(255, 0, 255, 255)` then multiply Cycles AO into `R` and `B`) so day has crevice shading depth and night is realistically dark without glowing plastic
+5. **Real night lighting:** embed `Drawable.lights` lights (`POINT` warm / `SPOT` sign spot / 12-tri invisible emitter) with `time_flags = NIGHT` paired with GTA V lamp posts (`prop_streetlight_11c`, `prop_wall_light_15a`, `prop_ind_light_03c`)
+6. **100% fall protection for Sky Maps:** Dual Collision: both embedded `BoundGeometryBVH` in `.ydr` and **Static World `.ybn`** in real world coordinates, bound in `.ymap` with `content_flags = 65` (`HAS_ENTITIES_HD | HAS_PHYSICS`) and `physics_dictionaries = [ybn_name]`
 
 ## Original intro
 
-สร้างแมพ FiveM คุณภาพระดับสตูดิโอที่ **สมจริง คมชัด ลื่นระดับ 144-200 FPS และคุมขนาดไฟล์/VRAM ต่ำสุด** โดยใช้หลัก **Clean Hero Architecture Shell + World-Scale Tiled PBR + RAGE Day/Night Vertex Color + Embedded Lights + Native GTA V Prop Dressing**
+Build studio-quality FiveM maps that are **realistic, sharp, smooth at 144-200 FPS with the lowest file size/VRAM** using **Clean Hero Architecture Shell + World-Scale Tiled PBR + RAGE Day/Night Vertex Color + Embedded Lights + Native GTA V Prop Dressing**
 
-มาตรฐานและตัวเลขงบทั้งหมดใน skill นี้ถอดบทเรียนเชิงวิศวกรรมจากการวิเคราะห์ binary ของแมพโปรดักชัน 12 ชุด ครอบคลุม 6 ประเภท (Sky AFK, Spawn Lobby, Airdrop/Warzone, Garage/Hub, Rebel/Outpost, Hospital/MLO) ไม่มี mesh, texture หรือโลโก้ของแมพอื่นอยู่ใน skill นี้
+All standards and budget numbers in this skill are engineering lessons from binary analysis of 12 production maps across 6 types (Sky AFK, Spawn Lobby, Airdrop/Warzone, Garage/Hub, Rebel/Outpost, Hospital/MLO). No mesh, texture or logo from other maps is in this skill
 
 ## Original step list
 
-1. **รับโจทย์และเลือก Archetype:** ระบุประเภทแมพ (Sky AFK / Spawn Lobby / Airdrop-Warzone / Garage-Hub / Rebel-Outpost / City-MLO), แบรนด์และโทนสี (เช่น `billie-ui` หรือ `1nfx-ui`), พิกัดโลก `(x, y, z)`, จุดวาร์ป/ขอบเขตโซน และงบเป้าหมายจาก `references/studio-benchmarks.md`
-2. **ออกแบบภาพคอนเซปต์ (ก่อนปั้นทุกครั้งเมื่อเป็นแมพใหม่):** เจนภาพ 2 มุม (Overview 3/4 + Player Eye-Level POV) ให้ผู้ใช้ตรวจและอนุมัติโทน/ผังก่อนเริ่มปั้น 3D
-3. **วางสเปกผังแมพ (`map-spec.json`):** คัดลอก `templates/map-spec.example.json` ไปไว้ `work/<map>/source/map-spec.json` กำหนดพิกัด `anchor`, รายการชิ้นสถาปัตยกรรม (modular หรือ hero shell), ตำแหน่ง prop GTA V จาก `references/gta-prop-catalog.md`, ตำแหน่งไฟ `Drawable.lights`, และ `vanilla_ytyps`
-4. **ปั้นสถาปัตยกรรมและเตรียม PBR + RAGE Vertex Color:**
-   - ปั้นด้วย Blender 4.2.3 CLI (บันทึกเป็น `BLENDER-v402` เพื่อให้เปิดได้ทั้ง 4.2.3 และ 5.3)
-   - สร้างทรงสถาปัตยกรรมจริง (เสา คาน บัวพื้น โครงถัก หลังคา กันสาด บันได รั้ว ขอบกระบะต้นไม้) ไม่ใช่กล่องเปล่าหรือก้อนการ์ตูน
-   - วาง World-Scale Tiled UV (`"UVMap 0"`), ตั้ง material shader + พารามิเตอร์ตาม `references/shaders-lighting-vcol.md`, อบ Cycles AO ลง `"Color 1"` โดยคง `G = 0` สำหรับผิวนอกอาคาร (หรือไล่ `G` เฉพาะใต้โคมไฟ/ในร่ม)
-   - สร้างกล่องชนแยก `<id>_col_0` ที่พอดีระดับพื้นจริง (tolerance `< 0.02m` ที่จุดวาร์ป)
-5. **ตรวจหน้าตา 6 มุม (Visual QA):** เรนเดอร์ด้วย Blender 4.2.3 หรือเปิดตรวจแบบสดด้วย Steam Blender 5.3 MCP ตาม `references/antigravity.md` อย่างน้อย 6 มุม: Overview 3/4, Top-Down Layout, Player POV ที่จุดวาร์ป, Hero Structure Close-up, Seating/Walkway Detail, และ Underside/Edge Check — เปิดดูภาพจริงทุกใบก่อนผ่าน
-6. **Export เป็นไฟล์เกม GEN8 ไบนารี:** รัน `scripts/blender/export_map.py` (ไม่ใส่ `--factory-startup` เพื่อให้ Sollumz + PyMateria โหลด) ได้ `.ydr`, shared `.ytd`, static world `.ybn`, `.ytyp`, `.ymap`, `_manifest.ymf` และโฟลเดอร์ resource พร้อม `fxmanifest.lua`
-7. **ตรวจ binary ครบวงจร:** รัน `scripts/blender/inspect_map.py` บนโฟลเดอร์ `stream/` จนผ่าน `MAP_INSPECT_PASS fail=0` ตรวจครบ: RSC7 header, FVF (`TEXTURE0`/`TANGENT0`/`DIFFUSE` ช่อง R/G/B), YTD VRAM & mipmaps, YBN floor Z & CollisionFlags, YMAP `content_flags`/quaternions/extents, `_manifest.ymf`
-8. **ส่งมอบและ QA ในเกม:** วาง resource (ห้ามแตะ/ลบ resource ที่มี `.fxap` เองโดยไม่ให้ผู้ใช้ยืนยัน), สำรอง config ก่อนแก้, รายงานผลแยกชัดเจนระหว่างสิ่งที่ตรวจแล้วใน Blender/PyMateria กับสิ่งที่รอผู้ใช้เทสในเซิร์ฟเวอร์จริง
+1. **Take the brief and pick an Archetype:** state the map type (Sky AFK / Spawn Lobby / Airdrop-Warzone / Garage-Hub / Rebel-Outpost / City-MLO), brand and color tone (e.g. `billie-ui` or `1nfx-ui`), world coordinates `(x, y, z)`, warp point/zone bounds and target budget from `references/studio-benchmarks.md`
+2. **Concept images (before modeling every new map):** generate 2 views (Overview 3/4 + Player Eye-Level POV) for the owner to review and approve tone/layout before 3D modeling starts
+3. **Write the map layout spec (`map-spec.json`):** copy `templates/map-spec.example.json` to `work/<map>/source/map-spec.json`, set `anchor` coordinates, list architectural pieces (modular or hero shell), GTA V prop positions from `references/gta-prop-catalog.md`, light positions `Drawable.lights`, and `vanilla_ytyps`
+4. **Model the architecture and prepare PBR + RAGE Vertex Color:**
+   - Model with Blender 4.2.3 CLI (saved as `BLENDER-v402` so both 4.2.3 and 5.3 can open it)
+   - Build real architectural forms (posts, beams, floor mouldings, trusses, roofs, awnings, stairs, fences, planter edges), not bare boxes or cartoon blobs
+   - Lay World-Scale Tiled UV (`"UVMap 0"`), set material shader + parameters per `references/shaders-lighting-vcol.md`, bake Cycles AO into `"Color 1"` keeping `G = 0` on exterior surfaces (or grade `G` only under lamps/indoors)
+   - Create separate collision boxes `<id>_col_0` fitting the real floor level (tolerance `< 0.02m` at warp points)
+5. **6-angle Visual QA:** render with Blender 4.2.3 or check live with Steam Blender 5.3 MCP per `references/blender-live.md`, at least 6 angles: Overview 3/4, Top-Down Layout, Player POV at warp point, Hero Structure Close-up, Seating/Walkway Detail, and Underside/Edge Check. Open and look at every real image before passing
+6. **Export GEN8 binary game files:** run `scripts/blender/export_map.py` (without `--factory-startup` so Sollumz + PyMateria load) to get `.ydr`, shared `.ytd`, static world `.ybn`, `.ytyp`, `.ymap`, `_manifest.ymf` and a resource folder with `fxmanifest.lua`
+7. **Full binary check:** run `scripts/blender/inspect_map.py` on folder `stream/` until `MAP_INSPECT_PASS fail=0`, checking: RSC7 header, FVF (`TEXTURE0`/`TANGENT0`/`DIFFUSE` R/G/B channels), YTD VRAM & mipmaps, YBN floor Z & CollisionFlags, YMAP `content_flags`/quaternions/extents, `_manifest.ymf`
+8. **Deliver and QA in game:** place the resource (never touch/delete a resource with `.fxap` without owner confirmation), back up config before editing, and report clearly what was verified in Blender/PyMateria vs what awaits the owner's test on the real server
 
 ## Commands
 
@@ -40,52 +40,47 @@ Original heading: กฎทองของแมพระดับสตูด�
 $blender = '<blender-4.2.3>\blender.exe'
 $skill   = '<project>\.claude\skills\infrontofx\map-forge'
 
-# 1. Export แมพทั้งชุดจาก map-spec.json + โฟลเดอร์ build/props/*.blend + build/textures/*.png
+# 1. Export the whole map from map-spec.json + folder build/props/*.blend + build/textures/*.png
 & $blender -b -P "$skill\scripts\blender\export_map.py" -- --spec work\my_map\source\map-spec.json --props work\my_map\build\props --textures work\my_map\build\textures --out work\my_map\my_map_pkg
 
-# 2. ตรวจและวิเคราะห์ binary แมพใดก็ได้ (ทั้งแมพที่ปั้นเองหรือแมพในโปรเจกต์)
+# 2. Inspect and analyze any map binary (your own or a map in the project)
 & $blender -b -P "$skill\scripts\blender\inspect_map.py" -- --dir work\my_map\my_map_pkg\stream --spec work\my_map\source\map-spec.json
 
-# 3. ตรวจเฉพาะโฟลเดอร์ stream (ไม่ต้องมี spec ก็ตรวจงบ VRAM/tris/vcol/lights/YBN/YMAP ได้)
+# 3. Inspect only a stream folder (checks VRAM/tris/vcol/lights/YBN/YMAP budgets without a spec)
 & $blender -b -P "$skill\scripts\blender\inspect_map.py" -- --dir work\my_map\my_map_pkg\stream --json work\my_map\build\inspect_report.json
 
-# 4. Raycast .ybn: พิกัดสคริปต์/จุดวาร์ป, prop ติดพื้น และ grid พื้นเดินไม่มีรู
-& $blender -b -P "$skill\scriptslender\probe_floor.py" -- --ybn work\my_map\my_map_pkg\stream --points work\my_map\source\points.json --ymap work\my_map\my_map_pkg\stream\my_map.ymap --grid -40,-40,40,40,1.0 --zlo 29.9 --zhi 30.9
-
-# 5. ซิงก์ skill ไป .agents\skills\map-forge เมื่อมีการแก้ไข
-& "$skill\scripts\sync-antigravity.ps1"
+# 4. Raycast .ybn: script coordinates/warp points, props on the ground, and a hole-free walk grid
+& $blender -b -P "$skill\scripts\blender\probe_floor.py" -- --ybn work\my_map\my_map_pkg\stream --points work\my_map\source\points.json --ymap work\my_map\my_map_pkg\stream\my_map.ymap --grid -40,-40,40,40,1.0 --zlo 29.9 --zhi 30.9
 ```
 
 ## Tools
 
-| ไฟล์ | หน้าที่ |
+| File | Role |
 | --- | --- |
-| `scripts/blender/export_map.py` | ส่งออกแมพ FiveM GEN8 อัตโนมัติจาก `map-spec.json` + `.blend` + `.png`: เข้ารหัส Shared `.ytd` (PCA DXT1/DXT5 + กลับช่อง G ของ Normal เป็น DirectX `-Y`), แปลง PBR เป็น Sollumz shader (`normal_spec.sps`/`default.sps`/`emissive.sps`/`emissivenight.sps`/`glass_env.sps`/`cutout.sps`/`water_fountain.sps`), ฝัง `Drawable.lights`, ฝัง collision + สร้าง Static World `.ybn`, สร้าง `.ytyp`, `.ymap` (ผสม custom + vanilla GTA V props), `_manifest.ymf` และ `fxmanifest.lua` |
-| `scripts/blender/inspect_map.py` | เครื่องมือตรวจและวิเคราะห์ binary แมพ FiveM ด้วย PyMateria: เช็ก RSC7, นับ tris/geoms/FVF/`TANGENT0`/`DIFFUSE` (เตือนทันทีถ้าแมพกลางแจ้งมี `G > 40` หรือ tris ทะลุงบ), เช็ก VRAM/mips/format ของ `.ytd`, ตรวจระดับพื้น Z และ `CollisionFlags` ของ `.ybn`, ตรวจ `content_flags`/quaternion/streaming extents ของ `.ymap`, ตรวจ `_manifest.ymf` และสรุปผล `MAP_INSPECT_PASS fail=0` |
-| `scripts/blender/probe_floor.py` | ยิง raycast แนวตั้งลง `.ybn` ด้วย PyMateria: เช็ก Z พื้นใต้พิกัดสคริปต์/จุดวาร์ป (`--points`, เกณฑ์ `tol`), prop ใน `.ymap` ติดพื้น (`NO_FLOOR`/`REAL_FLOAT`), grid พื้นเดินไม่มีรู (`--grid`) และสรุป `PROBE_PASS fail=0` |
-| `scripts/blender/dds_codec.py` | ตัวเข้ารหัส DDS แบบ vectorized PCA DXT1 (BC1, 4 bpp) / DXT5 (BC3, 8 bpp) พร้อม linear mipmaps, RGB bleed กันขอบดำ และ unsharp mip |
-| `scripts/blender/fetch_polyhaven.py` | ค้นหาและดึง texture CC0 จาก Poly Haven ด้วย Python ของ Blender (`--dry-run` ดูอย่างเดียว) แปลงเป็นรูปแบบที่ shader GTA V ต้องการ และจด manifest แหล่งที่มา |
-| `scripts/sync-antigravity.ps1` | ซิงก์ skill จาก `.claude/skills/infrontofx/map-forge` ไป `.agents/skills/map-forge` (`-Check`, `-Force`) |
-| `templates/map-spec.example.json` | เทมเพลตสเปกผังแมพ (Sky Plaza + Vanilla Props + Embedded Lights) |
-| `templates/fxmanifest.lua` | เทมเพลต `fxmanifest.lua` มาตรฐาน `this_is_a_map "yes"` + `DLC_ITYP_REQUEST` |
+| `scripts/blender/export_map.py` | automatic FiveM GEN8 map export from `map-spec.json` + `.blend` + `.png`: encodes the Shared `.ytd` (PCA DXT1/DXT5 + flips Normal G channel to DirectX `-Y`), converts PBR to Sollumz shaders (`normal_spec.sps`/`default.sps`/`emissive.sps`/`emissivenight.sps`/`glass_env.sps`/`cutout.sps`/`water_fountain.sps`), embeds `Drawable.lights`, embeds collision + builds Static World `.ybn`, creates `.ytyp`, `.ymap` (mixing custom + vanilla GTA V props), `_manifest.ymf` and `fxmanifest.lua` |
+| `scripts/blender/inspect_map.py` | FiveM map binary inspection and analysis tool using PyMateria: checks RSC7, counts tris/geoms/FVF/`TANGENT0`/`DIFFUSE` (warns immediately if an outdoor map has `G > 40` or tris exceed budget), checks VRAM/mips/format of `.ytd`, checks floor Z and `CollisionFlags` of `.ybn`, checks `content_flags`/quaternion/streaming extents of `.ymap`, checks `_manifest.ymf` and summarizes `MAP_INSPECT_PASS fail=0` |
+| `scripts/blender/probe_floor.py` | vertical raycast into `.ybn` with PyMateria: checks floor Z under script coordinates/warp points (`--points`, tolerance `tol`), props in `.ymap` on the ground (`NO_FLOOR`/`REAL_FLOAT`), hole-free walk grid (`--grid`) and summarizes `PROBE_PASS fail=0` |
+| `scripts/blender/dds_codec.py` | vectorized PCA DXT1 (BC1, 4 bpp) / DXT5 (BC3, 8 bpp) DDS encoder with linear mipmaps, RGB bleed against black edges and unsharp mip |
+| `scripts/blender/fetch_polyhaven.py` | search and pull CC0 textures from Poly Haven with Blender's Python (`--dry-run` view only), convert to the formats GTA V shaders need, and record a source manifest |
+| `templates/map-spec.example.json` | map layout spec template (Sky Plaza + Vanilla Props + Embedded Lights) |
+| `templates/fxmanifest.lua` | standard `fxmanifest.lua` template `this_is_a_map "yes"` + `DLC_ITYP_REQUEST` |
 
 ## Original reading table
 
-| งาน | อ่าน |
+| Task | Read |
 | --- | --- |
-| งบ tris, VRAM, disk, โครงสร้าง 6 ประเภทแมพ, Single-Shell vs Modular vs MLO, Pattern E ลานเกาะโค้งออร์แกนิกสำหรับวางชุด prop แบรนด์, จุดที่ทำให้แมพดูแพง vs ดูถูก | `references/studio-benchmarks.md` |
-| สูตร RAGE Shaders (15 shader หลัก + ค่าพารามิเตอร์จริง), RAGE Vertex Color (`#FF00FF`), DirectX `-Y` Normal, ไฟฝัง `Drawable.lights` และ 12-tri light emitter | `references/shaders-lighting-vcol.md` |
-| คลัง prop แท้ GTA V ที่ผ่านการใช้งานจริง (ต้นไม้ พุ่มดอกไม้ ไฟถนน ม้านั่ง รั้ว หิน เฟอร์นิเจอร์), ระยะฝังพื้น Z, `_manifest.ymf` และข้อควรระวัง `h4_*` Cayo DLC | `references/gta-prop-catalog.md` |
-| ไปป์ไลน์ Export/Collision/YMAP/YTYP/YBN/YMF/MLO, Quaternion กลับด้านของ GTA V, Shared YTD DXT1/DXT5, การติดตั้ง FiveM และ QA | `references/pipeline.md` |
-| การใช้ Antigravity + Blender MCP (4.2.3 vs 5.3 `BLENDER17`), กฎ `-LiteralPath`, เช็กลิสต์ตรวจภาพ 6 มุม | `references/antigravity.md` |
-| แมพแทนที่บล็อกเมืองจริง: สำรวจแปลง, footprint เต็มแปลง, เคลียร์ของ vanilla (จม prop, `patchday*`, พื้นเดิม Z-fighting, SLOD, collision ล่องหน), AVB กันรถ, ซิงก์พิกัดสคริปต์, QA หลายด่าน | `references/city-parcel.md` |
-| texture PBR และ HDRI ฟรี CC0 จาก Poly Haven: เลือก, แปลง Normal เป็น DirectX `-Y`, roughness เป็น spec, ย่อ pow2, เข้ารหัส DDS, รวมลง Shared `.ytd` | `references/polyhaven-cc0.md` |
-| ชิ้นฮีโร่ที่ต้องโค้งเนียน (ขอบลานโค้งมน, บันไดโค้งจมูกมน, ราวกวาดโค้ง, ซุ้มโค้ง, กระถาง, เกาะออร์แกนิก) | skill `sculpt-forge` ของ infrontofx (ไฟล์ `sculpt-forge/SKILL.md` ในโฟลเดอร์แม่) แล้วกลับมา export ด้วย `scripts/blender/export_map.py` |
+| tris, VRAM, disk budgets, 6 map type structures, Single-Shell vs Modular vs MLO, Pattern E organic curved island plaza for brand prop sets, what makes a map look expensive vs cheap | `references/studio-benchmarks.md` |
+| RAGE Shaders recipes (15 main shaders + real parameter values), RAGE Vertex Color (`#FF00FF`), DirectX `-Y` Normal, embedded lights `Drawable.lights` and 12-tri light emitter | `references/shaders-lighting-vcol.md` |
+| field-tested genuine GTA V prop library (trees, flowering shrubs, street lamps, benches, fences, rocks, furniture), Z embed distances, `_manifest.ymf` and `h4_*` Cayo DLC cautions | `references/gta-prop-catalog.md` |
+| Export/Collision/YMAP/YTYP/YBN/YMF/MLO pipeline, GTA V inverted quaternion, Shared YTD DXT1/DXT5, FiveM install and QA | `references/pipeline.md` |
+| Using Blender MCP (4.2.3 vs 5.3 `BLENDER17`), `-LiteralPath` rule, 6-angle visual check checklist | `references/blender-live.md` |
+| maps replacing a real city block: parcel survey, full-parcel footprint, clearing vanilla content (sinking props, `patchday*`, original-ground Z-fighting, SLOD, invisible collision), AVB against cars, script coordinate sync, multi-stage QA | `references/city-parcel.md` |
+| free CC0 PBR textures and HDRI from Poly Haven: selection, converting Normal to DirectX `-Y`, roughness to spec, pow2 resize, DDS encoding, packing into Shared `.ytd` | `references/polyhaven-cc0.md` |
+| hero pieces needing smooth curves (rounded plaza edges, curved stairs with rounded nosing, swept curved rails, arches, planters, organic islands) | infrontofx's `sculpt-forge` skill (file `sculpt-forge/SKILL.md` in the parent folder), then come back and export with `scripts/blender/export_map.py` |
 
 ## Original hard rules
 
-- **ต้นฉบับ 100%:** ห้ามคัดลอก mesh, texture, `.ydr`, `.ytd`, โลโก้ หรือเลย์เอาต์ตรงๆ จากแมพของสตูดิโออื่นเด็ดขาด ใช้ได้เฉพาะหลักวิศวกรรมและสัดส่วนมาตรฐาน
-- **ห้ามแตะ `.fxap`:** ห้ามแก้ไข ลบ หรือพยายามแกะ resource ใดที่มี `.fxap` โดยเด็ดขาด หากต้องเปลี่ยนแมพในจุดที่มี resource `.fxap` อยู่เดิม ให้แจ้งผู้ใช้ย้าย/ปิดใน `server.cfg` เอง
-- **แยกงานซิงก์ให้ถูกที่:** ต้นฉบับของ skill นี้อยู่ที่ `.claude/skills/infrontofx/map-forge` เท่านั้น ห้ามแก้สำเนาใน `.agents/skills/map-forge` โดยตรง แก้เสร็จต้องรัน `scripts/sync-antigravity.ps1`
-- **รายงานตามจริง:** `MAP_INSPECT_PASS fail=0` และภาพเรนเดอร์ Blender EEVEE ยืนยันโครงสร้างไฟล์และหน้าตาเบื้องต้น แต่ **ไม่ใช่** การทดสอบในเซิร์ฟเวอร์ FiveM จริง ต้องแจ้งผู้ใช้เสมอว่ายังไม่ได้ลองเดินในเกมจริงจนกว่าผู้ใช้จะเทสและยืนยัน
-- **กฎ Lua (ถ้ามีสคริปต์เสริม เช่น จุดวาร์ป/โซน AFK):** เขียนตาม `../SKILL.md` ของ `infrontofx` เท่านั้น (OOP module table, ไม่มี comment, ไม่มี `local function` ระดับไฟล์, 4 spaces, double quotes, trailing comma)
+- **100% original:** never copy mesh, texture, `.ydr`, `.ytd`, logos or layouts directly from another studio's map; only engineering principles and standard proportions may be used
+- **Never touch `.fxap`:** never edit, delete or try to unpack any resource with `.fxap`. If a map change is needed where a `.fxap` resource already exists, tell the owner to move/disable it in `server.cfg` themselves
+- **Report truthfully:** `MAP_INSPECT_PASS fail=0` and Blender EEVEE renders confirm file structure and initial look but are **not** a test on a real FiveM server; always tell the owner it has not been walked in game until the owner tests and confirms
+- **Lua rules (for add-on scripts such as warp points/AFK zones):** write only per `../SKILL.md` of `infrontofx` (OOP module table, no comments, no file-level `local function`, 4 spaces, double quotes, trailing comma)

@@ -1,162 +1,162 @@
-# โครงสร้าง .ypt และข้อมูลอ้างอิง
+# .ypt Structure and Reference Data
 
-อ่านไฟล์นี้เมื่อต้องเขียนสเปกระดับล่างเอง, แปลผลจาก `inspect`, แก้เครื่องมือใน `scripts/ptfx/`, หรือหาชื่อ texture ของเกม งานออกแบบทั่วไปใช้ `particles.md` พอ
+Read this file when you must write a low-level spec yourself, interpret `inspect` output, fix tools in `scripts/ptfx/`, or look up game texture names; for general design work `particles.md` is enough
 
-## เครื่องมือ
+## Tools
 
-ทั้งหมดอยู่ใน `scripts/ptfx/` เป็น C# ที่ PowerShell คอมไพล์ให้เองครั้งแรก (เก็บ DLL ไว้ใน `%TEMP%\weapon-forge-ptfx`) ไม่ต้องติดตั้งอะไร
+All in `scripts/ptfx/`, C# compiled by PowerShell automatically on first use (DLL kept in `%TEMP%\weapon-forge-ptfx`), nothing to install
 
-| คำสั่ง | หน้าที่ |
+| Command | Purpose |
 | --- | --- |
-| `ptfx.ps1 themes` | รายการธีมสำเร็จรูป 27 ธีม (รวม `brick`) |
-| `ptfx.ps1 new -Theme t -Name id -Out <folder> [-Colors "primary=#.."]` | เขียน design ของชุดใหม่จากธีม |
-| `ptfx.ps1 recipes` | รายการสูตร layer, รูปทรง sprite และ sheet สำเร็จรูป |
-| `ptfx.ps1 sprites [-Spec design.json] -Out x.png` | ภาพรวม sprite ทุกแบบ หรือเฉพาะของ design |
-| `ptfx.ps1 build -Spec design.json -Out <folder> [-Core core.ypt]` | สร้าง `<dict>.ypt`, อ่านกลับมาตรวจ, lint, ภาพ preview และ sprite |
-| `ptfx.ps1 preview -Spec design.json` หรือ `-Path x.ypt` | ภาพจำลอง 8 ช่วงเวลามองจากข้าง และหนึ่งภาพมองจากบน ต่อ effect |
-| `ptfx.ps1 lint -Path x.ypt` | ตรวจไฟล์ใดก็ได้ด้วยเกณฑ์เดียวกับ build |
-| `ptfx.ps1 textures -Path x.ypt -Out <folder> [-Name tex]` | ถอด texture ที่ฝังอยู่เป็น PNG (DXT1/3/5, ATI1/2, ARGB, A8, L8) |
-| `ptfx.ps1 inspect -Path x.ypt` | สรุปทุก effect เป็นข้อความ |
-| `ptfx.ps1 decompile -Path x.ypt -Out x.json [-Full]` | แตกเป็นสเปกระดับล่าง `-Full` แสดงทุกช่องรวมค่าเริ่มต้น |
-| `ptfx.ps1 census -Path x.ypt` หรือ `-Roots a,b` | ตรวจว่าอ่านครบทุกไบต์ ไม่มี pointer หลุด |
-| `ptfx.ps1 roundtrip -Roots a,b` | แตกแล้วประกอบกลับ เทียบทุก struct ใช้ทดสอบหลังแก้เครื่องมือ |
-| `ptfx.ps1 defaults -Roots a,b` | สร้าง `ptfx-defaults.json` ใหม่จากไฟล์จริง |
-| `ptfx.ps1 ranges -Roots a,b` | สร้าง `ptfx-ranges.json` ใหม่จากไฟล์จริง |
-| `ptfx.ps1 stats -Roots a,b -Out x.txt` | สถิติของทั้งคลัง |
+| `ptfx.ps1 themes` | List the 27 ready-made themes (including `brick`) |
+| `ptfx.ps1 new -Theme t -Name id -Out <folder> [-Colors "primary=#.."]` | Write a new set's design from a theme |
+| `ptfx.ps1 recipes` | List layer recipes, sprite shapes and ready-made sheets |
+| `ptfx.ps1 sprites [-Spec design.json] -Out x.png` | Overview of all sprites, or only a design's |
+| `ptfx.ps1 build -Spec design.json -Out <folder> [-Core core.ypt]` | Build `<dict>.ypt`, read it back to check, lint, preview and sprite images |
+| `ptfx.ps1 preview -Spec design.json` or `-Path x.ypt` | Simulated images at 8 time points from the side plus one top view, per effect |
+| `ptfx.ps1 lint -Path x.ypt` | Check any file with the same criteria as build |
+| `ptfx.ps1 textures -Path x.ypt -Out <folder> [-Name tex]` | Extract embedded textures as PNG (DXT1/3/5, ATI1/2, ARGB, A8, L8) |
+| `ptfx.ps1 inspect -Path x.ypt` | Summarize all effects as text |
+| `ptfx.ps1 decompile -Path x.ypt -Out x.json [-Full]` | Unpack into a low-level spec; `-Full` shows all fields including defaults |
+| `ptfx.ps1 census -Path x.ypt` or `-Roots a,b` | Check every byte is read, no dangling pointers |
+| `ptfx.ps1 roundtrip -Roots a,b` | Unpack and reassemble, comparing every struct; use to test after fixing tools |
+| `ptfx.ps1 defaults -Roots a,b` | Regenerate `ptfx-defaults.json` from real files |
+| `ptfx.ps1 ranges -Roots a,b` | Regenerate `ptfx-ranges.json` from real files |
+| `ptfx.ps1 stats -Roots a,b -Out x.txt` | Statistics of the whole corpus |
 
-หลังแก้ไฟล์ `.cs` ให้รันสามอย่าง: `roundtrip` กับโฟลเดอร์ที่มี `.ypt` จริง ผลต้องไม่แย่กว่า `pass=158 fail=5` (ห้าไฟล์นั้นต้นฉบับผิดปกติเอง), `census` ต้องได้ `clean=162 failed=0`, และ build ธีมทั้ง 20 ธีมต้องได้ `RESULT ok ... errors=0 warnings=0` ทุกตัว ตัวสแกนโฟลเดอร์ข้าม resource ที่มี `.fxap`
+After fixing a `.cs` file run three things: `roundtrip` on a folder with real `.ypt`s must be no worse than `pass=158 fail=5` (those five originals are themselves abnormal), `census` must give `clean=162 failed=0`, and building all 20 themes must give `RESULT ok ... errors=0 warnings=0` for each. The folder scanner skips resources with `.fxap`
 
-ไฟล์ข้อมูล
+Data files
 
-| ไฟล์ | เนื้อหา | แก้มือได้ไหม |
+| File | Content | Hand-editable? |
 | --- | --- | --- |
-| `ptfx-defaults.json` | ค่าที่พบบ่อยที่สุดของทุกช่องในทุก struct และชุด shader variable ของแต่ละ technique ตัวสร้างเริ่มจากค่าเหล่านี้แล้วเขียนทับด้วยสเปก จึงไม่ได้คัดลอก effect ของใคร | ไม่ สร้างใหม่ด้วย `defaults` |
-| `ptfx-ranges.json` | ช่วงค่า (ต่ำสุด สูงสุด p1 p99 และชุดค่าที่พบเมื่อมีไม่เกิน 24 ค่า) ของ 2,730 ช่องจาก 183 ไฟล์, ชื่อ texture 107 ตัวและ effect 964 ตัวของ `core.ypt` | ไม่ สร้างใหม่ด้วย `ranges` |
-| `ptfx-archetypes.json` | สูตร layer 69 แบบ | ได้ |
-| `ptfx-sheets.json` | sheet สำเร็จรูป 23 ชุด (รวม `sheet_brick`) | ได้ |
-| `ptfx-themes.json` | ธีม 27 ธีม (รวม `brick`) พร้อม preset ของ screen และ sound ที่เข้าชุด | ได้ |
+| `ptfx-defaults.json` | Most common value of every field in every struct and each technique's shader variable set; the builder starts from these and overwrites with the spec, so nobody's effect is copied | No, regenerate with `defaults` |
+| `ptfx-ranges.json` | Value ranges (min, max, p1, p99 and the value set when there are no more than 24 values) of 2,730 fields from 183 files, 107 texture names and 964 effects of `core.ypt` | No, regenerate with `ranges` |
+| `ptfx-archetypes.json` | 69 layer recipes | Yes |
+| `ptfx-sheets.json` | 23 ready-made sheets (including `sheet_brick`) | Yes |
+| `ptfx-themes.json` | 27 themes (including `brick`) with matching screen and sound presets | Yes |
 
-ซอร์ส: `YptCore.cs` (อ่าน/เขียน resource และตาราง struct), `YptSpec.cs` (สเปกระดับล่าง), `YptDesign.cs` (design → สเปก), `YptTex.cs` กับ `YptTexFx.cs` (ตัววาด sprite และ sheet), `YptTexDecode.cs` (ถอด texture), `YptLint.cs` (ช่วงค่าและตัวตรวจ), `YptPreview.cs` (ตัวจำลอง), `YptBuild.cs` (คำสั่งระดับบน), `YptInspect.cs`, `YptStats.cs`, `YptJson.cs`
+Source: `YptCore.cs` (resource read/write and struct tables), `YptSpec.cs` (low-level spec), `YptDesign.cs` (design → spec), `YptTex.cs` with `YptTexFx.cs` (sprite and sheet drawing), `YptTexDecode.cs` (texture decode), `YptLint.cs` (ranges and checker), `YptPreview.cs` (simulator), `YptBuild.cs` (top-level commands), `YptInspect.cs`, `YptStats.cs`, `YptJson.cs`
 
-### Lint ตรวจอะไร
+### What Lint checks
 
-รอบโครงสร้าง: ทุกค่าตัวเลขของไฟล์ที่ build แล้ว (ราว 20,000 ค่าต่อไฟล์) เทียบกับ `ptfx-ranges.json` ค่าที่อยู่นอกช่วงของทุกไฟล์จริง หรือเป็นค่าจำนวนเต็มที่ไม่เคยมีไฟล์ใดใช้ จะเป็น `WARN` รอบนี้คือสิ่งที่จับได้ว่า effect ไม่ควรมีเกิน 7 layer
+Structure pass: every numeric value of a built file (about 20,000 values per file) compared with `ptfx-ranges.json`. A value outside the range of all real files, or an integer no file has ever used, is a `WARN`. This pass is what caught that an effect should not have more than 7 layers
 
-รอบออกแบบ: texture ที่อ้างต้องฝังอยู่หรือเป็นของ `core.ypt`, เฟรมที่ขอต้องไม่เกินตารางของ sheet, ขนาดและ alpha ต้องไม่เป็นศูนย์ทุกคีย์, เวลาของคีย์เฟรมต้องเรียงจาก 0 ถึง 1, `start` ต้องน้อยกว่า `end`, layer แบบ `rate` ต้องปล่อยได้อย่างน้อยหนึ่งชิ้น, sprite แบบ `velocity` ต้องมีความเร็ว, ชื่อ dictionary และ effect ต้องไม่ชนกับของเกม, จำนวนชิ้นพร้อมกันเทียบกับงบ
+Design pass: referenced textures must be embedded or belong to `core.ypt`, requested frames must not exceed the sheet grid, size and alpha must not be zero at every key, keyframe times must be ordered 0 to 1, `start` must be less than `end`, `rate` layers must emit at least one particle, `velocity` sprites must have speed, dictionary and effect names must not collide with the game's, concurrent particle count against budget
 
-รัน `lint` กับไฟล์ของผู้สร้างอื่นจะเจอ error จำนวนมาก (rule ที่ไม่ได้ใช้, คีย์เฟรมซ้ำเวลา) ซึ่งเกมทนได้ เกณฑ์นี้ตั้งไว้เข้มกว่าที่เกมต้องการเพื่อให้ไฟล์ที่เราสร้างสะอาด
+Running `lint` on other creators' files finds many errors (unused rules, duplicate keyframe times) that the game tolerates. The criteria are deliberately stricter than the game needs so that our files are clean
 
-## ลำดับชั้น
+## Hierarchy
 
 ```
-ptxFxList (ไฟล์)
-├─ texture dictionary        ภาพที่ฝังมา
-├─ drawable dictionary       โมเดลของ ptfx_model (ตัวสร้างเว้นว่าง)
-├─ effect rules              ชื่อที่ Lua เรียก
-│   └─ event emitters        ช่วงเวลา StartRatio–EndRatio ของแต่ละ layer
-│       ├─ emitter rule      เกิดที่ไหน กี่ชิ้น อายุเท่าไร เร็วแค่ไหน
-│       │   └─ domains       creation (จุดเกิด), target (ทิศ), attractor
-│       └─ particle rule     หน้าตาและพฤติกรรม
+ptxFxList (file)
+├─ texture dictionary        embedded images
+├─ drawable dictionary       models for ptfx_model (the builder leaves it empty)
+├─ effect rules              names Lua calls
+│   └─ event emitters        StartRatio–EndRatio window of each layer
+│       ├─ emitter rule      where, how many, lifetime, speed
+│       │   └─ domains       creation (spawn point), target (direction), attractor
+│       └─ particle rule     look and behaviour
 │           ├─ behaviours    Age, Velocity, Size, Colour, Rotation, ...
-│           └─ shader vars   texture และค่าของ shader
+│           └─ shader vars   textures and shader values
 ```
 
-Emitter rule กับ particle rule ใช้ร่วมกันได้หลาย event ทุก dictionary เรียงตาม joaat ของชื่อจากน้อยไปมาก
+Emitter rules and particle rules can be shared by several events. Every dictionary is sorted by joaat of the name, ascending
 
-## สเปกระดับล่าง
+## Low-level spec
 
-`decompile` ให้ JSON ที่มี `textures`, `effects`, `emitters`, `particles` ชื่อช่องตรงกับตารางใน `YptCore.cs` (`Schema`) ช่องที่เท่ากับค่าเริ่มต้นจะไม่แสดง `build` รับรูปแบบเดียวกัน จึงเขียนเองได้เมื่อ design ทำไม่ถึง
+`decompile` gives JSON with `textures`, `effects`, `emitters`, `particles`; field names match the tables in `YptCore.cs` (`Schema`); fields equal to default are not shown. `build` accepts the same format, so you can write it yourself when design cannot do something
 
-คีย์เฟรม (KFP) เขียนเป็น `[[t, x, y, z, w], ...]` โดย `t` คือ 0–1 ของอายุ particle (หรือของช่วง emitter) ค่าระหว่างคีย์ไล่เชิงเส้น คู่ Min/Max คือช่วงสุ่มของแต่ละชิ้น
+Keyframes (KFP) are written as `[[t, x, y, z, w], ...]` where `t` is 0–1 of particle life (or of the emitter window); values between keys are linearly interpolated; Min/Max pairs are each particle's random range
 
-### หน่วยและความหมาย
+### Units and meaning
 
-| ที่ | ช่อง | ค่า |
+| Where | Field | Value |
 | --- | --- | --- |
-| Effect | `NumLoops` | 0 = เล่นครั้งเดียว, -1 = loop ไม่จบ |
-| Effect | `DurationMin/Max` | วินาที |
-| Effect | `ZoomScalarKFP` | เปอร์เซ็นต์ (min, max) 100 = ขนาดจริง ย่อทั้ง effect รวมระยะและความเร็ว |
-| Effect | `DistanceCullingCullDist`, `...FadeDist` | เมตร |
-| Event | `StartRatio`, `EndRatio` | สัดส่วนของ duration |
-| Emitter | `IsOneShot` | 1 = ปล่อยครั้งเดียว `SpawnRateOverTimeKFP` คือจำนวนชิ้น, 0 = ชิ้นต่อวินาที |
-| Emitter | `ParticleLifeKFP` | (min, max) วินาที |
-| Emitter | `SpeedScalarKFP` | (min, max) m/s ตามทิศจากจุดเกิดไปจุดใน target domain |
-| Emitter | `SizeScalarKFP`, `AccnScalarKFP`, `DampeningScalarKFP` | เปอร์เซ็นต์ 100 = ไม่เปลี่ยน |
+| Effect | `NumLoops` | 0 = play once, -1 = endless loop |
+| Effect | `DurationMin/Max` | seconds |
+| Effect | `ZoomScalarKFP` | percent (min, max); 100 = true size; scales the whole effect including distances and speeds |
+| Effect | `DistanceCullingCullDist`, `...FadeDist` | meters |
+| Event | `StartRatio`, `EndRatio` | fraction of duration |
+| Emitter | `IsOneShot` | 1 = emit once, `SpawnRateOverTimeKFP` is the particle count; 0 = particles per second |
+| Emitter | `ParticleLifeKFP` | (min, max) seconds |
+| Emitter | `SpeedScalarKFP` | (min, max) m/s along the direction from spawn point to a point in the target domain |
+| Emitter | `SizeScalarKFP`, `AccnScalarKFP`, `DampeningScalarKFP` | percent, 100 = unchanged |
 | Domain | `DomainType` | 0 box, 1 sphere, 2 cylinder, 3 attractor |
-| Domain | `IsPointRelative` | target นับจากจุดเกิดของแต่ละชิ้น |
-| Domain | `SizeOuterKFP`, `SizeInnerKFP` | เมตร ชิ้นเกิดระหว่าง inner กับ outer |
-| Size | `WhdMinKFP`, `WhdMaxKFP` | (กว้าง, สูง) เมตร ของ trail ใช้ช่องสูงเป็นความกว้างริบบิ้น |
-| Size | `TblrVelScalarKFP` | ยืดตามความเร็ว |
-| Colour | `RGBAMinKFP`, `RGBAMaxKFP` | 0–1 ต่อช่อง |
-| Colour | `EmissiveIntensityKFP` | ตัวคูณความสว่าง ไฟล์จริง median 14, p90 120 |
-| Rotation | `InitialAngle*`, `Angle*` | องศา, องศาต่อวินาที |
-| Acceleration | `XYZMin/Max` | m/s² แกน Z ลบคือตก |
-| Dampening | `XYZMin/Max` | ยิ่งมากยิ่งหยุดเร็ว ไฟล์จริง median 1 |
-| MatrixWeight | `MtxWeightKFP` | 1 = เกาะตาม emitter, 0 = อยู่ในโลก |
-| AnimateTexture | `AnimRateKFP`, `LastFrameID`, `LoopMode` | เฟรมต่อวินาที, เฟรมสุดท้าย |
-| Particle rule | `TexFrameIDMin/Max` | ช่วงเฟรมเริ่มต้นที่สุ่ม |
-| Particle rule | `BlendSet` | 0 ปกติ, 1 additive |
+| Domain | `IsPointRelative` | target measured from each particle's spawn point |
+| Domain | `SizeOuterKFP`, `SizeInnerKFP` | meters; particles spawn between inner and outer |
+| Size | `WhdMinKFP`, `WhdMaxKFP` | (width, height) meters; trails use the height field as ribbon width |
+| Size | `TblrVelScalarKFP` | stretch with velocity |
+| Colour | `RGBAMinKFP`, `RGBAMaxKFP` | 0–1 per channel |
+| Colour | `EmissiveIntensityKFP` | brightness multiplier; real files median 14, p90 120 |
+| Rotation | `InitialAngle*`, `Angle*` | degrees, degrees per second |
+| Acceleration | `XYZMin/Max` | m/s², negative Z falls |
+| Dampening | `XYZMin/Max` | larger stops faster; real files median 1 |
+| MatrixWeight | `MtxWeightKFP` | 1 = follows the emitter, 0 = stays in the world |
+| AnimateTexture | `AnimRateKFP`, `LastFrameID`, `LoopMode` | frames per second, last frame |
+| Particle rule | `TexFrameIDMin/Max` | random start frame range |
+| Particle rule | `BlendSet` | 0 normal, 1 additive |
 | Particle rule | `DrawType` | 0 sprite, 1 model, 2 trail |
-| Sprite | `AlignmentMode` | 0 หันกล้อง (78%), 1 ตามทิศวิ่ง ด้านสูงของภาพชี้ตามความเร็ว (19%), 2 หน้าตั้งฉากกับ `AlignAxis` ในแกนโลก (ของที่นอนบนพื้นหรือผิวน้ำใช้ 0,0,1), 4 เหมือน 2 แต่ในแกนของ emitter (วงไอพ่นท้ายเครื่องบิน) |
-| Light | `IntensityKFP`, `RangeKFP` | ความเข้ม (ไฟล์จริง median 64 เพราะส่วนใหญ่เป็นระเบิด ของเล็กใช้ 0.2–3) และระยะเป็นเมตร (median 3) |
-| Trail | `TexInfoKFP`, ขนาด | ความกว้างของริบบิ้นอยู่ในช่องสูงของ `Whd` ค่า `TexInfo` ที่พบบ่อยคือ (5,5,11,11) → (5,5,0,0) ริบบิ้นน่าจะเชื่อม particle ของ emitter เดียวกันตามลำดับเกิด (อนุมานจากเปลวเทียนของเกมซึ่งปล่อย 4 ชิ้นต่อวินาทีจากจุดเดียว) ยังไม่เคยเห็นผลในเกม |
+| Sprite | `AlignmentMode` | 0 faces camera (78%), 1 along travel direction, image height points along velocity (19%), 2 perpendicular to `AlignAxis` in world axes (things lying on ground or water use 0,0,1), 4 like 2 but in emitter axes (aircraft exhaust rings) |
+| Light | `IntensityKFP`, `RangeKFP` | intensity (real files median 64 because most are explosions; small items use 0.2–3) and range in meters (median 3) |
+| Trail | `TexInfoKFP`, size | ribbon width is in the height field of `Whd`; common `TexInfo` is (5,5,11,11) → (5,5,0,0). Ribbons likely connect particles of the same emitter in spawn order (inferred from the game's candle flame, which emits 4 per second from one point); effect not yet seen in game |
 
-ขนาดจริงบนจอ = `Whd` × `SizeScalarKFP`/100 ของ emitter × `ZoomScalarKFP`/100 ของ effect เป็นความกว้างเต็มของ sprite ไม่ใช่ครึ่งเดียว KFP ที่ว่างหมายถึงไม่ปรับ ตัวสร้างตั้งทั้งสองเป็น 100 เพื่อให้ `size` ใน design เป็นเมตรตรง ๆ effect ของเกมเกือบทั้งหมดใช้ `Zoom` 5–50 กับ `Whd` ที่ใหญ่กว่าความจริงหลายเท่า เวลาอ่านผล `inspect` ของไฟล์อื่นต้องคูณกลับเสมอ
+On-screen size = `Whd` × emitter `SizeScalarKFP`/100 × effect `ZoomScalarKFP`/100 is the sprite's full width, not half. An empty KFP means no adjustment; the builder sets both to 100 so `size` in design is plain meters. Almost all game effects use `Zoom` 5–50 with `Whd` many times larger than real, so when reading `inspect` output of other files always multiply back
 
-แกนของ emitter: X ขวา, Y หน้า, Z ขึ้น ทรงกระบอก (`DomainType` 2) มีแกนยาวตาม Y `Acceleration.ReferenceSpace` 0 (93.8% ของ rule) ใช้ทำแรงโน้มถ่วง จึงทำงานในแกนโลกเสมอ
+Emitter axes: X right, Y forward, Z up. A cylinder (`DomainType` 2) has its long axis along Y. `Acceleration.ReferenceSpace` 0 (93.8% of rules) is used for gravity, so it always works in world axes
 
-### สถิติเชิงปริมาณและเพดานวิศวกรรมจากคลังจริง (`254` `.ypt`, `1,498` Effects, `2,923` ParticleRules)
+### Quantitative statistics and engineering ceilings from the real corpus (`254` `.ypt`, `1,498` Effects, `2,923` ParticleRules)
 
-ผลสกัดจาก `YptStats::Run` และ `Linter::CheckFile` บนคลัง `.ypt` ที่ไม่ติด `.fxap` ทั้งหมด `254` ไฟล์:
+Extracted by `YptStats::Run` and `Linter::CheckFile` over all `254` `.ypt` files in the corpus without `.fxap`:
 
-| ฟิลด์ไบนารี / เอนจิน | `p10` | `Median` | `p90` | `Max` ที่พบ | ค่าเป้าหมายปลอดภัย (`Hold` / `Hit` / `Kill`) | อาการพังเมื่อเกินเพดาน |
+| Binary field / engine | `p10` | `Median` | `p90` | `Max` found | Safe target (`Hold` / `Hit` / `Kill`) | Failure when ceiling exceeded |
 | --- | --- | --- | --- | --- | --- | --- |
-| **จำนวน `EventEmitters` ต่อ Effect** | `1` | `2` | `6` | **`7`** (`0` ไฟล์เกิน 7) | Hold `2–5`, Hit `3–5`, Kill `5–7` (ถ้าต้องใช้ `8–14` ให้แยก `+<id>_kill_veil`) | เกิน `7` เสี่ยงอาร์เรย์จัดเรียง emitter ของ RAGE เพี้ยน (**`0` จาก `1,498` effects จริงที่เกิน 7**) |
-| **`EffectRule.DurationMax` (Looped `NumLoops=-1`)** | `1.00 s` | `1.00 s` | `10.00 s` | `30.00 s` | **`1.0 – 1.3 s`** | รอบยาวเกินไปทำให้หน้าต่าง `StartRatio`/`EndRatio` คลาดเคลื่อน |
-| **`EffectRule.DurationMax` (One-Shot)** | `0.80 s` | `1.10 s` | `3.00 s` | `100.00 s` | Hit: **`0.50 – 0.65 s`**; Kill: **`1.90 – 2.30 s`** | ค้างทับตอนเกิดใหม่หรือซ้อนกันหนักเวลาฆ่าต่อเนื่อง |
-| **`Emitter.ParticleLife`** | `0.22 s` | `1.24 s` | `5.00 s` | `20.00 s` | Hold: **`0.35 – 1.25 s`**; Hit: **`0.16 – 0.55 s`**; Kill: **`0.25 – 2.15 s`** | `>3 s` บน Hold ทิ้งอนุภาคผีลอยค้างหลังเก็บอาวุธ; `>8 s` กินโควตาพูลกลาง |
-| **`SpawnRateOverTime` (ต่อเนื่อง `/s`)** | `3.0 /s` | `22.0 /s` | `122.3 /s` | `2,000 /s` | Ribbon: **`28 – 36 /s`**; เศษลอย/ประกาย: **`4 – 14 /s`** | `>150 /s` เมื่อมีคนถือ 10 คนจะกิน vertex buffer อนุภาคของ GTA V (`~2048–4096` จุด) จนหมด |
-| **`SpawnRateOverTime` (`IsOneShot=1` Burst)** | `1` | `10` | `80` | `10,000` | Seal/แฟลชหลัก: **`1 – 4`**; Hit burst: **`8 – 18`**; Kill debris: **`12 – 28`** | ค่าหลักพันกระชากเฟรมเรตและทำให้อนุภาคชุดถัดไปถูกตัดทิ้งเงียบ ๆ |
-| **`SpawnRateOverDist` (`/m` ที่ขยับ)** | `0.0 /m` | `4.0 /m` | `19.6 /m` | `40.0 /m` | Ribbon trail: **`20 – 28 /m`**; อื่น ๆ: **`0`** | ถ้าเป็น `0` บนริบบิ้น เส้นจะขาดตอนฟันเร็ว; `>35 /m` ซ้อนทึบเกินไปตอนวิ่ง |
-| **อนุภาคมีชีวิตพร้อมกัน (`Peak Alive`)** | `3` | `18` | `95` | `711+` | Hold: **`<= 35`**; Hit: **`<= 55`**; Kill: **`<= 120`** | เกินงบในไฟต์หมู่ทำให้อนุภาคหายหรือพูล PTFX เต็ม |
-| **`Colour.EmissiveIntensity`** | `1.0` | `14.0` | `120.0` | `722.0` | สีทึบ/พลาสติก `normal`: **`1.8 – 3.0`**; แสงนีออน `add`: **`3.8 – 12.0`** | `>50` ทำให้ bloom ตอนกลางคืนขาวโพลนกลืนรายละเอียดหมด |
-| **`EffectRule.ZoomScalar`** | `25` | `100` | `150` | `438` | ตั้ง **`100`** เสมอ (`SizeScalar = 100`) | ค่าเพี้ยนอย่าง `(6,7)` บังคับให้ต้องชดเชย `scale = 0.08` หรือ `2.0` ใน Lua และทำลาย culling sphere |
-| **ขนาดไฟล์ `.ypt`** | `14 KB` | `118 KB` | `1,420 KB` | `14,361 KB` | **`80 – 650 KB`** (เพดานแข็ง `< 1,200 KB`) | ไฟล์ใหญ่ทำให้ `HasNamedPtfxAssetLoaded` ช้าและกินหน้าหน่วยความจำ `gfx` เกินจำเป็น |
+| **`EventEmitters` count per Effect** | `1` | `2` | `6` | **`7`** (`0` files over 7) | Hold `2–5`, Hit `3–5`, Kill `5–7` (if `8–14` needed split off `+<id>_kill_veil`) | Over `7` risks corrupting RAGE's emitter sort array (**`0` of `1,498` real effects exceed 7**) |
+| **`EffectRule.DurationMax` (Looped `NumLoops=-1`)** | `1.00 s` | `1.00 s` | `10.00 s` | `30.00 s` | **`1.0 – 1.3 s`** | Too long a cycle makes the `StartRatio`/`EndRatio` windows drift |
+| **`EffectRule.DurationMax` (One-Shot)** | `0.80 s` | `1.10 s` | `3.00 s` | `100.00 s` | Hit: **`0.50 – 0.65 s`**; Kill: **`1.90 – 2.30 s`** | Lingers over respawn or stacks heavily on consecutive kills |
+| **`Emitter.ParticleLife`** | `0.22 s` | `1.24 s` | `5.00 s` | `20.00 s` | Hold: **`0.35 – 1.25 s`**; Hit: **`0.16 – 0.55 s`**; Kill: **`0.25 – 2.15 s`** | `>3 s` on Hold leaves ghost particles floating after holstering; `>8 s` eats the central pool quota |
+| **`SpawnRateOverTime` (continuous `/s`)** | `3.0 /s` | `22.0 /s` | `122.3 /s` | `2,000 /s` | Ribbon: **`28 – 36 /s`**; floating debris/sparks: **`4 – 14 /s`** | `>150 /s` with 10 players holding drains GTA V's particle vertex buffer (`~2048–4096` points) |
+| **`SpawnRateOverTime` (`IsOneShot=1` Burst)** | `1` | `10` | `80` | `10,000` | Seal/main flash: **`1 – 4`**; Hit burst: **`8 – 18`**; Kill debris: **`12 – 28`** | Thousands yank the frame rate and silently drop the next particle sets |
+| **`SpawnRateOverDist` (`/m` moved)** | `0.0 /m` | `4.0 /m` | `19.6 /m` | `40.0 /m` | Ribbon trail: **`20 – 28 /m`**; others: **`0`** | `0` on a ribbon breaks the line during fast swings; `>35 /m` overlaps too solidly while running |
+| **Particles alive at once (`Peak Alive`)** | `3` | `18` | `95` | `711+` | Hold: **`<= 35`**; Hit: **`<= 55`**; Kill: **`<= 120`** | Over budget in group fights makes particles vanish or fills the PTFX pool |
+| **`Colour.EmissiveIntensity`** | `1.0` | `14.0` | `120.0` | `722.0` | Solid/plastic `normal`: **`1.8 – 3.0`**; neon `add`: **`3.8 – 12.0`** | `>50` makes night bloom blow out white, swallowing all detail |
+| **`EffectRule.ZoomScalar`** | `25` | `100` | `150` | `438` | Always set **`100`** (`SizeScalar = 100`) | Odd values like `(6,7)` force compensating `scale = 0.08` or `2.0` in Lua and wreck the culling sphere |
+| **`.ypt` file size** | `14 KB` | `118 KB` | `1,420 KB` | `14,361 KB` | **`80 – 650 KB`** (hard ceiling `< 1,200 KB`) | Big files slow `HasNamedPtfxAssetLoaded` and eat more `gfx` memory pages than needed |
 
-**กฎไบนารี 3 ข้อที่ห้ามละเมิด:**
-1. **`ParticleEffectsList.Name` ต้องตรงกับชื่อไฟล์ `.ypt` 100%** (ตัวพิมพ์เล็ก `[a-z0-9_]+`) และห้ามใช้ prefix ของเกมหลัก (`core`, `scr_*`, `cut_*`, `des_*`, `ent_*`, `veh_*`, `weap_*`) เพราะจะเขียนทับเอฟเฟกต์ระเบิดและคัตซีนของ GTA V ทั้งเซิร์ฟเวอร์
-2. **บังคับ `DXT5` (`BC3`) หรือ `DXT1` (`BC1`) ขนาดกำลังสอง (POT `128`–`512`) พร้อม mipmaps ครบ** ห้ามฝัง `A8R8G8B8` (ใหญ่กว่า 4 เท่า) และห้ามใช้ขนาด NPOT (`300×300`, `500×500`, `1256×1256`)
-3. **ห้ามมี Orphaned Texture หรือ Orphaned Rule ค้างในไฟล์:** ทุกเท็กซ์เจอร์ใน `TextureDictionary` ต้องมี `EventEmitter` เรียกใช้จริง (พบกรณีจริง `spakeffect3.ypt` ค้างภาพ `4096×4096` ที่ไม่ได้ใช้ ทำให้เสียหน้าหน่วยความจำกราฟิก `32 MB` ฟรี ๆ)
+**3 binary rules never to break:**
+1. **`ParticleEffectsList.Name` must match the `.ypt` file name 100%** (lowercase `[a-z0-9_]+`), and never use main-game prefixes (`core`, `scr_*`, `cut_*`, `des_*`, `ent_*`, `veh_*`, `weap_*`) because it overwrites GTA V explosion and cutscene effects server-wide
+2. **Force `DXT5` (`BC3`) or `DXT1` (`BC1`), power-of-two size (POT `128`–`512`) with full mipmaps.** Never embed `A8R8G8B8` (4x larger) and never use NPOT sizes (`300×300`, `500×500`, `1256×1256`)
+3. **No Orphaned Texture or Orphaned Rule left in the file:** every texture in `TextureDictionary` must be used by an `EventEmitter` (real case found: `spakeffect3.ypt` carried an unused `4096×4096` image, wasting `32 MB` of graphics memory pages for nothing)
 
-`AnimateTexture` ชุดค่าที่ rule ของเกมใช้
+`AnimateTexture` value sets the game's rules use
 
-| ใช้กับ | `LoopMode` | `IsScaledOverParticleLife` | `IsHeldOnLastFrame` | `IsRandomised` | `AnimRate` | จำนวน rule ของเกม |
+| Used for | `LoopMode` | `IsScaledOverParticleLife` | `IsHeldOnLastFrame` | `IsRandomised` | `AnimRate` | Number of game rules |
 | --- | --- | --- | --- | --- | --- | --- |
-| ควันคลี่ตัว | 1 | 1 | 1 | 0 | 6–11 | 253 |
-| ไฟ ฟอง (วน) | 1 | 0 | 0 | 0 | 18–30 | 87 |
-| เลือด (เล่นจบแล้วค้าง) | 0 | 0 | 1 | 0 | 24–40 | 14 |
-| สายฟ้า น้ำกระเซ็น (สุ่มเฟรม) | 0 | 0 | 0 | 1 | 1–15 | 19 |
+| Unfurling smoke | 1 | 1 | 1 | 0 | 6–11 | 253 |
+| Fire, bubbles (loop) | 1 | 0 | 0 | 0 | 18–30 | 87 |
+| Blood (plays then holds) | 0 | 0 | 1 | 0 | 24–40 | 14 |
+| Lightning, splashes (random frame) | 0 | 0 | 0 | 1 | 1–15 | 19 |
 
-`TexFrameIDMin/Max` คือช่วงเฟรมเริ่มต้นที่สุ่ม ส่วน `LastFrameID` คือเฟรมสุดท้ายของการเล่น rule ที่ไม่มี `AnimateTexture` จะค้างที่เฟรมเริ่มต้น ซึ่งคือวิธีทำ "ภาพสุ่มต่อชิ้น"
+`TexFrameIDMin/Max` is the random start frame range, while `LastFrameID` is the last frame of playback. A rule without `AnimateTexture` holds the start frame, which is how to do "random image per particle"
 
-Technique ที่ใช้จริง: `RGBA_lit_soft` 38%, `RGBA_lit` 16%, `RGB_lit_soft` 16%, `RGB_soft` 11%, `RGBA_soft` 5% กลุ่ม `RGB_*` คือ texture ไม่มี alpha มักใช้ additive, `*_lit` รับแสงของฉาก (ควัน เศษ), `*_soft` จางเมื่อตัดกับพื้นผิว
+Techniques actually used: `RGBA_lit_soft` 38%, `RGBA_lit` 16%, `RGB_lit_soft` 16%, `RGB_soft` 11%, `RGBA_soft` 5%. `RGB_*` group means textures without alpha, usually used additive; `*_lit` receives scene lighting (smoke, debris); `*_soft` fades where intersecting surfaces
 
-`RandomIndex` ของ KFP เป็นหมายเลขตัวสุ่ม KFP ที่ใช้เลขเดียวกันจะสุ่มไปด้วยกัน ตัวสร้างแจกเลขไม่ซ้ำภายใน rule ให้เอง
+A KFP's `RandomIndex` is the random generator number; KFPs with the same number randomize together. The builder assigns unique numbers within a rule
 
-## ไฟล์ทรัพยากร
+## Resource files
 
-RSC7 เวอร์ชัน 68 ส่วน system เก็บ struct ทั้งหมด ส่วน graphics เก็บพิกเซล ตัวเขียนวางทุกบล็อกไม่ให้คร่อมหน้า ใช้หน้าขนาดเท่ากันไม่เกิน 127 หน้าต่อส่วน และเว้นที่ 4 KB หลัง page map แบบเดียวกับไฟล์จริง Texture ที่สร้างเป็น DXT5 พร้อม mip ลงถึงด้านสั้น 4 px ตั้ง `"format": "argb"` ใน texture เมื่อต้องการไม่บีบอัด
+RSC7 version 68: the system section holds all structs, the graphics section holds pixels. The writer places every block without straddling pages, uses same-size pages, no more than 127 pages per section, and leaves 4 KB after the page map like real files. Built textures are DXT5 with mips down to a 4 px short side; set `"format": "argb"` in texture when uncompressed is wanted
 
-## Texture หลายเฟรม
+## Multi-frame textures
 
-เกมไม่ได้เก็บตารางเฟรมไว้ในไฟล์ `.ypt` (ไม่มีช่องใดใน particle rule, shader variable หรือ texture ที่บอกจำนวนคอลัมน์และแถว) แต่ผูกไว้กับ**ชื่อ texture** ผลที่ตามมาสองข้อ ซึ่งยืนยันจากไฟล์จริงทั้งคู่:
+The game does not store the frame grid in the `.ypt` (no field in particle rule, shader variable or texture gives column and row counts); it is bound to the **texture name**. Two consequences, both confirmed from real files:
 
-1. Texture ที่ตั้งชื่อใหม่ถูกวาดทั้งภาพเป็นเฟรมเดียว ไม่ว่า `TexFrameID` หรือ `AnimateTexture` จะตั้งไว้อย่างไร สกินที่ขายจริงหลายตัวฝังภาพเดี่ยว (ไฟ 1024×2048, อุ้งเท้าแมว) ไว้กับค่าเฟรมที่ค้างมาจาก rule ต้นแบบ และภาพก็ออกมาเต็ม
-2. Texture ที่ฝังไว้ใต้ชื่อของเกมถูกตัดเฟรมตามตารางของชื่อนั้น ไม่ว่าภาพข้างในหรือขนาดจะต่างจากของเกม (rule 758 ตัวในไฟล์จริงทำแบบนี้ เช่น `ptfx_multi_sheet_002_debris` ที่ 1024 px แทน 256 px ของเกม)
+1. A texture with a new name is drawn whole as a single frame, whatever `TexFrameID` or `AnimateTexture` are set to. Several commercial skins embed single images (1024×2048 fire, cat paw) with leftover frame values from the template rule, and the image comes out whole
+2. A texture embedded under a game name is frame-cut by that name's grid, even if the image inside or its size differs from the game's (758 rules in real files do this, e.g. `ptfx_multi_sheet_002_debris` at 1024 px instead of the game's 256 px)
 
-Sheet ของ design ใช้ข้อ 2: ตัวสร้างฝัง sheet ของเราใต้ชื่อเกมที่ตารางตรงกัน เลือกจากรายการนี้ตามลำดับ โดยข้ามชื่อที่ layer อื่นในไฟล์เดียวกันอ้างของเกมอยู่
+Design sheets use point 2: the builder embeds our sheet under a game name with a matching grid, choosing from this list in order and skipping names another layer in the same file references from the game
 
-| ตาราง | ชื่อที่ใช้ได้ (ตามลำดับที่เลือก) |
+| Grid | Usable names (in selection order) |
 | --- | --- |
 | 2x2 | `ptfx_fishes`, `ptfx_casino_chips`, `ptfx_flower_petals`, `ptfx_rubble`, `ptfx_cig_smoke_sheet` |
 | 3x3 | `ptfx_muzzle_core_02`, `ptfx_smoke_static_rgba` |
@@ -165,11 +165,11 @@ Sheet ของ design ใช้ข้อ 2: ตัวสร้างฝัง s
 | 6x6 | `ptfx_smoke_billow_anim_rgba`, `ptfx_smoke_thin_anim` |
 | 7x7 | `ptfx_steam_anim`, `ptfx_blood_spray`, `ptfx_smoke_wispy_anim` |
 
-เฟรมนับจากซ้ายบน ไปทางขวาทีละแถว Sheet ถูกสร้างพร้อม mip เท่าที่ช่องยังกว้างอย่างน้อย 16 px เพื่อไม่ให้เฟรมข้างเคียงซึมเข้าหากัน `Sprite.UVClip` คงเป็น 0 (96% ของไฟล์จริง) เกมจึงวาดเต็มช่องโดยไม่ตัดขอบตามรูปเดิมของเกม
+Frames count from top left, rightwards row by row. Sheets are built with mips as long as a cell stays at least 16 px wide, so neighboring frames do not bleed. `Sprite.UVClip` stays 0 (96% of real files), so the game draws the full cell without trimming to the original game shape
 
-ตารางของ sheet เกม อ่านจากภาพของ texture โดยตรง (`ptfx.ps1 textures -Path core.ypt`)
+Game sheet grids, read directly from texture images (`ptfx.ps1 textures -Path core.ypt`)
 
-| ตาราง | texture |
+| Grid | texture |
 | --- | --- |
 | 2x2 | `ptfx_bubbles_sheet` `ptfx_casino_chips` `ptfx_embers_rgb` `ptfx_flower_petals` `ptfx_glow_rgb` `ptfx_sparks` `ptfx_sparks_arcing_anim` `ptfx_water_jets` `ptfx_cig_smoke_sheet` `ptfx_fishes` `ptfx_flare` `ptfx_rubble` `ptfx_smoke_new_plumes` `ptfx_water_splashes_sheet` `ptfx_water_splashes_sheet_b` `ptfx_gloop` `ptfx_glass_dots_sheet` `ptfx_fine_debris_sheet` |
 | 4x1 | `ptfx_bullet_tracer` `ptfx_bush_twigs` `ptfx_grass_blades` `ptfx_fire_tail` `ptfx_water_dripping_rgb` |
@@ -182,9 +182,9 @@ Sheet ของ design ใช้ข้อ 2: ตัวสร้างฝัง s
 | 6x6 | `ptfx_smoke_thin_anim` `ptfx_smoke_billow_anim_rgba` `ptfx_water_splash_kick` |
 | 7x7 | `ptfx_smoke_wispy_anim` `ptfx_steam_anim` `ptfx_blood_spray` |
 
-## Texture ของเกม
+## Game textures
 
-อ้างด้วยชื่อใน `texture` ของ layer ได้เลย คอลัมน์ frames คือจำนวนเฟรมที่ rule ของเกมใช้จริง ถ้ามากกว่า 1 ให้ตั้ง `frames` (ช่วงเฟรมเริ่ม) หรือ `anim.last` ไม่เกินค่านี้ลบหนึ่ง ชื่อที่ไม่อยู่ในตารางนี้อ้างไม่ได้ lint จะรายงานเป็น error
+Reference by name in a layer's `texture` directly. The frames column is the frame count game rules actually use; if more than 1, set `frames` (start frame range) or `anim.last` to no more than this minus one. Names not in this table cannot be referenced; lint reports them as errors
 
 | texture | size | format | frames | game rules using it | usual technique |
 | --- | --- | --- | --- | --- | --- |

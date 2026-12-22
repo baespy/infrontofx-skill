@@ -3,33 +3,20 @@ export LC_ALL=C.UTF-8 2>/dev/null
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 routes="$here/skill-routes.tsv"
 input="$(cat)"
-mode="claude"
-none=""
-case "$input" in
-    *'"lastUserInput"'*|*'"PreInvocation"'*)
-        mode="antigravity"
-        none="{}"
-        ;;
-esac
 finish() {
-    printf '%s' "$none"
     exit 0
 }
-if [ "$mode" = "antigravity" ]; then
-    prompt="$(printf '%s' "$input" | sed -n 's/.*"lastUserInput"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -n 1)"
-    session="$(printf '%s' "$input" | sed -n 's/.*"conversationId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-else
-    prompt="$(printf '%s' "$input" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -n 1)"
-    session="$(printf '%s' "$input" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-fi
+prompt="$(printf '%s' "$input" | sed -n 's/.*"prompt"[[:space:]]*:[[:space:]]*"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -n 1)"
+session="$(printf '%s' "$input" | sed -n 's/.*"session_id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
 [ -r "$routes" ] || finish
 [ "${#prompt}" -ge 4 ] || finish
 case "$prompt" in
     *"<task-notification>"*|*"[SYSTEM NOTIFICATION"*|*"<system-reminder>"*|*"<local-command"*|*"<command-name>"*|*"<agent-message"*|*"<cross-session-message"*|*"[Subagent hand-back]"*) finish ;;
 esac
-lockroot="${TMPDIR:-/tmp}/infrontofx-skill-router"
+cache="${INFRONTOFX_CACHE//\\//}"
+lockroot="${cache:-${TMPDIR:-/tmp}}/infrontofx-skill-router"
 mkdir -p "$lockroot" 2>/dev/null
-key="$(printf '%s|%s|%s' "$mode" "$session" "$prompt" | cksum | cut -d' ' -f1)"
+key="$(printf '%s|%s' "$session" "$prompt" | cksum | cut -d' ' -f1)"
 mkdir "$lockroot/$key" 2>/dev/null || finish
 find "$lockroot" -mindepth 1 -maxdepth 1 -mmin +30 -exec rm -rf {} + 2>/dev/null
 text=" ${prompt,,} "
@@ -65,6 +52,9 @@ done < "$routes"
 if has sculpt-forge && ! has prop-forge && ! has map-forge && { [[ $text =~ (ส่งออก|เข้าเกม|ลงเกม|สตรีม) ]] || words 'export|stream|spawn|in game|ingame'; }; then
     add prop-forge "export after sculpting"
 fi
+if has ui-forge; then
+    add infrontofx "NUI code standard"
+fi
 if has infrontofx && ! has dev-flow; then
     add dev-flow "verify before done"
 fi
@@ -90,8 +80,7 @@ for i in "${!picked[@]}"; do
     count=$((count + 1))
 done
 message="skill-router: load $list before acting (names may carry the infrontofx-skill: prefix); open only the references they route to."
-if [ "$mode" = "antigravity" ]; then
-    printf '{"injectSteps":[{"systemMessage":{"systemMessage":"%s"}}]}' "$message"
-else
-    printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}' "$message"
+if [ -n "$cache" ]; then
+    message="$message Cache folder: ${cache//\"/} (put work/, renders, builds, screenshots and temp files there; backups and finished files stay in the project)."
 fi
+printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}' "$message"

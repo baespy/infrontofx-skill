@@ -1,10 +1,10 @@
 # Plan
 
-ใช้เมื่องานแตะหลายไฟล์หรือหลาย resource รีไรต์ resource ใหญ่ หรือสร้างระบบใหม่จากสเปก งานแก้จุดเดียวไม่ต้องเขียนแผน
+Use when work touches several files or resources, when rewriting a large resource, or building a new system from a spec. A single-spot fix needs no plan
 
-## หาผู้เรียกก่อนวางแผน
+## Find callers before planning
 
-ชื่อ resource อยู่ในชื่อ event ทุกตัว (`scriptname .. ":SV:x"`) และในทุกการเรียก export จากที่อื่น ค้นชื่อเดียวจึงเจอผู้เรียกเกือบทั้งหมด
+The resource name is in every event name (`scriptname .. ":SV:x"`) and every export call from elsewhere, so searching that one name finds nearly all callers
 
 ```powershell
 $name = "<resource>"
@@ -16,11 +16,11 @@ Get-ChildItem -LiteralPath "<project>\resources" -Recurse -File |
 Select-String -LiteralPath "<project>\server.cfg" -SimpleMatch $name
 ```
 
-จากนั้นรันบล็อก "รายการสัญญา" ใน `references/verify.md` แบบฝั่งเดียวกับโฟลเดอร์ก่อนแก้ ผลที่ได้คือหัวข้อ "สัญญาที่คง" ของแผน
+Then run the "contract list" block in `references/verify.md` in one-sided form on the folder before editing; the result is the plan's "สัญญาที่คง" (contracts kept) section
 
-## แผนต่อหนึ่ง resource
+## Plan per resource
 
-เลือกระดับการแก้ตามตาราง Choose ใน `SKILL.md` ของ infrontofx (ฉบับเต็มคือหัวข้อ Edit levels ใน `references/house-standard.md` ของ infrontofx) resource ที่มีไฟล์ `.fxap` (escrow) หรือถูก obfuscate ห้ามแตะทั้งไฟล์และ manifest
+Choose the edit level from the Choose table in infrontofx's `SKILL.md` (full version is the Edit levels section in infrontofx's `references/house-standard.md`). Resources with `.fxap` (escrow) or obfuscated: touch neither files nor manifest
 
 ```text
 resource: <resource>
@@ -40,37 +40,37 @@ backup: _backup/<YYYY-MM-DD>/<resource>
 วัด: resmon 1 ในโซนและนอกโซน อย่างละ 60 วินาที ก่อนและหลัง
 ```
 
-## ขั้นที่ดี
+## Good steps
 
-- ขั้นละเรื่องเดียว จบในตัว ถอยกลับได้จาก backup
-- ทุกขั้นมี `ตรวจ:` ที่ล้มจริงถ้างานผิด
-- ห้ามมีบรรทัด "TBD", "จัดการ edge case", "ปรับให้ดีขึ้น" ต้องระบุกรณีหรือค่าจริง
+- One topic per step, self-contained, revertible from backup
+- Every step has a `ตรวจ:` (check) that actually fails if the work is wrong
+- No "TBD", "handle edge cases" or "make it better" lines; state the real case or value
 
-| ขั้น | ตรวจ |
+| Step | Check |
 | --- | --- |
-| สำรอง | `@(Get-ChildItem -LiteralPath <โฟลเดอร์> -Recurse -File).Count` ของ backup เท่ากับของต้นฉบับ |
-| ย้าย `FC` เข้า core | lint ไม่เหลือกฎ `no-fc` และ `no-config-function` |
-| ล้างค่าคงที่และ helper ระดับไฟล์ | lint ไม่เหลือกฎ `no-file-constant` และ `no-local-function` |
-| loop วัดระยะ -> `lib.points` | lint ไม่มี `wait-zero` ในไฟล์นั้น ส่วน resmon นอกโซนอยู่ใน "ต้องลองในเกม" |
-| broadcast เฉพาะคนดู | ไม่เหลือ `TriggerClientEvent` ถึง `-1` ใน timer หรือ loop |
-| จบ resource | lint `0 error(s)` และ exit 0, รายการสัญญาเทียบ backup ไม่มีบรรทัด `<=`, method ที่เรียกมีนิยามครบ |
+| Back up | backup `@(Get-ChildItem -LiteralPath <โฟลเดอร์> -Recurse -File).Count` equals the original's |
+| Move `FC` into core | lint has no remaining `no-fc` or `no-config-function` |
+| Remove file-level constants and helpers | lint has no remaining `no-file-constant` or `no-local-function` |
+| distance loop -> `lib.points` | lint has no `wait-zero` in that file; out-of-zone resmon goes under "ต้องลองในเกม" |
+| broadcast only to viewers | no `TriggerClientEvent` to `-1` left in timers or loops |
+| Finish resource | lint `0 error(s)` and exit 0, contract list vs backup has no `<=` lines, all called methods are defined |
 
-## ทำตามแผน
+## Executing the plan
 
-1. ทำทุกขั้นต่อเนื่อง ไม่หยุดถามระหว่างขั้นหรือระหว่าง resource ยกเว้นเข้ากรณี "Stop and ask only when" ใน Hard rules ของ SKILL.md ของ dev-flow
-2. จบขั้นไหน รันตัวตรวจของขั้นนั้นทันที ผ่านแล้วจึงไปขั้นถัดไป
-3. จบขั้นสำคัญ จด checkpoint บรรทัดเดียวลง `PROGRESS.md` เช่น `<resource>: ขั้น 3/6 เสร็จ (backup _backup/<YYYY-MM-DD>/<resource>, lint 0 error)`
-4. หลัง context ถูกบีบอัดหรือเริ่มเซสชันใหม่ เชื่อ `PROGRESS.md` มากกว่าความจำ ขั้นที่จดว่าเสร็จแล้วไม่ทำซ้ำ
-5. ตรวจไม่ผ่าน แก้ในขั้นนั้น แก้แล้วยังล้มครบสามครั้ง ใช้กฎสามครั้งใน `references/debug.md`
-6. แผนผิดกลางทาง แก้แผน จด `ตัดสินใจเอง:` ว่าเปลี่ยนอะไรเพราะอะไร แล้วทำต่อ
-7. output ยาว (lint ทั้งโฟลเดอร์, log ของ Blender) เขียนลง `<project>/_dev/<YYYY-MM-DD>/logs/` แล้วอ่านเฉพาะท้ายไฟล์
-8. ใช้ agent ช่วยค้นได้ไม่เกิน 2 ตัวพร้อมกัน ห้ามสอง agent แก้ไฟล์เดียวกัน และตรวจผลของ agent เองก่อนเชื่อ
-9. resource หนึ่งตัวต้องตรวจครบและจดลง `PROGRESS.md` ก่อนเปิดตัวถัดไป
+1. Do all steps continuously without stopping to ask between steps or resources, except in the "Stop and ask only when" cases in the Hard rules of dev-flow's SKILL.md
+2. After each step run its checker immediately; move on only once it passes
+3. After an important step note a one-line checkpoint in `PROGRESS.md`, e.g. `<resource>: ขั้น 3/6 เสร็จ (backup _backup/<YYYY-MM-DD>/<resource>, lint 0 error)` (step 3/6 done)
+4. After context compaction or a new session, trust `PROGRESS.md` over memory; do not redo steps noted as done
+5. If a check fails, fix within that step; if still failing after three fixes, use the three-attempts rule in `references/debug.md`
+6. If the plan proves wrong midway, fix the plan, note `ตัดสินใจเอง:` (self-decided) with what changed and why, then continue
+7. Write long output (whole-folder lint, Blender logs) to `<project>/_dev/<YYYY-MM-DD>/logs/` and read only the file's tail
+8. No more than 2 search-helper agents at once; never let two agents edit the same file, and verify agent results yourself before trusting
+9. One resource must be fully verified and recorded in `PROGRESS.md` before opening the next
 
-## แผนทดสอบ
+## Test plan
 
-ทุกแผนมีสามส่วน:
+Every plan has three parts:
 
-- **ตรวจในเครื่อง** lint, รายการสัญญาเทียบ backup, method ครบ และตัวตรวจ Blender เมื่อมีงาน asset
-- **ต้องลองในเกม** เลือกข้อจากเช็กลิสต์ใน `references/verify.md` ให้ตรงงาน และเขียนผลที่ต้องเห็นทุกข้อ
-- **สถานการณ์วัด** สำหรับงาน perf: จำนวนผู้เล่น จุดที่ยืน สิ่งที่ทำ ระยะเวลา ใช้ชุดเดียวกันทั้งก่อนและหลัง
+- **Local checks**: lint, contract list vs backup, method completeness, and Blender checkers when there is asset work
+- **ต้องลองในเกม** (needs in-game test): pick items from the checklist in `references/verify.md` that fit the job, with the expected result for each
+- **Measurement scenario** for perf work: player count, standing spot, actions, duration; use the same set before and after

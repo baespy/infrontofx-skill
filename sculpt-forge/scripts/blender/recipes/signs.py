@@ -1377,7 +1377,7 @@ class QARunner:
 class DemoCli:
     def __init__(self, argv):
         parser = argparse.ArgumentParser(prog="signs.py")
-        parser.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "sculpt_forge_signs"))
+        parser.add_argument("--out", default=os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "sculpt_forge_signs"))
         parser.add_argument("--only", default="")
         parser.add_argument("--engine-dir", dest="engine_dir", default="")
         parser.add_argument("--font", default="")

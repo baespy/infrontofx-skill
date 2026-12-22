@@ -25,7 +25,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 6. Validate -> `RESULT fail=0 warn=0` for every file.
 7. Export (no `--factory-startup`; `--max-res 512` for VRAM-tight sets) -> `.ydr`, `.ytyp`, `.ycd`, one shared `.ytd`, PyMateria FVF auto-check -> `RESULT ok=<n> fail=0`. Hit props: colliders inside the mesh, then `patch_bounds.py` -> `PATCH_BOUNDS_OK` (`references/pipeline.md` Collision).
 8. Wire in per `references/integration.md` (stream, `data_file "DLC_ITYP_REQUEST"`, spawn code that frees memory); back up every live file first.
-9. Skill edited: `scripts/sync-antigravity.ps1`, then `-Check` (exit 0); if it refuses because the `.agents` copy changed, move those edits into the source first (`-Force` discards them). Report what was checked and what is untested in game.
+9. Report what was checked and what is untested in game.
 
 ## Choose
 
@@ -33,7 +33,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 | --- | --- |
 | JSON spec set, street vinyl look | `scripts/blender/forge_prop.py`: 15 archetypes, `"style": "vinyl_toy"` or `"kawaii_billie"`, `"low_poly": true`, `"animate": true` rigs, `--bake 512` for game use |
 | Kawaii / Billie School theme: crisp low-poly, 4-house mascots, 3D architecture instead of flat signs | `KawaiiBuilder(..., low_poly=True)` in `scripts/blender/kawaii_studio.py` + `scripts/blender/billie_v7_assets.py` (settings in `references/tools.md`) |
-| organic piece from an image (full mascot, figure on a base, cloud, 3D logo, animal cabinet) | default: build it in Antigravity + Blender MCP (ellipsoids, voxel remesh, palette) per `references/image-to-3d.md`; external image-to-3D only when the owner orders it, then `scripts/blender/import_ai_prop.py` |
+| organic piece from an image (full mascot, figure on a base, cloud, 3D logo, animal cabinet) | default: build it in Blender MCP (ellipsoids, voxel remesh, palette) per `references/image-to-3d.md`; external image-to-3D only when the owner orders it, then `scripts/blender/import_ai_prop.py` |
 | designer-toy smooth surface (puffy, filleted, inflated letters, drips) | `sculpt-forge`, then `validate_prop.py` and `export_prop.py` here |
 | studio-grade set | body from a builder, mascot and crown from the organic route |
 | animation preview; `.ycd` without CodeWalker | `scripts/blender/render_anim_preview.py`; `scripts/blender/ycd_rsc7.py` |
@@ -47,8 +47,8 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 - **Budget**: tris within `references/archetypes.md`; at most 4 materials (diffuse, emissive, decal); power-of-two textures up to 2048; one shared palette per set; details under 2 cm are decals, not geometry.
 - **System files**: never touch `.fxap` resources. Editing `fxmanifest.lua`, another resource's config, or restarting the server needs a backup and the owner's OK.
 - **Tools**: Blender 4.2.3 only to build and check, no add-ons or separate Python; Sollumz only at export, run without `--factory-startup`. PyMateria has a licence with Take-Two/Rockstar: never install it for the owner.
-- **Collaboration**: Antigravity, Codex and Claude Code edit this folder too. Edit only `.claude/skills/infrontofx/prop-forge`, never `.agents/skills/prop-forge`; one set per agent; never two agents driving one live Blender.
-- **Honest report**: `RESULT fail=0` means the `.blend` meets the contract; previews are Eevee renders. Until the owner exports and sees it in game, say it is untested in game; record the owner's in-game results under "สิ่งที่พิสูจน์แล้ว" in `references/integration.md`.
+- **Collaboration**: one set per agent; never two agents driving one live Blender.
+- **Honest report**: `RESULT fail=0` means the `.blend` meets the contract; previews are Eevee renders. Until the owner exports and sees it in game, say it is untested in game; record the owner's in-game results under "What has been proven" in `references/integration.md`.
 - **Lua** (spawn, interaction): root `SKILL.md` rules, OOP module table, no comments, no file-level `local function`, 4 spaces, double quotes, trailing commas, `lib.spawn.pointProp` from `1nfx_lib`.
 
 ## Done when
@@ -71,7 +71,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 | 8 studied studio brand sets: standard pieces, shape languages, piece recipes, animation, checklist | `references/showcase-study.md` |
 | Archetypes, sizes, parameters, tris budgets, spec schema, new archetypes, KawaiiBuilder | `references/archetypes.md` |
 | Coordinate contract, palette and bake, AI decals, collision, LOD, Sollumz export, ytyp, `.ycd` | `references/pipeline.md` |
-| Antigravity + Blender MCP, `.blend` 4.2 vs 5.3, other agents | `references/antigravity.md` |
+| Blender MCP, `.blend` 4.2 vs 5.3, other agents | `references/blender-live.md` |
 | fxmanifest, stream names, spawn code, marker spin and float, in-game QA, proven facts | `references/integration.md` |
 | Every script and option, kawaii engine details, original Thai steps and rules | `references/tools.md` |
 | Sample set targets | `references/targets/` |

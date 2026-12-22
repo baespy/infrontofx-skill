@@ -1,0 +1,19 @@
+# Skill map
+
+The owner may use the name of an outside skill or one of its commands. Its content is in this pack, edited for FiveM: open the file on the right. The outside skill does not need to be installed.
+
+| Outside skill | Here | Not taken |
+| --- | --- | --- |
+| ui-ux-pro-max | data in `ui-forge/assets/ui-ux-pro-max/`, search with `ui-forge/scripts/ui-search.mjs` (styles, palettes, font pairs, reasoning, UX rules, charts) | code stacks, landing pages, mobile and platform styles, icon and Google Fonts lists |
+| impeccable | `ui-forge/references/impeccable/`, one file per command | landing pages, iOS and Android, live browser editor, its CLI |
+| unslop | `ui-forge/references/unslop/` | marketing pages, right-to-left and CJK text, its picture generator |
+| ui-craft | `ui-forge/references/ui-craft/` | landing, login and AI chat recipes, framework stack |
+| transitions.dev polish | timing scale and rules in `ui-forge/references/motion.md` | the ready transitions: its licence forbids passing the library on; free to install yourself |
+| superpowers | `dev-flow/references/superpowers/` | git worktrees and branches, unit tests first, chains of agents: no git and no FiveM natives outside the game |
+| ponytail | `dev-flow/references/ponytail/` | comments in code (the house has none), pull-request flow |
+| caveman | `terse/references/caveman/` | proxy, statistics, telemetry, setup |
+| rust-blender-mcp | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
+| blender-skills (EL4CTEO, arjun988), cc-blender-skill | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
+| smidity-mcp | optional, see `TOOLING.md` | not bundled: uploads files |
+
+By command: `ui-forge/references/playbooks.md` for UI words, `dev-flow/SKILL.md` for working method, `terse/SKILL.md` for short replies. Licences and copyright lines: `references/credits.md`.

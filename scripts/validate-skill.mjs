@@ -13,7 +13,31 @@ const REQUIRED = [
     "CLAUDE.md",
     "README.md",
     "LICENSE",
-    "agents/openai.yaml",
+    "references/skill-map.md",
+    "ui-forge/references/screens.md",
+    "ui-forge/references/polish.md",
+    "ui-forge/references/motion.md",
+    "ui-forge/references/review.md",
+    "ui-forge/references/tools.md",
+    "ui-forge/scripts/ui-scan.mjs",
+    "ui-forge/scripts/get-font.mjs",
+    "ui-forge/scripts/ui-search.mjs",
+    "ui-forge/references/playbooks.md",
+    "ui-forge/references/impeccable/impeccable.md",
+    "ui-forge/references/unslop/unslop.md",
+    "ui-forge/references/ui-craft/ui-craft.md",
+    "ui-forge/assets/ui-ux-pro-max/LICENSE",
+    "dev-flow/references/superpowers/systematic-debugging.md",
+    "dev-flow/references/ponytail/ponytail.md",
+    "terse/references/caveman/caveman.md",
+    "ui-forge/references/direction.md",
+    "ui-forge/scripts/ui-shot.mjs",
+    "map-forge/references/kit-and-scatter.md",
+    "map-forge/scripts/blender/kit_check.py",
+    "map-forge/scripts/blender/scatter_props.py",
+    "plugins/infrontofx-full/.claude-plugin/plugin.json",
+    "plugins/infrontofx-blender/.claude-plugin/plugin.json",
+    "plugins/infrontofx-nui/.claude-plugin/plugin.json",
     ".claude-plugin/marketplace.json",
     ".claude-plugin/plugin.json",
     ".github/workflows/validate.yml",
@@ -32,7 +56,7 @@ const REQUIRED = [
     "skills/common/debugging.md",
     "skills/common/server-hardening.md",
     "skills/ui/nui-bridge.md",
-    "skills/ui/design-system.md",
+    "skills/ui/foundation.md",
     "skills/ui/vanilla-ui.md",
     "skills/ui/react-vite.md",
     "skills/ui/vue-svelte.md",
@@ -93,21 +117,16 @@ const REQUIRED = [
     "hooks/skill-router.sh",
     "hooks/skill-routes.tsv",
     "scripts/test-pack.mjs",
-    "scripts/install-agents.ps1",
     "tests/hooks/cases.tsv",
     "tests/lint/cases.json",
-    "GEMINI.md",
-    "gemini-extension.json",
-    ".cursor/rules/infrontofx.mdc",
-    ".github/copilot-instructions.md",
 ];
 const FORBIDDEN = [
     "skills/common/fc-adapters.md",
     "skills/common/ox-lib.md",
     "templates/resource/config/function",
 ];
-const LINK_PREFIXES = ["skills/", "memory/", "references/", "rules/", "checklists/", "templates/", "scripts/", "agents/"];
-const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "terse"];
+const LINK_PREFIXES = ["skills/", "memory/", "references/", "rules/", "checklists/", "templates/", "scripts/"];
+const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
 const SKIP_MARKDOWN_DIRS = new Set(["node_modules", ".git", "templates", ...SUB_SKILLS]);
 const failures = [];
 
@@ -322,13 +341,7 @@ try {
     failures.push(`.claude-plugin/plugin.json invalid JSON: ${error.message}`);
 }
 
-const openai = read("agents/openai.yaml");
-if (!openai.includes("display_name:") || !openai.includes("$infrontofx")) {
-    failures.push("agents/openai.yaml needs display_name and a default_prompt mentioning $infrontofx");
-}
-
 if (existsSync(join(ROOT, "hooks/skill-routes.tsv"))) {
-    const agents = existsSync(join(ROOT, "AGENTS.md")) ? read("AGENTS.md") : "";
     const routeLines = read("hooks/skill-routes.tsv").replace(/\r\n/g, "\n").split("\n").filter((line) => line.trim());
     for (const [index, line] of routeLines.entries()) {
         const cells = line.split("\t");
@@ -338,9 +351,6 @@ if (existsSync(join(ROOT, "hooks/skill-routes.tsv"))) {
         }
         if (cells[0] !== "infrontofx" && !SUB_SKILLS.includes(cells[0])) {
             failures.push(`hooks/skill-routes.tsv line ${index + 1} routes to unknown skill ${cells[0]}`);
-        }
-        if (cells[0] !== "infrontofx" && !agents.includes(`\`${cells[0]}\``)) {
-            failures.push(`AGENTS.md auto-route table must mention ${cells[0]} like hooks/skill-routes.tsv`);
         }
         for (const pattern of [cells[2], cells[3]]) {
             try {
@@ -365,19 +375,6 @@ try {
     }
 } catch (error) {
     failures.push(`hooks/hooks.json invalid: ${error.message}`);
-}
-
-try {
-    const gemini = JSON.parse(read("gemini-extension.json"));
-    const plugin = JSON.parse(read(".claude-plugin/plugin.json"));
-    if (!gemini.contextFileName || !existsSync(join(ROOT, gemini.contextFileName))) {
-        failures.push("gemini-extension.json contextFileName must point at an existing file");
-    }
-    if (gemini.version !== plugin.version) {
-        failures.push(`gemini-extension.json version ${gemini.version} must match .claude-plugin/plugin.json version ${plugin.version}`);
-    }
-} catch (error) {
-    failures.push(`gemini-extension.json invalid: ${error.message}`);
 }
 
 const lint = spawnSync(process.execPath, [join(ROOT, "scripts/lint-resource.mjs"), join(ROOT, "templates/resource")], { encoding: "utf8" });

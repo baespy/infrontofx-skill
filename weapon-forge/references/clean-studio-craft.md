@@ -1,97 +1,97 @@
 # Clean Pro-Studio Weapon Craft (Street-Arcade, Minimal Designer & Commercial Standard)
 
-เอกสารนี้สรุปกฎงานปั้น 2D/3D, แสงสีกลางคืน และพฤติกรรม VFX ระดับสตูดิโอขายจริง สำหรับชุดอาวุธสไตล์คลีน (`street_arcade`, `street_racing`, `mono_street`, `mecha_armor`, `clean_lux`, `pop_arcade`, `clean_scifi`) ที่สกัดจากการศึกษางานสกินอาวุธ FiveM เชิงพาณิชย์จริงครบ **60 ชุด** (ภาพชุดตัวอย่าง 21 ชุด + วิดีโอสาธิตในเกม 39 คลิป: YouTube 23 + TikTok 16)
+This document summarizes studio-grade commercial rules for 2D/3D modeling, night lighting/color and VFX behavior for clean-style weapon sets (`street_arcade`, `street_racing`, `mono_street`, `mecha_armor`, `clean_lux`, `pop_arcade`, `clean_scifi`), extracted from studying **60 sets** of real commercial FiveM weapon skins (21 sample image sets + 39 in-game demo clips: YouTube 23 + TikTok 16)
 
-> **กฎต้นฉบับ (Originality Rule):** แนวทางทั้งหมดในไฟล์นี้เป็นหลักวิศวกรรมภาพและสัดส่วนเท่านั้น **ห้ามคัดลอกชื่อชุด, โลโก้, ลายน้ำ, ตัวละคร/มาสคอต หรือเท็กซ์เจอร์ของผู้สร้างอื่นเด็ดขาด** ทุกชุดต้องตั้งชื่อใหม่ ออกแบบตราสัญลักษณ์ใหม่ และจัดวางรายละเอียดใหม่ทั้งหมด
+> **Originality Rule:** everything in this file is visual engineering and proportion principles only. **Never copy set names, logos, watermarks, characters/mascots or textures of other creators.** Every set must get a new name, a newly designed emblem and a completely new detail layout
 
 ---
 
-## 1. วินัยซิลูเอตคลีน (`Clean Silhouette Envelope`)
+## 1. Clean Silhouette Discipline (`Clean Silhouette Envelope`)
 
-จุดต่างอันดับ 1 ระหว่างงานสตูดิโอขายจริงกับงาน procedural ทั่วไปคือ **การควบคุมเส้นขอบ (`silhouette`) ให้คม เรียบ และกระชับตามสรีระอาวุธจริง**:
+The number 1 difference between real commercial studio work and generic procedural work is **controlling the `silhouette` edge to be crisp, smooth and tight to real weapon anatomy**:
 
-| ช่องอาวุธ | ขอบเขตสัดส่วนคลีน | ห้ามทำ (Anti-Patterns) |
+| Weapon slot | Clean proportion limits | Do not (Anti-Patterns) |
 | --- | --- | --- |
-| **`Poolcue`** | **ทรงไม้คิวบิลเลียดตรงเพรียว (`max_radius_xy <= 0.022 m`)**, ยาว `0.82–0.85 m` (`Z ∈ [-0.14, +0.69] m`). แบ่งโซนปลอกคอ + รางกันกระแทกแนบลำตัว + ตราวงกลม 3D ฝังเรียบ 1 จุด + หัวคิวมนกระชับ | ห้ามใส่หัวคทาปีกใหญ่, วงจันทร์ยักษ์ หรือชิ้นส่วนยื่นเกะกะกลางก้าน (ยกเว้นผู้ใช้สั่งโจทย์ "ไม้เท้าเวท/ง้าว/คทา" ชัดเจน) |
-| **`Bottle` (มีดสั้น/กริช)** | **ทรงมีดยุทธวิธี/มีดดีไซเนอร์กะทัดรัด**: `Z ∈ [-0.055, +0.285] m` (ยาว `~0.33–0.35 m`), คมหัน `+X`, สัน `-X`, ความกว้างกระบังมือ (`bolster`) `<= 0.044 m` พร้อมรางเกราะสันใบมีดเรียวสอบรับปลายคม และห่วงท้ายด้ามลบมุมมน | ห้ามขยายกระบังกว้างเหมือนดาบใหญ่, ห้ามทำบล็อกเหลี่ยมทื่อโผล่ที่โคนใบมีด, ห้ามทำใบมีดแบนเรียบไร้สัน `shinogi` |
-| **จุดจับ (`Grip Safety`)** | ช่วง `Gun_GripR` (`Z ∈ [-0.038, +0.032]`) และ `Gun_GripL` บน `Poolcue` (`Z ∈ [+0.355, +0.465]`) ใช้กริปยางร่องถี่เรียบหรือปลอกจับมนเนียน (`Ø 27–32 mm`) | ห้ามวางปุ่มแหลม หนาม หรือแผ่นนูนเกะกะในช่วงอุ้งมือ |
+| **`Poolcue`** | **Slim straight billiard-cue shape (`max_radius_xy <= 0.022 m`)**, length `0.82–0.85 m` (`Z ∈ [-0.14, +0.69] m`). Zones: collar + body-hugging bumper rails + 1 flush-set 3D round emblem + tight rounded cue tip | No large winged scepter heads, giant crescents, or clutter protruding mid-shaft (unless the owner explicitly orders a "magic staff/glaive/scepter" brief) |
+| **`Bottle` (short knife/dagger)** | **Compact tactical/designer knife**: `Z ∈ [-0.055, +0.285] m` (length `~0.33–0.35 m`), edge faces `+X`, spine `-X`, hand guard (`bolster`) width `<= 0.044 m`, with slim armored spine rails tapering to the tip and a chamfered pommel ring | No widening the guard like a greatsword, no blunt square block at the blade root, no flat blade without a `shinogi` ridge |
+| **Grip points (`Grip Safety`)** | The `Gun_GripR` range (`Z ∈ [-0.038, +0.032]`) and `Gun_GripL` on `Poolcue` (`Z ∈ [+0.355, +0.465]`) use smooth fine-grooved rubber grip or smooth rounded sleeve (`Ø 27–32 mm`) | No spikes, thorns or protruding plates in the palm area |
 
 ---
 
-## 2. พื้นผิวซาตินไร้จุดเลอะ + ขอบมนหล่อฉีด (`Noise-Free Satin & Molded Fillets`)
+## 2. Stain-Free Satin Surfaces + Molded Rounded Edges (`Noise-Free Satin & Molded Fillets`)
 
-งานคลีนระดับสตูดิโอ **ไม่ใช้ procedural Voronoi / Noise เลอะเทอะ** บนพื้นผิวเรียบแบบอาวุธสนิม/หิน:
+Studio-grade clean work **does not use messy procedural Voronoi / Noise** on smooth surfaces like rust/stone weapons:
 
-1. **ขอบมนแบบฉีดพลาสติก/CNC (`Molded Rounded Fillets`):**
-   - ทุกชิ้นส่วนเกราะ รางข้าง กรอบด้าม และสันใบมีด ใช้ bevel มน `1.4–2.4 mm` (`2–3 segments`, `profile ≈ 0.55`) เพื่อรับเส้นแสง Rim Highlight เนียนนุ่มเวลาอบเข้า `emissive.sps`
-2. **แสงซาตินสะอาด + AO เฉพาะร่องต่อ (`Clean Cavity AO`):**
-   - ผิวหลัก (`satin_cream`, `satin_pink`, `charcoal`, `rubber_grip`) ใช้ค่า shading เนียนสะอาด ตัดกันด้วย **Ambient Occlusion เข้มเฉพาะร่องรอยต่อลึก `0.8–1.2 mm`** และ Rim Fresnel อ่อน ๆ (`10–16%`)
-   - ใบมีดโลหะอโนไดซ์ (`fade_blade`) ใช้การไล่เฉดสีเรียบลื่น (`gradient stop` 4–5 จุด เช่น ม่วง → ชมพูสด → ส้มคอรัล → ทอง) ผสมลายแปรงขนแมวละเอียด (`anisotropic hairline brush`) และเส้นวาวตรงคมมีด (`edge gleam`)
-3. **ตรา 3D ฝังเรียบหนึ่งจุดซ้ำทั้งชุด (`Shared Signature Medallion`):**
-   - ใช้ตราวงกลม 3D แบบฝังเรียบ (`flush recessed bezel + chrome rim + puffy dome + 3D icon`) วางที่ปลอกคอ `Poolcue` และจุดหมุนกระบัง `Bottle` เพื่อเชื่อมทั้งชุดให้เป็นตระกูลเดียวกันทันที
+1. **Molded/CNC rounded edges (`Molded Rounded Fillets`):**
+   - All armor parts, side rails, grip frames and blade spines use `1.4–2.4 mm` rounded bevel (`2–3 segments`, `profile ≈ 0.55`) to catch soft rim highlights when baked into `emissive.sps`
+2. **Clean satin light + AO only in joint grooves (`Clean Cavity AO`):**
+   - Main surfaces (`satin_cream`, `satin_pink`, `charcoal`, `rubber_grip`) use smooth clean shading, contrasted with **strong Ambient Occlusion only in deep joint grooves `0.8–1.2 mm`** and soft Rim Fresnel (`10–16%`)
+   - Anodized metal blades (`fade_blade`) use smooth gradients (4–5 `gradient stop`s, e.g. purple → hot pink → coral orange → gold) mixed with fine `anisotropic hairline brush` and an `edge gleam` line on the cutting edge
+3. **One shared flush 3D emblem across the set (`Shared Signature Medallion`):**
+   - Use a flush-set 3D round emblem (`flush recessed bezel + chrome rim + puffy dome + 3D icon`) on the `Poolcue` collar and the `Bottle` guard pivot to instantly tie the set into one family
 
 ---
 
-## 3. การเล่าเรื่องด้วยกราฟิก 2D Vector ที่แก้สัดส่วน UV จริง (`Aspect-Corrected Decal Atlas`)
+## 3. Storytelling with 2D Vector Graphics at True UV Proportion (`Aspect-Corrected Decal Atlas`)
 
-สำหรับแนว `street_arcade`, `pop_arcade`, `mono_street` และ `clean_scifi` ความพรีเมียมมาจาก **สติกเกอร์เวกเตอร์คมกริบที่พิมพ์ลงบนชิ้นส่วน**:
+For `street_arcade`, `pop_arcade`, `mono_street` and `clean_scifi`, premium feel comes from **razor-sharp vector stickers printed on the parts**:
 
-1. **ใช้ `scripts/blender/clean_forge.py` + `GraphicCanvas` (Pure-NumPy SDF — ไม่ต้องลง Pillow/Python แยก):**
-   - วาดรูปทรงด้วย Signed Distance Field (SDF) พร้อม anti-aliasing ระดับ subpixel: แถบเฉียงเตือนภัย (`hazard_stripes`), จุดไล่ระดับ (`halftone_band`), ป้ายเตือนสามเหลี่ยม (`caution_badge`), ป้ายวงกลมขีดทับ (`no_badge`), ดาว, สายฟ้า, บาร์โค้ด และตัวอักษรพิกเซลคม (`PLAY`, `01`, `1UP`)
-2. **สูตร Signed-Distance Box ที่ถูกต้องสำหรับ `rect()`:**
-   - ห้ามใช้ `hypot(max(|dx|-hw, 0), max(|dy|-hh, 0))` อย่างเดียวเมื่อ `radius = 0` เพราะภายในสี่เหลี่ยมจะได้ `sdf = 0` ซึ่งทำให้ค่า alpha ออกมาเป็น `0.5` (สีจางครึ่งหนึ่ง)! ต้องใช้สูตรเต็ม:
+1. **Use `scripts/blender/clean_forge.py` + `GraphicCanvas` (Pure-NumPy SDF, no separate Pillow/Python install):**
+   - Draw shapes with Signed Distance Field (SDF) with subpixel anti-aliasing: diagonal warning stripes (`hazard_stripes`), gradient dots (`halftone_band`), triangle warning sign (`caution_badge`), crossed circle sign (`no_badge`), stars, lightning, barcodes and crisp pixel lettering (`PLAY`, `01`, `1UP`)
+2. **Correct Signed-Distance Box formula for `rect()`:**
+   - Never use only `hypot(max(|dx|-hw, 0), max(|dy|-hh, 0))` when `radius = 0`, because inside the rectangle you get `sdf = 0`, making alpha `0.5` (half faded)! Use the full formula:
      ```python
      sdf = np.hypot(np.maximum(dx, 0.0), np.maximum(dy, 0.0)) + np.minimum(np.maximum(dx, dy), 0.0) - radius
      ```
-     เพื่อให้ภายในกล่องเป็นค่าลบแท้ (`alpha = 1.0` ทึบสนิท)
-3. **แก้สัดส่วน `aspect_v` ตามพื้นที่ผิวจริงรายชิ้น (ห้ามใช้สัดส่วน 1:1 บนแท่งยาว!):**
+     so inside the box is truly negative (`alpha = 1.0`, fully opaque)
+3. **Correct `aspect_v` by each part's real surface area (never use 1:1 on long rods!):**
    - `aspect_v = physical_height_V / physical_width_U`
-   - ตัวอย่างจริง:
-     - **ปลอก `Poolcue`** (`circumference ≈ 0.094 m`, `height ≈ 0.520 m`): ใช้ `av_p ≈ 5.4` และแยกช่วง `V` ที่มองเห็นจริงให้พ้นปลอกคอโลหะ (`Z = 0.355..0.475` ถูกปลอกมือซ้ายบัง -> ห้ามวางข้อความทับรอยต่อปลอกคอ!)
-     - **แผ่นเกราะสัน `Bottle`** (`width ≈ 0.0155 m`, `height ≈ 0.1345 m`): ใช้ `av_b ≈ 8.4` แยกเป็นไฟล์ `blade_atlas.png` ต่างหากจาก `poolcue_atlas.png`
-   - ขนาดตัวอักษร `cell_u` / `cell_v` ต้องปรับให้ `cell_v * physical_H ≈ (1.25–1.40) * cell_u * physical_W` เพื่อให้ตัวอักษรไม่ยืดสูงและไม่โดนตัดคำ (`PLAY`, `01`, `1UP` ไม่เกิน 4 ตัวอักษรบนป้ายแคบ)
+   - Real examples:
+     - **`Poolcue` sleeve** (`circumference ≈ 0.094 m`, `height ≈ 0.520 m`): use `av_p ≈ 5.4` and keep the visible `V` range clear of the metal collar (`Z = 0.355..0.475` is covered by the left-hand sleeve -> never place text across the collar joint!)
+     - **`Bottle` spine armor plate** (`width ≈ 0.0155 m`, `height ≈ 0.1345 m`): use `av_b ≈ 8.4`, as a separate `blade_atlas.png` apart from `poolcue_atlas.png`
+   - Letter sizes `cell_u` / `cell_v` must be set so `cell_v * physical_H ≈ (1.25–1.40) * cell_u * physical_W`, so letters do not stretch tall or get cut (`PLAY`, `01`, `1UP`, no more than 4 letters on narrow signs)
 
 ---
 
-## 4. กฎสีและคอนทราสต์ทั้งกลางวัน–กลางคืน (`Day & Night 3-Value Blocking`)
+## 4. Day and Night Color/Contrast Rules (`Day & Night 3-Value Blocking`)
 
-การต่อสู้และหน้า Preview ใน FiveM เกิดขึ้นทั้งกลางแดดเที่ยงและกลางคืน (ห้ามทำอาวุธสีขาวล้วน-เงินอ่อนเส้นบาง เพราะกลางแดด GTA V ระยะ 3–4 เมตรจะจืดเป็นท่อ PVC สีขาว!):
+Combat and Preview screens in FiveM happen both at noon sun and at night (never make pure white / light silver weapons with thin lines, because at 3–4 m in GTA V sunlight they look as dull as a white PVC pipe!):
 
-- คุมจานสีแค่ **3 ค่าน้ำหนักที่ตัดกันชัด (Dark Anchor + Bright Shell + Vivid Accent)**:
-  - **Dark Anchor (`35–45%`):** คาร์บอนดำ/ออบซิเดียน (`#0c1018`) บนปลอกจับ สันเกราะ แถบแบ่งโซน และขอบเฟรม — ทำให้ซิลูเอตอาวุธคมกริบกลางแดดจัด
-  - **Primary Shell (`40–50%`):** เซรามิกขาว/ครีมอุ่น/โครเมียมแปรง (`#edf5fc`, `#f3ddc1`) — อ่านออกชัดเจนกลางดึก
-  - **Vivid Accent (`10–15%`):** สีประจำชุดที่อิ่มสี (`#0098ff` → `#48e8ff`, `#ff3a98`, `#9eff00`) ในช่องกระจกผลึกและร่องแสงหนา `2.8–3.8 mm` (หนาพออ่านเห็นชัดที่ระยะกล้อง 3–4 เมตร!)
-- **ควบคุมแสงเรือง (`Controlled Emissive`):** เน้นสว่างเฉพาะร่องฝัง คมใบมีด หรือตราสัญลักษณ์ แทนที่จะทำให้ทั้งกระบอกสว่างขาวจนกลบรายละเอียดใต้ PostFX Bloom
-
----
-
-## 5. ลำดับชั้น VFX ที่ไม่บังสายตา (`Tiered Non-Occluding VFX: Hold < Hit < Kill`)
-
-จากการศึกษาวิดีโอต่อสู้จริง 24 คลิป:
-
-1. **Hold (เบา สะอาด ไม่บังตัวละคร):**
-   - ใช้เส้นริบบิ้นคู่ (`ribbon_trail` แบบ `blend: "normal"` คู่กับ `ribbon_halo` แบบ `blend: "add"` `alpha <= 0.25`) + ไอคอนลอยห่างตัวเพียง `3–5 ชิ้น/วินาที` (`gravity: -0.25..-0.35`, `attach: 0`)
-2. **Hit (เร็ว คม ไม่แฟลชจนแสบตา):**
-   - จบภายใน `0.50–0.58 s` (`flash` เล็ก `0.50–0.55 m` + `energy_slash` + `impact_star` + `shape_burst` แบบ `normal` blend สีชัดไม่ขาวโพลน)
-   - ภาพเต็มจอ Hit (`1920×1080`) ต้องเบาบางเฉพาะขอบนอก (`10–14%`) และกลางจอ `60–75%` ต้อง **`alpha = 0` สนิท**
-3. **Kill (เด่น อ่านออกกลางดึก แต่ไม่ขาวโพลน):**
-   - `pop_seal` บนพื้นใช้ `blend: "normal"` + `emissive: 2.6–3.2` (สีคมชัดทั้งกลางวันและกลางคืน ลดพื้นที่ additive ล้นจอ) + `ground_shock` + น้ำพุไอคอนพาราโบลา (`accelKeys`) + วงแหวนลอยกลางอากาศ (`popcore_kill_burst`)
-   - ภาพเต็มจอ Kill (`1920×1080`) กรอบมุม 4 ด้านสไตล์เดียวกับตัวอาวุธ ปล่อยกลางจอ `60%` (`alpha = 0`) เพื่อไม่บังเป้าเล็งต่อเนื่องในไฟต์หลายคน
+- Limit the palette to **3 clearly contrasting values (Dark Anchor + Bright Shell + Vivid Accent)**:
+  - **Dark Anchor (`35–45%`):** carbon black/obsidian (`#0c1018`) on grip sleeves, spine armor, zone bands and frame edges: keeps the silhouette crisp in strong sun
+  - **Primary Shell (`40–50%`):** white ceramic/warm cream/brushed chrome (`#edf5fc`, `#f3ddc1`): reads clearly late at night
+  - **Vivid Accent (`10–15%`):** saturated set color (`#0098ff` → `#48e8ff`, `#ff3a98`, `#9eff00`) in crystal glass slots and `2.8–3.8 mm` thick light grooves (thick enough to read at 3–4 m camera distance!)
+- **Controlled glow (`Controlled Emissive`):** bright only in inlay grooves, blade edge or emblem, not the whole weapon glowing white and swallowing detail under PostFX Bloom
 
 ---
 
-## 6. การใช้งาน `scripts/blender/clean_forge.py`
+## 5. VFX Hierarchy That Does Not Block Sight (`Tiered Non-Occluding VFX: Hold < Hit < Kill`)
+
+From studying 24 real combat clips:
+
+1. **Hold (light, clean, does not cover the character):**
+   - Double ribbon lines (`ribbon_trail` with `blend: "normal"` paired with `ribbon_halo` with `blend: "add"` `alpha <= 0.25`) + icons floating off the body at only `3–5 per second` (`gravity: -0.25..-0.35`, `attach: 0`)
+2. **Hit (fast, sharp, no eye-searing flash):**
+   - Done within `0.50–0.58 s` (small `flash` `0.50–0.55 m` + `energy_slash` + `impact_star` + `shape_burst` in `normal` blend, clear color without white-out)
+   - Full-screen Hit image (`1920×1080`) faint only on the outer edge (`10–14%`), and the center `60–75%` must be **exactly `alpha = 0`**
+3. **Kill (bold, readable late at night but not white-out):**
+   - Ground `pop_seal` uses `blend: "normal"` + `emissive: 2.6–3.2` (crisp color day and night, less additive overflow) + `ground_shock` + parabolic icon fountain (`accelKeys`) + floating mid-air ring (`popcore_kill_burst`)
+   - Full-screen Kill image (`1920×1080`): 4-corner frame in the weapon's style, center `60%` left clear (`alpha = 0`) so it does not block continuous aiming in multi-player fights
+
+---
+
+## 6. Using `scripts/blender/clean_forge.py`
 
 ```powershell
 $b = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
 
-# 1. รัน Preview เร็ว (ตรวจสอบสัดส่วน, สติกเกอร์, ตราวงกลม และรอยต่อปลอกคอ)
+# 1. Run a quick preview (check proportions, stickers, round emblem and collar joint)
 & $b -t 10 -b --factory-startup --python-exit-code 1 `
   -P ".claude\skills\infrontofx\weapon-forge\scripts\blender\clean_forge.py" -- `
   --spec "resources\[resources]\[weapon]\weapon_<id>\source\spec.json" `
   --out "resources\[resources]\[weapon]\weapon_<id>\source" --preview --samples 24
 
-# 2. อบ 1024 + ไอคอนคู่ 96x96 + ส่งออก .ydr/.ytd ลง stream/
+# 2. Bake 1024 + 96x96 icon pair + export .ydr/.ytd into stream/
 & $b -t 10 -b --factory-startup --python-exit-code 1 `
   -P ".claude\skills\infrontofx\weapon-forge\scripts\blender\clean_forge.py" -- `
   --spec "resources\[resources]\[weapon]\weapon_<id>\source\spec.json" `
@@ -99,52 +99,52 @@ $b = 'C:\Tools\blender-4.2.3-windows-x64\blender.exe'
   --bake 1024 --icons --ydr "resources\[resources]\[weapon]\weapon_<id>\stream" --samples 32
 ```
 
-> **ข้อบังคับฮาร์ดแวร์เครื่องนี้:** ส่ง `-t 10` ทุกครั้งและรัน Blender พร้อมกันไม่เกิน 3 โปรเซส (แนะนำรันทีละ 1 โปรเซสตามลำดับ)
+> **Hardware rule for this machine:** always pass `-t 10` and run no more than 3 Blender processes at once (recommended: 1 at a time, sequentially)
 
 ---
 
-## 7. คู่มือ 4 สายงานคลีนเชิงพาณิชย์ & ตัวเลือก Compact Kill VFX (อัปเกรดจากเคสศึกษาเพิ่มอีก 3 สาย)
+## 7. Guide to 4 Clean Commercial Lines & Compact Kill VFX Options (upgraded from case studies of 3 more lines)
 
-นอกเหนือจาก `street_arcade` (ครีม-ชมพู-สติกเกอร์) งานขายจริงมีอีก 3 รูปแบบคลีนที่ทำซ้ำได้อย่างเป็นระบบด้วย `clean_forge.py` และธีมใน `ptfx-themes.json`:
+Besides `street_arcade` (cream-pink-stickers), commercial work has 3 more clean forms that can be reproduced systematically with `clean_forge.py` and themes in `ptfx-themes.json`:
 
-| สายงาน | ซิลูเอตและรายละเอียด 3D เฉพาะตัว | พาเลตต์ / โหมดวัสดุกลางคืน | สูตร VFX & Screen Overlay |
+| Line | Silhouette and signature 3D details | Palette / night material mode | VFX & Screen Overlay recipe |
 | --- | --- | --- | --- |
-| **`street_arcade`** | `Poolcue` ตรงเพรียว + รางข้างมน + ตรา 3D พอง; `Bottle` มีดเกราะสันเรียบ + ใบมีดไล่เฉด | ครีมอุ่น + ชมพูสด + เทาถ่าน + เหลือง/ไซอัน (`satin` + `fade_blade`) | ธีม `arcade_clean` + กรอบมุม 4 ด้านพร้อมตราดาว (`center alpha = 0`) |
-| **`street_racing`** *(Motorsport)* | `Poolcue` ตรงเรียบคาดลายตารางหมากรุก (`style.checker: true`) + แหวนคอยนีออนคู่; `Bottle` มีดยุทธวิธีสันหยักฟันเลื่อย (`style.sawback: true`) + คมมีดเรืองนีออน | คาร์บอนดำด้าน (`#111316`) + ขาวกราฟิก (`#f5f7fa`) + เขียวมะนาวนีออน (`#9eff00`) + แถบแดง (`#ff2a3a`) | ธีม `motorsport` — ริบบิ้นมะนาว + ไอควันขาวตอนถือ, เปลวไฟมะนาว + ชิ้นสี่เหลี่ยมตารางหมากรุกขาว-ดำตอนตี/ฆ่า, กรอบมุมธงหมากรุกเฉียง (Hit 2 มุม / Kill 4 มุม) |
-| **`mono_street`** *(Monochrome Hype)* | แพ็ก **คู่สีดำ-ขาว (`Twin Black/White Colorway`)** บนโครงทรงเดียวกัน + **`style.sawback: true`** + **ป้ายโซ่ไข่ปลาโลหะห้อยข้างปลอกคอ/กระบัง (`style.hangtag: true`)** ปลอดโซนอุ้งมือ | ขาว-ดำบริสุทธิ์ (`#111216` / `#f4f4f6`) + โครเมียมแปรง (**ไม่ใช้สีนีออนเลย**) | ธีม `mono_drip` — ริบบิ้นขาวเรียวสะบัดกว้าง + สัญลักษณ์ขาว (`∞`/`✦`) ตอนถือ, **ควันถ่านดำ `shadow_smoke` (`normal`) ตัดประกายและดาว 4 แฉกสีขาวจ้า** ตอนตี/ฆ่า (อ่านชัดทั้งกลางวันและกลางคืน!), กรอบจอสไตล์ Editorial (มุมกระจกร้าว + แถบเทปเฉียง + ป้ายมุมบนขวา) |
-| **`kawaii_mascot`** *(ข้อยกเว้นสายหวาน/Plush)* | เมื่อผู้ใช้สั่งแนวหวานโดยตรง: ก้านลายลูกกวาด + โบว์ 3D ตรงกระบัง + หัวน่ารัก 3D บนยอด; มีดคมคลื่นก้อนเมฆ + จี้จิ๋วห้อยโซ่ที่กระบัง | ขาวนม + ชมพูอ่อน + ม่วงลาเวนเดอร์ + พีช + ทอง (`gloss` vinyl นุ่ม) | ก้อนเมฆการ์ตูนสีขาวพอง (`blend: "normal"`) หุ้มแกนชมพู + ดาว 4/5 แฉกลอยขึ้น + กรอบขอบเมฆลูกไม้เปิดช่องวงรีกลางจอ (`alpha = 0`) |
+| **`street_arcade`** | Slim straight `Poolcue` + rounded side rails + puffy 3D emblem; `Bottle` smooth-spine armored knife + gradient blade | Warm cream + hot pink + charcoal + yellow/cyan (`satin` + `fade_blade`) | `arcade_clean` theme + 4-corner frame with star emblem (`center alpha = 0`) |
+| **`street_racing`** *(Motorsport)* | Smooth straight `Poolcue` with checkered band (`style.checker: true`) + twin neon coil rings; `Bottle` tactical knife with sawtooth spine (`style.sawback: true`) + neon-glowing edge | Matte carbon black (`#111316`) + graphic white (`#f5f7fa`) + neon lime (`#9eff00`) + red stripe (`#ff2a3a`) | `motorsport` theme: lime ribbon + white exhaust puffs on hold, lime flames + black-white checkered squares on hit/kill, diagonal checkered-flag corner frames (Hit 2 corners / Kill 4 corners) |
+| **`mono_street`** *(Monochrome Hype)* | **Twin Black/White Colorway** packs on the same shape + **`style.sawback: true`** + **metal ball-chain hangtag on the collar/guard (`style.hangtag: true`)** clear of the palm zone | Pure black-white (`#111216` / `#f4f4f6`) + brushed chrome (**no neon at all**) | `mono_drip` theme: slim wide-whipping white ribbon + white symbols (`∞`/`✦`) on hold, **black charcoal smoke `shadow_smoke` (`normal`) cut by bright white sparks and 4-point stars** on hit/kill (reads clearly day and night!), Editorial screen frame (cracked-glass corner + diagonal tape stripe + top-right label) |
+| **`kawaii_mascot`** *(exception: cute/plush line)* | Only when the owner directly orders a cute style: candy-stripe shaft + 3D bow at the guard + cute 3D head on top; cloud-wave edged knife + tiny charm on a chain at the guard | Milk white + soft pink + lavender + peach + gold (soft vinyl `gloss`) | Puffy white cartoon clouds (`blend: "normal"`) around a pink core + 4/5-point stars floating up + lacy cloud-edge frame with an oval opening at screen center (`alpha = 0`) |
 
-### กฎ Compact No-Seal Kill VFX (สำหรับสาย PvP / สตรีท / โมโน / ของเล่น / น้ำแข็งคลีน)
-- **ไม่จำเป็นต้องใส่วงเวทพื้นหรือเสาแสงยักษ์ทุกชุด (กว่า 75% ของชุดขายจริง 39 คลิปไม่มีวงเวทพื้น!):** สำหรับชุด `clean_tech`, `street_racing`, `mono_street`, `crystal_sleek` และ `kawaii_mascot` การใช้ **กลุ่มเอฟเฟกต์ระเบิดเฉพาะจุดหรือลำแสงแนวดิ่งคอนทราสต์สูง** (เปลวไฟมะนาว + ตารางหมากรุก, ควันถ่านดำ `shadow_smoke` + ประกายขาวจ้า, สายฟ้า/หอกน้ำแข็งฟาดแนวดิ่ง + วงวนคม, หรือเสาก้อนเมฆการ์ตูนสีขาว + ดาว) ให้ความรู้สึกคลีนกว่า อ่านสถานะศพในไฟต์หลายคนง่ายกว่า และเบากว่าในฉากกลางคืน
-- ใน `clean_forge.py` รองรับสวิตช์เสริมใน `spec.json -> "style"` ทันที: `"checker": true` (ลายตารางหมากรุก 2×2 แทนลายเฉียง), `"sawback": true` (สันฟันเลื่อยบนหลังใบมีด), และ `"hangtag": true` (ป้ายห้อยโซ่ไข่ปลาโลหะแบบ hand-safe)
+### Compact No-Seal Kill VFX rule (for PvP / street / mono / toy / clean ice lines)
+- **Not every set needs a ground magic circle or giant light pillar (over 75% of the 39 real commercial clips have no ground circle!):** for `clean_tech`, `street_racing`, `mono_street`, `crystal_sleek` and `kawaii_mascot`, using **localized burst effects or high-contrast vertical beams** (lime flames + checkers, black `shadow_smoke` + bright white sparks, lightning/ice spears striking vertically + sharp swirl, or white cartoon cloud pillar + stars) feels cleaner, makes corpse state easier to read in multi-player fights, and is lighter in night scenes
+- `clean_forge.py` supports extra switches in `spec.json -> "style"` right away: `"checker": true` (2×2 checkerboard instead of diagonal stripes), `"sawback": true` (sawtooth spine on blade back), and `"hangtag": true` (hand-safe metal ball-chain hangtag)
 
 ---
 
-## 8. กฎเหล็กห้ามทำซ้ำ ("Anti-Lotus & Anti-Fantasy-Toy Law" — ถอดบทเรียนจาก 39 คลิปจริง & งานแก้ `GLACIA v1–v2`)
+## 8. Iron "Do Not Repeat" Rules ("Anti-Lotus & Anti-Fantasy-Toy Law": lessons from 39 real clips & the `GLACIA v1–v2` fixes)
 
-จากความล้มเหลวของ `GLACIA v1–v2` (ที่เจ้าของชี้ตรง ๆ ว่า *"เหมือนดอกบัว ไม่คลีน ไม่เหมือน 39 คลิปที่ส่งมา"*) สู่มาตรฐานใหม่ที่ **บังคับใช้เป็นค่าเริ่มต้นกับทุกชุดใน `lib_weapon_craft.py`**:
+From the failure of `GLACIA v1–v2` (which the owner pointed out directly: *"เหมือนดอกบัว ไม่คลีน ไม่เหมือน 39 คลิปที่ส่งมา"* (looks like a lotus, not clean, not like the 39 clips sent)) to the new standard **enforced as the default for every set in `lib_weapon_craft.py`**:
 
-| จุดที่พังในแนวเดิม (ห้ามทำซ้ำ!) | กฎบังคับใหม่ใน `weapon-forge` (Clean Pro-Studio Default) | เครื่องมือจริงใน `lib_weapon_craft.py` |
+| What broke in the old approach (never repeat!) | New enforced rule in `weapon-forge` (Clean Pro-Studio Default) | Real tool in `lib_weapon_craft.py` |
 | --- | --- | --- |
-| **Poolcue หัวบานเหมือนดอกบัว (`X ±68 mm`)** — เอาปีก/แท่งผลึกกางออกรอบปลายคทาเหมือนไม้เท้าเวท RPG | **Poolcue ต้องเป็นก้านตรงเพรียว (`max_r <= 21 mm`) เสมอ!** แม้แต่ธีมคริสตัล/น้ำแข็ง/สายฟ้า ให้ใช้ก้านตรง CNC + ร่องเซาะเงา `0.9 mm` + แถบไฟฝังร่องบาง `1.8 mm` + ปลายหอกผลึกเรียวในแนวแกนเดียว (`<= 20 mm`) — **ห้ามกางกลีบ/ปีกออกข้างเด็ดขาด** ยกเว้นผู้ใช้สั่งคำว่า "คทาเวท/ปีกใหญ่/มาสคอตหัวโต" ชัดเจน | `sculpt_sleek_cue(forge, style="clean_tech" \| "street_clean" \| "crystal_sleek" \| "chrome_wrap")` + `sculpt_ball_chain_tag(...)` |
-| **Bottle ดาบแฟนตาซีกระบังยักษ์ (`108 mm`) + แปะหนามสามเหลี่ยมการ์ตูนบนหลังใบมีด + ด้ามทรงกระบอกทื่อ** | **Bottle / Knife ต้องเป็นทรงมีดยุคใหม่ตามสรีระจริง!** ด้ามโค้งเว้าร่องนิ้ว 3 ร่อง (`ergonomic grip`) + ประกับ CNC ปาดมุม + สกรู Torx ฝังเรียบ + กระบังนิ้วข้างเดียวกะทัดรัด (`bolster <= 36 mm`) + ใบมีดเจียรคมเรียบเฉียบ (Tanto / M9 Bowie / Karambit / Stiletto) ไร้หนามก้อนพลาสติกแปะบนสัน! | `sculpt_tactical_knife(forge, style="cyber_tanto" \| "m9_bowie" \| "karambit" \| "stiletto_clean")` |
-| **ผิวลาย Voronoi รอยร้าว/โกลว์ท่วมทั้งด้าม** ดูเลอะและแสบตาเหมือนของเล่นพลาสติก | **กฎพื้นผิวคลีน `70 / 20 / 10`:** `65–75%` พื้นผิวเรียบเนียนไร้จุด noise (เซรามิกขาวมุก, ดำอโนไดซ์ด้าน, โครเมียมแปรง), `20%` ร่อง CNC จริง + กริปยางลายเพชรด้าน + กราฟิก TrueType คม `2048px`, `5–10%` เส้นไฟฝังร่องบางคม | `setup_clean_studio()` + `pbr_clean_ceramic` / `pbr_clean_anodized` / `pbr_knurled_grip` / `pbr_brushed_chrome` / `pbr_clean_frost_glass` / `pbr_inlay_glow` / `pbr_clean_decal` |
-| **ตัวอักษรพิกเซล `5×7` แตกหยาบ** บนสติกเกอร์อาวุธ | **ใช้ TrueType Vector `2048×2048` เสมอ** (ฟอนต์ `Bahnschrift`, `Impact`, `Segoe UI Black`, `Consolas` ผ่าน Windows `.NET System.Drawing` anti-aliased) ให้ตัวอักษร, แถบเฉียง, ตารางหมากรุก, บาร์โค้ด คมกริบระดับงานสกรีนสตูดิโอจริง | `render_vector_decal(out_path, w=2048, h=2048, commands=...)` |
-| **กรอบจอ Hit/Kill หนา 50% บังจอ + วงเวทพื้นขุ่น** | **PvP-Clean Default:** Hit screen เบาบางเฉพาะมุม `<= 14%` (หรือปิดเลยในสาย PvP ล้วน), Kill screen `<= 24%` (`center60_max_alpha = 0`), Kill VFX เน้นแนวดิ่งคมชัดหรือควันเข้มตัดประกายขาวแทนวงเวทพื้นทึบ | `extract_screen_overlay(..., center_rx=0.40, center_ry=0.39)` + ธีม Compact Kill ใน `particles.md` |
+| **Poolcue head flared like a lotus (`X ±68 mm`)**: wings/crystal rods splayed around the scepter tip like an RPG magic staff | **Poolcue must always be a slim straight shaft (`max_r <= 21 mm`)!** Even for crystal/ice/lightning themes, use a CNC straight shaft + `0.9 mm` shadow grooves + thin `1.8 mm` inlay light strip + slim single-axis crystal spear tip (`<= 20 mm`): **never splay petals/wings sideways** unless the owner explicitly says "magic scepter/big wings/big-head mascot" | `sculpt_sleek_cue(forge, style="clean_tech" \| "street_clean" \| "crystal_sleek" \| "chrome_wrap")` + `sculpt_ball_chain_tag(...)` |
+| **Bottle fantasy sword with a giant guard (`108 mm`) + cartoon triangle spikes stuck on the blade back + blunt cylinder handle** | **Bottle / Knife must be a modern knife with real anatomy!** Curved handle with 3 finger grooves (`ergonomic grip`) + chamfered CNC scales + flush Torx screws + compact single-side finger guard (`bolster <= 36 mm`) + flat sharp ground blade (Tanto / M9 Bowie / Karambit / Stiletto), no plastic-lump spikes on the spine! | `sculpt_tactical_knife(forge, style="cyber_tanto" \| "m9_bowie" \| "karambit" \| "stiletto_clean")` |
+| **Voronoi crack texture/glow over the whole grip**, looking messy and glaring like a plastic toy | **Clean surface rule `70 / 20 / 10`:** `65–75%` smooth surface without noise specks (pearl white ceramic, matte anodized black, brushed chrome), `20%` real CNC grooves + matte diamond-pattern rubber grip + crisp TrueType graphics `2048px`, `5–10%` thin sharp inlay light lines | `setup_clean_studio()` + `pbr_clean_ceramic` / `pbr_clean_anodized` / `pbr_knurled_grip` / `pbr_brushed_chrome` / `pbr_clean_frost_glass` / `pbr_inlay_glow` / `pbr_clean_decal` |
+| **Blocky `5×7` pixel letters** on weapon stickers | **Always use TrueType Vector `2048×2048`** (fonts `Bahnschrift`, `Impact`, `Segoe UI Black`, `Consolas` via Windows `.NET System.Drawing` anti-aliased) so letters, diagonal stripes, checkers, barcodes are as crisp as real studio screen printing | `render_vector_decal(out_path, w=2048, h=2048, commands=...)` |
+| **Hit/Kill frame 50% thick covering the screen + murky ground magic circle** | **PvP-Clean Default:** Hit screen faint only at corners `<= 14%` (or fully off for pure PvP), Kill screen `<= 24%` (`center60_max_alpha = 0`), Kill VFX favor sharp vertical elements or dense smoke cut by white sparks instead of an opaque ground circle | `extract_screen_overlay(..., center_rx=0.40, center_ry=0.39)` + Compact Kill themes in `particles.md` |
 
-**บทเรียน `GLACIA v4 → v5` (เจ้าของเทสในเกม: "กากมากๆ"):** shader `emissive` แสดงสีที่ bake ไว้ตรง ๆ ดังนั้นแสงตอน bake คือหน้าตาในเกม `v4` ใช้ `world_strength 1.12` + clearcoat/metallic สูง + ปลอกขาวหลายช่วง + แถบบางหลายเส้น ผลคือดำกลายเป็นเงิน และทั้งด้ามดูเป็นท่อ PVC ขาว `v5` แก้ด้วย `world_strength 0.55`, `exposure -0.45`, ตัวด้าม `body` ดำด้าน (`roughness ~0.4`, `metallic ~0.25`, `coat ~0.12`), decal `coat <= 0.2` และบล็อกสีใหญ่แค่ 2–3 บล็อก (ไล่สี `#082f8c → #138fe8 → #4fd2ff` ในช่วง `v0/v1` ของ `gradient`) + ตัวหนังสือขาวตัวโต 1 จุด ก่อน bake ทุกครั้งให้ดู preview แล้วเช็คว่าส่วนดำยังดำจริง ไม่ใช่เทาเงิน
+**`GLACIA v4 → v5` lesson (owner tested in game: "กากมากๆ", very bad):** the `emissive` shader shows baked color as is, so bake-time lighting is the in-game look. `v4` used `world_strength 1.12` + high clearcoat/metallic + several white sleeve segments + several thin stripes; result: black turned silver and the whole grip looked like white PVC pipe. `v5` fixed it with `world_strength 0.55`, `exposure -0.45`, matte black `body` (`roughness ~0.4`, `metallic ~0.25`, `coat ~0.12`), decal `coat <= 0.2`, only 2–3 large color blocks (gradient `#082f8c → #138fe8 → #4fd2ff` across the `v0/v1` range of `gradient`) + 1 large white lettering spot. Before every bake, view the preview and check the black parts are still truly black, not silver-grey
 
-### ตาราง 8 สายงานหลักจาก 39 คลิป + 28 ชุด (แนวทางต้นฉบับ ห้ามลอกแบรนด์)
+### Table of 8 main lines from 39 clips + 28 sets (original guidance, never copy brands)
 
-| สายงาน | ซิลูเอต Poolcue | ซิลูเอต Bottle / Knife | พาเลตต์ & วัสดุหลัก | VFX เด่น |
+| Line | Poolcue silhouette | Bottle / Knife silhouette | Palette & main materials | Signature VFX |
 | --- | --- | --- | --- | --- |
-| **1. Aerospace Clean-Tech / Frost** | `sculpt_sleek_cue("clean_tech" \| "crystal_sleek")` (`max_r <= 18 mm`) | `sculpt_tactical_knife("cyber_tanto" \| "karambit")` | ขาวเซรามิก + กันเมทัลด้าน + แถบไฟไซอันฝังร่องบาง | ริบบิ้นบาง → แฟลชไซอัน → วงวน/หอกแนวดิ่ง |
-| **2. Monochrome Hype + Hangtag** | `sculpt_sleek_cue("street_clean", has_hangtag=True)` | `sculpt_tactical_knife("m9_bowie", has_hangtag=True)` | ดำคาร์บอน + ขาวชอล์ก + โครเมียม (ไร้สีนีออน) | ริบบิ้นขาว → ควันดำตัดดาว 4 แฉกขาวจ้า |
-| **3. Motorsport Racing** | `sculpt_sleek_cue("street_clean")` + ลายหมากรุก TrueType | `sculpt_tactical_knife("m9_bowie")` + คมเรืองนีออน | คาร์บอนดำ + ขาว + มะนาวนีออน + เส้นแดง | ริบบิ้นมะนาว → เปลวไฟมะนาว + ตารางหมากรุก |
-| **4. Street-Arcade Designer** | `sculpt_sleek_cue("street_clean")` + สติกเกอร์เวกเตอร์ | `sculpt_tactical_knife("stiletto_clean")` + ใบไล่เฉด | ครีมอุ่น + ชมพูสด + เทาถ่าน + ใบอโนไดซ์ | ริบบิ้นคู่ → ดาว/สายฟ้าคลีน + ขอบมุม |
-| **5. Clean Crystal / Frost Tactical** | `sculpt_sleek_cue("crystal_sleek")` ปลายหอกผลึกเรียว | `sculpt_tactical_knife("cyber_tanto")` ใบฟรอสต์เรียบคม | ขาวน้ำแข็ง + ดำสเลต + โครเมียม + ไพลินฟรอสต์เรียบ | ริบบิ้นน้ำแข็งบาง → หอกน้ำแข็งแนวดิ่ง + ประกายคม |
-| **6. Sculpted Chrome / Fluid Wrap** | `sculpt_sleek_cue("chrome_wrap")` รัดแนบก้านแน่น | `sculpt_tactical_knife("stiletto_clean" \| "karambit")` | ดำเงา + โครเมียม/ขาวหุ้มรัด + 1 สีเน้น | ริบบิ้นสีเน้น → ควันดำ + เปลว/วงโคจร |
-| **7. Clean Elemental Strike** | `sculpt_sleek_cue("clean_tech")` ขาว-ทอง หรือ กันเมทัล | `sculpt_tactical_knife("m9_bowie" \| "stiletto_clean")` | ขาวมุก-ทอง หรือ เงิน-ดำ + สายฟ้าฟ้า-ขาว | สายฟ้าวิ่งก้าน → สายฟ้าฟาดแนวดิ่งจากฟ้า |
-| **8. Kawaii Molded Toy** *(เฉพาะเมื่อสั่งแนวหวาน)* | ก้านเพรียว `<= 17 mm` + 1 ชาร์ม OpenVDB SDF พองเนียนบนยอด | มีดสั้นคมคลื่นเมฆ + จี้ห้อยเล็ก | พาสเทลเนียน (`pbr_clean_ceramic`) + ทองอ่อน | ก้อนเมฆขาวการ์ตูน + ดาว/หัวใจลอย |
+| **1. Aerospace Clean-Tech / Frost** | `sculpt_sleek_cue("clean_tech" \| "crystal_sleek")` (`max_r <= 18 mm`) | `sculpt_tactical_knife("cyber_tanto" \| "karambit")` | White ceramic + matte gunmetal + thin cyan inlay strip | Thin ribbon → cyan flash → swirl/vertical spear |
+| **2. Monochrome Hype + Hangtag** | `sculpt_sleek_cue("street_clean", has_hangtag=True)` | `sculpt_tactical_knife("m9_bowie", has_hangtag=True)` | Carbon black + chalk white + chrome (no neon) | White ribbon → black smoke cut by bright white 4-point stars |
+| **3. Motorsport Racing** | `sculpt_sleek_cue("street_clean")` + TrueType checkers | `sculpt_tactical_knife("m9_bowie")` + neon-glow edge | Carbon black + white + neon lime + red line | Lime ribbon → lime flame + checkers |
+| **4. Street-Arcade Designer** | `sculpt_sleek_cue("street_clean")` + vector stickers | `sculpt_tactical_knife("stiletto_clean")` + gradient blade | Warm cream + hot pink + charcoal + anodized blade | Double ribbon → clean stars/lightning + corner frame |
+| **5. Clean Crystal / Frost Tactical** | `sculpt_sleek_cue("crystal_sleek")` slim crystal spear tip | `sculpt_tactical_knife("cyber_tanto")` smooth sharp frost blade | Ice white + slate black + chrome + smooth frost sapphire | Thin ice ribbon → vertical ice spear + sharp sparks |
+| **6. Sculpted Chrome / Fluid Wrap** | `sculpt_sleek_cue("chrome_wrap")` wrapped tight to the shaft | `sculpt_tactical_knife("stiletto_clean" \| "karambit")` | Gloss black + chrome/white wrap + 1 accent | Accent ribbon → black smoke + flame/orbit |
+| **7. Clean Elemental Strike** | `sculpt_sleek_cue("clean_tech")` white-gold or gunmetal | `sculpt_tactical_knife("m9_bowie" \| "stiletto_clean")` | Pearl white-gold or silver-black + blue-white lightning | Lightning running up the shaft → vertical lightning strike from the sky |
+| **8. Kawaii Molded Toy** *(only when a cute style is ordered)* | Slim shaft `<= 17 mm` + 1 smooth puffy OpenVDB SDF charm on top | Short cloud-wave edged knife + small charm | Smooth pastel (`pbr_clean_ceramic`) + soft gold | White cartoon clouds + floating stars/hearts |
 
 

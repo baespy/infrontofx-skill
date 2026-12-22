@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,24 +82,6 @@ function testHooks() {
         }
         const again = runRouter(bash, { session_id: id, hook_event_name: "UserPromptSubmit", prompt }, tmp);
         check(`hook claude repeat "${prompt}"`, again === "", `repeat should print nothing, got ${again}`);
-        const agy = runRouter(bash, { conversationId: id, hookEventName: "PreInvocation", invocationNum: 1, lastUserInput: prompt }, tmp);
-        let agyGot = [];
-        let agyShape = false;
-        try {
-            const parsed = JSON.parse(agy);
-            if (want.length > 0) {
-                const text = parsed.injectSteps[0].systemMessage.systemMessage;
-                agyGot = skillsFrom(text);
-                agyShape = true;
-            } else {
-                agyShape = Object.keys(parsed).length === 0;
-            }
-        } catch {
-            agyShape = false;
-        }
-        check(`hook antigravity "${prompt}"`, agyShape && JSON.stringify(agyGot) === JSON.stringify(want), `want [${want}] got ${agy}`);
-        const agyAgain = runRouter(bash, { conversationId: id, hookEventName: "PreInvocation", invocationNum: 2, lastUserInput: prompt }, tmp);
-        check(`hook antigravity repeat "${prompt}"`, agyAgain === "{}", `repeat should print {}, got ${agyAgain}`);
     });
     rmSync(tmp, { recursive: true, force: true });
 }
@@ -154,6 +136,49 @@ function testAudit() {
     }
 }
 
+function runLater(tool, args) {
+    return new Promise((done) => {
+        const child = spawn(process.execPath, [join(ROOT, "ui-forge", "scripts", tool), ...args]);
+        let stdout = "";
+        child.stdout.on("data", (chunk) => {
+            stdout += chunk;
+        });
+        child.on("close", (status) => done({ status, stdout }));
+    });
+}
+
+async function testUi() {
+    const dir = join(ROOT, "tests", "ui");
+    const want = JSON.parse(readFileSync(join(dir, "cases.json"), "utf8"));
+    const run = (tool, args) => spawnSync(process.execPath, [join(ROOT, "ui-forge", "scripts", tool), ...args], { encoding: "utf8" });
+    const page = join(ROOT, "templates", "resource", "html");
+    const scanned = run("ui-scan.mjs", [join(dir, "bad")]);
+    for (const rule of want.scan) {
+        check(`ui-scan finds ${rule}`, scanned.stdout.includes(`] ${rule} `), scanned.stdout);
+    }
+    const clean = run("ui-scan.mjs", [page, "--strict"]);
+    check("ui-scan passes the template", clean.status === 0, clean.stdout);
+    for (const [query, expected] of want.search) {
+        const [words, domain] = query.split(" --domain ");
+        const found = run("ui-search.mjs", domain ? [words, "--domain", domain] : [words]);
+        check(`ui-search "${query}"`, found.stdout.includes(expected), found.stdout.slice(0, 400));
+    }
+    const out = mkdtempSync(join(tmpdir(), "infrontofx-ui-"));
+    const [planted, good] = await Promise.all([
+        runLater("ui-shot.mjs", [join(dir, "bad"), "--scenario", join(dir, "bad.scenario.json"), "--out", join(out, "bad")]),
+        runLater("ui-shot.mjs", [page, "--scenario", join(ROOT, "ui-forge", "templates", "scenario.example.json"), "--out", join(out, "good")]),
+    ]);
+    if (planted.status === 3 && planted.stdout.includes("Chrome or Edge not found")) {
+        console.log("ui-shot tests skipped: Chrome or Edge not found");
+    } else {
+        for (const rule of want.shot) {
+            check(`ui-shot finds ${rule}`, planted.stdout.includes(`] ${rule} `), planted.stdout);
+        }
+        check("ui-shot passes the template", good.status === 0 && existsSync(join(out, "good", "sheet.png")), good.stdout);
+    }
+    rmSync(out, { recursive: true, force: true });
+}
+
 function docFiles(dir, list = []) {
     for (const entry of readdirSync(dir)) {
         const full = join(dir, entry);
@@ -193,9 +218,11 @@ function testDocExamples() {
     rmSync(tmp, { recursive: true, force: true });
 }
 
+const ui = testUi();
 testHooks();
 testLint();
 testAudit();
+await ui;
 testDocExamples();
 for (const failure of failures) {
     console.log(`FAIL ${failure}`);

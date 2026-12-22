@@ -1234,7 +1234,9 @@ def main():
 
     import tempfile
 
-    tmp_dir = tempfile.mkdtemp(prefix="wf_fx3d_")
+    if os.environ.get("INFRONTOFX_CACHE"):
+        os.makedirs(os.environ["INFRONTOFX_CACHE"], exist_ok=True)
+    tmp_dir = tempfile.mkdtemp(prefix="wf_fx3d_", dir=os.environ.get("INFRONTOFX_CACHE") or None)
     if args.out_screen:
         os.makedirs(args.out_screen, exist_ok=True)
         render_screen_overlay(

@@ -2235,6 +2235,8 @@ def render_vector_decal(out_path, w=2048, h=2048, bg_hex="#f2f5f8", commands=Non
     import tempfile as _tf
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    if os.environ.get("INFRONTOFX_CACHE"):
+        os.makedirs(os.environ["INFRONTOFX_CACHE"], exist_ok=True)
     spec = {"out": os.path.abspath(out_path), "w": int(w), "h": int(h), "bg": bg_hex, "commands": commands or []}
     ps_code = r'''
 param([string]$SpecPath)
@@ -2370,7 +2372,7 @@ $g.Dispose()
 $bmp.Save($spec.out, [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
 '''
-    with _tf.TemporaryDirectory() as td:
+    with _tf.TemporaryDirectory(dir=os.environ.get("INFRONTOFX_CACHE") or None) as td:
         sp_p = os.path.join(td, "spec.json")
         ps_p = os.path.join(td, "draw.ps1")
         with open(sp_p, "w", encoding="utf-8") as f:

@@ -4,9 +4,10 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+if ($env:INFRONTOFX_CACHE) { New-Item -ItemType Directory -Force -Path $env:INFRONTOFX_CACHE | Out-Null; $env:TEMP = $env:INFRONTOFX_CACHE; $env:TMP = $env:INFRONTOFX_CACHE }
 if (-not $Workspace) {
     $cur = Split-Path $PSScriptRoot -Parent
-    while ($cur -and (Split-Path $cur -Leaf) -notin @('.claude', '.agents')) {
+    while ($cur -and (Split-Path $cur -Leaf) -ne '.claude') {
         $cur = Split-Path $cur -Parent
     }
     $Workspace = if ($cur) { Split-Path $cur -Parent } else { (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..\..')).ProviderPath }
@@ -47,20 +48,14 @@ if ($cw) { Row 'READY' 'CodeWalker' $cw[0].FullName } else { Row 'MISSING' 'Code
 $tex = Exe 'texconv'
 if ($tex) { Row 'READY' 'texconv' $tex } else { Row 'OPTIONAL' 'texconv' 'export_ydr.py can write DDS without it' }
 
-$agy = Join-Path $env:USERPROFILE '.gemini\bin\agy.exe'
-if (Test-Path -LiteralPath $agy) { Row 'READY' 'Antigravity CLI' ((& $agy --version) -join ' ') } else { Row 'MISSING' 'Antigravity CLI' $agy }
-
-$mirror = Join-Path $Workspace '.agents\skills\weapon-forge\SKILL.md'
-if (Test-Path -LiteralPath $mirror) { Row 'READY' 'Skill for Antigravity' '.agents/skills/weapon-forge' } else { Row 'MISSING' 'Skill for Antigravity' 'run scripts/sync-antigravity.ps1' }
-
 $uv = Exe 'uv'
 if (-not $uv) { $uv = Exe 'uvx' }
 if (-not $uv -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE 'blender-mcp\uv.exe'))) { $uv = Join-Path $env:USERPROFILE 'blender-mcp\uv.exe' }
 if ($uv) { Row 'READY' 'uv / uvx' $uv } else { Row 'MISSING' 'uv / uvx' 'needed for blender-mcp; ask the user before installing' }
 
 $cfgCandidates = @(
-    (Join-Path $env:USERPROFILE '.gemini\antigravity\mcp_config.json'),
-    (Join-Path $env:USERPROFILE '.gemini\config\mcp_config.json')
+    (Join-Path $env:USERPROFILE '.claude.json'),
+    (Join-Path $Workspace '.mcp.json')
 )
 $cfgFound = ''
 $hasBlender = $false
@@ -73,10 +68,10 @@ foreach ($cfg in $cfgCandidates) {
                 $cfgFound = $cfg
                 break
             }
-        } catch { Row 'WARN' 'mcp_config.json' "$cfg cannot be parsed" }
+        } catch { Row 'WARN' 'MCP config' "$cfg cannot be parsed" }
     }
 }
-if ($hasBlender) { Row 'READY' 'Antigravity Blender MCP' $cfgFound } else { Row 'MISSING' 'Antigravity Blender MCP' 'see references/antigravity.md' }
+if ($hasBlender) { Row 'READY' 'Blender MCP' $cfgFound } else { Row 'MISSING' 'Blender MCP' 'see references/blender-mcp.md' }
 
 try {
     . (Join-Path $PSScriptRoot 'ptfx\ptfx-lib.ps1')

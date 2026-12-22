@@ -1,0 +1,32 @@
+{
+    "page": "index.html",
+    "open": {
+        "action": "open",
+        "data": {
+            "label": "ร้านสะดวกซื้อ",
+            "money": 2450,
+            "maxAmount": 10,
+            "items": [
+                { "name": "bread", "label": "ขนมปังโฮลวีต", "price": 45 },
+                { "name": "water", "label": "น้ำดื่ม 600 มล.", "price": 20 },
+                { "name": "medkit", "label": "ชุดปฐมพยาบาล", "price": 1200 }
+            ]
+        }
+    },
+    "callbacks": {
+        "uiReady": { "body": {} },
+        "buy": { "delay": 200, "body": { "money": 2405 } }
+    },
+    "states": [
+        { "name": "open" },
+        { "name": "hover", "steps": [{ "hover": ".row" }] },
+        { "name": "selected", "steps": [{ "click": ".row" }] },
+        { "name": "press", "steps": [{ "click": ".row" }, { "press": "#buy-button" }] },
+        { "name": "busy", "callbacks": { "buy": { "delay": 60000 } }, "steps": [{ "click": ".row" }, { "click": "#buy-button" }], "posts": ["buy"] },
+        { "name": "failed", "callbacks": { "buy": { "fail": true } }, "steps": [{ "click": ".row" }, { "click": "#buy-button" }, { "wait": 300 }] },
+        { "name": "empty", "message": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ", "money": 0, "maxAmount": 1, "items": [] } } },
+        { "name": "long-text", "sizes": ["720p"], "message": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ 24 ชั่วโมง สาขาถนนใหญ่ข้างสถานีตำรวจ", "money": 1234567890, "maxAmount": 1, "items": [{ "name": "long", "label": "ชุดอุปกรณ์ซ่อมรถฉุกเฉินแบบพกพาพร้อมกล่องเครื่องมือครบชุดสำหรับรถบรรทุก", "price": 987654321 }] } } },
+        { "name": "closed", "closed": true, "steps": [{ "key": "Escape" }, { "wait": 200 }], "posts": ["close"] },
+        { "name": "reopened", "steps": [{ "key": "Escape" }, { "send": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ", "money": 10, "maxAmount": 1, "items": [{ "name": "water", "label": "น้ำดื่ม", "price": 20 }] } } }, { "wait": 300 }] }
+    ]
+}

@@ -296,7 +296,8 @@ def hi_path(args, cfg):
         path = os.path.abspath(args.work)
     else:
         tag = hashlib.md5(os.path.abspath(args.src).encode("utf-8")).hexdigest()[:8]
-        path = os.path.join(tempfile.gettempdir(), f"weapon_forge_{cfg['id']}_{tag}.blend")
+        path = os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), f"weapon_forge_{cfg['id']}_{tag}.blend")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
     info = os.stat(args.src)
     layout = [(p["name"], p.get("center")) for p in cfg["pieces"]]
     signature = hashlib.md5(json.dumps([os.path.abspath(args.src), info.st_size, info.st_mtime, layout]).encode("utf-8")).hexdigest()

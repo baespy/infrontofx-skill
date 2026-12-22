@@ -1,80 +1,80 @@
-# Recipes: ออร์แกนิก (เมฆ สไลม์ มาสคอตก้อน ต้นไม้ ขนม)
+# Recipes: organics (clouds, slime, blob mascots, trees, sweets)
 
-`scripts/blender/recipes/organics.py` คือ builder ทรงออร์แกนิกที่หลอมจากก้อนพื้นฐานของ SDF (ทรงรี แคปซูล กรวยมน torus lathe) ด้วย fillet: เมฆหลายลอน, ฐานเมฆ, กระถางต้นไม้มีใบ ดอก ผลห้อย, ถาดขนม (คัพเค้ก โดนัท ขนมปัง), ฟิกเกอร์ chibi ใส่ฮู้ด, มาสคอตสไลม์มีมงกุฎและแอ่ง, ต้นสนหิมะ ทุกชิ้นเป็น mesh เดียวไม่มีรอยทิ่ม ตัวเลขทรงทั่วไปอยู่ใน `references/smooth-craft.md` ไฟล์นี้บอกค่าที่ recipe ใช้และผลที่วัดได้
+`scripts/blender/recipes/organics.py` is the builder for organic shapes fused from basic SDF blobs (ellipsoid, capsule, round cone, torus, lathe) with fillet: multi-scallop clouds, cloud bases, potted plants with leaves, flowers and hanging fruit, pastry stands (cupcake, donut, bread), hooded chibi figures, slime mascots with crown and puddle, snowy pines. Every piece is one mesh without poke-through joints. General shape numbers are in `references/smooth-craft.md`; this file gives the values the recipes use and the measured results.
 
-## 1. ใช้เมื่อไร
+## 1. When to use
 
-| โจทย์ | builder |
+| Need | builder |
 | --- | --- |
-| เมฆพองตั้งตรงก้นแบน มีเมฆจิ๋วลอยข้าง ไล่สีตามแกนได้ | `cloud` (เมฆจิ๋วเดี่ยว `cloud_puff`) |
-| ฐานเมฆรองฟิกเกอร์หรือของตั้ง | `cloud_skirt` |
-| กระถางต้นไม้ ใบพอง ดอก ผลห้อยข้ามขอบ | `potted_plant` (หรือ `pot`, `leaf`, `stem`, `flower`, `berry`) |
-| ถาดขนมมีคัพเค้ก โดนัท ขนมปัง | `pastry_stand` (หรือ `cake_stand`, `cupcake`, `donut`, `bread`, `frosting_swirl`) |
-| ฟิกเกอร์ตัวเล็กหัวโต ใส่ฮู้ดหูสัตว์ ยืนบนฐานเมฆ | `chibi` |
-| มาสคอตก้อนสไลม์ หยดไหล แอ่งที่พื้น มงกุฎ | `blob_mascot` (หรือ `puddle`, `drip_runs`, `crown`) |
-| ต้นสนหิมะ ชั้นลอนหิมะ ดาวบนยอด ก้อนหิมะรอบโคน | `cone_tree` (หรือ `snowballs`) |
+| upright flat-bottomed puffy cloud with mini clouds floating beside, color gradient by axis | `cloud` (single mini cloud `cloud_puff`) |
+| cloud base under a figure or standing object | `cloud_skirt` |
+| plant pot, puffy leaves, flowers, fruit hanging over the rim | `potted_plant` (or `pot`, `leaf`, `stem`, `flower`, `berry`) |
+| pastry stand with cupcake, donut, bread | `pastry_stand` (or `cake_stand`, `cupcake`, `donut`, `bread`, `frosting_swirl`) |
+| small big-headed figure in an animal-ear hood on a cloud base | `chibi` |
+| slime blob mascot, dripping, floor puddle, crown | `blob_mascot` (or `puddle`, `drip_runs`, `crown`) |
+| snowy pine, scalloped snow layers, star on top, snowballs around the base | `cone_tree` (or `snowballs`) |
 
-ไม่ใช้ตระกูลนี้เมื่อ:
+Do not use this family when:
 
-- ต้นไม้ พุ่มไม้ หรือดอกไม้ประกอบแมพ ใช้ prop vanilla ของเกมตาม map-forge
-- ฟิกเกอร์ที่ต้องเหมือนตัวละครจริงหรือมาสคอตทางการแบบ quad-flow ใช้เส้นทางของ prop-forge ห้ามลอกตัวละครของคนอื่น
-- ชิ้นใหญ่เกิน ~3 m (grid หนาแน่นของ SDF ใช้ได้ถึงราว 3 m)
+- map trees, shrubs or flowers: use the game's vanilla props per map-forge
+- figures that must match a real character or an official quad-flow mascot: use prop-forge's path; never copy someone else's character
+- pieces over ~3 m (the dense SDF grid works up to about 3 m)
 
-recipe เรียกได้จาก Python เท่านั้น สเปก JSON ของ `forge_sculpt.py` เรียก recipe ไม่ได้
+Recipes are callable only from Python; the `forge_sculpt.py` JSON spec cannot call a recipe
 
-## 2. โครงร่วมของตระกูล
+## 2. Shared family structure
 
-| ส่วน | ทำงานอย่างไร |
+| Part | How it works |
 | --- | --- |
-| `OrganicsRecipes(builder, seed=0)` | ผูกกับ builder ตัวเดียว ทุก method เพิ่ม node ลง `self.b` `seed` คุมการสุ่มขนาดลอน มุมใบ และตำแหน่งหยด |
-| role ค่าเริ่ม | `chibi_roles`, `blob_roles`, `plant_roles`, `pastry_roles`, `tree_roles` แมปส่วน (เช่น `hood`, `skin`, `leaf`, `frosting`) ไปเป็น role `roles=` ทับเฉพาะ key ที่ส่ง |
-| `OrganicsDemo.palette_roles` | palette 10 role: 9 role บ้าน + `snow` (`#FFFBF4` matte) และ `cocoa` (`#4A3327` matte) แทน outline สร้างด้วย `engine.SetPalette(set, roles, 32)` |
-| group ต่อชิ้น | ทุก builder ห่อชิ้นใน `group` ของตัวเอง fillet ของ group = การหลอมกับของที่สร้างก่อนหน้า ชิ้นที่สร้างทีหลังผสมกับทุกอย่างก่อนหน้า ลำดับจึงสำคัญ |
-| `detail=True` | ตา ประกาย แก้ม ปาก มือ หูใน และ sprinkles กันความหนาแน่นตอนย่อ ถ้า node `detail` กินผิวเกิน `detail_share` (0.35) engine เตือนและเลิกกัน |
-| `ground(z=0.0, fillet=0.02)` | `cut` ใต้พื้นให้ฐานเรียบ เรียกหลังสร้างชิ้นทั้งหมด |
-| กล่องชน | recipe ไม่ตั้งเอง demo เรียก `b.collider(center, size)` ครอบตัว |
+| `OrganicsRecipes(builder, seed=0)` | bound to one builder; every method adds nodes to `self.b`; `seed` controls randomness of scallop size, leaf angle and drip positions |
+| default roles | `chibi_roles`, `blob_roles`, `plant_roles`, `pastry_roles`, `tree_roles` map parts (e.g. `hood`, `skin`, `leaf`, `frosting`) to roles; `roles=` overrides only the keys passed |
+| `OrganicsDemo.palette_roles` | palette of 10 roles: 9 house roles + `snow` (`#FFFBF4` matte) and `cocoa` (`#4A3327` matte) replacing outline; build with `engine.SetPalette(set, roles, 32)` |
+| group per piece | every builder wraps its piece in its own `group`; the group's fillet = fusion with what was built before. Later pieces blend with everything earlier, so order matters |
+| `detail=True` | eyes, sparkles, blush, mouth, hands, inner ears and sprinkles protect density during reduction. If `detail` nodes cover more than `detail_share` (0.35) of the surface the engine warns and stops protecting |
+| `ground(z=0.0, fillet=0.02)` | `cut` below the floor for a flat base; call after all pieces are built |
+| collision boxes | recipes do not set them; the demo calls `b.collider(center, size)` around the body |
 
-## 3. builder และค่าที่ใช้
+## 3. Builders and their values
 
-| method | ทำอะไร | พารามิเตอร์หลัก (ค่าเริ่ม) | ทำไมค่านี้ |
+| method | What it does | Main parameters (defaults) | Why these values |
 | --- | --- | --- | --- |
-| `cloud(center, size, roles, gradient, crease, flat, seed, fillet, collide, name, minis, mini_roles)` | เมฆพองตั้งตรง: ฐานทรงรีเต็มท้อง + ลอนกลม 3 ชั้นบนก้นแบน (แถวหน้าล่าง 4 ลอน, แถวบน 3 ลอนที่ลอนกลางใหญ่สุดแตะยอด, แถวหลัง 2 ลอน) + เมฆจิ๋วลอยข้าง `minis` ก้อน (0-2) | `size` (1.7, 0.85, 1.15), `roles` ("snow",), `gradient` "x"/"z"/None, `crease` 0.2, `flat` 0.1, `minis` 0, `mini_roles` None (= `roles`) | สัดส่วนตั้ง (สูง/กว้าง ≈ 0.68) อ่านเป็นเมฆจากหน้า 3/4 และหลัง ไม่ใช่ก้อนนอนยาว, รัศมีลอนเป็นสัดส่วนของความสูง: ล่าง 20/27/25/20%, บน 27/33/25%, หลัง 26/25% (`cloud_lobes(width, depth, height, rng, flat=0.1)` คืน `loc`, `radii`, `tier` 1-3) ลอนแบนหน้า-หลัง 0.82-0.9 เท่า, fillet ลอน = `crease` × รัศมีลอนเฉลี่ย (0.2 → 5.8 cm, demo 0.24 → 7 cm) ให้เห็นร่องนุ่มระหว่างลอน, ก้นตัดที่ 10% ของความสูง มน 0.6 × ระยะตัด, ไล่สีแบ่ง role ตามแกน (`lobe_role`) คืน `group`, `core`, `lobes`, `bounds`, `fillet`, `minis` |
-| `cloud_puff(center, width=0.34, roles, crease=0.2, seed, name)` | เมฆจิ๋ว: ฐานทรงรี + ทรงกลม 4 ลูก (ซ้าย ขวา ยอดกลาง หลัง) ก้นกลมไม่ตัด | | ไม่ตัดก้นเพราะก้นแบนเล็กได้ `flat_panels` WARN mean 12.05° (วัดแล้ว), fillet = `crease` × 0.22 × ความกว้าง, `cloud(minis=2)` วางที่ x ±0.55 W สูง 0.5-0.6 H กว้าง 0.26 / 0.21 W เป็น shell แยกจากตัวเมฆ คืน `group`, `base`, `lobes`, `bottom`, `width` |
-| `cloud_skirt(center, radius=0.5, height=0.22, roles, gradient, count, crease=0.3, ...)` | วงลอนรอบแผ่นทรงรี ตัดก้น | | ลอน r 0.92 × ความสูง จำนวนตามเส้นรอบวง / 1.3r, fillet 0.3r คืน `radius` และ `top` ไว้วางของบน |
-| `pot(center, height=0.5, radius=0.34, base_ratio=0.74, wall=0.04, rim=None, soil_drop=0.07, bulge=None, band=True, ...)` | กระถาง lathe ท้องป่อง ขอบ torus แถบคาด ดิน | | ขอบปาก minor 8.5% ของความสูง (4.3 cm) fillet 0.45 × ขอบ, ท้องป่อง 8% ของรัศมีปาก, ผนัง 4 cm |
-| `leaf(base, length=0.36, width=0.22, yaw, pitch=30, roll, thickness=None, vein=True, shape=0.62, fillet=0.02, ...)` | ใบพองหนา ร่องเส้นกลางใบ | | หนา max(3.2 cm, 17% ของความกว้าง), ขอบมน 48% ของความหนา, โดม 26%, ร่อง r 7.5% ของความกว้าง (subtract fillet 0.45r) |
-| `stem(points, radius=0.015, taper=0.75, ...)`, `flower(center, radius=0.09, petals=5, facing, cup=14, ...)`, `berry(top, size=0.09, kind="strawberry", hang, ...)` | ก้าน ดอก 5 กลีบ ผลสตรอว์เบอร์รี/บลูเบอร์รี/ผลกลม | | ก้านเรียว 75%, กลีบหนา max(1.8 cm, 22% ของ r) งุ้ม 14° |
-| `potted_plant(center, pot_height=0.5, pot_radius=0.34, leaves=8, leaf_length=0.4, leaf_width=0.25, flowers=3, berries=3, ...)` | กระถาง + กอใบ (62% ล่างเอียง ~12°, ที่เหลือเอียง 55°) + ดอกบนก้าน + ผลห้อยข้ามขอบ | | ก้านดอก r 2.1 cm ก้านผล r 1.8 cm, ผล 12.5 cm, กอทั้งกอใน group fillet 0.03 |
-| `pastry_stand(center, radius=0.52, height=0.36, sprinkles=0, ..., scores=3, ribs=12)` | ถาดขาตั้ง lathe + คัพเค้ก + โดนัทเอียง + ขนมปังมีรอยกรีด | | piping ขอบถาด torus minor 2.6 cm (กฎ 2.5-3.5 cm), ขนมแต่ละชิ้นวางตามระดับก้นจาน (`dish_height`), `scores` จำนวนรอยกรีดขนมปัง `ribs` จำนวนจีบถ้วย (2 และ 8 ยังไม่แก้ fold วัดแล้ว) |
-| `cupcake(base, radius=0.17, height=0.52, ribs=12, turns=2.5, cherry=True, ...)` | ถ้วยกระดาษ lathe + จีบ 12 แคปซูล + เนื้อเค้ก + ครีมเกลียว + เชอร์รี่ | | จีบ r 16% ของรัศมี fillet 0.9 × จีบ, ครีมเป็นท่อหนึ่งเส้นต่อรอบ เรียวลง 42% |
-| `donut(center, major=0.13, minor=0.066, icing=True, sprinkles=0, rot, ...)` | torus + ไอซิ่งตัดครึ่งบน + ลอนไอซิ่งย้อย + sprinkles | | major : minor ≈ 2 : 1, ลอนย้อย 10 ต่อเมตร ห้อย 0.36 × minor |
-| `bread(center, size=(0.4, 0.22, 0.17), yaw=0, scores=3, ...)` | ก้อนขนมปังรี + ท้องโป่ง + รอยกรีดแคปซูล subtract | | รอยกรีดกว้าง 16% ของความกว้าง มน 0.6 × ร่อง |
-| `chibi(center, height=1.3, ears="bear", hood=True, base="cloud", ...)` | ฐานเมฆ, ลำตัวกรวยมน, ขา รองเท้า แขน มือ, หัวทรงรี, หน้า (ตา ประกาย แก้ม ปาก ผม 3 ปอย), เชือกฮู้ด, ฮู้ดมีขอบท่อและหู | `ears` "bear"/"bunny"/"cat"/None | หัว r 0.235 × ความสูง (หัวโตแบบ chibi), ตัว fillet 0.03 × ความสูง, ฮู้ด fillet 0.014 × ความสูง ขอบฮู้ด r 0.085 × รัศมีหัว, ฐานเมฆ R 0.3 × สูง 0.13 × ความสูง |
-| `blob_mascot(center, radius=0.36, crown=True, puddle=True, drips=5, blush=False, ...)` | ตัวก้อนทรงรี + แอ่งสไลม์ + สายหยดรอบตัว + ตา ปาก + มงกุฎเอียง 14° (`crown=False` ได้จุกแทน) | | ตัวหลอมแอ่ง fillet 0.26R, สายหยดหนา 0.1R fillet 0.06R ปลายลูกกลม 1.22 เท่า เว้นหน้า ±40°, แอ่งรัศมี 1.55R สูง 0.17R |
-| `puddle(center, radius=0.5, height=0.06, lobes=7, amp=0.12, rim=None, satellites=3, ...)` | แอ่งขอบหยัก โดมเตี้ย หยดดาวเทียมรอบแอ่ง | | ขอบ 35% ของความสูง, หยดดาวเทียม r 0.9-1.4 × ความสูง fillet 0.8r |
-| `crown(base, radius=0.12, height=0.11, prongs=5, tilt=(0, 12, 0), ...)` | แถบมงกุฎ ขอบ torus กำมะหยี่ แฉกกรวยมนปลายลูกกลม อัญมณี | | แฉก 0.25r → 0.12r ปลาย 0.19r |
-| `cone_tree(center, height=1.7, radius=0.52, tiers=3, star=True, drape=True, ground=True, ...)` | แอ่งหิมะ + ก้อนหิมะ 4 ลูก, ลำต้น, ชั้นสน lathe 3 ชั้น, หิมะคลุมแต่ละชั้น (torus + ลอน), ยอดหิมะ, ดาว | | ชั้นที่ i รัศมี R(1 - 0.25i), ลอนหิมะ 6.5 ต่อเมตร หนา 5 cm (กฎฝาหิมะ 4-6 cm), ดาวและลำต้น r 0.075 × ความสูง, ทั้งต้น group fillet 0.05 |
+| `cloud(center, size, roles, gradient, crease, flat, seed, fillet, collide, name, minis, mini_roles)` | upright puffy cloud: full-belly ellipsoid core + 3 tiers of round lobes on a flat bottom (lower front row 4 lobes; upper row 3 with the middle one biggest, touching the top; back row 2) + `minis` floating mini clouds (0-2) | `size` (1.7, 0.85, 1.15), `roles` ("snow",), `gradient` "x"/"z"/None, `crease` 0.2, `flat` 0.1, `minis` 0, `mini_roles` None (= `roles`) | upright proportion (height/width ≈ 0.68) reads as a cloud from 3/4 front and back, not a long lying blob; lobe radii are fractions of height: lower 20/27/25/20%, upper 27/33/25%, back 26/25% (`cloud_lobes(width, depth, height, rng, flat=0.1)` returns `loc`, `radii`, `tier` 1-3); lobes flattened front-back 0.82-0.9×; lobe fillet = `crease` × mean lobe radius (0.2 → 5.8 cm, demo 0.24 → 7 cm) to show soft grooves between lobes; bottom cut at 10% of height, rounded 0.6 × cut distance; gradient splits roles by axis (`lobe_role`); returns `group`, `core`, `lobes`, `bounds`, `fillet`, `minis` |
+| `cloud_puff(center, width=0.34, roles, crease=0.2, seed, name)` | mini cloud: ellipsoid core + 4 spheres (left, right, top middle, back), round bottom not cut | | bottom not cut because a small flat bottom got `flat_panels` WARN mean 12.05° (measured); fillet = `crease` × 0.22 × width; `cloud(minis=2)` places them at x ±0.55 W, height 0.5-0.6 H, width 0.26 / 0.21 W, as shells separate from the cloud body; returns `group`, `base`, `lobes`, `bottom`, `width` |
+| `cloud_skirt(center, radius=0.5, height=0.22, roles, gradient, count, crease=0.3, ...)` | ring of scallops around an ellipsoid disc, bottom cut | | scallop r 0.92 × height, count from circumference / 1.3r, fillet 0.3r; returns `radius` and `top` for placing things on top |
+| `pot(center, height=0.5, radius=0.34, base_ratio=0.74, wall=0.04, rim=None, soil_drop=0.07, bulge=None, band=True, ...)` | lathe pot with bulged belly, torus rim, band, soil | | rim minor 8.5% of height (4.3 cm), fillet 0.45 × rim, belly bulge 8% of rim radius, wall 4 cm |
+| `leaf(base, length=0.36, width=0.22, yaw, pitch=30, roll, thickness=None, vein=True, shape=0.62, fillet=0.02, ...)` | thick puffy leaf, midrib groove | | thickness max(3.2 cm, 17% of width), edge rounded 48% of thickness, dome 26%, groove r 7.5% of width (subtract fillet 0.45r) |
+| `stem(points, radius=0.015, taper=0.75, ...)`, `flower(center, radius=0.09, petals=5, facing, cup=14, ...)`, `berry(top, size=0.09, kind="strawberry", hang, ...)` | stem, 5-petal flower, strawberry/blueberry/round fruit | | stem tapers 75%, petals max(1.8 cm, 22% of r) thick cupped 14° |
+| `potted_plant(center, pot_height=0.5, pot_radius=0.34, leaves=8, leaf_length=0.4, leaf_width=0.25, flowers=3, berries=3, ...)` | pot + leaf clump (lower 62% tilted ~12°, rest tilted 55°) + flowers on stems + fruit hanging over the rim | | flower stem r 2.1 cm, fruit stem r 1.8 cm, fruit 12.5 cm, whole clump in a group fillet 0.03 |
+| `pastry_stand(center, radius=0.52, height=0.36, sprinkles=0, ..., scores=3, ribs=12)` | lathe footed stand + cupcake + tilted donut + scored bread | | piping on stand rim torus minor 2.6 cm (rule 2.5-3.5 cm); each sweet is placed at dish-floor level (`dish_height`); `scores` is the bread score count; `ribs` the cup pleat count (2 and 8 did not fix folds, measured) |
+| `cupcake(base, radius=0.17, height=0.52, ribs=12, turns=2.5, cherry=True, ...)` | lathe paper cup + 12 capsule pleats + sponge + spiral cream + cherry | | pleat r 16% of radius, fillet 0.9 × pleat; cream is one tube per turn, tapering 42% |
+| `donut(center, major=0.13, minor=0.066, icing=True, sprinkles=0, rot, ...)` | torus + icing cut to the top half + drooping icing scallops + sprinkles | | major : minor ≈ 2 : 1, drooping scallops 10 per meter, hanging 0.36 × minor |
+| `bread(center, size=(0.4, 0.22, 0.17), yaw=0, scores=3, ...)` | oval bread loaf + bulged belly + capsule score cuts subtracted | | score width 16% of width, rounded 0.6 × groove |
+| `chibi(center, height=1.3, ears="bear", hood=True, base="cloud", ...)` | cloud base, round-cone torso, legs, shoes, arms, hands, ellipsoid head, face (eyes, sparkles, blush, mouth, 3 hair tufts), hood strings, hood with piped edge and ears | `ears` "bear"/"bunny"/"cat"/None | head r 0.235 × height (chibi big head), body fillet 0.03 × height, hood fillet 0.014 × height, hood edge r 0.085 × head radius, cloud base R 0.3 × height 0.13 × height |
+| `blob_mascot(center, radius=0.36, crown=True, puddle=True, drips=5, blush=False, ...)` | ellipsoid blob body + slime puddle + drip runs around the body + eyes, mouth + crown tilted 14° (`crown=False` gives a tuft instead) | | body fuses into puddle fillet 0.26R, drip runs 0.1R thick fillet 0.06R with end balls 1.22×, leaving front ±40° clear, puddle radius 1.55R height 0.17R |
+| `puddle(center, radius=0.5, height=0.06, lobes=7, amp=0.12, rim=None, satellites=3, ...)` | wavy-edged puddle, low dome, satellite drops around it | | edge 35% of height, satellite drops r 0.9-1.4 × height fillet 0.8r |
+| `crown(base, radius=0.12, height=0.11, prongs=5, tilt=(0, 12, 0), ...)` | crown band, velvet torus rim, round-cone prongs with ball tips, gems | | prongs 0.25r → 0.12r, tip 0.19r |
+| `cone_tree(center, height=1.7, radius=0.52, tiers=3, star=True, drape=True, ground=True, ...)` | snow puddle + 4 snowballs, trunk, 3 lathe pine tiers, snow draping each tier (torus + scallops), snow tip, star | | tier i radius R(1 - 0.25i), snow scallops 6.5 per meter, 5 cm thick (snow cap rule 4-6 cm), star and trunk r 0.075 × height, whole tree group fillet 0.05 |
 
-## 4. fillet ต่อรอยต่อที่ recipe ใช้
+## 4. Fillet per joint used by the recipes
 
-| รอยต่อ | k |
+| Joint | k |
 | --- | --- |
-| ลอนเมฆกันเอง | `crease` × รัศมีลอนเฉลี่ย (0.2 → ≈ 5.8 cm, demo 0.24 → ≈ 7 cm) |
-| ลอนเมฆจิ๋วกันเอง | `crease` × 0.22 × ความกว้างเมฆจิ๋ว |
-| ลอนฐานเมฆกันเอง | 0.3 × r ลอน |
-| ตัว chibi รวมกับฐานเมฆ (group) / ฮู้ด (group) / หัวกับลำตัว | 0.03 / 0.014 / 0.05 × ความสูง |
-| ตา ประกาย แก้ม ปาก (subtract) | 0.004-0.012 × ความสูง ตามขนาดชิ้น |
-| กอใบ (group) / ใบ / ก้าน / ดอก | 0.03 / 0.02 / 0.012-0.016 / 0.008 |
-| ขอบกระถาง / แถบคาด / ดิน | 0.45 × ขอบ / 0.4 × ขอบ / 0.015 |
-| จีบถ้วยคัพเค้ก / ครีมเกลียว / เชอร์รี่ | 0.9 × จีบ / 0.016 / 0.012 |
-| ถ้วยคัพเค้กและขนมปังกับถาด / โดนัทกับถาด | 0 (หลอมแบบคม) / 0.02 |
-| ตัวสไลม์กับแอ่ง / สายหยด / มงกุฎ | 0.26R / 0.06R / 0.03R |
-| ชั้นสน / หิมะคลุม / ทั้งต้น | 0.04 / 0.015-0.02 / 0.05 |
-| ตัดพื้น | 0.02 |
+| cloud lobes among themselves | `crease` × mean lobe radius (0.2 → ≈ 5.8 cm, demo 0.24 → ≈ 7 cm) |
+| mini cloud lobes among themselves | `crease` × 0.22 × mini cloud width |
+| cloud base scallops among themselves | 0.3 × scallop r |
+| chibi body into cloud base (group) / hood (group) / head with torso | 0.03 / 0.014 / 0.05 × height |
+| eyes, sparkles, blush, mouth (subtract) | 0.004-0.012 × height by part size |
+| leaf clump (group) / leaf / stem / flower | 0.03 / 0.02 / 0.012-0.016 / 0.008 |
+| pot rim / band / soil | 0.45 × rim / 0.4 × rim / 0.015 |
+| cupcake cup pleats / spiral cream / cherry | 0.9 × pleat / 0.016 / 0.012 |
+| cupcake cup and bread into stand / donut into stand | 0 (sharp fusion) / 0.02 |
+| slime body into puddle / drip runs / crown | 0.26R / 0.06R / 0.03R |
+| pine tiers / snow drape / whole tree | 0.04 / 0.015-0.02 / 0.05 |
+| floor cut | 0.02 |
 
-## 5. เรียกจาก Python
+## 5. Calling from Python
 
-ตัวอย่างนี้รันจริงแล้ว (Blender 4.2.3): 5,880 tris, `SCULPT_QA fail=0 warn=3`, `validate_prop` fail=0 warn=0
+This example has been run (Blender 4.2.3): 5,880 tris, `SCULPT_QA fail=0 warn=3`, `validate_prop` fail=0 warn=0
 
 ```python
 import importlib
@@ -119,11 +119,11 @@ if __name__ == "__main__":
 & $blender -b --factory-startup -t 6 -P '<project>\work\cafe\hood_figure.py' -- '<skill>' '<project>\work\cafe\build'
 ```
 
-- `SculptBuilder` ไม่มี `finish()` จบด้วย `b.build(out_dir)` (ผลตาม `references/pipeline.md` หัวข้อ 8)
-- `EngineLoader.load(explicit)` ของตระกูลนี้ต้องได้พาธเมื่อไม่มี `__file__` (exec ผ่าน MCP) ส่งโฟลเดอร์ `scripts/blender` ทุกครั้งเหมือนตัวอย่าง
-- ไม่มีฟังก์ชันกล่องชนใน recipe ต้องเรียก `b.collider` เอง (หรือใส่ `collide=True` ที่ node หลักแล้วใช้ `colliders="auto"`)
-- ฟิกเกอร์ 1-1.6 m ตามตาราง `references/smooth-craft.md` หัวข้อ 10 ใช้ 8,000-15,000 tris demo ใช้ 6,000 แล้วผ่าน ถ้าเพิ่มรายละเอียดหน้าให้เพิ่มงบตาม
-- หลายชิ้นในชุดเดียวใช้ `SetPalette` ชุดเดียวกัน ไม่งั้น engine เขียน `<set>_pal_<sha8>.png` เพิ่ม
+- `SculptBuilder` has no `finish()`; finish with `b.build(out_dir)` (result per `references/pipeline.md` section 8)
+- This family's `EngineLoader.load(explicit)` needs a path when there is no `__file__` (exec via MCP); always pass the `scripts/blender` folder as in the example
+- The recipes have no collision box function: call `b.collider` yourself (or set `collide=True` on the main nodes and use `colliders="auto"`)
+- A 1-1.6 m figure per the `references/smooth-craft.md` section 10 table uses 8,000-15,000 tris; the demo uses 6,000 and passes. If you add face detail, raise the budget accordingly
+- Several pieces in one set use the same `SetPalette`, otherwise the engine writes an extra `<set>_pal_<sha8>.png`
 
 ## 6. demo CLI
 
@@ -137,73 +137,73 @@ $work    = '<project>\work\organics'
 & $blender -b --factory-startup -t 6 -P "$sf\recipes\organics.py" -- --out $work --only 1nfx_org_chibi,1nfx_org_blob --budget-scale 1.2 --no-render
 ```
 
-จำกัดเธรดเสมอ: `QaRunner.run` ส่ง `-t <bpy.context.scene.render.threads>` ให้ Blender ลูก (`validate_sculpt`, `validate_prop`, `render_sculpt`) ลูกจึงใช้เธรดเท่าตัวแม่ที่รันด้วย `-t 6` และรันทีละตัวผ่าน `subprocess.run` ห้ามรันหลายตระกูลพร้อมกัน
+Always cap threads: `QaRunner.run` passes `-t <bpy.context.scene.render.threads>` to the child Blender (`validate_sculpt`, `validate_prop`, `render_sculpt`), so children use as many threads as a parent run with `-t 6`, and run one at a time via `subprocess.run`. Never run several families at once
 
-| ตัวเลือก | ค่าเริ่ม | ความหมาย |
+| Option | Default | Meaning |
 | --- | --- | --- |
-| `--out <dir>` | ต้องใส่ (ไม่ใส่พิมพ์ usage แล้วจบ) | โฟลเดอร์ผล |
-| `--only id1,id2` | ทุกชิ้น | id ของ demo (`1nfx_org_cloud`, `1nfx_org_plant`, `1nfx_org_pastry`, `1nfx_org_chibi`, `1nfx_org_blob`, `1nfx_org_snowtree`) |
-| `--engine <dir>` | โฟลเดอร์แม่ของ recipe | โฟลเดอร์ที่มี `sculpt_forge.py` |
-| `--voxel V` | ค่าของแต่ละชิ้น | ทับทุกชิ้น |
-| `--budget-scale` | 1.0 | คูณงบทุกชิ้น |
-| `--blender <exe>` | Blender ที่รันอยู่ | ตัวที่ใช้รัน QA และ render |
-| `--no-qa` | | ข้าม QA และ render |
-| `--no-render` | | ข้าม `render_sculpt.py` |
-| `--views`, `--res` | 4, 900 | turntable และขนาดภาพ |
+| `--out <dir>` | required (without it prints usage and exits) | output folder |
+| `--only id1,id2` | all pieces | demo ids (`1nfx_org_cloud`, `1nfx_org_plant`, `1nfx_org_pastry`, `1nfx_org_chibi`, `1nfx_org_blob`, `1nfx_org_snowtree`) |
+| `--engine <dir>` | recipe's parent folder | folder containing `sculpt_forge.py` |
+| `--voxel V` | each piece's value | override every piece |
+| `--budget-scale` | 1.0 | multiply every piece's budget |
+| `--blender <exe>` | the running Blender | the one used for QA and render |
+| `--no-qa` | | skip QA and render |
+| `--no-render` | | skip `render_sculpt.py` |
+| `--views`, `--res` | 4, 900 | turntable and image size |
 
-ผล: `<id>.blend`, `_high/<id>_high.blend`, `1nfx_organic_pal.png`, `qa/<id>_qa.json` และ `.log`, `qa/sculpt_qa.json`, `qa/validate_prop.log`, `qa/render.log`, `renders/`, `organics_report.json` บรรทัดที่พิมพ์: `ORGANICS_BUILD`, `ORGANICS_QA`, `PROP_QA <id> fail=N warn=M`, `SCULPT_RENDER`, `SCULPT_QA`, `ORGANICS_DONE`, `ORGANICS_FAIL` (build พัง) headless คืน exit code 1 เมื่อ build พัง หรือ `SCULPT_QA`/`validate_prop` fail
+Output: `<id>.blend`, `_high/<id>_high.blend`, `1nfx_organic_pal.png`, `qa/<id>_qa.json` and `.log`, `qa/sculpt_qa.json`, `qa/validate_prop.log`, `qa/render.log`, `renders/`, `organics_report.json`. Printed lines: `ORGANICS_BUILD`, `ORGANICS_QA`, `PROP_QA <id> fail=N warn=M`, `SCULPT_RENDER`, `SCULPT_QA`, `ORGANICS_DONE`, `ORGANICS_FAIL` (build crashed). Headless returns exit code 1 when a build crashes, or `SCULPT_QA`/`validate_prop` fails
 
-## 7. demo ที่วัดแล้ว
+## 7. Measured demo
 
-Blender 4.2.3, 2026-11-24, `SculptBuilder` ธรรมดา, set `1nfx_organic`, engine ที่มี `SurfaceRefiner`, ประตู QA v2 (`references/qa.md` หัวข้อ 3.1) รันตระกูลเดียว `-t 10` ด้วย `run_seq.ps1`
+Blender 4.2.3, 2026-11-24, plain `SculptBuilder`, set `1nfx_organic`, engine with `SurfaceRefiner`, QA gate v2 (`references/qa.md` section 3.1), one family run `-t 10` via `run_seq.ps1`
 
-| id | builder | voxel / `ao_distance` | ขนาด (m) | tris / งบ | tris/m² | วินาที | `SCULPT_QA` | `validate_prop` |
+| id | builder | voxel / `ao_distance` | Size (m) | tris / budget | tris/m² | s | `SCULPT_QA` | `validate_prop` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `1nfx_org_cloud` | `cloud` ขาว `snow`, `crease` 0.24, `minis=2` | 0.0045 / 0.24 | 2.25 × 0.85 × 1.03 (รวมเมฆจิ๋ว) | 2,448 / 2,500 | 485 | 11.4 | fail=0 warn=1 (`deviation` p95 2.36 mm) | 0 / 0 |
+| `1nfx_org_cloud` | `cloud` white `snow`, `crease` 0.24, `minis=2` | 0.0045 / 0.24 | 2.25 × 0.85 × 1.03 (incl. mini clouds) | 2,448 / 2,500 | 485 | 11.4 | fail=0 warn=1 (`deviation` p95 2.36 mm) | 0 / 0 |
 | `1nfx_org_plant` | `potted_plant` | 0.005 / 0.18 | 0.92 × 0.93 × 1.03 | 4,116 / 4,200 | 1,262 | 14.8 | fail=0 warn=4 | 0 / 0 |
-| `1nfx_org_pastry` | `pastry_stand` | 0.005 / 0.18 | 1.06 × 1.06 × 0.98 | 4,112 / 4,200 | 1,321 | 19.9 | fail=0 warn=3 (ขอบพับ 29 ขอบตามรอยของดีไซน์ ประตู v2 ไม่นับ) | 0 / 0 |
-| `1nfx_org_chibi` | `chibi` หูหมี | 0.005 / 0.2 | 1.10 × 1.09 × 1.44 | 5,868 / 6,000 | 1,260 | 15.0 | fail=0 warn=3 | 0 / 0 |
+| `1nfx_org_pastry` | `pastry_stand` | 0.005 / 0.18 | 1.06 × 1.06 × 0.98 | 4,112 / 4,200 | 1,321 | 19.9 | fail=0 warn=3 (29 folded edges following design creases, not counted by gate v2) | 0 / 0 |
+| `1nfx_org_chibi` | `chibi` bear ears | 0.005 / 0.2 | 1.10 × 1.09 × 1.44 | 5,868 / 6,000 | 1,260 | 15.0 | fail=0 warn=3 | 0 / 0 |
 | `1nfx_org_blob` | `blob_mascot` | 0.005 / 0.2 | 1.30 × 1.21 × 0.89 | 3,520 / 3,600 | 1,003 | 15.5 | fail=0 warn=4 | 0 / 0 |
 | `1nfx_org_snowtree` | `cone_tree` | 0.006 / 0.22 | 1.30 × 1.22 × 1.60 | 4,116 / 4,200 | 616 | 13.5 | fail=0 warn=4 | 0 / 0 |
 
-ทั้งชุด `SCULPT_QA fail=0 warn=19` (รอบก่อนด้วยประตูเดิม fail=1 warn=28), `validate_prop` fail=0 warn=0 ทุกไฟล์, render 6/6 ความหนาแน่น 485-1,321 tris/m² ชิ้นเล็กหนาแน่นกว่าฮีโร่ 2-4 m เพราะผิวน้อย (`references/smooth-craft.md` หัวข้อ 10) เพดานงานนี้ ~700 tris/m² จึงไม่เพิ่มงบชิ้นที่เกินอยู่แล้ว เมฆทรงใหม่ลดงบ 2,950 → 2,500
+Whole set `SCULPT_QA fail=0 warn=19` (previous round with the old gate fail=1 warn=28), `validate_prop` fail=0 warn=0 on every file, render 6/6. Density 485-1,321 tris/m²: small pieces are denser than 2-4 m heroes because of small surface (`references/smooth-craft.md` section 10). This work's ceiling is ~700 tris/m², so budgets of pieces already above it were not raised. The new cloud shape lowers budget 2,950 → 2,500
 
-การแก้ที่ลองแล้ว:
+Fixes tried:
 
-| เปลี่ยน | ผล |
+| Change | Result |
 | --- | --- |
-| cloud ทรงนอน (ลอนกลมแถวเดียว 5 + หลัง 2, 1.9 × 1.05 × 0.95, งบ 2,950) | ผ่านประตูแต่จากกล้อง 3/4 อ่านเป็นก้อนยาวนอน ไม่ใช่เมฆ จึงเปลี่ยนเป็นทรงตั้ง |
-| ทรงตั้ง 1.7 × 0.85 × 1.15 ลอนแถวเดียว 5 + เมฆจิ๋ว 1 | ลอนกลางเป็นลูกบอลโดด ลอนข้างเป็นหาง ยังไม่อ่านเป็นเมฆ |
-| ทรงตั้ง 3 ชั้น (ล่าง 4, บน 3 ลอนกลางใหญ่, หลัง 2) งบ 2,950 | อ่านเป็นเมฆทั้งหน้า 3/4 และหลัง fail=0 warn=1, 599 tris/m² |
-| ไล่สี `roles=("sky", "snow")`, `gradient="z"` | เส้นแบ่งสีหยักกลางลอน `deviation` max 5.4 mm จึงให้ demo เป็นขาวล้วน |
-| งบ 2,950 → 2,500 | หน้าตาเท่าเดิม `deviation` p95 1.8 → 2.1-2.4 mm (WARN), 599 → 485 tris/m² |
-| เมฆจิ๋ว 3 ลอนทรงรี / 4 ลูกตัดก้นแบน | ด้านข้างเป็นถั่ว / `flat_panels` WARN mean 12.05° จึงใช้ทรงกลม 4 ลูกก้นกลม |
-| cloud ทรงนอน voxel 0.006 → 0.0045 (ประตูเดิม) | wobble 3.02 → 1.14° ทรงใหม่จึงใช้ voxel 0.0045 ต่อ, `crease` 0.3 ทำ wobble แย่ลง 2.6-2.8° |
-| pastry `scores` 2, `ribs` 8 | `folds` 24-30 ขอบ 0.18-0.20% ยัง FAIL (รอยพับจริงที่ขอบถาดและขดครีม) |
-| pastry งบ × 1.4 (engine เก่า) | แย่ลง: `folds` 37 ขอบ 0.15% และ `lumpiness` wobble 5.56° FAIL |
+| lying cloud (one row of 5 round lobes + 2 behind, 1.9 × 1.05 × 0.95, budget 2,950) | passes the gate but from the 3/4 camera reads as a long lying blob, not a cloud, so changed to upright |
+| upright 1.7 × 0.85 × 1.15 one row of 5 lobes + 1 mini cloud | middle lobe is a lone ball, side lobes are tails; still does not read as a cloud |
+| upright 3 tiers (lower 4, upper 3 with big middle, back 2) budget 2,950 | reads as a cloud from 3/4 front and back, fail=0 warn=1, 599 tris/m² |
+| gradient `roles=("sky", "snow")`, `gradient="z"` | color boundary jagged across lobes, `deviation` max 5.4 mm, so the demo is pure white |
+| budget 2,950 → 2,500 | looks the same, `deviation` p95 1.8 → 2.1-2.4 mm (WARN), 599 → 485 tris/m² |
+| 3-lobe ellipsoid mini cloud / 4 spheres with flat cut bottom | looks like a bean from the side / `flat_panels` WARN mean 12.05°, so 4 spheres with round bottom |
+| lying cloud voxel 0.006 → 0.0045 (old gate) | wobble 3.02 → 1.14°, so the new shape keeps voxel 0.0045; `crease` 0.3 worsened wobble 2.6-2.8° |
+| pastry `scores` 2, `ribs` 8 | `folds` 24-30 edges 0.18-0.20% still FAIL (real folds at the stand rim and cream swirl) |
+| pastry budget × 1.4 (old engine) | worse: `folds` 37 edges 0.15% and `lumpiness` wobble 5.56° FAIL |
 
-## 8. ข้อผิดพลาดที่พบบ่อย
+## 8. Common errors
 
-| เห็นอะไร | key ที่ขึ้น | สาเหตุ | แก้ |
+| What you see | Key shown | Cause | Fix |
 | --- | --- | --- | --- |
-| เมฆอ่านเป็นก้อนยาวนอน หรือมันฝรั่งยับ zebra: แถบซิกแซกบนลอนกลาง | `lumpiness` (ทรงเก่า) | ลอนเรียงแถวเดียวตามแกน x, หรือลอนทรงรีเล็กหลายชั้นที่ voxel 0.006 | ทรงตั้ง 3 ชั้นของ `cloud` (ลอนกลางใหญ่แตะยอด) + voxel 0.0045 + `crease` 0.2-0.24 (0.3 แย่ลง) วัดแล้ว |
-| zebra: จุดแตกรอบก้นคัพเค้กบนจาน ในขดครีม และที่ขอบถาด clay: จีบถ้วยเป็นปล้อง | `folds` FAIL 29 ขอบ | fold กระจุกที่ก้นถ้วยบนพื้นจาน (z ≈ 0.33 m) ซึ่งถ้วยหลอมกับถาดแบบ k = 0, ในขดครีม (z 0.56-0.69 m) และที่ piping ขอบถาด | เพิ่มงบไม่ช่วย (แย่ลง วัดแล้ว) ประกอบเองโดยห่อขนมใน `with b.group("items", fillet=0.015):` ให้มี fillet กับถาด แล้ววัดใหม่ (ยังไม่วัด) |
-| clay: ใบเป็นแผ่นแบน มีรอยทแยงบนใบ | `flat_panels` WARN (92 แผง), `dihedral` p90 44.5° | ใบบาง 3.2 cm ผิวเกือบแบน | ยอมรับได้ถ้าเงาดูเป็นใบโค้ง ถ้าต้องการโค้งชัดเพิ่ม `pitch`/`roll` หรือความหนาใบ |
-| ตา แก้ม หรือปากหาย หรือเลอะเป็นก้อน | `deviation` max สูง | node `detail` กินผิวเกิน `detail_share` engine เลิกกันความหนาแน่น หรือชิ้นเล็กกว่า max(4 voxel, 15 mm) ถูกทิ้งเป็น speck | ดู warning `detail nodes cover N%` ใน `SCULPT_PROP` ใส่ `detail` เฉพาะชิ้นหน้า ขยายชิ้นเล็ก |
-| zebra: จุดแตกรอบฐานมงกุฎบนหัวสไลม์ | `folds` WARN (blob 9 ขอบ ทั้งหมดที่ z ≈ 0.68 m) | มงกุฎหลอมหัวด้วย fillet 0.03R (1.1 cm) แถบและขอบ torus ชิดผิวหัว | ประกอบเองให้ fillet ของรอยต่อแคบ ≥ 1.2-1.6r ของชิ้นที่บางสุด (ขอบ torus) แล้ววัดใหม่ |
-| zebra: จุดแตกที่ขอบล่างชั้นสนชั้นแรกและโคนลำต้น | `folds` WARN (ต้นสน 10 ขอบ) | หิมะคลุมชนขอบล่างชั้นแรก (z ≈ 0.25 m) และลำต้นจมแอ่งหิมะ (z ≈ 0.06 m) | ยอมรับได้เมื่อเป็น WARN ถ้าเห็นในภาพให้เพิ่ม fillet ของหิมะคลุมเมื่อประกอบเอง |
-| ส่วนที่ high มีแต่ low ไม่มี | `deviation` high → low max สูง (ต้นสน 278 mm) | speck หรือโพรงที่ repair ทิ้ง | เปิด clay และ turntable ดูว่าหายส่วนที่มองเห็นไหม (ดาว ก้อนหิมะ ปลายหู) |
-| palette หลายแผ่นในโฟลเดอร์เดียว | | หลายสคริปต์ใช้ `set_name` เดียวกันแต่ role ต่างกัน | ใช้ `SetPalette` ชุดเดียวทุกชิ้น |
+| cloud reads as a long lying blob or a wrinkled potato; zebra: zigzag bands on the middle lobe | `lumpiness` (old shape) | lobes in a single row along x, or several small ellipsoid lobe layers at voxel 0.006 | the upright 3-tier shape of `cloud` (big middle lobe touching the top) + voxel 0.0045 + `crease` 0.2-0.24 (0.3 worse), measured |
+| zebra: broken spots around the cupcake base on the dish, in the cream swirl and at the stand rim; clay: segmented cup pleats | `folds` FAIL 29 edges | folds cluster at the cup base on the dish floor (z ≈ 0.33 m) where the cup fuses into the stand with k = 0, in the cream swirl (z 0.56-0.69 m) and at the stand rim piping | adding budget does not help (worse, measured); assemble yourself wrapping the sweets in `with b.group("items", fillet=0.015):` so they fillet into the stand, then measure again (not measured yet) |
+| clay: leaves are flat sheets with diagonal marks | `flat_panels` WARN (92 panels), `dihedral` p90 44.5° | leaves 3.2 cm thin, surface nearly flat | acceptable if shading reads as a curved leaf; for a clear curve raise `pitch`/`roll` or leaf thickness |
+| eyes, blush or mouth missing, or smeared into lumps | `deviation` high max | `detail` nodes cover more than `detail_share` so the engine stops protecting density, or parts under max(4 voxel, 15 mm) are dropped as specks | see warning `detail nodes cover N%` in `SCULPT_PROP`; set `detail` only on face parts, enlarge small parts |
+| zebra: broken spots around the crown base on the slime head | `folds` WARN (blob 9 edges, all at z ≈ 0.68 m) | crown fused into the head with fillet 0.03R (1.1 cm); band and torus rim hug the head surface | when assembling yourself make the narrow-joint fillet ≥ 1.2-1.6r of the thinnest part (torus rim), then measure again |
+| zebra: broken spots at the bottom edge of the first pine tier and the trunk foot | `folds` WARN (pine 10 edges) | snow drape hits the first tier's bottom edge (z ≈ 0.25 m) and the trunk sinks into the snow puddle (z ≈ 0.06 m) | acceptable while WARN; if visible in images raise the snow drape fillet when assembling yourself |
+| parts present in high but missing in low | `deviation` high → low max high (pine 278 mm) | specks or cavities dropped by repair | open clay and turntable to check for missing visible parts (star, snowballs, ear tips) |
+| several palette sheets in one folder | | several scripts use the same `set_name` with different roles | use one `SetPalette` for every piece |
 
-อ่านภาพตาม `references/qa.md` หัวข้อ 5: แถบที่วนเป็นระเบียบตามลอนเมฆ ลอนหิมะ และขดครีมคือดีไซน์ แถบซิกแซกหรือหักบนผิวใหญ่เรียบคือ wobble จริง
+Read images per `references/qa.md` section 5: bands circling regularly along cloud lobes, snow scallops and cream swirls are design; zigzag or broken bands on large smooth surfaces are real wobble
 
-## 9. ประตู QA
+## 9. QA gate
 
-1. build แล้วอ่าน `SCULPT_PROP` (หรือ `ORGANICS_BUILD`) tris ต้องไม่เกินงบ และไม่มี warning `detail nodes cover`
-2. `validate_sculpt.py --blend <out>\<id>.blend --high <out>\_high\<id>_high.blend` ต้องได้ `SCULPT_QA fail=0` และอธิบาย WARN ได้ทุกตัว
-3. `render_sculpt.py` แล้วเปิด clay, zebra, colour และ turntable ทุกชิ้น ฟิกเกอร์ดูหน้าใน colour (ตา ประกาย แก้ม) และด้านหลังฮู้ด
-4. prop-forge `validate_prop.py --blend <out>` ต้องได้ `RESULT fail=0 warn=0` ทุกไฟล์
-5. export ด้วย `export_prop.py --format native --max-res 512 --shared-ytd <set>_tex` (ไม่ใส่ `--factory-startup`) ตาม `references/pipeline.md` หัวข้อ 13
-6. รายงานว่ายังไม่ได้ทดสอบในเกม ดูตอนกลางคืนว่าตัวสีอ่อนอ่านออก (`references/smooth-craft.md` หัวข้อ 14)
+1. Build and read `SCULPT_PROP` (or `ORGANICS_BUILD`); tris must not exceed budget, with no warning `detail nodes cover`
+2. `validate_sculpt.py --blend <out>\<id>.blend --high <out>\_high\<id>_high.blend` must give `SCULPT_QA fail=0`, and every WARN must be explainable
+3. `render_sculpt.py`, then open clay, zebra, colour and turntable for every piece; for figures check the face in colour (eyes, sparkles, blush) and the back of the hood
+4. prop-forge `validate_prop.py --blend <out>` must give `RESULT fail=0 warn=0` on every file
+5. Export with `export_prop.py --format native --max-res 512 --shared-ytd <set>_tex` (without `--factory-startup`) per `references/pipeline.md` section 13
+6. Report that it is not tested in game; check at night that light bodies read (`references/smooth-craft.md` section 14)
 
-ทุกชิ้น demo ผ่าน `SCULPT_QA fail=0` (ประตู v2) WARN ที่เหลือ (`deviation`, `normal_error`, `flat_panels`, `dihedral`, `folds` ไม่กี่ขอบ) อธิบายได้ตามหัวข้อ 8 plant, pastry, chibi, blob หนาแน่นเกินเพดาน ~700 tris/m² มาก่อนแล้วจึงไม่เพิ่มงบ
+Every demo piece passes `SCULPT_QA fail=0` (gate v2). The remaining WARNs (`deviation`, `normal_error`, `flat_panels`, `dihedral`, `folds` a few edges) are explained per section 8. plant, pastry, chibi and blob were already denser than the ~700 tris/m² ceiling, so their budgets were not raised

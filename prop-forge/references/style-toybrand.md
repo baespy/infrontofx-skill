@@ -1,196 +1,196 @@
 # Toy-brand prop style
 
-ถอดจากคลิปอ้างอิงของผู้ใช้ (บันทึก 2026-11-11, 43 วินาที, ชุด prop ของเซิร์ฟเวอร์อื่นวางเรียงบนลานบิน): ป้ายเสาลูกศร Garage และ Pound Center, ตู้เซฟประตูพวงมาลัย, ป้าย Shop ตั้งพื้น, ตู้ ATM, กล่อง stash ใหญ่ มีหัวมาสคอตลอยเหนือกล่อง, หีบเล็กเปิดฝามีทอง, โต๊ะคราฟต์มีแผงเครื่องมือ ทุกชิ้นใช้สีม่วง เขียวมะนาว และขาวครีมชุดเดียวกัน ใช้ได้แค่ "ทิศทางสไตล์" ชื่อแบรนด์ โลโก้ และมาสคอตในคลิปเป็นของเจ้าของเดิม
+Extracted from the owner's reference clip (recorded 2026-11-11, 43 s, another server's prop set lined up on an airstrip): Garage and Pound Center arrow post signs, safe with a wheel door, floor-standing Shop sign, ATM, large stash box with a mascot head floating above it, small open chest with gold, craft table with a tool panel. Every piece uses the same purple, lime green and cream white. Usable only as "style direction": the brand name, logo and mascot in the clip belong to their original owner.
 
-## DNA 5 แกน
+## DNA: 5 axes
 
-| แกน | ลักษณะ |
+| Axis | Traits |
 | --- | --- |
-| รูปทรง | อ้วน กลม พองแบบของเล่นไวนิล ขอบทุกด้าน bevel 2-6 ซม. ส่วนบนมักเป็นก้อนสไลม์ที่มีหยดไหลลง หรือกรอบ "blob" ที่ขอบบนเป็นลอน 2-3 ลอน ป้ายเป็นแผ่นลูกศรปลายแหลมบนเสา ฐานเป็นแท่นสองชั้น |
-| วัสดุ | พลาสติกเงา (roughness 0.2-0.45) สไลม์เงากว่าตัวเครื่อง โลหะมีแค่มงกุฎทองกับเหรียญ จอและแถบไฟเป็น emissive ชิ้นเล็ก ไม่มีสนิม รอยขีด หรือ texture สมจริง |
-| ลวดลาย | หัวมาสคอตกลมตา X ลิ้นแลบ, มงกุฎ 5 แฉกปลายลูกกลมมีพลอย, ดาวประกาย 4 แฉก, หยดสไลม์ปลายเป็นหยดกลม, wordmark ตัวอ้วนมีขอบเข้มแบบสติกเกอร์, ไอคอนง่าย ๆ (บ้านสำหรับ Garage, รถเข็นสำหรับ Shop) |
-| สี | หลัก (primary) ม่วงอิ่ม, เน้น (accent) เขียวมะนาวสด, ขาวครีม (light) สำหรับฐานและกรอบ, เทาดำ (dark) สำหรับโครง จอ ฐาน, ทอง (gold) สำหรับมงกุฎและเหรียญ, ชมพูบานเย็น (trim) ใช้น้อยมาก สัดส่วนโดยประมาณ 50 / 25 / 15 / 10 |
-| FX | ไม่มี FX หนัก มีแค่หยดสไลม์ลอยรอบกล่อง stash และมาสคอตลอยขึ้นลงเหนือกล่อง ทำเป็น geometry ลอยหรือ particle เบา ๆ (ดู `integration.md`) |
+| Shape | Chubby, round, puffy like a vinyl toy; every edge beveled 2-6 cm The top is usually a slime blob with drips running down, or a "blob" frame with a 2-3 scallop top edge. Signs are pointed arrow plates on a post; the base is a two-tier plinth |
+| Material | Glossy plastic (roughness 0.2-0.45), slime glossier than the body, metal only on the gold crown and coins, screen and light strips are small emissive pieces. No rust, scratches or realistic textures |
+| Motifs | Round mascot head with X eyes and tongue out, 5-point crown with ball tips and gems, 4-point sparkle stars, slime drips ending in round drops, chunky wordmark with a dark sticker-style outline, simple icons (house for Garage, cart for Shop) |
+| Color | primary: saturated purple; accent: bright lime green; light: cream white for bases and frames; dark: grey-black for structure, screens, bases; gold: crown and coins; trim: fuchsia pink, very sparingly. Approximate ratio 50 / 25 / 15 / 10 |
+| FX | No heavy FX: only slime drops floating around the stash box and a mascot bobbing above the box, done as floating geometry or light particles (see `integration.md`) |
 
-## กฎองค์ประกอบ 6 ข้อ
+## 6 composition rules
 
-1. หนึ่งชิ้นมีจุดเด่นหลักจุดเดียว: แผ่นป้ายลูกศร, กรอบ blob, ฝาสไลม์ หรือประตูพวงมาลัย อย่าใส่สองอย่างแย่งกัน
-2. สไลม์ไหลจากบนลงล่างเสมอ ปลายเป็นหยดกลม 2-3 หยดต่อหน้า ยาวไม่เท่ากัน ห้ามไหลขึ้นหรือลอยกลางหน้า
-3. ทุกชิ้นมี wordmark ของแบรนด์ อย่างน้อยครึ่งชุดมีมาสคอตหรือมงกุฎ ป้ายที่บอกหน้าที่ (GARAGE, ATM, SHOP) ต้องอ่านออกจากระยะ 10 เมตร สูงอย่างน้อย 15 ซม.
-4. ฐานเป็นแท่นสีขาวครีมหรือเทาดำ มีช่องไฟเล็ก ๆ สีเน้น ฐานทำให้ prop ไม่ดูลอยบนพื้นเกม
-5. คอนทราสต์: สีเน้นวางติดสีหลัก ถ้าตัวหนังสือสีอ่อนอยู่บนสีเน้นต้องมีขอบเข้ม ห้ามวางสีเน้นติดขาวครีมโดยไม่มีเส้นเข้มคั่น
-6. รายละเอียดต้องอ่านออกที่สเกลจริง ชิ้นที่เล็กกว่า 2 ซม. เป็นสัญญาณรบกวนในเกม ให้ทำเป็น decal หรือตัดทิ้ง
+1. One main focal point per piece: arrow sign plate, blob frame, slime lid or wheel door. Never two competing.
+2. Slime always flows top to bottom, ending in 2-3 round drops per face with unequal lengths. Never flowing upward or floating mid-face.
+3. Every piece carries the brand wordmark; at least half the set has the mascot or crown. Function labels (GARAGE, ATM, SHOP) must be readable from 10 m, at least 15 cm tall.
+4. The base is a cream-white or grey-black plinth with small accent-colored light slots; the base keeps the prop from looking like it floats on the game ground.
+5. Contrast: accent sits against primary. Light lettering on accent needs a dark outline. Never put accent against cream white without a dark line between them.
+6. Details must read at real scale. Pieces smaller than 2 cm are noise in game: make them decals or cut them.
 
-## เกณฑ์ตรวจหน้าตา (ใช้ทุกครั้งที่ดู preview)
+## Look review criteria (every preview review)
 
-- มองจาก lineup แล้วรู้ทันทีว่าเป็นชุดเดียวกัน สีหลักกับสีเน้นเท่ากันทุกชิ้น
-- เงาสะท้อนบนพื้นผิวโค้งต่อเนื่อง ไม่มีเหลี่ยมแตกบนทรงกลมหรือขอบ bevel
-- ตัวหนังสือไม่ถูกบัง ไม่จม ไม่ล้นแผ่นป้าย ขอบเข้มเห็นรอบตัวอักษร
-- หยดสไลม์/สีสเปรย์เป็นก้อนท่อกลมอวบปลายหยดกลม ไม่ใช่สามเหลี่ยมแบนแหลม ไม่ทะลุชิ้นอื่น และไม่ดูเหมือนขา (ถ้าดูเหมือนขาให้เอาออกจากใต้ฐาน)
-- ฐานแตะพื้น ไม่มีช่องว่าง ไม่มีชิ้นลอยโดยไม่ตั้งใจ ยกเว้น marker เหรียญลอย และประกายรอบ ๆ
-- เทียบกับ `targets/lineup.jpg` และคลิปอ้างอิง HD แล้วละเอียดกว่า มีเงาซอกมุม (AO) และผิวเงาแบบของเล่นไวนิล
+- From the lineup it is instantly clear they are one set; primary and accent colors are identical on every piece.
+- Reflections on curved surfaces are continuous; no broken facets on spheres or bevels.
+- Lettering is not covered, sunk or overflowing the plate; the dark outline shows all around the letters.
+- Slime/spray drips are plump round tubes ending in round drops, not flat pointed triangles; they do not pass through other parts or look like legs (if they look like legs, remove them from under the base).
+- The base touches the ground, no gap, no unintentionally floating parts, except the marker, floating coins and surrounding sparkles.
+- Compared with `targets/lineup.jpg` and the HD reference clip: more detailed, with contact shadows (AO) and a glossy vinyl-toy surface.
 
-## บทเรียนจากคลิปอ้างอิง HD (มาตรฐาน AAA Toy-Brand)
+## Lessons from the HD reference clip (AAA Toy-Brand standard)
 
-จากการถอดเฟรม 1080p ทุกชิ้นในคลิปอ้างอิง จุดที่แยกงานระดับ AAA ออกจากกล่อง primitive ธรรมดามี 5 ข้อ:
+From 1080p frame extraction of every piece in the reference clip, 5 things separate AAA work from plain primitive boxes:
 
-1. **หยดสีและกรอบเป็นท่อกลมอวบ 3D ไม่ใช่แผ่นแบนปลายแหลม:** ป้าย Shop และตู้ ATM ใช้กรอบท่อกลม (`blob_tube_frame`) พันรอบหน้าต่างซ้อนหน้าตัวถัง 2 โทน หยดสีใช้ `fat_curtain` / `fat_skirt` (ทรงแคปซูลกลมปลายหยดอวบ + เม็ดหยดกลมลอย) แทนหยดสามเหลี่ยมแบน
-2. **สีสดสู้แดด ห้ามถมดำทั้งชิ้น:** ตัวถังหลักใช้สีแบรนด์สดอิ่ม (~50-60%), กรอบท่อ/ฝาหยดใช้สีตัดสว่าง (~25%), สีเข้ม (`dark`) เก็บไว้เฉพาะขอบการ์ตูน โครงเหล็ก ร่องลึก หน้าจอ และฐาน (~15-20%)
-3. **ฮาร์ดแวร์และของตกแต่งเชิงกลครบ:**
-   - ฐานลาดเอียงสองชั้นมีช่องไฟด้านหน้าและด้านข้าง (`chamfered_base`)
-   - เสาป้ายมีช่องระบายเฉียง 4 ขีด, จอหน้ากากมีหยดสีใต้คาง, ป้ายลูกศรมีช่องลมด้านซ้ายและขอบดำคั่น
-   - พวงมาลัยเซฟต้องมี 3 ก้านแคปซูลอวบพร้อมแถบสีกลาง + หมุดนอต 8 ตัวรอบวง + บานพับคู่เชื่อมแกนกลาง + ป้าย `"SAFE"` ในกรอบมืดขนาบด้วยหยดสี
-   - กล่อง Stash มีมือจับลูกฟูกมีนอต 4 มุม (`ribbed_handle`), นอตบนกันชนมุม, ห่วงยึดล่าง และมาสคอตใต้หูจับด้านข้าง
-   - หีบ Loot มีกระโปรงหยดสีรอบขอบล่าง + ข้างในเรียงแท่งทอง ปึกเงินสด เหรียญกองพูน และเหรียญลอยขึ้น
-   - โต๊ะคราฟต์ต้อง "มีชีวิต": แผ่นรองตัดมีเส้นตาราง+รอยสาดสี, แท่นเทป, แก้วใส่แปรง/ปากกา, กล่องเครื่องมือจิ๋ว, กระป๋องสเปรย์จิ๋ว, ชั้น 2 ชั้นฝั่งซ้าย, โน้ตติดหมุดบน pegboard, ป้ายมงกุฎสองข้างโต๊ะ และนอตกลมตา X (`bolt_cap`)
-   - มาสคอตลอยมีทรงอ้วนโค้งแบบไวนิลทอย มงกุฎเอียงติดพลอย หยดสีบนคอ และเส้นละอองสีพุ่งหมุนรอบตัว
-4. **เงาซอกมุม (Baked AO) + ผิวเงา (`default_spec.sps`):** รัน `--bake 1024` เพื่ออบ Cycles Ambient Occlusion 16 sample ลง texture (ให้ทุกหยดสี นอต ร่องปุ่มมีเงาซอกนุ่ม ๆ โดยไม่ดึงสี emissive ให้มืด) และตั้ง `"glossy": true` เพื่อ export เป็น `default_spec.sps` (มี specular highlight จริงในแดด GTA V ต่างจาก `default.sps` ที่ด้านสนิท)
-5. **โลโก้แบรนด์แบบ decal คมชัด + ขอบไม่แตก:** วางโลโก้ผ่าน `logo` / `logo_aspect` (`use_logo: true`) ใช้ material ร่วมกันต่อชิ้น และขยายสี RGB ออกไปในพิกเซลใสก่อนแปลง DXT5 เพื่อกันขอบดำ/ขาวตอนย่อ mipmap
+1. **Drips and frames are plump 3D round tubes, not flat pointed plates:** the Shop sign and ATM use a round tube frame (`blob_tube_frame`) wrapping the window layered over a 2-tone body; drips use `fat_curtain` / `fat_skirt` (round capsule shape with plump drop ends + floating round droplets) instead of flat triangle drips.
+2. **Vivid colors that fight the sun, never a whole piece in black:** main body in saturated brand color (~50-60%), tube frames/drip caps in a bright contrast color (~25%), dark color (`dark`) reserved for cartoon outlines, steel structure, deep grooves, screens and bases (~15-20%).
+3. **Complete mechanical hardware and dressing:**
+   - Two-tier sloped base with light slots front and sides (`chamfered_base`).
+   - Sign post with 4 slanted vent slits, mask screen with drips under the chin, arrow sign with vents on the left and a black divider edge.
+   - Safe wheel must have 3 plump capsule spokes with a center color band + 8 bolts around the ring + twin hinges joined by a center pin + a `"SAFE"` label in a dark frame flanked by drips.
+   - Stash box has ribbed handles with 4 corner bolts (`ribbed_handle`), bolts on corner bumpers, lower latch loops and a mascot under the side handle.
+   - Loot chest has a drip skirt around the bottom edge + inside: stacked gold bars, cash bundles, a heap of coins and coins floating up.
+   - The craft table must "feel alive": cutting mat with grid lines + paint splashes, tape dispenser, cup of brushes/pens, mini toolbox, mini spray cans, 2 shelves on the left, pinned notes on the pegboard, crown signs on both sides of the table and round X-eye bolts (`bolt_cap`).
+   - The floating mascot has a chubby curved vinyl-toy shape, a tilted gem crown, drips at the neck and spray streaks swirling around it.
+4. **Baked AO + glossy surface (`default_spec.sps`):** run `--bake 1024` to bake Cycles Ambient Occlusion 16 sample into the texture (soft contact shadows on every drip, bolt and button groove without darkening emissive colors) and set `"glossy": true` to export as `default_spec.sps` (real specular highlights in GTA V sun, unlike `default.sps` which is fully matte).
+5. **Crisp decal brand logo with clean edges:** place logos via `logo` / `logo_aspect` (`use_logo: true`), share one material per piece, and dilate RGB into transparent pixels before DXT5 conversion to prevent black/white edges when mipmaps shrink.
 
-## มาตรฐานงานประณีตไร้รอยต่อและไม่ทะลุ (V4 Artisan Rules)
+## Seamless, no-clipping craftsmanship standard (V4 Artisan Rules)
 
-บทเรียนจริงจากการตรวจซูมทุกเฟรมและการแก้บั๊กทะลุ/รอยต่อให้เนียนระดับสตูดิโอ:
+Real lessons from zoom-inspecting every frame and fixing clipping/seam bugs to studio smoothness:
 
-1. **กรอบท่อกลมต้องใช้เส้นขอบเดียวกับตัวถังเสมอ (`inset_outline` + `tube_along_outline`):** ห้ามเรียก `blob_outline` สองครั้งแยกกันระหว่างตัวถังกับกรอบท่อ (จะสุ่มได้คนละลอนจนตัวถังนูนโผล่เหนือกรอบ) ให้สุ่ม `outer_pts = blob_outline(...)` เพียงครั้งเดียว แล้วใช้ `inset_outline(outer_pts, ...)` สร้างกรอบท่อและแผงในให้แนบสนิททุกโค้ง (ใช้กับ `kiosk_sign`, `atm`, ป้ายบน `workbench`)
-2. **ตู้เซฟเปิดประตูได้ต้องเป็นชิ้นเดียวไร้รอยต่อ (`hollow_vault_shell` + `open_cyl_liner`):** ห้ามต่อกล่อง 5 ชิ้นรอบช่องเปิดเพราะจะเกิดเส้นรอยต่อพาดกลางตัวถังและตัดโลโก้ด้านข้าง ให้ใช้ `hollow_vault_shell` ที่สร้างช่องเปิดวงกลมบนตัวถังชิ้นเดียวพร้อมขอบ bevel นุ่ม + ซับในเหล็กเข้มทรงกระบอกแบบ watertight (`open_cyl_liner`) + ประตูทรงกลมมีสลักกลอน 3 ตัว และชั้นวางข้างในต้องตัดความกว้างให้อยู่ในรัศมีวงกลมเสมอ
-3. **ห้ามใช้ `fat_skirt` เมื่อต้องการหยดเฉพาะบางด้าน:** เพราะ `skirt()` ยังสร้างแถบขอบรอบทั้ง 4 ด้านอยู่ดี ทำให้พาดทับตัวหนังสือ/โลโก้หน้าตู้ (เช่น `"ATM"` หรือโลโก้หน้าเซฟ) ให้ใช้ `fat_curtain` หมุนวางเฉพาะด้านที่ต้องการ หรือใช้ `fat_skirt` โดยเว้น `corners=False` และยก `z_top` ผสานเข้ากับฝาบนอย่างแนบเนียน
-4. **โซนหยดสีห้ามทับจอ ลิ้นชัก หรือตัวล็อก:** ป้ายลูกศร (`sign_post`) ห้ามให้หยดสีใต้ป้ายพาดทับจอมอนิเตอร์ตรงคอเสา (วางเฉพาะใต้ปีกขวาที่ยื่นออก), โต๊ะคราฟต์ (`workbench`) จำกัด `max_drop <= 0.07m` ให้อยู่เหนือลิ้นชักชัดเจน, หีบ (`chest`) หดขอบดำเข้าในกว่ากระโปรงหยดสีขาวและดันแม่กุญแจทอง-ขาวออกด้านหน้าให้พ้นหยดสี
-5. **แท่นติดมาสคอตและของตกแต่ง 3D เต็มรูป:** ใช้โล่ตราประดับ (`shield_plaque`) แทนกล่องสี่เหลี่ยมตัน, ใช้สายคาดฝาลังเชื่อมเข้าศูนย์กลางเหรียญดาวนูนแทนการซ้อน `+` ที่เกิด z-fighting, ตกแต่งด้านในฝาหีบด้วยเบาะสีแบรนด์+กรอบทอง+ดาว, เครื่องมือ pegboard ใช้ทรง 3D จริง (`open_wrench`, `craft_scissors`), และมาสคอตลอยใช้เส้นโค้งปลายแหลมโอบด้านข้าง/หลัง (`swoosh_arc`) เว้นหน้าต่างหน้าตรง (`-Y`) ให้เห็นหน้ามาสคอตชัด 100%
-6. **แอนิเมชันต้องเริ่มที่ Rest Pose เป๊ะที่เฟรม 1 (`u = 0`):** ทุก track ใน `eval_anim_track` ต้องให้ `loc = (0,0,0)` และ `rot = (0,0,0)` ที่ `u = 0` และ `u = 1` (ใช้ `sin(u*tau)` หรือ `0.5*(1-cos(u*tau))` แทน `cos(u*tau)` ที่ไม่เป็นศูนย์) และตอนเรนเดอร์ `lineup.png` แบบภาพนิ่งให้ถอด `ARMATURE` modifier ออกก่อนย้ายตำแหน่งแกน X เพื่อไม่ให้ชิ้นที่มี rig หมุนงัดลงพื้น
+1. **The round tube frame must always use the same outline as the body (`inset_outline` + `tube_along_outline`):** never call `blob_outline` twice separately for body and tube frame (each call randomizes different scallops and the body bulges out above the frame). Randomize `outer_pts = blob_outline(...)` only once, then use `inset_outline(outer_pts, ...)` to build the tube frame and inner panel so they hug every curve (used by `kiosk_sign`, `atm`, and the top sign of `workbench`).
+2. **An openable safe must be a single seamless piece (`hollow_vault_shell` + `open_cyl_liner`):** never join 5 boxes around the opening (it leaves seam lines across the body and cuts the side logos). Use `hollow_vault_shell`, which creates a circular opening in a single body with soft beveled edges + a watertight cylindrical dark steel liner (`open_cyl_liner`) + a round door with 3 locking bolts; inner shelves must always have their width cut to stay within the circle radius.
+3. **Never use `fat_skirt` when drips are wanted on only some sides:** `skirt()` still builds a rim band on all 4 sides, crossing front lettering/logos (e.g. `"ATM"` or the safe front logo). Use `fat_curtain` rotated onto only the needed sides, or `fat_skirt` with `corners=False` and `z_top` raised so it blends neatly into the top lid.
+4. **Drip zones must never cover screens, drawers or locks:** arrow sign (`sign_post`): no under-sign drips across the monitor screen at the post neck (only under the overhanging right wing); craft table (`workbench`): limit `max_drop <= 0.07m` to clearly above the drawers; chest (`chest`): inset the black rim inside the white drip skirt and push the gold-white padlock forward clear of the drips.
+5. **Mascot mount and fully 3D dressing:** use a shield plaque (`shield_plaque`) instead of a solid box; join lid straps into the center of a raised star coin instead of overlapping `+` (which z-fights); dress the chest lid interior with a brand-color cushion + gold frame + star; pegboard tools are real 3D shapes (`open_wrench`, `craft_scissors`); the floating mascot uses pointed arcs wrapping sides/back (`swoosh_arc`) with a front window left open (`-Y`) so the mascot face is 100% visible.
+6. **Animation must start exactly at the Rest Pose on frame 1 (`u = 0`):** every track in `eval_anim_track` must give `loc = (0,0,0)` and `rot = (0,0,0)` at `u = 0` and `u = 1` (use `sin(u*tau)` or `0.5*(1-cos(u*tau))` instead of the non-zero `cos(u*tau)`), and when rendering the still `lineup.png`, remove the `ARMATURE` modifier before moving along X so rigged parts do not rotate and pry into the floor.
 
-## มาตรฐาน V5 Vinyl Toy-Brand (`"style": "vinyl_toy"`)
+## V5 Vinyl Toy-Brand standard (`"style": "vinyl_toy"`)
 
-โหมด **V5 Vinyl Toy-Brand** คือระดับสูงสุดของ `prop-forge` ที่ถอดจิตวิญญาณของงานของเล่นไวนิลสไตล์สตรีทอาร์ตจากคลิปอ้างอิงมาครบทั้งทรง ซิลูเอต สไลม์ออร์แกนิก และสีเพนต์มือที่สู้แดด GTA V เปิดใช้ได้ทันทีด้วยการใส่ `"style": "vinyl_toy"` ในสเปก JSON ร่วมกับ `--bake 1024`:
+**V5 Vinyl Toy-Brand** mode is the top level of `prop-forge`: it captures the full spirit of the street-art vinyl toys in the reference clip (shape, silhouette, organic slime, hand-paint colors that fight GTA V sun). Enable it by putting `"style": "vinyl_toy"` in the spec JSON together with `--bake 1024`:
 
-1. **ซิลูเอตของเล่นไวนิลตรงแนวอ้างอิง:**
-   - **ป้าย Garage / Pound (`mecha_sign_outline`):** หยุดใช้แผ่นลูกศรสามเหลี่ยมแข็งแบบป้ายทางหลวง ให้ใช้หัวป้ายทรงเกราะเมกะสีขาวตัดเฉียง 45° ด้านซ้าย + ปลายขวาโค้งมนอวบแบบแคปซูล เสาเกราะขาวเรียวลงสู่ฐาน พร้อมแอ่งสีหกหน้าฐานและหยดสีเมตาบอลใต้คางจอมอนิเตอร์
-   - **ป้าย Shop / ตู้ ATM / หัวโต๊ะคราฟต์ (`crown_wave_outline`):** ใช้กรอบบนทรงมงกุฎ 3 ลอนคลื่น (ยอดกลางสูงขนาบด้วยบ่ากลม 2 ข้าง) สวมกรอบสไลม์เมตาบอล 2 ห้องต่อเนื่อง (ห้องบนใส่คำว่า `SHOP`/`ATM` ห้องล่างใส่โลโก้แบรนด์+ไอคอน/จอ)
-   - **หีบ Loot (`chest`):** ห่อหุ้ม **กระโปรงสไลม์เมตาบอลรอบฐานด้านล่าง** (ไม่แย่งพื้นที่ขอบฝาด้านบน) ให้หีบดูอ้วนเตี้ยเหมือนของเล่นไวนิลที่ตั้งจมอยู่ในแอ่งสีหลอมเหลว
-   - **โต๊ะคราฟต์ (`workbench`):** สัดส่วนเตี้ยอ้วน chunky (`2.0m x 0.90m`, ท็อป `0.88m`) ลิ้นชักสองโทนซ้ายขวาอสมมาตรมีไอคอนมงกุฎ, ขอบโต๊ะเป็นสไลม์เมตาบอลหลอมไหลต่อเนื่องเหนือลิ้นชัก, ตรงกลางประดับโล่มาสคอตสวมมงกุฎ
-   - **Marker (`mascot_marker`):** ทรงกระป๋อง/หัวมาสคอตไวนิลอ้วนเตี้ยสวมปลอกคอขอบเข้มหนา หยดสีเมตาบอลที่แก้มและก้นกระป๋อง พร้อมดาวขอบเข้มและหยดสีมันเงาวงโคจรกระชับรอบตัว
+1. **Vinyl-toy silhouettes matching the reference:**
+   - **Garage / Pound sign (`mecha_sign_outline`):** stop using a hard triangular highway-style arrow plate. Use a white mecha-armor head, chamfered 45° on the left + plump capsule-like rounded right end; white armor post tapering into the base, with a paint puddle in front of the base and metaball drips under the monitor screen chin.
+   - **Shop sign / ATM / craft table header (`crown_wave_outline`):** 3-wave crown top frame (tall center peak flanked by 2 round shoulders) fitted with a continuous 2-chamber metaball slime frame (top chamber holds `SHOP`/`ATM`, bottom chamber holds brand logo + icon/screen).
+   - **Loot chest (`chest`):** wrap a **metaball slime skirt around the bottom base** (leaving the top lid edge free) so the chest looks squat and chubby, like a vinyl toy sitting in a puddle of molten paint.
+   - **Craft table (`workbench`):** short chunky proportions (`2.0m x 0.90m`, top `0.88m`), asymmetric two-tone left/right drawers with crown icons, table edge of continuously fused metaball slime above the drawers, a crowned mascot shield in the center.
+   - **Marker (`mascot_marker`):** squat vinyl can/mascot-head shape with a thick dark-edged collar, metaball drips on cheeks and can bottom, dark-outlined stars and glossy drops orbiting tightly.
 
-2. **สไลม์ออร์แกนิกจริงด้วย Blender Metaballs (`metaball_slime`, `slime_cap_mb`, `slime_frame_mb`, `slime_skirt_mb`, `slime_drips_mb`):**
-   - ใช้ `bpy.data.metaballs` แทนการเอาแท่งแคปซูลมาต่อกันทีละท่อน ทำให้ได้รอยเชื่อมโค้งหนืดไร้ตะเข็บแบบงานปั้น ZBrush ภายใน `< 0.5 วินาที`
-   - **กฎกันรูโหว่และลูกปัดขาด (Threshold Compensation):** ที่ `threshold = 0.60` รัศมีผิวจริงของเมตาบอลจะอยู่ที่ `~0.63 * R` ดังนั้นฝาบนตู้เซฟต้องใช้ `CUBE` เมตาบอลตันแผ่นเดียวเป็นผืนคลุม (`slime_cap_mb`) แทนการเรียงทรงรีเป็นตาราง ส่วนท่อกรอบและหยดต้องใช้โซ่ `BALL` ที่ซ้อนทับหนาแน่น (`eff_r = rad * 1.40..1.58`, `step <= rad * 0.85`)
-   - **ล้างเรขาคณิตให้ผ่านสัญญา 100%:** หลัง `convert` -> `SMOOTH` -> `DECIMATE` ต้องรัน `bmesh.ops.dissolve_degenerate(bm, dist=0.0003)` และลบหน้าสามเหลี่ยมจิ๋วเสมอ เพื่อให้ได้ `0` non-manifold edges และ `0` degenerate triangles ผ่าน `validate_prop.py` `fail=0 warn=0`
+2. **Truly organic slime with Blender Metaballs (`metaball_slime`, `slime_cap_mb`, `slime_frame_mb`, `slime_skirt_mb`, `slime_drips_mb`):**
+   - Use `bpy.data.metaballs` instead of joining capsules segment by segment: seamless viscous curved joins like ZBrush sculpting, in `< 0.5 s`.
+   - **Rule against holes and broken beads (Threshold Compensation):** at `threshold = 0.60` the real metaball surface radius is `~0.63 * R`. So the safe top lid must be covered by a single solid `CUBE` metaball sheet (`slime_cap_mb`) instead of a grid of ellipsoids, and tube frames and drips must use densely overlapping `BALL` chains (`eff_r = rad * 1.40..1.58`, `step <= rad * 0.85`).
+   - **Clean geometry to pass the contract 100%:** after `convert` -> `SMOOTH` -> `DECIMATE`, always run `bmesh.ops.dissolve_degenerate(bm, dist=0.0003)` and delete tiny triangles, to get `0` non-manifold edges and `0` degenerate triangles, passing `validate_prop.py` `fail=0 warn=0`.
 
-3. **Hand-Painted Vinyl-Toy Cycles Baker (`_vinyl_toy_colors` + `bake_finish()` — Hue-Aware HSV):**
-   - เมื่อ `"style": "vinyl_toy"` และรัน `--bake 1024`, Cycles จะคำนวณเฉดด้วย HSV อัตโนมัติตามคู่สีจริงในสเปก (รองรับทั้งโทนแดงเลือดหมู-แดงนีออน-ขาวโครเมียม, ม่วง-เขียวมะนาว, น้ำเงิน-ฟ้า ฯลฯ โดยไม่บังคับติดเหลือง) แล้วอบ 4 เลเยอร์ลง `_atlas.png` (16 samples) เพื่อให้สวยทันทีบน `default_spec.sps`:
-     - **Hue-Shifted Vertical Gradient:** ตัวถังสีเข้มอิ่ม (`v < 0.58`) ไล่เฉดแบบกำมะหยี่ลึก -> สว่างนุ่ม, สีป๊อปสว่าง (`v >= 0.58`) ไล่จากเงาอิ่มสี -> ยอดสว่างสด (คุม saturation ไฮไลต์แดง `>= 0.74` กันไม่ให้ผิวแดงซีดออกชมพูแซลมอน)
-     - **Painted Top-Front Candy Gloss Sheen:** แต้มไฮไลต์เงาลูกกวาดด้านบน-หน้า (`Normal · (-0.30, -0.58, 0.75)`) ลงในสีตรง ๆ
-     - **Convex Edge Rim-Pop:** ดึงขอบนูนด้วย Cycles `Geometry.Pointiness` ให้สันโค้งเด่นคม
-     - **Deep Comic-Ink Crevice AO:** กดเงาซอกมุมด้วย `Ambient Occlusion` + `Pointiness` เว้า เข้าหาสีหมึกเข้ม (`#140407`) เกิดเส้นตัดขอบการ์ตูนคมรอบทุกหยดสไลม์ นอต และตัวอักษร
+3. **Hand-Painted Vinyl-Toy Cycles Baker (`_vinyl_toy_colors` + `bake_finish()`: Hue-Aware HSV):**
+   - With `"style": "vinyl_toy"` and running `--bake 1024`, Cycles computes shades automatically in HSV from the actual color pair in the spec (supports blood red-neon red-chrome white, purple-lime, navy-sky blue etc., not locked to yellow), then bakes 4 layers into `_atlas.png` (16 samples) so it looks good immediately on `default_spec.sps`:
+     - **Hue-Shifted Vertical Gradient:** dark saturated body (`v < 0.58`) grades from deep velvet -> soft light; bright pop colors (`v >= 0.58`) grade from saturated shadow -> bright top (cap red highlight saturation `>= 0.74` so red surfaces do not wash out to salmon pink).
+     - **Painted Top-Front Candy Gloss Sheen:** paint a candy-gloss highlight on the top-front (`Normal · (-0.30, -0.58, 0.75)`) directly into the color.
+     - **Convex Edge Rim-Pop:** lift convex edges with Cycles `Geometry.Pointiness` so ridges stand out crisply.
+     - **Deep Comic-Ink Crevice AO:** press crevices with `Ambient Occlusion` + concave `Pointiness` toward a deep ink color (`#140407`), giving crisp cartoon outlines around every slime drip, bolt and letter.
 
-4. **เคารพ Brand Identity จากโลโก้มีพื้นหลัง + รองรับ `logo_bg` (`banner_decal`):**
-   - **ห้ามคิดสีสไลม์ตัดกันนอกธีมแบรนด์:** ถ้าแบรนด์เป็นโทนเข้ม-แดง-ขาว (เช่น EXTREME COMMUNITY: พื้นหลังแดงเลือดหมู `#660B16` + แดงนีออน `#FF1926` + ขาวโครเมียม `#F7F9FC` + หมึกดำ `#140B0F`) ห้ามใส่สไลม์เหลืองจนกลายเป็นโทนฟาสต์ฟู้ด ให้แยกคอนทราสต์ด้วย **3 ระดับความสว่างในเฉดแบรนด์จริง** (ตัวถังแดงเลือดหมูเข้ม `primary` -> สไลม์สีสเปรย์แดงสดมันเงา `accent` -> เกราะ/ขอบ/ล้อ/ตัวอักษรขาวโครเมียม `light`) และเก็บสีทอง (`gold`) ไว้เฉพาะมงกุฎ เหรียญ แท่งทอง และดาวประกายตาเท่านั้น
-   - **แยกใช้โลโก้ 2 รูปแบบ (`logo` vs `logo_bg`):** ใช้ `logo` พื้นใสมีรัศมีเรืองแสงบาง ๆ (`extreme_logo_glow.png`) บนผิวเปิดโล่ง (Shop, Safe, Loot, ข้าง ATM) และใช้ `logo_bg` ที่มีพื้นหลังของแบรนด์ (`extreme_logo_bg.png`, พาวเวอร์ออฟทู 1024x512 ขอบมน) ผ่าน `banner_decal` ในช่องกรอบปิด (จอ ATM, ผนังลัง Stash, หัวโต๊ะ Workbench)
-   - **ไฟ Emissive ภายใต้ AgX:** ถ้าต้องการไฟ LED สีแดงสด ห้ามใช้สีชมพู-ส้มอ่อนเพราะเมื่อ `emit = 4.0` AgX จะดึงสีซีดเป็นชมพูพาสเทล ให้ใช้แดงสดจัด (`#FF0B14` / `#FF121C`) เพื่อให้เปล่งแดงเพลิงจริง
+4. **Respect Brand Identity from a logo with background + support `logo_bg` (`banner_decal`):**
+   - **Never invent contrasting slime colors outside the brand theme:** if the brand is dark-red-white (e.g. EXTREME COMMUNITY: blood red background `#660B16` + neon red `#FF1926` + chrome white `#F7F9FC` + black ink `#140B0F`), never add yellow slime that turns it into a fast-food tone. Separate contrast with **3 brightness levels within the real brand hue** (dark blood red body `primary` -> glossy bright red spray-paint slime `accent` -> chrome white armor/edges/wheels/lettering `light`), and keep gold (`gold`) only for crown, coins, gold bars and eye sparkle stars.
+   - **Use 2 logo forms separately (`logo` vs `logo_bg`):** use a transparent `logo` with a faint glow halo (`extreme_logo_glow.png`) on open surfaces (Shop, Safe, Loot, ATM sides), and `logo_bg` with the brand background (`extreme_logo_bg.png`, power-of-two 1024x512, rounded corners) via `banner_decal` in closed frames (ATM screen, Stash crate wall, Workbench header).
+   - **Emissive lights under AgX:** for vivid red LEDs, never use light pink-orange, because at `emit = 4.0` AgX washes it out to pastel pink. Use intense red (`#FF0B14` / `#FF121C`) so it glows true fiery red.
 
-## ถอดสไตล์ใหม่จากรูปหรือคลิป
+## Extracting a new style from images or clips
 
-เมื่อผู้ใช้ส่งภาพหรือคลิปใหม่ ให้ดึงเฟรมเป็นช่วง ๆ (ถ้าไม่มี ffmpeg ใน PATH เครื่องนี้มี `<home>\AppData\Local\Medal\recorder-2647.3706.1\ffmpeg7.exe` หรือค้นหา `ffmpeg*.exe` ใต้ `%LOCALAPPDATA%\Medal`) แล้วเขียนตาราง 5 แกนแบบด้านบนให้ครบ ระบุสีเป็น hex 5 สีลงใน `palette` ของสเปก แยกให้ชัดว่าอะไรคือ "สไตล์" (เอาได้) และอะไรคือ "เอกลักษณ์ของเจ้าของ" (ชื่อ โลโก้ มาสคอต ลายกราฟฟิตี้เฉพาะ ห้ามเอา) จากนั้นออกแบบมาสคอตและชื่อใหม่ของเราเอง
+When the owner sends a new image or clip, extract frames at intervals (if ffmpeg is not in PATH, this machine has `<home>\AppData\Local\Medal\recorder-2647.3706.1\ffmpeg7.exe` or search `ffmpeg*.exe` under `%LOCALAPPDATA%\Medal`), then fill the full 5-axis table as above, give 5 hex colors in the spec's `palette`, and clearly separate "style" (may take) from "the owner's identity" (name, logo, mascot, specific graffiti art: do not take). Then design our own new mascot and name.
 
-## รูปแบบสีสำเร็จรูป
+## Ready-made palettes
 
-| ชุด | primary | accent | light | dark | gold |
+| Set | primary | accent | light | dark | gold |
 | --- | --- | --- | --- | --- | --- |
-| Slime (ตัวอย่าง GOO LAB) | `#8E2DE2` | `#C9F31D` | `#F4F0E8` | `#221E28` | `#FFC62E` |
+| Slime (GOO LAB example) | `#8E2DE2` | `#C9F31D` | `#F4F0E8` | `#221E28` | `#FFC62E` |
 | Candy | `#FF4FA3` | `#3FE0E8` | `#FFF4F8` | `#2A2233` | `#FFD23F` |
 | Gang red | `#D7263D` | `#111111` | `#F2EDE4` | `#1B1B1E` | `#F5B700` |
 | Ocean | `#1F6FEB` | `#FFB703` | `#F1F6FF` | `#14213D` | `#FFD166` |
 | **Billie Kawaii (`kawaii_billie`)** | `#C8966B` | `#E9BC8C` | `#FFFBF4` | `#3B281E` | `#FFD147` |
 
-## มาตรฐาน V10 Kawaii Billie (`"style": "kawaii_billie"` + `"mascot_style": "billie_bear"`)
+## V10 Kawaii Billie standard (`"style": "kawaii_billie"` + `"mascot_style": "billie_bear"`)
 
-โหมด **V10 Kawaii Billie** ออกแบบให้เข้าชุดกับ `billie-ui` (`theme.css` + `logo.png` + `bg.png`) โดยตรง เหมาะกับเซิร์ฟเวอร์แนวน่ารัก/โรงเรียน/คาเฟ่:
+**V10 Kawaii Billie** mode is designed to match `billie-ui` (`theme.css` + `logo.png` + `bg.png`) directly; suits cute/school/cafe servers:
 
-1. **เมฆฟูแทนสไลม์หยด:** `slime_collar_mb` ใช้เมตาบอล `20` ลูกซ้อนทับหนาแน่น (`puff_r >= radius * 0.36`) เพื่อรวมเป็นปลอกเมฆครีมฟูไร้ตะเข็บชิ้นเดียว (ไม่แตกเป็นก้อนเดี่ยว), `slime_cap_mb` และ `slime_skirt_mb` กลายเป็นหมอนเมฆครีมอุ่น `#FFFBF4`, และ `slime_frame_mb` เป็นกรอบการ์ดนุ่มโค้ง `.bbu-frame` ไร้หยดย้อย
-2. **มาสคอตน้องหมี 3D (`billie_bear`) & มงกุฎหูหมีดาวทอง:** ฮู้ดหมีกลมอวบ + หูหมี + ลูกส้มจิ๋วบนหัว + หน้าครีมแก้มชมพูตาโตมีจุดแสง (`ear_inner="wood"` เพื่อให้ผมหน้าม้าบลอนด์คงสีเสมอแม้ prop เปลี่ยน `accent` เป็นฟ้า/แดง; ตั้ง `detail="low"` ให้ตุ๊กตาจิ๋วบนโต๊ะคราฟต์ประหยัด tris)
-3. **Soft Espresso-Cocoa Cycles Baker:** อบ AO นุ่มด้วยสีโกโก้ `#3B281E` (`ao_max = 0.42`, `dist = 0.18m`) แทนหมึกดำจัด เพื่อให้สี Milk-Cream `#FFFBF4` คงความครีมอุ่นสว่างน่ากินไม่หม่นเทา และใช้ `shader="decal.sps"` กับ `billie_logo_bg` ที่ครอปจาก 4K `logo-bg.png` เพื่อกัน AgX เร่งแสงจนโลโก้ซีดบนจอ ATM
-4. **Archetype กิจกรรมและของประจำเซิร์ฟเวอร์ใหม่ 4 แบบ:** `redbox` (ตู้แดงล้อเลื่อน 5 ลิ้นชักสเกล 1:1 แทน `imp_prop_tool_draw_01e`), `waterpipe` (ท่อน้ำวาล์วทองหมุน 360° แทน `1nfx_waterpipe`), `gachapon` (ตู้กาชาปองไข่ 4 บ้านพร้อมมือหมุนดาวทอง), และ `washmoney` (เครื่องซักผ้าถังปั่นเงินและฟองสบู่ 360°)
+1. **Fluffy clouds instead of dripping slime:** `slime_collar_mb` uses `20` densely overlapping metaballs (`puff_r >= radius * 0.36`) to merge into one seamless fluffy cream cloud collar (no breaking into separate blobs), `slime_cap_mb` and `slime_skirt_mb` become warm cream cloud pillows `#FFFBF4`, and `slime_frame_mb` is a soft curved `.bbu-frame` card frame with no drips.
+2. **3D bear mascot (`billie_bear`) & bear-ear crown with gold star:** plump round bear hood + bear ears + tiny orange on the head + cream face with pink cheeks and big highlighted eyes (`ear_inner="wood"` so the blonde bangs keep their color even when the prop changes `accent` to blue/red; set `detail="low"` so the tiny doll on the craft table saves tris).
+3. **Soft Espresso-Cocoa Cycles Baker:** bake soft AO in cocoa `#3B281E` (`ao_max = 0.42`, `dist = 0.18m`) instead of harsh black ink so Milk-Cream `#FFFBF4` stays warm, bright and appetizing, not greyed, and use `shader="decal.sps"` with `billie_logo_bg` cropped from 4K `logo-bg.png` to stop AgX from boosting light and washing out the logo on the ATM screen.
+4. **4 new activity and server-staple archetypes:** `redbox` (red wheeled 5-drawer cabinet at 1:1 scale replacing `imp_prop_tool_draw_01e`), `waterpipe` (water pipe with a gold valve spinning 360° replacing `1nfx_waterpipe`), `gachapon` (4-house egg gachapon machine with a gold star crank), and `washmoney` (washing machine with a silver spinning drum and 360° soap bubbles).
 
-## มาตรฐาน V11 Concept-First + Kawaii Plush Artisan Studio (`kawaii_studio.py`)
+## V11 Concept-First + Kawaii Plush Artisan Studio standard (`kawaii_studio.py`)
 
-ยกระดับจาก V10 เพื่อกำจัดจุดอ่อนของงาน procedural ยุคเก่า (กล่องเหลี่ยมแข็ง, หน้าจิบิที่เอาลูกบอลหยาบมาแปะ, เมตาบอลเป็นคลื่นหยัก, และวัสดุเกิน 4 slot):
+Upgrade from V10 to remove the weak points of old procedural work (hard boxy boxes, chibi faces made by sticking on crude balls, jagged wavy metaballs, and materials over 4 slots):
 
-1. **Concept-First 1:1 Reference Gate:** ก่อนปั้น 3D ทุกชิ้นต้องมีภาพ Concept Art 3/4 สไตล์ Pop-Mart / Animal-Crossing / Sanrio ที่ผ่านการตรวจสีและโลโก้เทียบแบรนด์จริง (`#FFFBF4` Milk-Cream, `#FAF0E2` Soft Latte, `#C8966B` Bear Caramel, `#E9BC8C` Honey Cream, `#3B281E` Espresso Cocoa, `#FFD147` Sunny Gold, `#F4A7B9` Blush Pink, `#86C5E8` Pastel Sky, `#82C48D` Matcha Sage, `#D95162` Berry Red) จากนั้นตรวจ `_preview.png` เทียบข้าง Concept Art ทีละชิ้นจนไร้จุดบกพร่อง (ห้ามให้มีรอย AO ดำบนดาว, หูหมีเป็นเหลี่ยม, หรือการ decimate ทรงโค้ง)
+1. **Concept-First 1:1 Reference Gate:** before 3D modeling, every piece needs a 3/4 Pop-Mart / Animal-Crossing / Sanrio style Concept Art image verified for color and logo against the real brand (`#FFFBF4` Milk-Cream, `#FAF0E2` Soft Latte, `#C8966B` Bear Caramel, `#E9BC8C` Honey Cream, `#3B281E` Espresso Cocoa, `#FFD147` Sunny Gold, `#F4A7B9` Blush Pink, `#86C5E8` Pastel Sky, `#82C48D` Matcha Sage, `#D95162` Berry Red), then check `_preview.png` side by side with the Concept Art piece by piece until flawless (no black AO marks on stars, no faceted bear ears, no decimating of curved shapes).
 2. **Smooth Subsurf / Lathe / Swept-Tube Plush Primitives (`KawaiiBuilder`):**
-   - ตัวตู้/ป้ายใช้ `plush_box(..., puff=0.035, subsurf=1..2)` ที่พองนุ่มเหมือนของเล่นไวนิล แทนกล่อง bevel แข็ง
-   - เสา โหลกาชา ท่อน้ำ ตะขอ และราวจับใช้ `lathe`, `plush_cyl`, `plush_torus(arc_deg=...)`, และ `plush_tube` (parallel-transport ไร้รอยบิด)
-   - เมฆฟูใช้ `plush_cloud` / `plush_cloud_pillow` / `plush_cloud_ring` (กลุ่มหมอนทรงรีซ้อนทับแน่นและเรียบฐาน) และกันสาดคาเฟ่ใช้ `cafe_awning` (แถบโค้งสลับสี + ลอนชายหยักกลม + คานขอบโกโก้)
-   - ดาว 5 แฉก (`plush_star`) และหัวใจ (`plush_heart`) เป็นทรงหมอนนูนอ้วนปลายมน ไม่ใช่แผ่นแบนปลายแหลม
+   - Cabinet/sign bodies use `plush_box(..., puff=0.035, subsurf=1..2)`, puffed soft like vinyl toys, instead of hard bevel boxes.
+   - Posts, gacha jars, water pipes, hooks and rails use `lathe`, `plush_cyl`, `plush_torus(arc_deg=...)`, and `plush_tube` (parallel-transport, no twisting).
+   - Fluffy clouds use `plush_cloud` / `plush_cloud_pillow` / `plush_cloud_ring` (tightly overlapping ellipsoid pillow clusters with a flat base), and the cafe awning uses `cafe_awning` (alternating-color curved bands + round scalloped hem + cocoa edge bar).
+   - 5-point stars (`plush_star`) and hearts (`plush_heart`) are plump pillow shapes with rounded tips, not flat pointed plates.
 3. **Hybrid 3D Plush + Crisp Illustrated Face Dome (`billie_bear_plush`):**
-   - ฮู้ด หูหมี/กระต่าย/แมว ลูกส้มบนหัว จมูกหมี และตัวตุ๊กตานั่งปั้นเป็น 3D โค้งเนียนทั้งหมด
-   - ใบหน้าจิบิในโหมด `face_mode="illustrated"` ใช้โดมโค้ง 3D แบบ squircle-to-disc UV-mapped จากภาพมาสคอตทางการ 2048px (`bear_face_{brown,pink,skyblue,grey}.png`) ที่ซ่อนขอบเนียนอยู่หลังปลอกฮู้ด 3D — ได้ดวงตาประกายดาว แก้มชมพู และผมหน้าม้าเหมือนตุ๊กตา Pop-Mart แท้ 100% โดยไม่กิน tris และไม่เกิดลูกบอลแปะหน้า
+   - Hood, bear/rabbit/cat ears, orange on the head, bear nose and seated doll bodies are all smoothly curved 3D.
+   - Chibi faces in `face_mode="illustrated"` mode use a curved 3D squircle-to-disc UV-mapped dome from the official 2048px mascot image (`bear_face_{brown,pink,skyblue,grey}.png`), its smooth edge hidden behind the 3D hood collar: starry eyes, pink cheeks and bangs like a genuine Pop-Mart doll 100%, without eating tris and without balls stuck on the face.
 4. **Pure-NumPy Crisp Signage + Auto-Pack `<= 4` Materials:**
-   - ป้ายข้อความ (`GARAGE`, `POUND`, `PARKING`, `SHOP`, `ATM`, `REDBOX`, `240V`, จอ `BILLIE BANK`, หน้าปัดเกจวัดแรงดัน) เรนเดอร์ฟอนต์ `TitanOne-Regular.ttf` ในฉาก Cycles Ortho แยก (~20ms) แล้วสร้างขอบสติกเกอร์ด้วย circular alpha dilation ใน NumPy (ไร้บั๊ก curve offset)
-   - ระบบ `_build_and_join_cards()` แพ็ก decal/card หลายใบลงชีต 512x512 อัตโนมัติเมื่อเกิน slot ที่เหลือ การันตี `1 <= materials <= 4` และทุก texture เป็นกำลังสอง `<= 512` ผ่าน `validate_prop.py` `fail=0 warn=0` และ `--shared-ytd` เสมอ
+   - Text signs (`GARAGE`, `POUND`, `PARKING`, `SHOP`, `ATM`, `REDBOX`, `240V`, the `BILLIE BANK` screen, pressure gauge dial) render font `TitanOne-Regular.ttf` in a separate Cycles Ortho scene (~20ms), then build the sticker outline with circular alpha dilation in NumPy (no curve offset bug).
+   - The `_build_and_join_cards()` system auto-packs several decals/cards onto a 512x512 sheet when they exceed the remaining slots, guaranteeing `1 <= materials <= 4` and every texture power-of-two `<= 512`, always passing `validate_prop.py` `fail=0 warn=0` and `--shared-ytd`.
 5. **Soft Satin-Vinyl Cycles Baker (`default_spec.sps` `spec_int=0.38`, `falloff=38.0`):**
-   - อบเงา AO โทนโกโก้อุ่น `#4A2E1E` + ไฮไลต์นุ่ม + ลายทางเฉียง `stripe_*` ลง `<id>_atlas.png` พร้อม flood-fill dilation 100% กันขอบดำทุก mip level และเรนเดอร์พรีวิวด้วยสตูดิโอแสงอุ่น `AgX` ให้เห็นสี Milk-Cream และพาสเทลตรงตาจริง
+   - Bake warm cocoa AO shading `#4A2E1E` + soft highlight + diagonal stripes `stripe_*` into `<id>_atlas.png` with flood-fill dilation 100% to prevent black edges at every mip level, and render previews with a warm studio light `AgX` so Milk-Cream and pastels look true to the eye.
 
-## มาตรฐาน V12 Sharp Pop-Art Low-Poly Engine (`kawaii_studio.py` V12)
+## V12 Sharp Pop-Art Low-Poly Engine standard (`kawaii_studio.py` V12)
 
-อัปเกรดจากบทเรียนภาพจริงในเกม GTA V ของ V11 (รอยเลอะ Smart-UV `margin=16 > island_margin=5` บนดาวเหลือง, ขอบมุมฟันเลื่อย, ป้าย `REDBOX`/`CRAFTING`/`ATM`/`SHOP` เบลอยืดเพราะโดนแพ็กลงช่อง 244x244 + `--max-res 512`, ท่อกันสาดทู่, และโพลีกอน Subsurf สูง 10.5k–17.6k tris):
+Upgrade from lessons of V11's real in-game GTA V images (Smart-UV smudges `margin=16 > island_margin=5` on yellow stars, sawtooth corner edges, `REDBOX`/`CRAFTING`/`ATM`/`SHOP` signs blurred and stretched from being packed into a 244x244 cell + `--max-res 512`, blunt awning pipes, and high Subsurf polygons 10.5k–17.6k tris):
 
-1. **ฆ่า Smart-UV 512px Cycles Bake -> ใช้ Shared Master Palette (`billie_master_pal.png` 1024px) + Continuous Stripe UVs:**
-   - ครึ่งบน (`1024x512`, `16x8 = 128` ช่องขนาด `64x64`): ครอบคลุมครบทั้ง 4 บ้าน Billie School + แอ็กเซนต์ (`cream`, `latte`, `caramel`, `cocoa`, `pink`, `pink_deep`/`berry_ink`, `sky`, `navy`, `grey`, `slate`, `lavender`, `redbox`/`berry`, `mint`/`sage`, `gold`, `amber`, `orange`, `red_collar`, `blue_collar` ฯลฯ) ไล่เงาไวนิลเนียนในกรอบกลาง `40x40` พร้อม guard border `12px` รอบทั้ง 4 ด้าน (UV อยู่ในช่วง `[0.25..0.75]` — ไร้ mipmap bleed ตลอดกาล!)
-   - ครึ่งล่าง (`1024x512`, `8` แถบ `1024x64`): ลายทางคาเฟ่เฉียง 45° ไร้รอยต่อ (`stripe_caramel`, `stripe_amber`, `stripe_pink`, `stripe_berry`, `stripe_sky`, `stripe_mint`, `stripe_grey`) + ลายจุดป๊อปอาร์ต `halftone_cream` โดยกล่องขอบมนใช้โปรเจกชันต่อเนื่อง `(x+y+z)` (ไร้รอยซิกแซ็กข้ามมุม bevel) และทรงกระบอกใช้ cylindrical wrap แบบจำนวนเต็มรอบวง (ไร้ตะเข็บ, ล็อก `v` ไว้กลางแถบ `[v0+0.26h..v1-0.26h]`)
-   - สีเรืองแสงแยกลง `billie_glow_pal.png` (`256x256`, `4x4`) ใช้ร่วมกันทั้งเซิร์ฟเวอร์ (ตัด `_atlas.png` รายชิ้นทิ้งทั้งหมด!)
+1. **Kill the Smart-UV 512px Cycles Bake -> use a Shared Master Palette (`billie_master_pal.png` 1024px) + Continuous Stripe UVs:**
+   - Top half (`1024x512`, `16x8 = 128` cells of `64x64`): covers all 4 Billie School houses + accents (`cream`, `latte`, `caramel`, `cocoa`, `pink`, `pink_deep`/`berry_ink`, `sky`, `navy`, `grey`, `slate`, `lavender`, `redbox`/`berry`, `mint`/`sage`, `gold`, `amber`, `orange`, `red_collar`, `blue_collar` etc.), smooth vinyl shading in the central `40x40` frame plus a `12px` guard border on all 4 sides (UVs within `[0.25..0.75]`: no mipmap bleed ever!)
+   - Bottom half (`1024x512`, `8` strips of `1024x64`): seamless 45° diagonal cafe stripes (`stripe_caramel`, `stripe_amber`, `stripe_pink`, `stripe_berry`, `stripe_sky`, `stripe_mint`, `stripe_grey`) + pop-art dot pattern `halftone_cream`. Rounded boxes use continuous `(x+y+z)` projection (no zigzags across bevel corners), and cylinders use integer-repeat cylindrical wrap (seamless, lock `v` to the middle of strip `[v0+0.26h..v1-0.26h]`).
+   - Emissive colors split into `billie_glow_pal.png` (`256x256`, `4x4`), shared across the whole server (all per-piece `_atlas.png` removed!).
 2. **Soft Plush Vertex Color AO (`Color 1`, `CORNER`, `BYTE_COLOR`):**
-   - คำนวณ BVHTree 16-ray hemispherical AO + แสงบนสตูดิโออุ่นลง `Color 1` ของตัวถัง `default_spec.sps` โดยล็อกช่วง `[212..255]` (สว่างสดทั้งกลางแดดและในเงา GTA V, ไร้ซอกดำ, ไร้รอยต่อ UV!) และตั้ง `(255, 255, 255, 255)` บริสุทธิ์บนทุก vertex ของ emissive, decal, sign, sticker และ face dome
+   - Compute BVHTree 16-ray hemispherical AO + warm studio top light into the body's `Color 1` `default_spec.sps`, locked to range `[212..255]` (bright both in GTA V sun and shadow, no black crevices, no UV seams!), and set pure `(255, 255, 255, 255)` on every vertex of emissive, decal, sign, sticker and face dome.
 3. **Ultra-Crisp `1024px` Shared Official Art Pipeline (`prepare_billie_art_v3`) + Aspect-Aware Packing:**
-   - รวมอาร์ตทางการ `1nfx_selectschool` + `1nfx_assetsimg` เป็นชีตกลาง: `billie_art_houses.png` (2x2 `house-print-*.webp`), `billie_art_stickers.png` (2x2 RGBA die-cut `mascot-*-sticker.webp` พร้อม RGB bleed), `billie_art_faces.png` (2x2 ครอปหน้า 2048px พร้อม unsharp), `billie_art_logo.png` (`1024x512` ครอปตรงจาก `2000px logo-bg.png`), `billie_art_campus.png` (`512x512`), `billie_atm_screen.png` (`1024x1024`), `billie_gauge_dial.png` (`512x512`), และป้าย `sign_*.png` (`1024x512` ผสมมุม pop-art halftone)
-   - ใช้ `b.decal_region(sheet, ART_UV[...], ...)` / `b.house_poster()` / `b.mascot_sticker()` อ้างอิงชีตกลางโดยตรง (ไม่เพิ่มขยะใน YTD) และเมื่อต้องรวมหลายภาพใน slot เดียว `_pack_image_group(..., size=1024)` จะเรียงแบบ aspect-aware (ซ้อนป้าย 2:1 เป็น `1024x512` บน-ล่างเต็มความละเอียด ไม่บีบเป็นจัตุรัส!) พร้อม export ด้วย `--max-res 1024 --shared-ytd <name>_tex`
-4. **True Low-Poly Smooth Geometry (`low_poly=True` default, `2,100-4,500` tris/ชิ้น, `auto_decimate=False`):**
+   - Combine official art `1nfx_selectschool` + `1nfx_assetsimg` into central sheets: `billie_art_houses.png` (2x2 `house-print-*.webp`), `billie_art_stickers.png` (2x2 RGBA die-cut `mascot-*-sticker.webp` with RGB bleed), `billie_art_faces.png` (2x2 2048px face crops with unsharp), `billie_art_logo.png` (`1024x512` cropped directly from `2000px logo-bg.png`), `billie_art_campus.png` (`512x512`), `billie_atm_screen.png` (`1024x1024`), `billie_gauge_dial.png` (`512x512`), and `sign_*.png` signs (`1024x512` with pop-art halftone corners).
+   - Use `b.decal_region(sheet, ART_UV[...], ...)` / `b.house_poster()` / `b.mascot_sticker()` to reference the central sheets directly (adding no junk to the YTD); when several images must share one slot, `_pack_image_group(..., size=1024)` lays them out aspect-aware (stacks 2:1 signs as `1024x512` top-bottom at full resolution, not squashed to square!) and export with `--max-res 1024 --shared-ytd <name>_tex`.
+4. **True Low-Poly Smooth Geometry (`low_poly=True` default, `2,100-4,500` tris/piece, `auto_decimate=False`):**
    - `plush_box(subsurf=0, bevel_segs=2)`, `plush_cyl(segs=12)`, `plush_pill(segs=8)`, `plush_star(~60t)`, `face_dome(6x6=72t)`
-   - **Redesigned `cafe_awning()` (~330 tris):** หลังคาโค้งคาเฟ่ฝรั่งเศสเรียบต่อเนื่อง + ชายระบายลอนครึ่งวงกลมบาง (กำจัดท่อทรงกระบอกทู่ยื่นหน้าของ V11 ถาวร!)
-   - **Detailed 4-House 3D Mascots (`billie_bear_plush`):** ฮู้ดกลมเนียน `u=16, v=10` + ปลอกขอบหน้า `seg_major=16` ไร้เหลี่ยม, ผมหน้าม้า 3D, และเอกลักษณ์ครบทั้ง 4 บ้าน (`brown` หูหมี+แผ่นหูในไม่คลิป+ส้ม+ใบมิ้นต์+หูกระต่าย, `pink` หูกระต่ายตกแนบแก้ม+ปอมปอม+กิ๊บดอกซากุระ+หัวใจท้อง, `skyblue` หูลูกหมาตก+ปอยผมม้วนบน+ปกแดง-น้ำเงิน+ดาวทองท้อง, `grey` หูแมวแหลม+ลายเสือหน้าผาก+กิ๊บดาวทอง+โบว์ลาเวนเดอร์+หางลายม้วน)
+   - **Redesigned `cafe_awning()` (~330 tris):** continuous smooth French cafe curved roof + thin semicircular scalloped valance (the blunt cylinders protruding at the front of V11 are permanently removed!).
+   - **Detailed 4-House 3D Mascots (`billie_bear_plush`):** smooth round hood `u=16, v=10` + facet-free face rim collar `seg_major=16`, 3D bangs, and every identity of the 4 houses (`brown` bear ears+non-clipping inner ear pads+orange+mint leaf+rabbit ears, `pink` floppy rabbit ears against cheeks+pompom+sakura clip+belly heart, `skyblue` droopy puppy ears+top hair curl+red-blue collar+gold belly star, `grey` pointed cat ears+forehead tiger stripes+gold star clip+lavender bow+curled striped tail).
 
-## มาตรฐาน V13 Unified Warm-Brown Edge-Craft Engine (`kawaii_studio.py` V13)
+## V13 Unified Warm-Brown Edge-Craft Engine standard (`kawaii_studio.py` V13)
 
-ยกระดับจาก V12 เพื่อให้ทั้งคอลเลกชัน **14 ชิ้นกลมกลืนเป็นโทนน้ำตาลอุ่น BILLIE BROWN เดียวกัน 100%** และ **เก็บรายละเอียดขอบทุกมุม/วงแหวน/กรอบป้าย/กันสาดอย่างประณีต (`เก็บรายละเอียดตามขอบทั้งหมด`)** โดยยังคงความลื่นระดับ low-poly (`2,490–4,798` tris/ชิ้น, `auto_decimate=False`):
+Upgrade from V12 so the whole collection of **14 pieces blends into one warm BILLIE BROWN tone 100%** and **finishes the edges of every corner/ring/sign frame/awning meticulously** while keeping low-poly smoothness (`2,490–4,798` tris/piece, `auto_decimate=False`):
 
 1. **Unified Warm-Brown Studio Palette (`billie_master_pal.png` `1024px` + `billie_glow_pal.png` `256px`):**
-   - รวมสีตัวถังทั้งหมดให้อยู่ในตระกูล **BILLIE BROWN Studio Caramel-Cocoa-Cream-Gold**: `cream` `#FFFBF4`, `latte` `#FAF0E2`, `biscuit` `#F0DEC6`, `honey` `#E5B98A`, `caramel` `#C8966B`, `caramel_deep` `#A67248`, `walnut` `#7C4F32`, `cocoa` `#3B281E`, `espresso` `#2B1B13`, `chestnut` `#A84438` & `chestnut_soft` `#C86454` (แดงเกาลัดคั่วสำหรับตู้ Redbox ให้เข้าโทนน้ำตาลอุ่น), `gold` `#FFD147`, `gold_deep` `#D99B26`, `amber` `#F5A623`, `orange` `#FFA34F`, `sage_warm` `#8BB084` (ใบไม้/ธนบัตร), `aqua_cream` `#C6DDE6` (กระจก/หยดน้ำ), `blush` `#EFA49B`, `skin` `#FFF0E1`, `metal_warm` `#D4C4B4`
-   - 8 แถบลายทาง 45° ไร้รอยต่อโทนน้ำตาลอุ่น (`stripe_caramel`, `stripe_walnut`, `stripe_honey`, `stripe_chestnut`, `stripe_gold`, `stripe_cocoa`, `stripe_biscuit`, `halftone_brown`) + สีเรืองแสงอุ่น (`glow`, `glow_amber`, `glow_cream`, `glow_honey`, `glow_chestnut`, `screen`)
+   - All body colors belong to the **BILLIE BROWN Studio Caramel-Cocoa-Cream-Gold** family: `cream` `#FFFBF4`, `latte` `#FAF0E2`, `biscuit` `#F0DEC6`, `honey` `#E5B98A`, `caramel` `#C8966B`, `caramel_deep` `#A67248`, `walnut` `#7C4F32`, `cocoa` `#3B281E`, `espresso` `#2B1B13`, `chestnut` `#A84438` & `chestnut_soft` `#C86454` (roasted chestnut red for the Redbox cabinet to fit the warm brown tone), `gold` `#FFD147`, `gold_deep` `#D99B26`, `amber` `#F5A623`, `orange` `#FFA34F`, `sage_warm` `#8BB084` (leaves/banknotes), `aqua_cream` `#C6DDE6` (glass/water drops), `blush` `#EFA49B`, `skin` `#FFF0E1`, `metal_warm` `#D4C4B4`
+   - 8 seamless 45° stripe bands in warm brown (`stripe_caramel`, `stripe_walnut`, `stripe_honey`, `stripe_chestnut`, `stripe_gold`, `stripe_cocoa`, `stripe_biscuit`, `halftone_brown`) + warm emissive colors (`glow`, `glow_amber`, `glow_cream`, `glow_honey`, `glow_chestnut`, `screen`)
 2. **Fresh V4 Custom Pop-Art 4-Sheet Packaging (`prepare_billie_art_v4` + `ART_UV_V4`):**
-   - แพ็กภาพป๊อปอาร์ต Billie Brown Bear วาดใหม่ครบทั้ง 14 ชิ้น + `logo_panel` + `campus` ลงชีตกลาง `1024x1024` 4 ใบ (`billie_v4_art_{a,b,c,d}.png`, ช่องละ `504x504` คมกริบ + ขอบเอสเปรสโซ `6px` + ขอบ bleed `4px`) พร้อมป้ายโทนน้ำตาลอุ่น 14 ใบ (`1024x512` เม็ด halftone + ขอบทอง + ดาวทอง), จอ `billie_atm_screen.png` (`1024x1024` โทน `BILLIE BANK` คาราเมล-ครีม-ทอง-เสจ), และหน้าปัดเกจ `:3` `billie_gauge_dial.png` (`512x512` โทนฮันนี่-ทอง-เกาลัด-เอสเปรสโซ)
-   - ตัวจัดสรร slot ฉลาดใน `_build_and_join_cards()` ล็อกชีตกลาง `billie_v4_art_{a,b,c,d}.png` และ `billie_art_faces.png` เป็น DIRECT เสมอเมื่อมี slot เหลือ (`<= 4` mats) ช่วยคงความละเอียด `1024px` เต็มและลด VRAM ใน `billie_prop_tex.ytd`
+   - Pack freshly drawn Billie Brown Bear pop art for all 14 pieces + `logo_panel` + `campus` into 4 central `1024x1024` sheets (`billie_v4_art_{a,b,c,d}.png`, crisp `504x504` per cell + espresso `6px` border + `4px` edge bleed), plus 14 warm-brown signs (`1024x512`, halftone dots + gold border + gold star), `billie_atm_screen.png` screen (`1024x1024`, caramel-cream-gold-sage `BILLIE BANK` tone), and `billie_gauge_dial.png` gauge dial `:3` (`512x512`, honey-gold-chestnut-espresso tone).
+   - The smart slot allocator in `_build_and_join_cards()` always locks central sheets `billie_v4_art_{a,b,c,d}.png` and `billie_art_faces.png` as DIRECT when slots remain (`<= 4` mats), keeping full `1024px` resolution and lowering VRAM in `billie_prop_tex.ytd`.
 3. **Edge-Craft Polish Helpers & Silky 20–24 Seg Curves:**
-   - **`edge_piped_box()` (~404 tris):** ตัวตู้ขอบมนหุ้มคิ้วบัวล่าง-บนแบบเข้ามุม 45° (`_add_mitered_molding_slab`), รางกันชนมุมแนวตั้ง 4 มุม, และหมุดทองทรงโดม 8 มุม ไร้ขอบกล่องเปลือยทุกชิ้น
-   - **`smooth_bezel_ring(segs=24)` (~480 tris) + `decal_disc()` / `v4_art_medallion()`:** วงแหวนกรอบโค้ง 24 ด้านเนียนกริบสองชั้น (เอสเปรสโซนอก + ทองขั้นใน) คู่กับแผ่นกลม/โดม UV แท้ (`24-seg`, ไร้ขอบแปดเหลี่ยมและไร้การโผล่มุมสี่เหลี่ยมบนเกจ/เหรียญตรา/ช่องซักผ้า/โหลกาชา)
-   - **Double-Stepped Plaque Frame (`decal_card` / `decal_region` / `v4_art_panel`, `segs_corner=6`):** กรอบเอสเปรสโซเอียงนอก + ขอบฝังทองขั้นใน พร้อมเมชป้ายทรงสี่เหลี่ยมมุมมน (`rrect`) แนบพอดีขอบด้านใน 100%
-   - **Upgraded `cafe_awning()`:** เสริมรางขอบเอสเปรสโซทั้งคานบน ชายคาหน้า และขอบโค้งซ้าย-ขวา พร้อมลูกปัดทองประดับปลายชายระบายลอนทุกโค้ง
-   - **Silky `billie_bear_plush()` (`1,504` หัว / `2,332` เต็มตัว):** ฮู้ด `u=18, v=12` + ปลอกคอ `20-seg` + หูหมีวางแกน Polar-Y ซ้อนกัน `18-seg` (กลมกริบและไม่คลิป 100%) + งดเม็ดผมหน้าม้าซ้อนเมื่อใช้หน้าวาด (`face_mode="illustrated"`) ไร้สามเหลี่ยมทะลุหน้าผาก
+   - **`edge_piped_box()` (~404 tris):** rounded cabinet body wrapped with 45° mitered top-bottom molding trim (`_add_mitered_molding_slab`), 4 vertical corner bumper rails, and 8 domed gold corner studs; no bare box edge anywhere.
+   - **`smooth_bezel_ring(segs=24)` (~480 tris) + `decal_disc()` / `v4_art_medallion()`:** perfectly smooth two-layer 24-sided curved frame ring (outer espresso + inner stepped gold) paired with true UV discs/domes (`24-seg`: no octagon edges and no square corners poking out on gauges/medallions/wash door/gacha jar).
+   - **Double-Stepped Plaque Frame (`decal_card` / `decal_region` / `v4_art_panel`, `segs_corner=6`):** outer angled espresso frame + inner stepped gold inlay, with a rounded-rectangle sign mesh (`rrect`) fitting the inner edge 100%.
+   - **Upgraded `cafe_awning()`:** espresso edge rails added on the top bar, front eave and left-right curved edges, with gold beads at the tip of every scallop.
+   - **Silky `billie_bear_plush()` (`1,504` head / `2,332` full body):** `u=18, v=12` hood + `20-seg` collar + bear ears on a stacked Polar-Y axis `18-seg` (perfectly round, no clipping 100%) + no stacked bang beads when using a painted face (`face_mode="illustrated"`), so no triangles poke through the forehead.
 
-## มาตรฐาน V14 Workshop Workbench & Ultra-Slim Flat Shop (`trainskills` 8-Video Study)
+## V14 Workshop Workbench & Ultra-Slim Flat Shop standard (`trainskills` 8-Video Study)
 
-ถอดบทเรียนโครงสร้าง สัดส่วน และฟังก์ชันจริงจากคลิปพร็อพ FiveM ระดับสตูดิโอ 8 คลิป (`trainskills` — นำมาใช้เฉพาะโครงสร้าง/สัดส่วน/การจัดวาง 0% การลอกแบรนด์/โลโก้/มาสคอตของผู้อื่น):
+Lessons on structure, proportion and real function from 8 studio-level FiveM prop clips (`trainskills`; only structure/proportion/layout used, 0% copying of others' brands/logos/mascots):
 
-1. **โต๊ะคราฟต์แท้ (`workbench` / `billie_crafting` — ห้ามใส่กันสาดร้านกาแฟ!):**
-   - **สัดส่วนโต๊ะช่างแท้:** กว้าง `~1.95–2.05 m × ลึก 0.85–0.90 m × สูงท็อป ~0.88–0.92 m` ขาโต๊ะแข็งแรงสี่มุมติดแท่นรองและหมุดนอตตัว X (`bolt_cap_x`) ทั้งฐานล่างและยอดเสาบน
-   - **ตู้ล่างสมมาตร 3 ช่อง:** ตู้ลิ้นชัก 2 ชั้นซ้าย-ขวา (รวม 4 ลิ้นชัก) ขนาบช่องกลางที่เป็นเหรียญตรา/มาสคอตวงกลม (`smooth_bezel_ring` / `v4_art_medallion`)
-   - **บนโต๊ะเต็มไปด้วยอุปกรณ์ช่างจริง:** แผ่นรองตัด+พิมพ์เขียวตรงกลาง, แท่นเทป (`craft_tape_dispenser`), แก้วเสียบเครื่องมือ/แปรง, กล่องเครื่องมือสองโทน (`craft_toolbox`), ขวดกาว/น้ำมัน, และปากกาจับชิ้นงาน (bench vise) ริมโต๊ะ
-   - **แผงหลัง Pegboard เต็มความกว้าง (ไร้กันสาดผ้าใบ):** ช่องชั้นวางของ 2 ชั้นฝั่งซ้าย (วางโหลสี 3 ขวด + กล่องอะไหล่ 2 ใบ) คู่กับแผ่น Pegboard รูเจาะ (`halftone_brown`) ฝั่งกลาง-ขวาแขวนเครื่องมือ 3D เต็มชุด (`craft_hammer`, `_mini_wrench`, `craft_screwdriver`, คทาดาวแกว่ง) ปิดยอดด้วยป้าย `CRAFTING` และหัวมาสคอตโผล่เกาะขอบบน
-2. **ป้ายร้านค้าแบบแบนตั้งพื้น (`kiosk_sign` / `billie_shop` — `แบนๆ` ไม่ใช่ซุ้มหนา!):**
-   - **สัดส่วนบางเฉียบสำหรับวางหน้าร้าน/ริมทางเท้า FiveM:** กว้าง `~0.96–1.16 m × ลึกไม่เกิน 0.34–0.38 m` (แผ่นป้ายหนาจริง `14 cm` เท่านั้น!) สูง `~1.55–1.65 m`
-   - **โครง 2 ชั้นหน้า-หลังครบ 360°:** ฐานสเต็ปบางติดไฟแถบ LED อุ่นด้านหน้า-หลัง, แผ่นป้ายแนวตั้ง `edge_piped_box` แบ่ง 2 โซนชัด (บน = ป้าย `SHOP` 2:1 คมกริบ, ล่าง = ภาพอาร์ตหลักขนาดใหญ่ + ชาร์มตะกร้าชอปปิ้งนูนต่ำ 4 cm ด้านหน้า / โลโก้ทางการด้านหลัง), ยอดบนเป็นก้อนเมฆ+หูมาสคอต+ดาวทองบางแนบระนาบป้าย (`~3,060 tris`, `2` กล่องชนบาง)
-3. **เครื่องมือช่วยใหม่ใน `kawaii_studio.py` V14:** `bolt_cap_x`, `craft_toolbox`, `craft_tape_dispenser`, `craft_hammer`, `craft_screwdriver` — เรียกใช้ซ้ำได้ทุกเซ็ตโดยคุม tris ต่ำ (`<= 4,800` สำหรับโต๊ะคราฟต์, `<= 3,400` สำหรับป้าย Shop แบน)
+1. **A true craft table (`workbench` / `billie_crafting`: no cafe awning!):**
+   - **True workbench proportions:** width `~1.95–2.05 m × depth 0.85–0.90 m × top height ~0.88–0.92 m`; sturdy legs at all four corners with mounting plates and X bolts (`bolt_cap_x`) at both the bottom base and top of the upper posts.
+   - **Symmetric 3-bay lower cabinet:** 2-drawer units left and right (4 drawers total) flanking a center bay with a medallion/circular mascot (`smooth_bezel_ring` / `v4_art_medallion`).
+   - **Tabletop full of real craft gear:** cutting mat + blueprint in the center, tape dispenser (`craft_tape_dispenser`), tool/brush cup, two-tone toolbox (`craft_toolbox`), glue/oil bottles, and a bench vise at the table edge.
+   - **Full-width Pegboard back panel (no canvas awning):** 2 shelves on the left (3 paint jars + 2 parts boxes) next to a perforated pegboard (`halftone_brown`) center-right hung with a full 3D tool set (`craft_hammer`, `_mini_wrench`, `craft_screwdriver`, a swinging star wand), topped with a `CRAFTING` sign and a mascot head peeking over the top edge.
+2. **Flat floor-standing shop sign (`kiosk_sign` / `billie_shop`: flat, not a thick arch!):**
+   - **Very slim proportions for FiveM storefronts/sidewalks:** width `~0.96–1.16 m × depth up to 0.34–0.38 m` (actual sign panel only `14 cm` thick!), height `~1.55–1.65 m`.
+   - **Complete 2-layer front-back structure 360°:** thin stepped base with warm LED strips front and back, vertical `edge_piped_box` panel clearly split in 2 zones (top = crisp 2:1 `SHOP` sign; bottom = large main art + 4 cm low-relief shopping basket charm in front / official logo on the back), top with a thin cloud+mascot ears+gold star flush with the sign plane (`~3,060 tris`, `2` thin collision boxes).
+3. **New helper tools in `kawaii_studio.py` V14:** `bolt_cap_x`, `craft_toolbox`, `craft_tape_dispenser`, `craft_hammer`, `craft_screwdriver`: reusable in any set with low tris (`<= 4,800` for craft tables, `<= 3,400` for flat Shop signs).
 
-## มาตรฐาน V15 Anti-Playdough Crisp Designer-Vinyl Engine (`kawaii_studio.py` V15)
+## V15 Anti-Playdough Crisp Designer-Vinyl Engine standard (`kawaii_studio.py` V15)
 
-ยกระดับจาก V13/V14 เพื่อ **กำจัดลุค "ดินน้ำมัน (playdough)"** (ผิวมันเยิ้ม, ขอบนิ่มยวบ, ตุ๊กตาหัวไข่ไร้ผมหน้าม้า 3D, รถทรงก้อนขนมปัง, และเครื่องมือ/ชิ้นส่วนกลมนิ่ม) ให้กลายเป็นงาน **Pop-Mart Designer Satin-Matte Vinyl** คมกริบทุกเส้นสายในงบ Low-Poly แท้ (`auto_decimate=False`):
+Upgrade from V13/V14 to **kill the "playdough" look** (greasy surfaces, mushy soft edges, egg-head dolls without 3D bangs, bread-loaf cars, soft round tools/parts) into **Pop-Mart Designer Satin-Matte Vinyl** with crisp lines everywhere on a true Low-Poly budget (`auto_decimate=False`):
 
 1. **Global Anti-Playdough Engine (`kawaii_studio.py` V15):**
-   - **Crisper Hard-Edge Auto-Crease (`crease_deg=32.0`):** ปรับ `_clean_mesh_bmesh` จาก `44.0°` -> `32.0°` ให้สันขอบกลไก คิ้วบัว ปลอกข้อมือ พื้นรองเท้า เสาหน้าต่าง และคมเครื่องมือเฉียบคม ขณะที่ทรงโค้งเรียบ (`>= 12 segs`) ยังไล่แสงเนียนต่อเนื่อง
-   - **Designer Satin-Matte Vinyl Shader (`_new_game_mat`):** ลดความมันเยิ้มแบบดินน้ำมัน (`Roughness=0.46`, `Coat Weight=0.12`, `prop_forge_spec_int=0.22`, `prop_forge_spec_falloff=64.0`, `prop_forge_spec_fresnel=0.72`)
-   - **Deeper Crisp Crevice Vertex AO (`Color 1`, `[192..255]`):** ปรับ BVHTree AO เป็น `max_dist=0.22` พร้อม floor `192/255` (`min >= 192`, `mean ~233`) ให้ซอกพับ ขอบหู ปุ่มเสื้อ และรอยต่อเด่นชัดในแดด GTA V โดยยังคงสว่างสะอาดไม่หม่นดำ
-   - **Crisp Anime Chibi Face Sheet (`billie_art_faces.png` `1024x1024`):** โหลดภาพหน้าจิบิอนิเมะความคมสูง `billie_face_crisp_v5.png` (พื้นสีผิว `#FCEBD9` สม่ำเสมอไร้ผม/ขอบ ตาประกายดาว+ขนตา+แก้มชมพู+รอยยิ้มสดใสในกรอบ `y=44%..75.5%`) เข้าช่อง `brown` (`512x512`) พร้อม edge-color harmonization และ unsharp เบา ๆ
-2. **Re-Sculpted 3D Billie Bear (`billie_bear_plush()` V15 — รองรับ `detail="high"` แม้อยู่ในโหมด `low_poly=True`!):**
-   - **งบโพลีกอนแม่นยำ:** `detail="low"` **`966t`** หัว / **`1,502t`** ตัวเต็ม; `detail="high"` **`1,146t`** หัว / **`1,782t`** ตัวเต็ม (พื้นรองเท้าสลิปเปอร์คงพิกัด `z = -1.96 * r` รองรับสคริปต์เดิม 100%)
-   - **รายละเอียดระดับฟิกเกอร์ Pop-Mart:** ฮู้ดไร้รอยต่อ + ขอบท่อเอสเปรสโซด้านใน (`seg_major=18` high / `14` low), หูหมีเว้าจริงมีขอบนอกเอสเปรสโซ + ถ้วยคาราเมล + แอ่งหูครีมเว้าลึก, หน้าผากหมี `• T •` (จมูกวอลนัต + จมูก T เอสเปรสโซ + ตาลูกปัดคู่), ส้ม 6 กลีบ + ก้านเข้ม + ใบแหลม 2 ใบ, **ผมหน้าม้า 3D โค้งแนบเข้าใต้ขอบฮู้ดไร้ช่องว่าง + กิ๊บดาว 4 แฉกสีขาวคู่**, โดมหน้าโค้ง `7x6` (`84t`) วางใต้หน้าม้าไม่บังตา, โบว์จีบมีหางริบบิ้น, ตัวเต็มมีปกคอเอสเปรสโซ + ท้องครีมติดแถบสาบเสื้อ+กระดุมทอง 2 เม็ด + แขนติดข้อมือเอสเปรสโซ (มือขวาโบกทักทายมีนิ้วโป้ง+อุ้งเท้าชมพู) + สลิปเปอร์หน้าหมีพื้นแบนเอสเปรสโซพร้อมหูจิ๋วและจุดจมูก + หางหมีด้านหลัง
+   - **Crisper Hard-Edge Auto-Crease (`crease_deg=32.0`):** lower `_clean_mesh_bmesh` from `44.0°` -> `32.0°` so mechanical edges, molding, wrist cuffs, shoe soles, window posts and tool edges stay sharp, while smooth curves (`>= 12 segs`) still shade continuously.
+   - **Designer Satin-Matte Vinyl Shader (`_new_game_mat`):** reduce the playdough greasiness (`Roughness=0.46`, `Coat Weight=0.12`, `prop_forge_spec_int=0.22`, `prop_forge_spec_falloff=64.0`, `prop_forge_spec_fresnel=0.72`).
+   - **Deeper Crisp Crevice Vertex AO (`Color 1`, `[192..255]`):** set BVHTree AO to `max_dist=0.22` with floor `192/255` (`min >= 192`, `mean ~233`) so folds, ear rims, shirt buttons and seams stand out in GTA V sun while staying bright and clean, not muddy black.
+   - **Crisp Anime Chibi Face Sheet (`billie_art_faces.png` `1024x1024`):** load the high-sharpness anime chibi face image `billie_face_crisp_v5.png` (uniform skin base `#FCEBD9` with no hair/edges; starry eyes+lashes+pink cheeks+bright smile within `y=44%..75.5%`) into slot `brown` (`512x512`) with edge-color harmonization and light unsharp.
+2. **Re-Sculpted 3D Billie Bear (`billie_bear_plush()` V15: supports `detail="high"` even in `low_poly=True` mode!):**
+   - **Precise polygon budget:** `detail="low"` **`966t`** head / **`1,502t`** full body; `detail="high"` **`1,146t`** head / **`1,782t`** full body (slipper soles keep coordinate `z = -1.96 * r`, supporting old scripts 100%).
+   - **Pop-Mart figure-level detail:** seamless hood + inner espresso piping (`seg_major=18` high / `14` low), truly concave bear ears with espresso outer rim + caramel cup + deep concave cream ear bowl, bear forehead `• T •` (walnut muzzle + espresso T nose + twin bead eyes), 6-segment orange + dark stem + 2 pointed leaves, **3D bangs curving snugly under the hood rim with no gap + twin white 4-point star clips**, curved face dome `7x6` (`84t`) placed under the bangs without covering the eyes, pleated bow with ribbon tails; full body has an espresso collar + cream belly with shirt placket band + 2 gold buttons + arms with espresso cuffs (right hand waving with thumb + pink paw pad) + flat espresso-soled bear slippers with tiny ears and nose dot + bear tail at the back.
 3. **Detailed Designer Mini Sports Car (`plush_car()` V15, `944` tris) & Sharpened Workshop Tools:**
-   - รถสปอร์ตจิ๋วตัวถังตัดเหลี่ยมสปอร์ต + หลังคาลาด + กระจก `aqua_cream` เว้าในกรอบเสา A/B/C เอสเปรสโซ + กระจังหน้าเว้า 3 ซี่ทอง + กรอบไฟหน้ากลมเลนส์เรืองแสง + ไฟท้าย + ซุ้มล้อโค้ง + ล้อโกโก้ 18-seg ดุมทอง-ครีม + กันชนโครเมียมทองมีก้อนชน + กระจกมองข้างคู่
-   - เครื่องมือช่างคมกริบไร้ลุคดินน้ำมัน: `craft_hammer` (`180t` ด้ามจับเป็นร่อง+ปลอกคอทอง+หัวค้อน 8 เหลี่ยม+หงอนคู่), `craft_screwdriver` (`148t` ด้ามเซาะร่อง 6 แฉก+ปลอก 6 เหลี่ยม+ปลายไขควงปากแบน), `craft_toolbox` (`184t` ฝาทรงลาด+การ์ดมุม 4 ด้าน+ตัวล็อกสองชิ้น), `craft_tape_dispenser` (`180t` ฐานตัดเฉียง+แก้มจับแกน+แถบเทปพาดใบตัดทอง)
+   - Mini sports car with chamfered sporty body + sloped roof + `aqua_cream` glass recessed in an espresso A/B/C pillar frame + recessed grille with 3 gold bars + round headlight housings with glowing lenses + tail lights + curved wheel arches + cocoa 18-seg wheels with gold-cream hubs + gold chrome bumpers with bumper knobs + twin side mirrors.
+   - Crisp craft tools with no playdough look: `craft_hammer` (`180t` grooved handle+gold collar+octagonal head+twin claw), `craft_screwdriver` (`148t` 6-flute grooved handle+hex collar+flathead tip), `craft_toolbox` (`184t` sloped lid+4 corner guards+two-piece latch), `craft_tape_dispenser` (`180t` chamfered base+spindle cheeks+tape strip over a gold cutting blade).
 
-สลับ `palette` ในสเปกหรือส่ง `palette={...}` เข้า `KawaiiBuilder` แล้วรันใหม่ได้ทั้งชุด ทุกชิ้นจะเปลี่ยนสีตามกันเพราะใช้ role เดียวกัน
+Swap `palette` in the spec or pass `palette={...}` into `KawaiiBuilder` and re-run the whole set; every piece changes color together because they use the same roles.

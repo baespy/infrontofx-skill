@@ -1,7 +1,8 @@
 sculpt-forge	smooth sculpt	ปั้นเนียน|เนียน|ทรงพอง|ตัวอักษรพอง|ป้ายพอง|หยดสไลม์|สไลม์|ออร์แกนิก|มาสคอต|ฟิกเกอร์|ราวโค้ง|บันไดโค้ง|ซุ้มโค้ง	sculpt|sdf|fillet|smooth|puffy|organic|mascot|designer toy
 prop-forge	prop build and export	ปั้น prop|พร็อพ|ตู้เซฟ|ตู้ atm|โต๊ะคราฟ|หีบ	props?|ytyp|ydr|atm|marker
-map-forge	map	แมพ|แผนที่|ลานจอด|ไฟถนน	maps?|ymap|ybn|ytd|mlo|afk zone|lobby|warzone|plaza
+map-forge	map	แมพ|แผนที่|ลานจอด|ไฟถนน|โรยต้นไม้|วางต้นไม้	maps?|scatter|modular kit|ymap|ybn|ytd|mlo|afk zone|lobby|warzone|plaza
 weapon-forge	weapon skin or ptfx	สกินอาวุธ|อาวุธ|ปืน|เอฟเฟกต์|พาร์ทิเคิล	weapons?|ptfx|ypt|particles?
+ui-forge	UI look and motion	ขัด ui|ui สวย|ui ให้สวย|ui ไม่สวย|สวยขึ้น|ดูเป็น ai|ทำ ui|ทำเมนู|ออกแบบ ui|ดีไซน์|รีวิว ui|แต่ง ui|แอนิเมชั่น ui|อนิเมชั่น ui	polish|redesign|ui review|ui design|transitions?|transitions\.dev|impeccable|unslop|ui-craft|ui-ux-pro-max|frontend-design
 perf-forge	lag fps stutter	คิดนอกกรอบ|นอกกรอบ|สถาปัตยกรรม|แลค|แล็ก|ลื่น|กระตุก|เฟรมดรอป|เฟรมตก|ปิงสูง|โหลดนาน|เข้าเกมนาน|เท็กซ์เจอร์หาย|ภาพเบลอ|เพิ่มประสิทธิภาพ|ประสิทธิภาพ|เกมหน่วง|หน่วงมาก	lag|laggy|fps|stutter|stuttering|hitch|hitches|performance|perf|resmon|profiler|texture loss|architect|perf-architect
 perf-architect	architect command		perf-architect
 help-inf-skills	list skills	มี skill อะไรบ้าง|มีสกิลอะไร|skill ทั้งหมด|สกิลทั้งหมด|ใช้ skill ยังไง|ใช้สกิลยังไง	help-inf-skills|help skills|list skills|which skills
@@ -10,5 +11,7 @@ dev-flow	debug	บั๊ก|บัค|เออเร่อ|ไม่ทำง�
 dev-flow	review or audit	รีวิว|ตรวจงาน|ตรวจโค้ด|ออดิต	review|audit
 dev-flow	design or plan	ออกแบบระบบ|ระบบใหม่|วางแผน|สเปก	plan|spec
 dev-flow	handoff	สรุปส่งต่อ|ส่งต่องาน	handoff
+weapon-forge	Blender MCP setup		blender mcp|blender-mcp|rust-blender-mcp
+dev-flow	way of working	คิดก่อนทำ|โค้ดน้อยที่สุด	superpowers|ponytail|brainstorm|brainstorming
 infrontofx	code standard	เขียนใหม่|รีไรต์|แยกสคริป|สคริป|สร้าง resource|ทำ ui|ทำเมนู	rewrite|optimi[sz]e|resources?|lua|fxmanifest|nui|dui|html|ui|config|events?|exports|callbacks?|1nfx_[a-z0-9_]+
 terse	short replies	ตอบสั้น|โหมดสั้น|สั้นโหด	terse|caveman

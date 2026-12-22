@@ -1,73 +1,73 @@
 # Native GTA V Vanilla Prop Catalog (Verified from 12 Production Maps)
 
-การใช้ prop แท้ของ GTA V วางใน `.ymap` ทำให้แมพได้ **ใบไม้สมจริง, ลมพัด, โคมไฟเปิดอัตโนมัติตอนกลางคืน และกิน VRAM เพิ่ม 0 MB** รายการทั้งหมดด้านล่างผ่านการถอดรหัส Joaat จาก `.ymap` จริงของแมพโปรดักชันทั้ง 12 ชุด
+Placing genuine GTA V props in `.ymap` gives a map **realistic leaves, wind, lamps that turn on automatically at night, and 0 MB extra VRAM**. Every entry below was decoded from Joaat hashes in the real `.ymap` of all 12 production maps
 
-## 1. ต้นไม้ยืนต้น (`v_trees`)
+## 1. Standing trees (`v_trees`)
 
-| ชื่อโมเดล | ลักษณะและขนาดคร่าวๆ | เหมาะกับโซน | ความถี่ในงานจริง |
+| Model name | Look and rough size | Suits zone | Frequency in real work |
 | --- | --- | --- | --- |
-| `prop_tree_birch_03` / `prop_tree_birch_03b` / `prop_tree_birch_04` | ต้นเบิร์ชใบเขียวโปร่ง ลำต้นสีขาวสะอาด สูง 7–11m | **ตัวเอกของ Sky AFK / Lobby / Park / Campus** (สว่าง สบายตา ไม่บังวิว) | สูงมาก (ใช้ใน 7/12 แมพ) |
-| `prop_tree_cedar_s_04` / `prop_tree_cedar_s_06` / `prop_tree_cedar_s_01` | สนทรงกรวยสวย สูง 6–10m | ขอบเกาะ AFK, สวนยุโรป, ลานโรมัน | สูงมาก (ใช้ใน 6/12 แมพ) |
-| `prop_tree_olive_cr2` / `prop_tree_olive_01` | ต้นมะกอกทรงพุ่มกว้าง เมดิเตอร์เรเนียน สูง 5–7m | ลานหินอ่อน, ศาลาสวน, คอร์ทยาร์ด | สูง (ใช้ใน AFK/Lobby/Airdrop) |
-| `prop_tree_lficus_02` / `prop_tree_lficus_03` / `prop_tree_lficus_06` | ไทรใบแน่นทรงกลม สูง 5–8m | ลานจอดรถ, ริมถนนเมือง, ล็อบบี้ | สูง (ใช้ใน Garage/Lobby) |
-| `prop_palm_sm_01a` / `prop_palm_huge_01a` | ปาล์มเตี้ย (4m) / ปาล์มสูง (14m+) | คาสิโน, รีสอร์ต, ลานริมทะเล/ซัมเมอร์ | กลาง–สูง |
-| `prop_tree_jacada_01` / `prop_tree_eng_oak_01` | ต้นไม้ดอกม่วง (Jacaranda) / โอ๊คใหญ่ สูง 9–13m | จุดศูนย์กลางสวน, ข้างโรงเรียน/สวนสาธารณะ | เสริมจุดเด่น |
+| `prop_tree_birch_03` / `prop_tree_birch_03b` / `prop_tree_birch_04` | airy green-leaf birch, clean white trunk, 7–11m tall | **star of Sky AFK / Lobby / Park / Campus** (bright, easy on the eyes, does not block views) | very high (used in 7/12 maps) |
+| `prop_tree_cedar_s_04` / `prop_tree_cedar_s_06` / `prop_tree_cedar_s_01` | pretty conical cedar, 6–10m tall | AFK island edges, European gardens, Roman plazas | very high (used in 6/12 maps) |
+| `prop_tree_olive_cr2` / `prop_tree_olive_01` | wide-canopy Mediterranean olive, 5–7m tall | marble plazas, garden pavilions, courtyards | high (used in AFK/Lobby/Airdrop) |
+| `prop_tree_lficus_02` / `prop_tree_lficus_03` / `prop_tree_lficus_06` | dense round ficus, 5–8m tall | parking lots, city roadsides, lobbies | high (used in Garage/Lobby) |
+| `prop_palm_sm_01a` / `prop_palm_huge_01a` | short palm (4m) / tall palm (14m+) | casinos, resorts, seaside/summer plazas | medium–high |
+| `prop_tree_jacada_01` / `prop_tree_eng_oak_01` | purple-flowering tree (Jacaranda) / large oak, 9–13m tall | garden centerpiece, beside schools/parks | accent |
 
-## 2. พุ่มไม้ ดอกไม้ และพืชจัดสวน (`v_bush` / `h4_prop_h4_bush`)
+## 2. Shrubs, flowers and landscaping plants (`v_bush` / `h4_prop_h4_bush`)
 
-| ชื่อโมเดล | ลักษณะ | เหมาะกับ | หมายเหตุ `ityp` |
+| Model name | Look | Suits | Note `ityp` |
 | --- | --- | --- | --- |
-| `prop_bush_neat_02` / `06` / `07` | พุ่มตัดแต่งทรงกลม/เตี้ย ฐานทึบ | แนวขอบกระบะ, ข้างบันได, รอบศาลา, สนามหญ้าราบ | `v_bush` (Base game) |
-| `prop_bush_neat_04` / `05` | พุ่มไหล่เขา **ฐานโปร่ง** | เนิน/ลาดดินเท่านั้น (บนหญ้าราบเห็นเงาลอยและดูเอียง ให้ใช้ `prop_bush_med_02` / `prop_bush_neat_02` + เฟิร์นแทน) | `v_bush` (Base game) |
-| `prop_bush_med_01` / `02` / `03` / `05` / `06` / `07` | พุ่มธรรมชาติขนาดกลาง ฟูสวย | จัดกลุ่มตามมุมสวน, ฐานต้นไม้ | `v_bush` (Base game) |
-| `prop_bush_lrg_01` / `01b` / `01c` / `02` / `02b` / `03` | พุ่มใหญ่หนา ใช้บังขอบ/สร้างฉากหลัง | รอบนอกลาน, ป่า/Outpost | `v_bush` (Base game) |
-| `prop_plant_fern_01a` / `01b` / `02a` / `02b` / `02c` | เฟิร์นสวน วางชิดโคนต้นไม้ดูมีมิติทันที | โคนต้นเบิร์ช/ไทร, ขอบน้ำพุ | `v_bush` |
-| `prop_plant_cane_01a` / `01b` / `02a` / `02b` | ต้นไผ่/อ้อยประดับเรียงแนว | ฉากกั้นสวน, ลานโรมัน/เอเชีย | `v_bush` |
-| `prop_plant_paradise` / `prop_plant_flower_01` / `02` / `03` | ดอกไม้เมืองร้อน (Bird of Paradise) & กอดอกไม้ | ข้างทางเดิน, กระบะหน้าร้าน/โรงเรียน | `v_bush` |
-| `prop_plant_group_01` / `02` / `05c` / `prop_plant_palm_01a` / `01b` / `01c` | กอไม้ประดับรวมและปาล์มเตี้ย | เติมเต็มกระบะดินขนาดใหญ่ | `v_bush` |
-| `prop_veg_grass_01_b` / `prop_grass_dry_03` | กอหญ้าเขียว / หญ้าแห้งธรรมชาติ | ริมหิน, โซน Rebel/ธรรมชาติ | `v_bush` |
-| `h4_prop_bush_bgnvla_med_01` / `h4_prop_bush_bgnvla_lrg_01` | **พุ่มเฟื่องฟ้าสีชมพู-บานเย็นสด** (สวยมาก!) | สวนพาสเทล, AFK ลอยฟ้า, โรงเรียน | **Cayo Perico DLC** (ดูคำเตือนด้านล่าง) |
-| `h4_prop_bush_olndr_white_lrg` | **พุ่มยี่โถดอกขาวใหญ่** | สวนหรู, ลานหินอ่อน, โรงเรียนโทนครีม | **Cayo Perico DLC** (ดูคำเตือนด้านล่าง) |
+| `prop_bush_neat_02` / `06` / `07` | trimmed round/low bush, solid base | planter edges, beside stairs, around pavilions, flat lawn | `v_bush` (Base game) |
+| `prop_bush_neat_04` / `05` | hillside bush, **open base** | only on soil mounds/slopes (on flat grass it shows a floating shadow and looks tilted; use `prop_bush_med_02` / `prop_bush_neat_02` + ferns instead) | `v_bush` (Base game) |
+| `prop_bush_med_01` / `02` / `03` / `05` / `06` / `07` | medium natural bush, nicely fluffy | cluster at garden corners, tree bases | `v_bush` (Base game) |
+| `prop_bush_lrg_01` / `01b` / `01c` / `02` / `02b` / `03` | large thick bush for screening edges/backdrops | outer plaza, forest/Outpost | `v_bush` (Base game) |
+| `prop_plant_fern_01a` / `01b` / `02a` / `02b` / `02c` | garden fern; placing it against a trunk base adds depth instantly | birch/ficus bases, fountain edges | `v_bush` |
+| `prop_plant_cane_01a` / `01b` / `02a` / `02b` | bamboo/ornamental cane in rows | garden screens, Roman/Asian plazas | `v_bush` |
+| `prop_plant_paradise` / `prop_plant_flower_01` / `02` / `03` | tropical flowers (Bird of Paradise) & flower clumps | beside walkways, planters in front of shops/schools | `v_bush` |
+| `prop_plant_group_01` / `02` / `05c` / `prop_plant_palm_01a` / `01b` / `01c` | mixed ornamental clumps and dwarf palms | filling large soil planters | `v_bush` |
+| `prop_veg_grass_01_b` / `prop_grass_dry_03` | green grass tuft / natural dry grass | beside rocks, Rebel/nature zones | `v_bush` |
+| `h4_prop_bush_bgnvla_med_01` / `h4_prop_bush_bgnvla_lrg_01` | **vivid pink-magenta bougainvillea bush** (very pretty!) | pastel gardens, floating AFK, schools | **Cayo Perico DLC** (see warning below) |
+| `h4_prop_bush_olndr_white_lrg` | **large white-flowered oleander bush** | luxury gardens, marble plazas, cream-toned schools | **Cayo Perico DLC** (see warning below) |
 
 > [!IMPORTANT]
-> **ข้อควรระวัง `h4_*` (Cayo Perico DLC):** prop ที่ขึ้นต้นด้วย `h4_` (เช่น `h4_prop_bush_bgnvla_med_01`, `h4_prop_bush_olndr_white_lrg`) ต้องการเซิร์ฟเวอร์ที่มีเกมบิลด์ >= `2189` (Cayo Perico) และใส่ `h4_prop_h4_bush` ใน `_manifest.ymf` (ถ้าเซิร์ฟเวอร์ใช้บิลด์ใหม่ `2699`/`2802`/`2944`/`3095` ใช้ได้เลย) หากต้องการรับประกัน 100% ทุกบิลด์โดยไม่พึ่ง DLC ให้ใช้ `prop_bush_*`, `prop_plant_flower_*`, `prop_plant_paradise` จาก `v_bush`
+> **`h4_*` caution (Cayo Perico DLC):** props starting with `h4_` (e.g. `h4_prop_bush_bgnvla_med_01`, `h4_prop_bush_olndr_white_lrg`) need a server on game build >= `2189` (Cayo Perico) and `h4_prop_h4_bush` in `_manifest.ymf` (servers on newer builds `2699`/`2802`/`2944`/`3095` work directly). For a 100% guarantee on every build without DLC use `prop_bush_*`, `prop_plant_flower_*`, `prop_plant_paradise` from `v_bush`
 
-## 3. โคมไฟและเสาไฟแท้ของ GTA V (เปิดไฟอัตโนมัติตอนกลางคืน!)
+## 3. Genuine GTA V lamps and lamp posts (turn on automatically at night!)
 
-| ชื่อโมเดล | ลักษณะ | การใช้งานจริง |
+| Model name | Look | Real use |
 | --- | --- | --- |
-| `prop_streetlight_11c` | **เสาไฟสวนทรงคลาสสิกสีดำ** (ยอดนิยมอันดับ 1 สำหรับ AFK/Park!) | วางริมทางเดินทุก 10–14 เมตร ได้แสงอุ่นอัตโนมัติตอนกลางคืน |
-| `prop_streetlight_11a` / `11b` / `09` | เสาไฟสวน/ลานสาธารณะทรงสูง | ลานกว้าง, การาจ, สวนหน้าอาคาร |
-| `prop_streetlight_01b` / `03` | เสาไฟถนนเมืองมาตรฐาน | ถนนรอบเมือง, การาจ |
-| `prop_wall_light_15a` / `03a` / `05c` / `08a` / `01a` | **โคมไฟติดผนัง/เสาศาลา** | ติดเสาศาลา, กำแพงทางเข้า, รอบอาคาร |
-| `prop_ind_light_03c` / `03b` / `02b` / `01a` / `01b` | สปอตไลต์/โคมโรงงาน | ส่องลานกว้าง, Warzone, Hangar, ใต้กันสาด |
+| `prop_streetlight_11c` | **classic black garden lamp post** (most popular #1 for AFK/Park!) | place along walkways every 10–14 m for automatic warm night light |
+| `prop_streetlight_11a` / `11b` / `09` | tall garden/public plaza lamp post | wide plazas, garages, front-of-building gardens |
+| `prop_streetlight_01b` / `03` | standard city street lamp post | roads around town, garages |
+| `prop_wall_light_15a` / `03a` / `05c` / `08a` / `01a` | **wall lamp/pavilion post lamp** | on pavilion posts, entrance walls, around buildings |
+| `prop_ind_light_03c` / `03b` / `02b` / `01a` / `01b` | spotlight/factory lamp | lighting wide plazas, Warzone, Hangar, under awnings |
 
-## 4. เฟอร์นิเจอร์ลาน สวนสาธารณะ และการาจ
+## 4. Plaza, park and garage furniture
 
-| หมวด | รายชื่อที่ผ่านการใช้งานจริง |
+| Category | Field-tested names |
 | --- | --- |
-| **ม้านั่ง & โต๊ะ** | `prop_bench_06` (ยอดนิยมอันดับ 1 สำหรับ AFK/Lobby!), `prop_bench_01a`, `prop_bench_02`, `prop_bench_07`, `prop_table_01`, `prop_picnictable_01`, `prop_chair_01b`, `prop_parasol_05` |
-| **ถังขยะ & สิ่งอำนวยความสะดวก** | `prop_bin_01a`, `prop_bin_05a`, `prop_phonebox_03`, `prop_busstop_02`, `prop_postbox_01a`, `prop_news_disp_02a` |
-| **เสากั้น รั้ว แบริเออร์** | `prop_bollard_01a`, `prop_bollard_02b`, `prop_bollard_03a`, `prop_bollard_04`, `prop_fnclink_01c`, `prop_fnclink_02b`, `prop_fnclink_04c`, `prop_fncwood_09c`, `prop_fncwood_09d`, `prop_barier_conc_02a`, `prop_barier_conc_05a`, `prop_barrier_wat_01a` |
-| **หิน & ธรรมชาติ** | `prop_rock_1_a`, `prop_rock_1_b`, `prop_rock_1_c`, `prop_rock_1_d`, `prop_rock_1_f`, `prop_rock_5_a..d` |
-| **งานระบบอาคาร (Garage/Hospital)** | `prop_aircon_m_02`, `prop_aircon_l_03`, `prop_aircon_s_05a`, `prop_roofvent_16a`, `prop_solarpanel_03`, `prop_elecbox_05a`, `prop_cctv_cam_07a`, `prop_dumpster_02a`, `prop_sign_road_03e`, `prop_sign_road_05a` |
+| **Benches & tables** | `prop_bench_06` (most popular #1 for AFK/Lobby!), `prop_bench_01a`, `prop_bench_02`, `prop_bench_07`, `prop_table_01`, `prop_picnictable_01`, `prop_chair_01b`, `prop_parasol_05` |
+| **Bins & amenities** | `prop_bin_01a`, `prop_bin_05a`, `prop_phonebox_03`, `prop_busstop_02`, `prop_postbox_01a`, `prop_news_disp_02a` |
+| **Bollards, fences, barriers** | `prop_bollard_01a`, `prop_bollard_02b`, `prop_bollard_03a`, `prop_bollard_04`, `prop_fnclink_01c`, `prop_fnclink_02b`, `prop_fnclink_04c`, `prop_fncwood_09c`, `prop_fncwood_09d`, `prop_barier_conc_02a`, `prop_barier_conc_05a`, `prop_barrier_wat_01a` |
+| **Rocks & nature** | `prop_rock_1_a`, `prop_rock_1_b`, `prop_rock_1_c`, `prop_rock_1_d`, `prop_rock_1_f`, `prop_rock_5_a..d` |
+| **Building services (Garage/Hospital)** | `prop_aircon_m_02`, `prop_aircon_l_03`, `prop_aircon_s_05a`, `prop_roofvent_16a`, `prop_solarpanel_03`, `prop_elecbox_05a`, `prop_cctv_cam_07a`, `prop_dumpster_02a`, `prop_sign_road_03e`, `prop_sign_road_05a` |
 
-## 5. กฎการวางพิกัด Z และ `_manifest.ymf`
+## 5. Z placement rules and `_manifest.ymf`
 
-- **การฝังฐานต้นไม้/พุ่มไม้ (Z-Seating):** ต้นไม้ (`prop_tree_*`) และพุ่มไม้ (`prop_bush_*`) ใน GTA V มักมีรากหรือขอบล่างลอยเล็กน้อยเมื่อวางบนกระบะเรียบ ให้กด `z` ลง **`-0.08m` ถึง `-0.18m`** ใต้ระดับผิวดินในกระบะ เพื่อไม่ให้รากลอยเหนือพื้น ส่วนม้านั่ง (`prop_bench_*`) และเสาไฟ (`prop_streetlight_*`) วางที่ `z = 0.00m` พอดีผิวพื้น บนสนามหญ้าราบฝังพุ่มและเฟิร์น `-0.05m` ก็พอ
-- **ตรวจด้วย raycast ไม่ใช่ด้วยตา:** ยิง `.ybn` ใต้ทุก entity (`scripts/blender/probe_floor.py --ymap`) ต้องได้ `NO_FLOOR = 0`, `REAL_FLOAT = 0` กระถางที่วางคร่อมขั้นบันไดเคยจมลง `-210mm` ให้เลื่อนออกมาบนลานราบ
-- **อย่าบังจุดวาร์ป:** เสาไฟ/กระถางคู่หน้าลานวาร์ปบังมุมมองแรกของผู้เล่น ให้ย้ายไปตามขอบลานและเปิดทางเข้าโล่ง
-- **ความหลากหลาย (Organic Placement):** สุ่มมุม `yaw_deg` (`0–360°`) และผสม 2–3 สายพันธุ์ในกระบะเดียวกัน (เช่น 1 ต้นเบิร์ช + 2 พุ่มตัดแต่ง + 2 เฟิร์นที่โคน) ห้ามเรียงต้นไม้เหมือนทหารมุม `0°` เท่ากันหมด
-- **การประกาศ `itypDepArray` ใน `_manifest.ymf`:**
-  - ใส่ชื่อ custom `.ytyp` ของแมพเป็นรายการแรกเสมอ
-  - ตามด้วย vanilla `.ytyp` ของ prop ที่ใช้จริง เช่น `v_trees`, `v_bush`, `v_rooftop`, `v_fences`, `v_rubbish`, `v_lighting`, `h4_prop_h4_bush` (ถ้ามี `h4_*`)
-  - `export_map.py` อ่านฟิลด์ `"vanilla_ytyps"` จาก `map-spec.json` และเขียน `_manifest.ymf` ให้อัตโนมัติ
+- **Sinking tree/shrub bases (Z-Seating):** GTA V trees (`prop_tree_*`) and shrubs (`prop_bush_*`) often have roots or bottom edges floating slightly on a flat planter; press `z` down **`-0.08m` to `-0.18m`** below the planter soil so roots do not float. Benches (`prop_bench_*`) and lamp posts (`prop_streetlight_*`) sit at `z = 0.00m` flush with the floor. On flat lawns sinking shrubs and ferns `-0.05m` is enough
+- **Check by raycast, not by eye:** shoot `.ybn` under every entity (`scripts/blender/probe_floor.py --ymap`); must give `NO_FLOOR = 0`, `REAL_FLOAT = 0`. A pot straddling a stair step once sank `-210mm`; move it out onto flat floor
+- **Do not block the warp point:** lamp posts/pot pairs in front of the warp plaza block the player's first view; move them along the plaza edge and keep the entrance open
+- **Variety (Organic Placement):** randomize `yaw_deg` (`0–360°`) and mix 2–3 species in one planter (e.g. 1 birch + 2 trimmed bushes + 2 ferns at the base); never line trees up like soldiers all at `0°`
+- **Declaring `itypDepArray` in `_manifest.ymf`:**
+  - Always list the map's custom `.ytyp` first
+  - Followed by the vanilla `.ytyp` of props actually used, e.g. `v_trees`, `v_bush`, `v_rooftop`, `v_fences`, `v_rubbish`, `v_lighting`, `h4_prop_h4_bush` (if `h4_*` is present)
+  - `export_map.py` reads field `"vanilla_ytyps"` from `map-spec.json` and writes `_manifest.ymf` automatically
 
-## 6. ตารางรัศมีจริงกันพุ่มไม้ทะลุขอบกระบะ & สูตรโต๊ะคาเฟ่ 4 ที่นั่ง (Verified from GTA V RPFs)
+## 6. Real radius table against shrubs poking past planter edges & 4-seat café table recipe (Verified from GTA V RPFs)
 
-- **ห้ามวางในกระบะแคบ (BANNED — รัศมีจริงกว้าง 8–11m ทะลุขอบกระบะแน่นอน!):** `prop_plant_flower_01`, `prop_plant_flower_02`, `prop_plant_flower_03` (`R = 8.3m`), `prop_plant_group_01` (`R = 11.0m`)
-- **ใช้ได้ปลอดภัย (Zero-Overhang Compact Palette):**
-  - กอดอกไม้จิ๋ว (`R = 0.48m`): `prop_plant_fern_01a` (ครีม), `prop_plant_fern_01b` (ชมพูซากุระ), `prop_plant_01b` (ฟ้าพาสเทล)
-  - พุ่มกลาง (`R = 0.79–1.19m`): `prop_plant_fern_02a` (`0.79m`), `prop_bush_med_02` (`0.80m`), `prop_bush_neat_02` (`0.83m` ทรงพุ่มตัด), `prop_cs_plant_01` (`1.02m` ดอกลาเวนเดอร์), `prop_bush_med_01` (`1.19m`)
-  - พุ่มกว้าง (`R = 1.58–1.83m`, วางเฉพาะใจกลางกระบะที่ห่างขอบ `>= 2.2m`): `prop_bush_neat_04`, `prop_bush_neat_05` (กุหลาบชมพู ฐานโปร่ง ต้องฝังโคนในดินกระบะ ห้ามวางบนหญ้าราบ)
-- **สูตรโต๊ะร่มคาเฟ่ไม่ให้เก้าอี้ซ้อนโต๊ะ:** `prop_table_para_comb_04` (รัศมีหน้าโต๊ะ `1.118m`) + `4× prop_chair_04a` (ครึ่งความลึก `0.295m`) วางที่รัศมี **`r = 1.48m`** มุม `45°/135°/225°/315°` และตั้ง **`yaw = (ang_deg - 90) % 360`** เพื่อให้เก้าอี้ทุกตัวหันเข้าโต๊ะและห่างขอบโต๊ะพอดี `6.7cm`!
+- **Banned in narrow planters (BANNED: real radius 8–11m, will certainly poke past the planter edge!):** `prop_plant_flower_01`, `prop_plant_flower_02`, `prop_plant_flower_03` (`R = 8.3m`), `prop_plant_group_01` (`R = 11.0m`)
+- **Safe to use (Zero-Overhang Compact Palette):**
+  - tiny flower clumps (`R = 0.48m`): `prop_plant_fern_01a` (cream), `prop_plant_fern_01b` (sakura pink), `prop_plant_01b` (pastel blue)
+  - medium bushes (`R = 0.79–1.19m`): `prop_plant_fern_02a` (`0.79m`), `prop_bush_med_02` (`0.80m`), `prop_bush_neat_02` (`0.83m` trimmed shape), `prop_cs_plant_01` (`1.02m` lavender flowers), `prop_bush_med_01` (`1.19m`)
+  - wide bushes (`R = 1.58–1.83m`, only in the center of planters `>= 2.2m` from the edge): `prop_bush_neat_04`, `prop_bush_neat_05` (pink rose, open base: sink the stem into planter soil, never on flat grass)
+- **Café parasol table recipe without chairs overlapping the table:** `prop_table_para_comb_04` (table top radius `1.118m`) + `4× prop_chair_04a` (half depth `0.295m`) placed at radius **`r = 1.48m`** angles `45°/135°/225°/315°` with **`yaw = (ang_deg - 90) % 360`** so every chair faces the table exactly `6.7cm` from its edge!

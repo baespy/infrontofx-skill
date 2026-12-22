@@ -29,7 +29,7 @@ $work = '<project>\work\<set>'
 6. Render and open every `<id>_clay.png`, `<id>_zebra.png`, `<id>_turntable.png`, `<id>_colour.png`; numbers alone never pass.
 7. Loop 4-6 until numbers and eyes both pass.
 8. Props: `validate_prop.py` `RESULT fail=0 warn=0`, then `export_prop.py --format native` without `--factory-startup` -> `RESULT ok=<n> fail=0`. Map pieces: `SweepBuilder.finish()`, then map-forge `export_map.py` and `inspect_map.py` until `MAP_INSPECT_PASS fail=0`.
-9. Wire in per `prop-forge/references/integration.md`; report Blender, QA and export checks apart from what is untested in game. Skill edited: sync with `scripts/sync-antigravity.ps1`, confirm with `-Check`.
+9. Wire in per `prop-forge/references/integration.md`; report Blender, QA and export checks apart from what is untested in game.
 
 ## Choose
 
@@ -55,7 +55,6 @@ $work = '<project>\work\<set>'
 - **Coordinate contract**: one mesh named like the file, transforms applied, lowest point z = 0 centred on X/Y (engine does it), colliders `<id>_col_N`. Never rename or move the origin once wired in; turn it with the spawn heading.
 - **Honest report**: `SCULPT_QA fail=0` and renders are Blender results; say untested in game until the owner sees it.
 - **Python**: builders are classes with methods; no comments, docstrings, lambdas or nested functions; only `main()` under `if __name__ == "__main__"`; only bpy, bmesh, mathutils, numpy, pyopenvdb, stdlib; explicit path arguments so MCP exec works (never only `__file__`).
-- **Source**: edit only `.claude/skills/infrontofx/sculpt-forge`, never `.agents/skills/sculpt-forge`; sync with `scripts/sync-antigravity.ps1` (`-Check` checks, `-Force` overwrites).
 
 ## Done when
 

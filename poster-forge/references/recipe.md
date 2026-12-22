@@ -4,90 +4,90 @@ The approved Support recipe with every value, the original step list and props l
 
 ## Approved Support recipe
 
-Original heading: สูตรโปสเตอร์ Support สไตล์ที่ผู้ใช้อนุมัติ (ทำตามลำดับนี้)
+Original heading: Owner-approved Support style poster recipe (follow in this order)
 
-ผลลัพธ์: หน้า/ครึ่งตัวใหญ่เต็มภาพโทนมืดสีเดียว พื้นหลังรูปตัว X กระดาษฉีก หัวข้อขวา การ์ดโปร่งบนแผงมืดกลางล่าง ผู้ใช้บอก "ตอนนี้สวยแล้ว" รายละเอียดค่าทุกตัวอยู่ใน `references/support-styles.md` หัวข้อ "แนวที่ผู้ใช้ยืนยัน"
+Result: a big head/half body filling a one-color dark-toned image, torn-paper X-shaped background, title on the right, translucent cards on a dark panel center-bottom. The owner said "ตอนนี้สวยแล้ว" (it looks good now). Every value is detailed in `references/support-styles.md`, section "Owner-confirmed direction"
 
-**เปิดดูภาพเป้าหมายก่อนเริ่มทุกครั้ง:** ผลที่ผู้ใช้อนุมัติ = `references/targets/approved-gang-red.jpg`, `approved-family-purple.jpg`, `approved-newbie-blue.jpg`, `approved-streamer-rose.jpg`, `approved-streamer-wide.jpg` (ใช้เทียบหลังเรนเดอร์) โปสเตอร์ต้นแบบที่ผู้ใช้ส่งมาเอง = `userref-gang.jpg`, `userref-gang-lady.jpg`, `userref-family.jpg` (ส่งเป็น ref ให้ Gemini ตอนเจนพื้นหลัง X-slab) เทมเพลตตรงกับสามใบนี้: Gang = `support-dense.json`, Family = `support-family.json`, Newbie = `support-face.json`
+**View the target images before starting, every time:** owner-approved results = `references/targets/approved-gang-red.jpg`, `approved-family-purple.jpg`, `approved-newbie-blue.jpg`, `approved-streamer-rose.jpg`, `approved-streamer-wide.jpg` (compare after rendering). Model posters the owner sent = `userref-gang.jpg`, `userref-gang-lady.jpg`, `userref-family.jpg` (send as ref to Gemini when generating X-slab backgrounds). Templates matching these three: Gang = `support-dense.json`, Family = `support-family.json`, Newbie = `support-face.json`
 
-1. คัดลอกรูปตัวละครของผู้ใช้ไป `work\src\` (ห้ามลบต้นฉบับ) เปิดดูทุกรูป
-2. เขียนไฟล์งานตาม `templates\gemini-jobs.example.json` แล้วรัน `scripts\agy-gen.ps1 -Batch jobs.json` ทีละขั้น (ขั้นถัดไปใช้ผลขั้นก่อนเป็น ref): **(ก)** แก้สีผม/ของประดับหัว + พื้นเขียว **(ข)** เปลี่ยนมุมเป็น medium close-up หัวถึงเอว **(ค)** เปลี่ยนเสื้อผ้า (ถ้าผู้ใช้สั่ง) **(ง)** พื้นหลัง X-slab ต่อสี (ขั้น ง ขนานกับขั้นอื่นได้) ทุกขั้นส่ง ref เดียว ใส่สีผมเป็นตัวพิมพ์ใหญ่ เปิดดูภาพทุกใบก่อนไปต่อ
-3. `scripts\hero-prep.ps1` ต่อรูปตัวละคร แล้วคัดลอก `templates\support-dense.json` (16-28 ชิ้น แดง/Gang) `support-family.json` (16-28 ชิ้น ม่วง/Family) หรือ `support-face.json` (ไม่เกิน 15 ชิ้น ฟ้า/Newbie) ตั้ง `theme/accent2`, `background.image`, `heroes[0].src`, `title.lines`, `items.list` (ธีมที่มี: crimson violet cobalt rose toxic ember teal haunt pastel ocean; ระดับ Streamer ใช้ `rose` สีชมพู)
-   - ตัวละครที่มีช่องว่างเล็กๆ ปิดล้อมในตัว (ระหว่างมัดผมกับคอ ห่วงแขน) ให้รัน `scripts\fill-holes.ps1 -In hero.png -Out hero_f.png` ก่อน ไม่อย่างนั้นลำแสงพื้นหลังจะโผล่ผ่านช่องเป็นแผ่นสีสว่างติดบนผมดำ (เจอกับ Streamer ผมดำ) แล้วค่อยใส่ไฟล์ที่ถมแล้วใน `heroes[0].src`
-   - ถ้ายังไม่มีรายการของแจก **ห้ามเดาตัวเลข** ลบ `items`/`panel` ออกจากสเปกแล้วขอรายการจากผู้ใช้ (ตัวอย่าง `templates\support-streamer-noitems.json`, ภาพอนุมัติ `references/targets/approved-streamer-rose.jpg`) ตัวละครกว้างเพราะถือของ: ตั้ง `h` .9 `x` ~.4 ให้ขอบขวาไม่ชนหัวข้อ
-   - `fill-holes.ps1` ใช้ `-Color` สีเดียวกับผมของตัวละคร (ผมดำ `#0c0809`, ไม่ใช่ไวน์เข้ม เพราะจะเห็นเป็นก้อนแยก) และรันกับ hero ที่ยังไม่ถม
-   - ขนาดอื่น: `size` ใส่ `2:1` (2000×1000) ได้เลย (ภาพกว้าง/แบนเนอร์) ตัวอย่าง `templates\support-streamer-wide-noitems.json` / `references/targets/approved-streamer-wide.jpg`: hero `x` .29 `h` 1.0 ตัวละครเต็มความสูง, `column` x .66 ลงต่ำ (top .42) หลบแสงเด่นของพื้นหลัง, `footer` ย้ายไปใต้หัวข้อ (`x` .82 `align` center) พื้นหลังขอเป็น 2:1 (Gemini ให้ 1376×768 เอนจินครอปแบบ cover) พรอมต์อยู่ใน `references/character-prompts.md` หัวข้อ "พื้นหลังห้องสตรีมภาพกว้าง"
-   - **สไตล์ "ฟุ้ง + ตกแต่งเยอะ + กริตหนา" (Streamer รอบล่าสุดที่ผู้ใช้สั่ง)**: พื้นหลังเจนจาก Gemini เป็นไอคอนตามธีมอาชีพ (สตรีมเมอร์: ป้าย LIVE แชตบับเบิลหัวใจ หูฟัง ไมค์ เว็บแคม จอยเกม กระดิ่ง หัวใจ/ดาวพิกเซล ริงไลต์ หน้าต่าง UI เปล่า คอนเฟตติ) โทนสีเดียว เว้นกลางภาพว่างไว้ให้ตัวละคร พรอมต์ใน `references/character-prompts.md` หัวข้อ "พื้นหลังตกแต่งเยอะตามธีมอาชีพ" ค่าเอนจิน: `grain` .34, `grainTop` .3, `bloom {blur 30, bright 1.35, saturate 1.2, alpha .26}`, `fx {sparks 26, bokeh 10, bokehFront 3}`, `vignette` .28 (สูงกว่านี้ขอบล่างมืดเป็นแถบดำ), `background.brightness` ~.84 วางตัวละครให้ไม่บังไอคอนแถวล่าง (ภาพกว้าง: ตัวละคร x .73 หัวข้อซ้าย; จตุรัส: ตัวละคร x .5 h .8 หัวข้อบนกลางภาพ) ตัวอย่าง `templates\support-streamer-*-noitems.json`
-   - ตัวละครสีผมดำบนพื้นมืด: ลด `rim` เหลือ .3-.4, `grade` .2 และ `background.brightness` ~.72 ให้ผมไม่ซีด
-   - รูปต้นฉบับจากครีเอเตอร์อื่นมักมีลายน้ำจาง/โลโก้ล่าง/ลายการ์ตูนลิขสิทธิ์ (Hello Kitty): พรอมต์ขั้น (ก) ลบให้ในประโยคเดียวกัน (เปลี่ยนกิ๊บเป็นกิ๊บดาวเงินทั่วไป) แต่ **ต้องแจ้งผู้ใช้เสมอ** ว่ามีลายน้ำ/ของลิขสิทธิ์ถูกลบ และควรขออนุญาตหรือให้เครดิตเจ้าของภาพ
-4. `scripts\render.ps1` เปิดดูภาพเต็ม เช็กตามเช็กลิสต์ (ตัวละครถึงขอบล่าง ไม่มีแถบดำ การ์ดโปร่ง ฟุตเตอร์ไม่ชนการ์ด หน้าตัวละครไม่ถูกบัง) แก้แล้วเรนเดอร์ซ้ำ
-5. เสื้อผ้าที่ใช้ในรอบที่ผู้ใช้อนุมัติ (ใช้เป็นตัวอย่างพรอมต์ ไม่ใช่กฎ): Gang คู่ = แจ็กเก็ตหนังไบเกอร์ดำ+เสื้อยืดขาว / เสื้อวาร์ซิตี้ดำแถบแดง, Family = คาร์ดิแกนถักสีไลแลคทับเสื้อยืดขาว+โชกเกอร์ดำ, Newbie = แจ็กเก็ตยีนส์ฟ้าทับเสื้อยืดขาว+สร้อยเงิน ไม่มีโลโก้/ตัวหนังสือ/ลายบนเสื้อ
+1. Copy the owner's character images to `work\src\` (never delete originals) and view every image
+2. Write job files per `templates\gemini-jobs.example.json`, then run `scripts\agy-gen.ps1 -Batch jobs.json` one step at a time (each step uses the previous result as ref): **(a)** change hair color/head ornament + green background **(b)** change framing to medium close-up head to waist **(c)** change clothes (if the owner orders) **(d)** X-slab background per color (step d may run in parallel with the others). Every step sends a single ref, state the hair color in capitals, view every image before continuing
+3. `scripts\hero-prep.ps1` on the character image, then copy `templates\support-dense.json` (16-28 items, red/Gang), `support-family.json` (16-28 items, purple/Family) or `support-face.json` (no more than 15 items, blue/Newbie), set `theme/accent2`, `background.image`, `heroes[0].src`, `title.lines`, `items.list` (available themes: crimson violet cobalt rose toxic ember teal haunt pastel ocean; Streamer tier uses `rose` pink)
+   - For characters with small enclosed gaps in the body (between ponytail and neck, arm loop), run `scripts\fill-holes.ps1 -In hero.png -Out hero_f.png` first, otherwise background light beams show through the gap as bright patches stuck on black hair (happened with the black-haired Streamer), then put the filled file in `heroes[0].src`
+   - If there is no giveaway list yet, **never guess numbers**: remove `items`/`panel` from the spec and ask the owner for the list (example `templates\support-streamer-noitems.json`, approved image `references/targets/approved-streamer-rose.jpg`). For characters wide from held items: set `h` .9, `x` ~.4 so the right edge does not hit the title
+   - `fill-holes.ps1` use `-Color` the same as the character's hair (black hair `#0c0809`, not deep wine, which shows as a separate blob) and run it on the unfilled hero
+   - Other sizes: `size` accepts `2:1` (2000×1000) directly (wide image/banner). Example `templates\support-streamer-wide-noitems.json` / `references/targets/approved-streamer-wide.jpg`: hero `x` .29 `h` 1.0 character at full height, `column` x .66 set low (top .42) to avoid the background's bright light, `footer` moved under the title (`x` .82 `align` center). Ask for a 2:1 background (Gemini returns 1376×768, engine crops as cover); prompt is in `references/character-prompts.md`, section "Wide 2:1 stream-room background"
+   - **"Hazy + heavily decorated + heavy grit" style (latest Streamer round ordered by the owner)**: background generated by Gemini as career-theme icons (streamer: LIVE badge, heart chat bubbles, headphones, mic, webcam, gamepad, bell, pixel hearts/stars, ring light, blank UI windows, confetti), one color tone, keeping the middle clear for the character. Prompt in `references/character-prompts.md`, section "Heavily decorated career-theme background". Engine values: `grain` .34, `grainTop` .3, `bloom {blur 30, bright 1.35, saturate 1.2, alpha .26}`, `fx {sparks 26, bokeh 10, bokehFront 3}`, `vignette` .28 (higher darkens the bottom edge into a black band), `background.brightness` ~.84. Place the character so it does not cover the bottom-row icons (wide image: character x .73, title left; square: character x .5 h .8, title top center). Examples `templates\support-streamer-*-noitems.json`
+   - Black-haired character on a dark background: lower `rim` to .3-.4, `grade` .2 and `background.brightness` ~.72 so hair does not look washed
+   - Source images from other creators often carry faint watermarks/bottom logos/copyrighted cartoon prints (Hello Kitty): step (a) prompt removes them in the same sentence (change the clip to a generic silver star clip), but **always tell the owner** that watermarks/copyrighted items existed and were removed, and they should ask permission from or credit the image owner
+4. `scripts\render.ps1`, view the full image, check against the checklist (character reaches the bottom edge, no black band, translucent cards, footer not hitting cards, face not covered), fix and re-render
+5. Clothes used in the owner-approved round (prompt examples, not rules): Gang couple = black leather biker jacket + white T-shirt / black varsity jacket with red stripes, Family = lilac knit cardigan over white T-shirt + black choker, Newbie = light blue denim jacket over white T-shirt + silver necklace; no logos/lettering/patterns on clothes
 
 ## Original step list
 
-1. **รับโจทย์:** ต้องรู้หัวข้อ รูปหลัก รายการของรางวัลและจำนวน (ถ้ามี) ชื่อเซิร์ฟเวอร์และช่องทางติดต่อ ขนาดภาพ ถามเฉพาะที่ขาด ข้อความที่เป็นข้อเท็จจริง เช่น ราคา จำนวน วันที่ ลิงก์ ต้องมาจากผู้ใช้เท่านั้น
-2. **ตั้งโฟลเดอร์งาน:** `<workdir>\posters\<ชื่องาน>\` คัดลอกรูปเข้าโฟลเดอร์นี้ อย่าแก้ไฟล์ต้นฉบับ
-3. **เปิดดูรูปทุกรูป** เพื่อเลือกท่าทาง ทิศหน้า และสีที่เข้ากัน
-4. **เจนรูปที่ขาด:** ถ้าไม่มีรูปหลัก หรือรูปไม่มีพลังพอ ให้ทำตามหัวข้อ "เจนภาพด้วย AI"
-5. **เตรียม cut-out:** ถ้ารูปยังมีพื้นหลัง ใช้ `cutout.ps1` แล้วเปิดไฟล์ `.check.jpg` ทุกครั้ง สีบานเย็นในตัวละครคือรู ให้ลด `-Tolerance` พื้นหลังรกเกินไปให้ขอ PNG โปร่งใสจากผู้ใช้ หรือใช้ออปชัน `fade` กลืนขอบ
-6. **เลือกสไตล์:** อ่าน `references/support-styles.md` แล้วเลือก A (หน้าใหญ่) หรือ B (ยื่นปืน) เปิดดูภาพเป้าหมายใน `references/targets/` ก่อนทุกครั้ง ถ้าผู้ใช้ไม่ระบุ ให้ใช้ A กับระดับทั่วไปและ B กับ Gang เลือกสีจากโลโก้หรือชุดตัวละคร
-6.5. **ทำตามรูปตัวอย่างที่ผู้ใช้ยืนยัน** (`references/support-styles.md` หัวข้อ "แนวที่ผู้ใช้ยืนยัน"): เจนพื้นหลัง X-slab ต่อระดับ (`agy-gen.ps1`) เจนตัวละครแบบ medium close-up จากรูปของผู้ใช้ ตัดพื้นเขียว ครอปแนวนอน `upscale.ps1` แล้วตัวละครเต็มภาพถึงขอบล่าง การ์ดโปร่งบนแผงมืดโปร่งกลางล่าง `grainTop` ผู้ใช้ติเรื่อง "แถบสีดำด้านล่าง เสื้อตัวละครขาด การ์ดทึบ วงคลื่น" มาแล้ว
-7. **เขียนสเปก:** หนึ่งระดับ = หนึ่งแผ่น เริ่มจาก `templates/support-face.json` (A ไม่เกิน 15 ชิ้น), `templates/support-dense.json` (A 16-28 ชิ้น `cols 7 aspect .58`) หรือ `templates/support-gun.json` (B) บันทึกเป็น `poster.json` ในโฟลเดอร์งาน ตัวละครต้องเป็นหน้า FiveM (ลำดับแหล่งตัวละครและสคริปต์ `isolate.ps1` / `erase-white.ps1` อยู่ใน `references/support-styles.md`) ฟิลด์ทั้งหมดอยู่ใน `references/spec.md`
-8. **เรนเดอร์:** `scripts/render.ps1 -Spec <poster.json>`
-9. **ตรวจด้วยตา:** เปิด PNG ดูจริง ไล่ตาม "เช็กลิสต์" แล้วแก้สเปกและเรนเดอร์ซ้ำจนผ่าน อย่าส่งงานจากรอบแรกโดยไม่ได้ดู
-10. **ส่งงาน:** บอก path ของ PNG และแจ้งคำเตือนที่ยังเหลือ เช่น รูปความละเอียดต่ำ
+1. **Take the brief:** need the title, main image, prize list and quantities (if any), server name and contact channels, image size. Ask only for what is missing. Factual text such as prices, quantities, dates, links must come from the owner only
+2. **Set up the job folder:** `<workdir>\posters\<job>\`, copy images into it, never modify originals
+3. **View every image** to choose pose, face direction and matching colors
+4. **Generate missing images:** if there is no main image or it lacks impact, follow the "Tools and AI generation" page (`references/tools.md`)
+5. **Prepare cut-outs:** if an image still has a background, use `cutout.ps1` and open the `.check.jpg` every time. Magenta inside the character means holes: lower `-Tolerance`. For too busy a background ask the owner for a transparent PNG, or use the `fade` option to blend edges
+6. **Choose a style:** read `references/support-styles.md` and choose A (big face) or B (gun thrust); view target images in `references/targets/` first every time. If the owner does not specify, use A for general tiers and B for Gang. Pick colors from the logo or the character's outfit
+6.5. **Follow the owner-confirmed samples** (`references/support-styles.md`, section "Owner-confirmed direction"): generate the X-slab background per tier (`agy-gen.ps1`), generate the medium close-up character from the owner's image, cut the green background, crop horizontally, `upscale.ps1`, character filling to the bottom edge, translucent cards on a dark translucent panel center-bottom, `grainTop`. The owner has already criticized "แถบสีดำด้านล่าง เสื้อตัวละครขาด การ์ดทึบ วงคลื่น" (black band at the bottom, clothes cut off, opaque cards, wave rings)
+7. **Write the spec:** one tier = one poster. Start from `templates/support-face.json` (A, no more than 15 items), `templates/support-dense.json` (A, 16-28 items `cols 7 aspect .58`) or `templates/support-gun.json` (B), save as `poster.json` in the job folder. The character must be a FiveM face (source order and scripts `isolate.ps1` / `erase-white.ps1` are in `references/support-styles.md`); all fields are in `references/spec.md`
+8. **Render:** `scripts/render.ps1 -Spec <poster.json>`
+9. **Check by eye:** open the PNG and really look, go through the "checklist", then fix the spec and re-render until it passes; never ship the first round unviewed
+10. **Deliver:** give the PNG path and report remaining warnings, such as low-resolution images
 
 ## Props layout: items crossed behind the head
 
-props: ไอเทมของผู้ใช้ (PNG โปร่งใส) วางไขว้เป็น X หลังหัวตัวละครได้ด้วย props 2 ตัว `behind:true` อันหนึ่ง `flip:true` (จตุรัส x .5 y .79 h .75 / ภาพกว้าง x ตามตัวละคร y 1 h 1) ดู templates/support-streamer-*-noitems.json
+props: the owner's items (transparent PNG) can be crossed in an X behind the character's head with 2 props `behind:true`, one with `flip:true` (square x .5 y .79 h .75 / wide image x follows the character, y 1 h 1); see templates/support-streamer-*-noitems.json
 
 ## Props layout: items shown beside the character (owner prefers this)
 
-props แบบโชว์ไอเทมให้เห็นชัด (ผู้ใช้ชอบกว่าไขว้หลังหัว): ไม่ใส่ behind ตั้ง rotate -30 (ตั้งเกือบตรง) วางข้างตัวละคร จตุรัส: ซ้าย x .185 / ขวา x .815 (flip) y .82 h .56; ภาพกว้าง: ตัวละคร x .77, อาวุธ x .45 และ .55 y .87 h .66 ระวังปลายหลุดขอบภาพ
+Props displayed clearly (owner prefers this over crossing behind the head): no behind, set rotate -30 (nearly upright), place beside the character. Square: left x .185 / right x .815 (flip) y .82 h .56; wide: character x .77, weapons x .45 and .55, y .87 h .66. Watch that tips do not leave the frame
 
 ## Original intro
 
-ประกอบโปสเตอร์ PNG จากรูปที่มีอยู่หรือรูปที่เจนด้วย Gemini ผ่าน `scripts/generate.ps1` ด้วย HTML/Canvas แล้วเรนเดอร์ผ่าน Chrome แบบ headless บนการ์ดจอเท่านั้น เครื่องนี้ไม่มี Python, Node หรือ ImageMagick จึงใช้ PowerShell กับ Chrome
+Compose a PNG poster from existing images or images generated with Gemini via `scripts/generate.ps1` using HTML/Canvas, rendered by headless Chrome on the GPU only. This machine has no Python, Node or ImageMagick, so use PowerShell with Chrome
 
-**ขอบเขต:** ทำเฉพาะโปสเตอร์ Support จตุรัสสองสไตล์ใน `references/support-styles.md` เท่านั้น ถ้าผู้ใช้ขอแบบอื่น (gacha, ranking, มาสคอต, แบนเนอร์) ให้บอกว่าเกินขอบเขต skill นี้ และถามว่าจะทำเป็นสไตล์ A หรือ B แทน
-**สิ่งที่ทำได้:** เจนตัวละครกรีนสกรีน เกรดสี แสงขอบ เอฟเฟกต์ ตัวหนังสือ การ์ดไอเทม ฟุตเตอร์
-**ข้อจำกัด:** Claude วาดภาพเองไม่ได้ การเจนทุกครั้งเรียก API แบบเสียเงินและต้องมี `GEMINI_API_KEY` ถ้าไม่มีคีย์ให้ดูหัวข้อ "เจนภาพด้วย AI"
+**Scope:** only the two square Support poster styles in `references/support-styles.md`. If the owner asks for another kind (gacha, ranking, mascot, banner), say it is outside this skill's scope and ask whether to do style A or B instead
+**What it can do:** generate green screen characters, color grading, rim light, effects, text, item cards, footer
+**Limits:** Claude cannot draw images itself; every generation is a paid API call and needs `GEMINI_API_KEY`. Without a key see the "Tools and AI generation" page (`references/tools.md`)
 
 ## Original prompt-only rules
 
-ถ้าผู้ใช้ขอแค่พรอมต์ (เช่น แปลงรูปตัวละครเป็น Semi-Realistic 3D ระดับ AAA เปลี่ยนท่าตามรูปที่ให้ สีหน้า ระยะภาพ) ให้อ่าน `references/character-prompts.md` แล้วตอบด้วยบล็อกพรอมต์ภาษาไทยที่เติมครบพร้อมคัดลอก ไม่ต้องเรียก API ไม่ต้องเรนเดอร์ กติกา
+If the owner asks only for a prompt (e.g. turn a character image into AAA Semi-Realistic 3D, change pose to a given image, expression, framing), read `references/character-prompts.md` and answer with the filled Thai prompt block ready to copy; no API call, no render. Rules
 
-- ระบุชัดว่าภาพที่ 1 คือตัวละคร ภาพที่ 2 คือท่าทางเท่านั้น
-- ถ้าผู้ใช้ทำโปสเตอร์เป็นชุด ให้แยกพรอมต์ต่อแผ่น (ท่า ระยะภาพ สีแสงขอบ ต่างกัน) แต่คงบล็อกตัวตนกับบล็อกสไตล์เหมือนกันทุกแผ่น
-- ต้องการเอาภาพไปประกอบโปสเตอร์ต่อ ให้ใช้ฉบับอังกฤษแบบกรีนสกรีน ไม่ใช่ฉบับที่มีฉากหลัง
-- เมื่อผู้ใช้ส่งภาพที่เจนแล้วกลับมา ค่อยเข้าขั้นตอนหลักตั้งแต่ข้อ 5
+- State clearly that image 1 is the character and image 2 is pose only
+- For a poster series, write a separate prompt per poster (different pose, framing, rim light color) but keep the identity block and style block the same on all
+- To composite the image into a poster later, use the English green screen version, not the one with a background
+- When the owner sends the generated image back, then enter the main procedure from step 5
 
 ## Original series rules
 
-ถ้าเป็นชุดเดียวกัน (เช่น Family, Gang, Lady) ให้คง `theme`, `layout`, `seed` และโลโก้ไว้ เปลี่ยนแค่รูป หัวข้อ และรายการ ตั้งชื่อไฟล์เป็น `<ชุด>-<ชื่อ>.png` งานที่ใช้หลายอัตราส่วนให้แยกสเปกต่อขนาด แล้วตรวจทุกขนาด
+For one series (e.g. Family, Gang, Lady) keep `theme`, `layout`, `seed` and logo, changing only images, title and list. Name files `<set>-<name>.png`. For several aspect ratios make a spec per size and check every size
 
 ## Original checklist
 
-- ไม่มี `POSTER-ERROR` และคำเตือนทุกข้อได้รับการจัดการหรือแจ้งผู้ใช้แล้ว
-- หัวข้ออ่านออกเมื่อย่อเหลือขนาดในฟีดมือถือ
-- ใบหน้าตัวละครไม่ถูกตัวหนังสือ การ์ด โลโก้ หรือเอฟเฟกต์บัง
-- สระและวรรณยุกต์ไทยไม่ถูกตัด ไม่ซ้อนบรรทัด
-- ชื่อ จำนวน วันที่ และลิงก์ตรงกับที่ผู้ใช้ให้ทุกตัวอักษร ปีไทยและปี ค.ศ. ไม่สับสนกัน
-- ขอบ cut-out ไม่มีกรอบสีพื้นเดิม ไม่มีรู
-- สายฟ้าและประกายไม่วิ่งผ่านข้อความ
-- ภาพเจนไม่มีนิ้วเกินหรือมือบิด ไม่มีตัวหนังสือมั่ว ลายน้ำ หรือโลโก้แปลกปลอม
+- No `POSTER-ERROR`, and every warning handled or reported to the owner
+- Title readable when shrunk to mobile feed size
+- Character face not covered by text, cards, logo or effects
+- Thai vowels and tone marks not clipped or overlapping lines
+- Names, quantities, dates and links match the owner's input character for character; Thai and Gregorian (CE) years not confused
+- Cut-out edges have no original background frame and no holes
+- Lightning and sparks do not run across text
+- Generated images have no extra fingers or twisted hands, no gibberish text, watermarks or stray logos
 
 ## Original hard rules
 
-**ต้นฉบับ.** รูปอ้างอิงเป็นงานของหลายเซิร์ฟเวอร์ ใช้ได้แค่เป็นทิศทางสไตล์ ห้ามนำภาพ โลโก้ ชื่อกิจกรรมเฉพาะ หรือตัวละครในนั้นมาใส่งานใหม่ โลโก้บนโปสเตอร์ต้องเป็นของเจ้าของงานเท่านั้น เมื่อใช้เป็น `-Ref` ใส่ได้ไม่เกิน 1 รูปเพื่ออ้างอิงแสงและอารมณ์ และต้องตรวจว่าภาพเจนไม่ได้ลอกตัวละครหรือองค์ประกอบมา
+**Originality.** Reference images are works from several servers, usable only as style direction. Never put their images, logos, specific event names or characters into new work. The logo on a poster must be the job owner's only. When used as `-Ref`, no more than 1 image for light and mood, and check the generated image did not copy characters or elements
 
-**รูปของคนอื่น.** ใช้รูปที่เจ้าของงานส่งมาเพื่อทำงานนั้น อย่าหยิบรูปจากงานลูกค้าคนหนึ่งไปใช้กับอีกคน ถ้ารูปเป็นบุคคลจริง อย่าเขียนข้อความที่ทำให้ดูเหมือนบุคคลนั้นรับรองสิ่งที่เขาไม่ได้รับรอง ตัวการ์ตูนหรือแบรนด์ลิขสิทธิ์ที่ติดมาในรูปควรแจ้งผู้ใช้ก่อนใช้โปรโมต
+**Others' images.** Use images the job owner sent for that job; never take one client's images for another. If an image is of a real person, never write text implying they endorse something they did not. Copyrighted cartoon characters or brands in an image should be reported to the owner before use in promotion
 
-**ไฟล์ของผู้ใช้.** ห้ามลบรูปต้นฉบับของผู้ใช้เพราะคิดเองว่า "ไม่ได้ใช้" (เคยลบรูปตัวละครที่ผู้ใช้ตั้งใจกลับมาใช้ แล้วกู้ไม่ได้) ทำงานกับสำเนาใน `work\src\` ถ้าผู้ใช้สั่งลบ ให้ระบุชื่อไฟล์ทีละชื่อให้ยืนยัน หรือย้ายไป `_old` ล้างได้เฉพาะไฟล์ชั่วคราวที่ skill สร้างเอง
+**The owner's files.** Never delete the owner's original images because you thought they were "unused" (character images the owner meant to reuse were once deleted and could not be recovered). Work on copies in `work\src\`. If the owner orders deletion, list file names one by one for confirmation, or move to `_old`. Only temporary files the skill created may be cleaned
 
-**ข้อมูลจริง.** ห้ามแต่งของรางวัล จำนวน ราคา วันที่ หรือลิงก์เอง ข้อมูลที่ขาดให้ถาม ถ้าต้องวางตัวอย่างให้เห็นเลย์เอาต์ต้องบอกชัดว่าเป็นข้อความสมมติ
+**Real data.** Never invent prizes, quantities, prices, dates or links; ask for missing data. If placeholders are needed to show layout, say clearly they are made-up text
 
-**รายงานตามจริง.** ถ้าเอฟเฟกต์ไม่ถึงระดับงานรีทัชมือหรือรูปต้นทางแตก ให้บอกตรง ๆ พร้อมระบุว่าต้องใช้รูปแบบไหนเพิ่ม
+**Report honestly.** If effects do not reach hand-retouch quality or the source image is broken, say so plainly and state what kind of image is needed
 
 
 

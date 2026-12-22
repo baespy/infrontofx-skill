@@ -23,6 +23,7 @@ param(
   [int]$TimeoutSec = 560
 )
 $ErrorActionPreference = 'Stop'
+if ($env:INFRONTOFX_CACHE) { New-Item -ItemType Directory -Force -Path $env:INFRONTOFX_CACHE | Out-Null; $env:TEMP = $env:INFRONTOFX_CACHE; $env:TMP = $env:INFRONTOFX_CACHE }
 $ext = Get-ChildItem "$env:USERPROFILE\.vscode\extensions" -Directory -Filter 'openai.chatgpt-*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $codex = $null
 if ($ext) { $codex = Get-ChildItem $ext.FullName -Recurse -Filter 'codex.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }

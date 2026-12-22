@@ -162,7 +162,7 @@ class PolyHavenForge:
     def cache_dir(self):
         if self.work:
             return os.path.join(self.work, "source", "polyhaven", ".cache")
-        return os.path.join(tempfile.gettempdir(), "map-forge-polyhaven")
+        return os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "map-forge-polyhaven")
 
     def api(self, path, params=None, hours=0.0, retry=None):
         query = urllib.parse.urlencode(params or {})

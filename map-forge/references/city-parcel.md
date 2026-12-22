@@ -1,78 +1,78 @@
-# City Parcel: วางแมพทับบล็อกเมืองจริงของ GTA V
+# City Parcel: placing a map over a real GTA V city block
 
-ถอดบทเรียนจากงานโรงเรียนกลาง 7 รอบ (V3-V8 บนบล็อก `dt1_20`, เกม build 3095) ใช้เมื่อแมพไม่ได้ลอยฟ้าแต่ไปแทนที่ลานจอดรถ ตึก หรือสวนของเมืองจริง งานแบบนี้พังจากของ vanilla ที่ยังเหลือ (พื้นกระพริบ ป้ายโผล่ กำแพงล่องหน prop ลอย) มากกว่าจากตัวแมพเอง
+Lessons from 7 rounds on a central school job (V3-V8 on block `dt1_20`, game build 3095). Use when the map is not floating but replaces a real city parking lot, building or park. Such work breaks on leftover vanilla content (flickering ground, popping signs, invisible walls, floating props) more than on the map itself
 
-## 1. เลือกและสำรวจแปลง
+## 1. Choosing and surveying the parcel
 
-- ให้คะแนนแปลงก่อนปั้น: พื้นราบ (`ΔZ <= 0.05m` ดีสุด), ตึกที่ต้องรื้อ, อุโมงค์/ทางลงโรงรถ, ระยะถึงจุดสำคัญอื่น, โซนสคริปต์ที่ทับอยู่ (safezone, จุดฟาร์ม, carGen) แปลงที่รื้อตึก `0` หลังและไม่มี `SLOD3`/emissive ต้องผ่าตัดทำงานเร็วกว่ามาก
-- สำรวจขอบจริงจากไฟล์เกม ไม่ใช่จากตา: วัดขอบทางเท้า/กำแพง/กำแพงกันดินทุก `8-10m` (X, Y, Z ของขอบ) แล้วเขียน footprint จากตัวเลขนั้น
-- ตรวจก่อนรื้อ: ไม่มี resource อื่นใช้ตึกที่จะรื้อ, ไม่มี resource แมพอื่นวาง entity ในแปลง, ไม่มี water quad (`water.xml`) ในพื้นที่ และไม่มี `.fxap` ทับ
-- ตึกที่ผู้เล่นใช้ (ทางลงโรงรถคอนโด, ทางเท้าถนนหลัก, ต้นไม้หน้าตึกข้างเคียง) ให้โอบรอบ ไม่ถมทับ
+- Score the parcel before modeling: flat ground (`ΔZ <= 0.05m` best), buildings to remove, tunnels/garage ramps, distance to other key points, overlapping script zones (safezone, farm spots, carGen). A parcel removing `0` buildings with no `SLOD3`/emissive needing surgery goes much faster
+- Survey real edges from game files, not by eye: measure sidewalk/wall/retaining wall edges every `8-10m` (X, Y, Z of the edge), then write the footprint from those numbers
+- Check before removing: no other resource uses the buildings to be removed, no other map resource places entities in the parcel, no water quad (`water.xml`) in the area and no `.fxap` overlaps
+- Buildings players use (condo garage ramps, main road sidewalks, trees in front of neighboring buildings): wrap around them, do not build over
 
-## 2. Footprint เต็มแปลง (wall-to-wall)
+## 2. Full-parcel footprint (wall-to-wall)
 
-- แปลงจริงแทบไม่เคยเป็นสี่เหลี่ยม ใช้ **convex polygon หลายชิ้น** (quad/6-gon) ไล่ตามขอบจริงทีละด้าน แทนสี่เหลี่ยมใหญ่ชิ้นเดียว สี่เหลี่ยมเดี่ยวทิ้งลานแอสฟัลต์เก่าเป็นแถบที่ขอบเสมอ
-- ด้านที่ไม่ใช่ถนนให้เหลื่อมออก `0.05m`, ด้านที่ชนทางเท้าถนนให้ตรงเส้นพอดี และ **คงทางเท้าถนนเดิมไว้** การตัดทางเท้าทิ้งเคยเปิดช่องตก `159` จุด
-- ขอบที่ชนกำแพงเตี้ยหรือเนินหญ้า: ยื่นพื้นเข้าไปจนชนกำแพง แล้วปิดด้วยฐานหิน (plinth) สูงราว `0.48m` ใต้กำแพง แทนการปล่อยแถบหญ้าหยัก
-- พื้นที่ใหม่ที่ขยายต้องจัดสวน (หญ้า, ต้นไม้, ม้านั่ง, เสาไฟ) ไม่ปล่อยเป็นลานปูนเปล่า และเว้นลานกลางโล่งให้คนรวมตัว ถ้าเจ้าของขอลานโล่ง ห้ามวางน้ำพุหรือแท่นกลางลาน
+- Real parcels are almost never rectangles; use **several convex polygons** (quad/6-gon) following the real edges side by side instead of one big rectangle. A single rectangle always leaves strips of old asphalt at the edges
+- On non-road sides overlap outward `0.05m`; sides meeting a road sidewalk line up exactly, and **keep the original road sidewalk**. Cutting the sidewalk once opened `159` fall-through points
+- Edges against low walls or grass mounds: extend the floor until it hits the wall, then close with a stone plinth about `0.48m` tall under the wall instead of leaving a jagged grass strip
+- Newly extended areas must be landscaped (grass, trees, benches, lamps), not left as bare concrete, and keep the middle plaza open for gatherings. If the owner asks for an open plaza, never place a fountain or plinth in the middle
 
-## 3. เคลียร์ของ vanilla (override, ไม่ลบไฟล์เกม)
+## 3. Clearing vanilla (override, never delete game files)
 
-แก้ด้วยการ stream ไฟล์ชื่อเดิมที่แก้แล้วใน resource แมพ (โหลดผ่าน `CodeWalker.Core.dll` ด้วย PowerShell `Add-Type` แล้ว `GameFileCache.Init` อ่าน RPF)
+Fix by streaming modified files with the same names in the map resource (load via `CodeWalker.Core.dll` with PowerShell `Add-Type` then `GameFileCache.Init` to read RPF)
 
-| ของที่เหลือ | วิธีที่ใช้ได้จริง |
+| Leftover | Method that works |
 | --- | --- |
-| prop/ป้าย/พุ่มไม้/เสาไฟใน `.ymap` | จม entity: `Z -= 350`, `lodDist = 1`, `parentIndex = -1` (ไม่ลบออกจาก array เพื่อไม่ให้ index ของ LOD parent เลื่อน) |
-| ป้ายโฆษณา/ต้นไม้ที่จมแล้วยังโผล่ | build ใหม่โหลด ymap ชุด `patchday*` ทับชุด `hei_*` ต้อง override **ทั้งสองชุด** ทุกระดับ (`strm_0`, `long_0`, `critical_0`, root) |
-| รถจอดเกิดเอง | ลบ `CarGenerators` ที่อยู่ในกรอบแปลง |
-| พื้นเดิมกระพริบทะลุ (Z-fighting) | ใน `<area>_ground*.ydr` และ `_lod` ลบสามเหลี่ยมพื้นราบที่จุดกึ่งกลางอยู่ในแปลง แล้วกด vertex ที่คร่อมขอบลง `-0.28m` ใต้พื้นใหม่ คงกำแพงและกำแพงกันดินเดิม |
-| ตึกที่รื้อยังเห็นจากไกล | รื้อทุกระดับ: HD, `_lod`, `_slod*`, emissive, ไฟ LOD และ children ใน `*_slod_children.ydd` ถึงระยะ ~15 km |
-| กำแพงล่องหน | collision ของตึก/เนินที่รื้อยังอยู่ใน `.ybn` ของพื้นที่ ตัดเฉพาะ prim ในแปลงที่สูงกว่าพื้นใหม่ (เช่น `maxZ < 0.78m` สำหรับเนินหญ้า) และคง collision กำแพง/ทางเท้า |
+| props/signs/shrubs/lamps in `.ymap` | sink entities: `Z -= 350`, `lodDist = 1`, `parentIndex = -1` (do not remove from the array so LOD parent indexes do not shift) |
+| billboards/trees still showing after sinking | new builds load the `patchday*` ymap set over the `hei_*` set; override **both sets** at every level (`strm_0`, `long_0`, `critical_0`, root) |
+| self-spawning parked cars | delete `CarGenerators` inside the parcel bounds |
+| old ground flickering through (Z-fighting) | in `<area>_ground*.ydr` and `_lod` delete flat ground triangles whose centroid is inside the parcel, then push straddling vertices `-0.28m` below the new floor, keeping original walls and retaining walls |
+| removed building still visible from afar | remove every level: HD, `_lod`, `_slod*`, emissive, LOD lights and children in `*_slod_children.ydd` out to ~15 km |
+| invisible walls | collision of removed buildings/mounds is still in the area `.ybn`; cut only prims in the parcel above the new floor (e.g. `maxZ < 0.78m` for grass mounds) and keep wall/sidewalk collision |
 
-กรอบ "clutter" ให้กว้างกว่าแปลง `5-10m` ทุกด้าน ของที่อยู่ขอบกรอบ (เสาไฟหลังตึก, แนวพุ่ม) เคยรอดเพราะกรอบแคบไป `0.7m`
+Make the "clutter" box `5-10m` wider than the parcel on every side. Things at the box edge (lamps behind buildings, shrub rows) once survived because the box was too narrow by `0.7m`
 
-## 4. แนวกันรถ (AVB) และ collision
+## 4. Anti-vehicle barrier (AVB) and collision
 
-- ลานคนเดินกลางเมืองต้องมี **anti-vehicle barrier**: แผ่น collision ล่องหนรอบลานที่ชนเฉพาะรถ (ค่าที่ผ่าน: `type_flags = 0x00000020`, `include_flags = 0x020001C0`, `48-72` tris) คนเดินผ่านได้ 360° รถเข้าไม่ได้ เว้นช่องถนนวนรับส่งที่ตั้งใจให้รถเข้า
-- จุดเกิดรถ/เก็บรถอยู่นอก AVB บนพื้นเรียบเสมอถนน หันหัวรถขนานถนนออกทางออกได้ทันที
-- prop แบรนด์ที่สคริปต์ใช้ (จาก resource ใน `[prop]`) ให้ `lod_dist >= 120m` (`55m` หายเมื่อมองจากมุมสูง) และ `ensure [prop]` ก่อน resource แมพใน `server.cfg`
+- A downtown pedestrian plaza needs an **anti-vehicle barrier**: invisible collision sheets around the plaza hitting only vehicles (values that passed: `type_flags = 0x00000020`, `include_flags = 0x020001C0`, `48-72` tris). Pedestrians pass 360°, cars cannot enter. Leave gaps at the drop-off loop roads where cars are meant to enter
+- Vehicle spawn/storage points sit outside the AVB on flat road-level floor, vehicle heading parallel to the road so it can leave immediately
+- Brand props used by scripts (from resources in `[prop]`): set `lod_dist >= 120m` (`55m` disappears seen from height) and `ensure [prop]` before the map resource in `server.cfg`
 
-## 5. ซิงก์พิกัดสคริปต์
+## 5. Syncing script coordinates
 
-แมพย้ายหรือขยาย = พิกัดสคริปต์ทุกตัวในรัศมีต้องย้ายตาม (warp, NPC, garage/pound/trunk, shop, blip, safezone, เขตยกเว้นงานฟาร์ม, ฝากรถ, อีโมจิ, กิจกรรม)
+A moved or enlarged map = every script coordinate in radius must move too (warp, NPC, garage/pound/trunk, shop, blip, safezone, farm-job exclusion zones, vehicle storage, emotes, activities)
 
-- สแกน config ทุก resource ในรัศมี `120-150m` หาพิกัดเก่า, object ที่สปอนด้วย Z ตายตัว (ตู้ซ้ำ/ลอย) และวงโซนที่ขวางลาน
-- Z ของทุกจุดมาจาก raycast `.ybn` ของแมพ (`scripts/blender/probe_floor.py --points`) ไม่เดา: marker ที่ Z สูงกว่าพื้น `+1.49m` ลอยกลางอากาศ เกณฑ์ผ่าน `±0.02m`
-- จุดกด `[E]` ห่างหน้าตู้ `2.0m` (ตู้มีความหนา collision), รัศมีกด `2.0m`
-- หันหน้า prop/ป้ายเข้าหาเป้า: ด้านหน้า prop คือ local `-Y` ดังนั้น `heading = atan2(ux, -uy)` เมื่อ `(ux, uy)` คือเวกเตอร์ไปหาเป้า
-- รัศมี safezone/เขตยกเว้น >= ระยะมุมแปลงไกลสุดถึงศูนย์กลาง + ระยะกล้องที่ผู้เล่นบินดู (เขตยกเว้น `85m` ยังโผล่ป้าย HUD ที่ `~86m` ต้องขยายเป็น `115m`)
-- สำรองไฟล์ทุก resource ก่อนแก้, รัน `lint-resource.mjs` เทียบ backup (ห้ามมี error/warning ใหม่) และแก้เฉพาะบรรทัดพิกัด
+- Scan the config of every resource within `120-150m` for old coordinates, objects spawned at a fixed Z (duplicate/floating cabinets) and zone rings blocking the plaza
+- Every point's Z comes from a raycast of the map `.ybn` (`scripts/blender/probe_floor.py --points`), no guessing: a marker `+1.49m` above the floor floats in mid-air; pass criterion `±0.02m`
+- The `[E]` interaction point sits `2.0m` from the cabinet face (the cabinet has collision thickness), interaction radius `2.0m`
+- Face props/signs toward the target: a prop's front is local `-Y`, so `heading = atan2(ux, -uy)` where `(ux, uy)` is the vector to the target
+- Safezone/exclusion radius >= distance from the farthest parcel corner to the center + the camera distance players fly-view at (an exclusion zone `85m` still popped the HUD sign at `~86m`; had to expand to `115m`)
+- Back up every resource file before editing, run `lint-resource.mjs` against the backup (no new error/warning) and edit only coordinate lines
 
-## 6. QA หลายด่าน (offline, ก่อนส่ง)
+## 6. Multi-stage QA (offline, before delivery)
 
-| ด่าน | เกณฑ์ผ่าน |
+| Stage | Pass criterion |
 | --- | --- |
-| โหลดไฟล์ทั้งหมด (CodeWalker load all) | `BAD = 0`, ไม่มีไฟล์ต้องห้าม (ของแปลงเก่า, `.lua`) ใน `stream/` |
-| archetype + `_manifest.ymf` | `MissingArch = 0`, `MissingYmfDeps = 0`, prop แบรนด์ `lod_dist >= 120m` |
-| พื้นเดินเต็มแปลง | grid `0.5-1.0m` ทุก polygon `holes = 0` (`probe_floor.py --grid`) |
-| รอยต่อ 4 ด้าน | probe นอกขอบทุกด้าน `OUTER_4SIDE_VOIDS = 0` (มีพื้นเดินได้ ไม่ตกลึก `< -3.2m`) |
-| prop ติดพื้น | `NO_FLOOR = 0`, `REAL_FLOAT = 0` (`probe_floor.py --ymap`) |
-| AVB | ยิง ray แนวนอนรอบลาน `AVB_GAPS = 0` |
-| พิกัดสคริปต์ | ทุกจุด `±0.02m` |
-| เคลียร์ vanilla | `UNSUNK_KEY_CLUTTER = 0`, `GROUND2_ZFIGHT_VERTS = 0`, ตึกที่ต้องคงยังอยู่ |
-| ไฟล์ที่ deploy | SHA-256 ตรงกับ build ทุกไฟล์, resource ข้างเคียงไม่ถูกแตะ |
+| load all files (CodeWalker load all) | `BAD = 0`, no forbidden files (old parcel stuff, `.lua`) in `stream/` |
+| archetype + `_manifest.ymf` | `MissingArch = 0`, `MissingYmfDeps = 0`, brand props `lod_dist >= 120m` |
+| walk floor across the full parcel | grid `0.5-1.0m` on every polygon `holes = 0` (`probe_floor.py --grid`) |
+| 4-side seams | probe outside every edge `OUTER_4SIDE_VOIDS = 0` (walkable floor present, no drop deeper than `< -3.2m`) |
+| props on the ground | `NO_FLOOR = 0`, `REAL_FLOAT = 0` (`probe_floor.py --ymap`) |
+| AVB | horizontal rays around the plaza `AVB_GAPS = 0` |
+| script coordinates | every point `±0.02m` |
+| vanilla clearing | `UNSUNK_KEY_CLUTTER = 0`, `GROUND2_ZFIGHT_VERTS = 0`, buildings to keep still there |
+| deployed files | SHA-256 matches build for every file, neighboring resources untouched |
 
-audit พื้นเดินให้นับเฉพาะ collision ที่คนเดินได้ (bound ชนิด mover/stairs ที่ชน ped) ข้ามไฟล์ `hi@`/`ma@`, foliage, river และ AVB ที่ชนแต่รถ ไม่งั้นจะได้ผลผ่านปลอม
+Walk-floor audits count only collision people can walk on (mover/stairs bounds hitting ped); skip `hi@`/`ma@` files, foliage, river and vehicle-only AVB, otherwise you get false passes
 
-## 7. งบที่วัดได้ (บล็อก ~60x62m ถึง 148x114m)
+## 7. Measured budgets (block ~60x62m up to 148x114m)
 
-| รายการ | ค่าที่ผ่าน |
+| Item | Passing value |
 | --- | --- |
-| custom `.ydr` | 12 ชิ้น, HIGH รวม `17,000-35,400` tris (เพดาน `40,000`), MED `20-50%` และ LOW `4-35%` ของ HIGH |
-| shared `.ytd` | 38-48 เท็กซ์เจอร์, `2.7-3.6 MB` VRAM, `used = all`, `unused = 0` |
-| resource | `8.5-10 MB` (รวม `.ydr` พื้น vanilla ที่แก้แล้ว ~4.8 MB), Lua `0.00ms` |
-| entities | 167-225 (`flags = 32`), non-shadow 68-74%, ไฟฝัง 16-17 ดวง `maxLightOv = 3` |
+| custom `.ydr` | 12 pieces, HIGH total `17,000-35,400` tris (ceiling `40,000`), MED `20-50%` and LOW `4-35%` of HIGH |
+| shared `.ytd` | 38-48 textures, `2.7-3.6 MB` VRAM, `used = all`, `unused = 0` |
+| resource | `8.5-10 MB` (incl. `.ydr` modified vanilla ground ~4.8 MB), Lua `0.00ms` |
+| entities | 167-225 (`flags = 32`), non-shadow 68-74%, 16-17 embedded lights `maxLightOv = 3` |
 
-## 8. รับรูปจากเจ้าของ
+## 8. Receiving pictures from the owner
 
-รูปในเกมแต่ละรูป = 1 บั๊ก: ครอปหาจุด, สแกนกรอบ XY นั้นทุก `.ydr`/`.ymap`/`.ybn` (ชื่อ entity, เท็กซ์เจอร์, ช่วง Z) จนเจอไฟล์ต้นเหตุ แก้ที่ต้นเหตุ แล้วเพิ่มตัวนับลงด่าน QA ให้บั๊กนั้นกลับมาไม่ได้ หลังส่งให้บอกเจ้าของ restart server และล้าง cache client เมื่อเปลี่ยน `.ytd`/`.ydr`/`.ybn`/`.ymap`
+Each in-game picture = 1 bug: crop to the spot, scan that XY box across every `.ydr`/`.ymap`/`.ybn` (entity name, texture, Z range) until the source file is found, fix at the source, then add a counter to a QA stage so the bug cannot return. After delivery tell the owner to restart the server and clear client cache when `.ytd`/`.ydr`/`.ybn`/`.ymap` changed

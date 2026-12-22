@@ -1,65 +1,72 @@
-# ประหยัด token, ความจำข้ามเซสชัน, MCP
+# Tooling
 
-อ่านไฟล์นี้เมื่อต้องตัดสินใจเรื่องเครื่องมือเสริมหรือวิธีทำงานให้ประหยัด token
+Token saving, memory, the cache folder, plugins and MCP servers. Read this when choosing a tool or a way of working.
 
-## ประหยัด token (ทำได้เลย ไม่ต้องติดตั้งอะไร)
+## Saving tokens
 
-1. `SKILL.md` ถูกโหลดทั้งไฟล์ทุกครั้งที่เรียก skill เก็บให้มีแต่กฎ ประวัติและบันทึกความคืบหน้าอยู่ที่ `PROGRESS.md`  เพิ่มบันทึกใหม่ที่ `PROGRESS.md` ไม่ใช่ `SKILL.md`
-2. กฎที่ใช้เฉพาะงานให้แยกไฟล์แล้วอ่านเมื่อจำเป็น: `NUI_DUI.md` (งาน UI), `TOOLING.md` (ไฟล์นี้), `PROGRESS.md` (บันทึกความคืบหน้าของเจ้าของ ไม่อยู่ใน repo)
-3. ใช้ Grep หาจุดก่อน แล้วอ่านเฉพาะช่วงบรรทัด (`offset`/`limit`) ไม่อ่านไฟล์ใหญ่ทั้งไฟล์ ไม่อ่านซ้ำไฟล์ที่เพิ่งแก้
-4. งานค้นหาหรืออ่านหลายไฟล์ให้ส่ง agent (Explore) แล้วรับแค่สรุป
-5. สคริปต์แก้เป็นชุดด้วย PowerShell ที่ตรวจข้อความบรรทัดก่อนแก้ ไม่แก้ทีละบรรทัดผ่านหลายการเรียก
-6. งานซ้ำรูปแบบเดียวกันหลาย resource ใช้บรีฟใน `*_BRIEF.md` ไม่เขียนคำอธิบายใหม่ทุกครั้ง
-7. ตอบสั้น รายงานเฉพาะที่เปลี่ยนและสิ่งที่ต้องทดสอบในเกม
+1. `SKILL.md` loads whole on every use: rules only. History goes to `PROGRESS.md`, details to `references/`.
+2. Grep first, then read only those lines (`offset`/`limit`). Do not read a file again that was just edited.
+3. A search over many files goes to one Explore agent that returns a summary.
+4. Batch edits with a script that checks the text before replacing it.
+5. The same job on many resources uses a brief in `*_BRIEF.md` instead of a new explanation each time.
+6. Skill docs are English: Thai costs more tokens for the same meaning. Thai stays where it is the content: trigger words, player text, prompts and reports for the owner.
+7. Every MCP server adds tool descriptions: enable one only while it is needed.
 
-## ความจำข้ามเซสชัน
+## Cache folder
 
-ของที่มีอยู่แล้วและพอใช้: ไฟล์ความจำของ Claude Code ที่โฟลเดอร์ `memory\` (สไตล์โค้ด การตัดสินใจ ข้อมูลโปรเจกต์) บวก `SKILL.md`/`PROGRESS.md` ที่บันทึกคำสั่งและบทเรียน
+`INFRONTOFX_CACHE` decides where unfinished work goes: `work/<job>/` folders, renders, builds, screenshots, downloads and temp files. The PowerShell, Python and Node scripts of the pack read it, and the plugin hook reminds the model of it. Each person sets their own path in `~/.claude/settings.json`; nothing personal is written into this pack:
 
-กติกา:
+```json
+{
+    "env": {
+        "INFRONTOFX_CACHE": "D:/infrontofx-work/cache"
+    }
+}
+```
 
-- คำสั่งใหม่ของเจ้าของ → เพิ่มแบบสั้นใน Hard rules ของ `SKILL.md` และฉบับเต็มใน `references/house-standard.md`
-- บทเรียนและผล optimize ต่อ resource → `PROGRESS.md`
-- ความชอบและการตัดสินใจระดับโปรเจกต์ → ไฟล์ใน `memory\` (หนึ่งไฟล์ต่อหนึ่งเรื่อง)
-- อย่าบันทึกซ้ำสองที่
+- Not set: `work/` in the project, and the system temp folder for temp files.
+- Backups (`_backup/`), `PROGRESS.md` and finished files stay in the project.
+- `work/<job>/source/` holds the only copy of models and specs. Never empty the cache folder without asking the owner.
+- `BLENDER` scripts started by hand, outside Claude Code, need the same variable: `setx INFRONTOFX_CACHE "<path>"`.
 
-### claude-mem (thedotmack/claude-mem)
+## Memory
 
-- ปลั๊กอินเก็บกิจกรรมทุกเครื่องมือแล้วบีบอัดเป็นความจำ ใส่ต้นเซสชันถัดไป (Bun + SQLite + Chroma ทำงานเบื้องหลัง)
-- ข้อดี: จำข้ามเซสชันอัตโนมัติ ไม่ต้องจดเอง
-- ข้อเสีย (จากที่อ่านใน README): มี background worker, ส่ง telemetry แบบไม่ระบุตัวตนเป็นค่าเริ่มต้น, ตัวติดตั้งชวนใช้ observer แบบโฮสต์ (ทดลอง 30 วัน) และอาจเก็บเนื้อหา tool ทั้งหมดรวมโค้ดและ secret ที่ผ่านหน้าจอ
-- คำแนะนำ: **ยังไม่ติดตั้งเป็นค่าเริ่มต้น** เพราะโปรเจกต์นี้มี secret ในไฟล์ config ฝั่ง server (ดู Hard rules ข้อ Secrets ใน `SKILL.md`) และมีระบบความจำไฟล์ที่ควบคุมได้อยู่แล้ว ถ้าจะลองให้ใช้ทางเลือกที่ไม่ส่งข้อมูลออก (`CLAUDE_MEM_ONLINE_OPTIN=false`) อ่านสคริปต์ติดตั้งก่อนรัน และดูว่าเก็บอะไรลงดิสก์ก่อนใช้จริง
+- New owner rule → short in the Hard rules of `SKILL.md`, full text in `references/house-standard.md`.
+- Lesson or result for one resource → `PROGRESS.md`.
+- Engine fact or gotcha → `memory/`, with date and game build.
+- Never the same thing in two places.
 
-## MCP
+## Plugins
 
-### jxeqoz/fivem-mcp
+| Plugin | Gives | Needs |
+| --- | --- | --- |
+| `infrontofx-skill` | all skills and the routing hook | nothing |
+| `infrontofx-blender` | live Blender 4.2 or newer (`weapon-forge/references/blender-mcp.md`) | Node 18+, the bridge installed in Blender once |
+| `infrontofx-nui` | a real browser: click, console, network, performance trace | Node 22+, Chrome |
+| `infrontofx-full` | the three above and Anthropic's `skill-creator` | the same |
 
-- เป็น MCP แบบ remote (`https://fivem-mcp.vercel.app/api/mcp`) ให้ความรู้ FiveM ทั่วไป: ค้นหา native, ตรวจ fxmanifest, วางแผน resource, Lua 5.4/NUI/oxmysql (สำหรับ shared runtime ของโปรเจกต์ให้ยึด `1nfx_lib` ใน `skills/common/1nfx-lib.md` แทน `ox_lib` ภายนอก)
-- ไม่ต่อเข้าเซิร์ฟเวอร์ ไม่รันคำสั่งบนเซิร์ฟ ไม่ต้องใช้ key
-- ความเสี่ยงที่ตรวจพบ: repo ใหม่ (2 commit, 0 star), ไม่มี LICENSE, โฮสต์โดยบุคคลที่สาม, ไม่มี auth, ทุกอย่างที่ส่งไปผ่านเครื่องเขา
-- คำแนะนำ: ใช้ได้เฉพาะถามข้อมูลทั่วไป (ค้นหา native, ถามแพตเทิร์น) **ห้ามส่งโค้ดจริง config webhook token รหัส DB หรือที่อยู่เซิร์ฟ** ไปที่ endpoint นี้ ถ้าจะใช้ review โค้ดของเซิร์ฟ ให้ clone แล้วรันเองในเครื่อง (`bun install && bun run dev`) หลังอ่านซอร์สแล้ว
-- คำสั่งเพิ่ม (ยืนยันกับ `claude mcp add --help` ก่อน): `claude mcp add --transport http fivem-mcp https://fivem-mcp.vercel.app/api/mcp`
-- ข้อควรระวังเรื่อง token: MCP ทุกตัวเพิ่มคำอธิบายเครื่องมือเข้า context ทุกครั้ง เปิดเฉพาะตอนต้องใช้
+Worth adding by hand, not included:
 
-### ทางเลือกที่ไม่ต้องใช้ MCP
+| Plugin | Why not included |
+| --- | --- |
+| `lua-lsp@claude-plugins-official` | needs `lua-language-server` installed and warns about every FiveM native until configured |
+| `security-guidance@claude-plugins-official` | reviews in the background and uses quota on every change; `dev-flow` audit covers it on request |
+| `context7@claude-plugins-official` | useful only for React, Vue or Vite questions |
 
-- ความรู้ native: เอกสาร `docs.fivem.net/natives` (ใช้ WebFetch/agent อ่านเมื่อต้องการ)
-- ตรวจ syntax/สไตล์ Lua: เครื่องนี้ไม่มี lua/node/python ถ้าจะติดตั้ง `luacheck` หรือ `selene` ให้ตั้งค่ากฎให้ตรงกับ `SKILL.md` (ไม่มี comment, ไม่มี global เกิน `Config`/โมดูล)
-- ตรวจ UI: impeccable (`npx impeccable install`) เหมาะกับ HTML/CSS/React ของ NUI
+Do not install the original superpowers, ponytail, caveman, impeccable, unslop or ui-craft next to this pack: they load on the same words and give opposite orders (git worktrees, tests first, their own look). What each became here: `references/skill-map.md`.
 
-## ลำดับการตัดสินใจ
+If an MCP server does not start on Windows, Node is not on PATH, or `npx` must be called through `cmd`: `claude mcp add <name> -- cmd /c npx -y <package>`.
 
-1. ทำข้อ "ประหยัด token" ก่อน (ไม่มีความเสี่ยง ได้ผลทันที)
-2. เก็บความจำด้วยไฟล์ที่มีอยู่
-3. fivem-mcp: ใช้แบบถามข้อมูลทั่วไปหรือโฮสต์เอง
-4. claude-mem: รอจนจำเป็นจริง
-5. ไม่ติดตั้ง plugin ภายนอกที่ทับวินัยของชุดนี้ (superpowers, spec-kit, ponytail, andrej-karpathy-skills) และไม่ลงตัวติดตั้ง caveman/claude-mem ที่ดึง proxy/telemetry ไอเดียที่เข้ากับงาน FiveM ถูกเขียนใหม่เป็นภาษาไทยไว้ในชุดนี้แล้ว ดูหัวข้อถัดไป
+## Other MCP servers
 
-## ไอเดียจาก skill ภายนอกที่รับเข้ามาแล้ว
+| Server | Use | Rule |
+| --- | --- | --- |
+| `fivem-mcp` (`https://fivem-mcp.vercel.app/api/mcp`) | natives, manifest check, general FiveM questions | run by a third party without login: general questions only, never real code, config, webhooks, tokens, database passwords or the server address |
+| `smidity-mcp` (`https://smidity.com/mcp`) | looks into `.ydr` and `.ytd`, converts GLB to a prop, explains crash dumps | the files are uploaded to a third party: only with the owner's yes for that file, never paid or escrowed assets |
+| `claude-mem` | automatic memory | not recommended: stores everything on screen, secrets included, sends telemetry by default |
 
-| แหล่งไอเดีย | อยู่ที่ | รับอะไรมา | ไม่รับอะไร |
-| --- | --- | --- | --- |
-| andrej-karpathy-skills, obra/superpowers, mattpocock/skills, ponytail | `dev-flow/SKILL.md` | คิดก่อนทำ, โค้ดน้อยที่สุดที่ทำงานได้, แก้เฉพาะจุด, ดีบักหา root cause, ห้ามบอกว่าเสร็จถ้าไม่มีหลักฐาน, รีวิว/ออดิตที่หาโค้ดให้ลบ, สรุปส่งต่อ | unit-test TDD, git worktree, คอมเมนต์ `shortcut:` ในโค้ด (ชุดนี้ห้าม comment จึงย้ายไปจดใน `PROGRESS.md`) |
-| caveman | `terse/SKILL.md` | ตอบคำตอบก่อน ตัดพิธี ของจริง (โค้ด path error) ต้องตรงทุกตัวอักษร | proxy, router, telemetry, ตัวติดตั้ง |
-| mcp-for-blender | `map-forge/references/polyhaven-cc0.md` | ดึง texture/HDRI CC0 จาก Poly Haven ด้วย Python ของ Blender | ไม่ลง MCP ตัวที่สอง เพราะใช้ Blender MCP ตัวหลักอยู่แล้ว และ socket ของมันไม่มี auth |
-| rea | ไม่ใช้ | - | เครื่องมือแกะ binary ไม่จำเป็นกับซอร์ส Lua ของเราเอง และห้ามใช้แกะ resource ที่ escrow (`.fxap`) |
+Without MCP: natives at `docs.fivem.net/natives`; Lua style with `scripts/lint-resource.mjs`; UI with `ui-forge/scripts/ui-scan.mjs` and `ui-forge/scripts/ui-shot.mjs`.
+
+## Ideas taken from other projects
+
+`references/skill-map.md` lists every outside skill, what was taken and what was left out. Licences: `references/credits.md`.

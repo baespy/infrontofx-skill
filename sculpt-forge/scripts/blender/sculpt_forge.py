@@ -3059,7 +3059,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if "--selftest" not in argv:
         return
-    out = argv[argv.index("--selftest") + 1] if len(argv) > argv.index("--selftest") + 1 else os.path.join(bpy.app.tempdir, "sculpt_forge_selftest")
+    out = argv[argv.index("--selftest") + 1] if len(argv) > argv.index("--selftest") + 1 else os.path.join(os.environ.get("INFRONTOFX_CACHE") or bpy.app.tempdir, "sculpt_forge_selftest")
     b = SculptBuilder("sf_selftest", budget=3000, size_class="small", palette={"body": "#F4E6D4", "trim": {"color": "#E9A2B6", "finish": "gloss"}}, colliders="auto")
     b.pillow_box((0.5, 0.4, 0.5), radius=0.05, puff=0.02, loc=(0.0, 0.0, 0.25), role="body", collide=True)
     b.torus(0.16, 0.025, loc=(0.0, 0.0, 0.5), role="trim", fillet=0.02)

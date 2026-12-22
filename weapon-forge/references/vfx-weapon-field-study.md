@@ -1,28 +1,28 @@
 # VFX & Weapon Field Study
 
-เอกสารนี้สรุปเทคนิคเชิงวิศวกรรมที่สกัดจากการผ่าไฟล์จริงของชุดอาวุธและแพ็กเอฟเฟกต์ขนาดใหญ่ (`.ypt` ที่เปิดอ่านได้รวม **`254` dictionaries / `1,498` effects / `2,923` particle rules**, สคริปต์ Lua กว่า `3,724` ไฟล์, โมเดล `.ydr`/`.ytd`/`.ytyp`/`.ycd` กว่า `240` ชิ้น และระบบเล่นเอฟเฟกต์ใน `1nfx_weaponskin` โดยไม่แตะไฟล์ `.fxap`) เพื่อนำสูตรจังหวะ เส้นโค้งคีย์เฟรม โครงสร้าง Shader และการผูก Prop 3D มาสร้างงานต้นฉบับของเราเองอย่างปลอดภัยต่อหน่วยความจำไคลเอนต์
+This document summarizes engineering techniques extracted by dissecting real files from large weapon sets and effect packs (readable `.ypt` files totaling **`254` dictionaries / `1,498` effects / `2,923` particle rules**, over `3,724` Lua scripts, over `240` `.ydr`/`.ytd`/`.ytyp`/`.ycd` models and the effect playback system in `1nfx_weaponskin`, without touching `.fxap` files), so that the timing recipes, keyframe curves, shader structures and 3D prop binding can be used to build our own original work safely for client memory
 
 ---
 
-## 1. สถาปัตยกรรมสกินอาวุธระดับพรีเมียม (4 ชั้นประสานกัน)
+## 1. Premium weapon skin architecture (4 cooperating layers)
 
-ชุดอาวุธที่ดูมีชีวิตและมีราคาแพงในเกมไม่ได้พึ่งแค่โมเดลหรือ particle อย่างใดอย่างหนึ่ง แต่แบ่งหน้าที่เป็น 4 ชั้นชัดเจน:
+A weapon set that looks alive and expensive in game does not rely on a model or particles alone; duties split into 4 clear layers:
 
-| ชั้น | ไฟล์ | หน้าที่หลัก |
+| Layer | File | Main duty |
 | --- | --- | --- |
-| **1. ตัวอาวุธหลัก** | `w_me_<id>_<slot>.ydr` + `.ytd` | รูปทรงหลัก วัสดุ PBR (`normal_spec`) + ร่องเรืองแสง (`normal_spec_emissive`) หรือครอบแก้วใส (`glass`) |
-| **2. เปลือกพลังงาน / ชิ้นส่วนขยับบนอาวุธ** | Mesh ชั้นนอกใน `.ydr` หรือ `.ytyp` + `clip@<model>.ycd` | เลื่อนแถบแสง UV รอบใบมีด (`emissive_additive_uv_alpha`) หรือหมุนวงแหวน/ปีกบนตัวอาวุธอัตโนมัติ |
-| **3. Particle 3 จังหวะ (`Hold` / `Hit` / `Kill`)** | `<id>_fx.ypt` (สร้างด้วย `ptfx.ps1 build`) | เส้นริบบิ้นตามมือ ประกายระยิบ รอยฟัน ตราเวทเด้งเปิด โคมลอย และพายุกลีบจังหวะสอง |
-| **4. 3D Finisher Prop & Screen/Sound** | `Kill.Prop` (`.ydr` โพลีต่ำ + `.ycd`) + `.png`/`.wav` | เสาดาบยักษ์ ผลึกคริสตัล โลงศพ หรือวงเวท 3D ผุดขึ้น ณ จุดตาย พร้อมภาพขอบจอและเสียงสังเคราะห์แยกตี/ฆ่า |
+| **1. Main weapon body** | `w_me_<id>_<slot>.ydr` + `.ytd` | Main shape, PBR material (`normal_spec`) + glow grooves (`normal_spec_emissive`) or clear glass shell (`glass`) |
+| **2. Energy shell / moving parts on the weapon** | Outer mesh in `.ydr` or `.ytyp` + `clip@<model>.ycd` | Scrolls UV light bands around the blade (`emissive_additive_uv_alpha`) or auto-rotates rings/wings on the weapon |
+| **3. 3-phase particles (`Hold` / `Hit` / `Kill`)** | `<id>_fx.ypt` (built with `ptfx.ps1 build`) | Ribbons following the hand, twinkles, slashes, popping magic seals, sky lanterns and second-beat petal storms |
+| **4. 3D Finisher Prop & Screen/Sound** | `Kill.Prop` (low-poly `.ydr` + `.ycd`) + `.png`/`.wav` | Giant sword pillar, crystals, coffin or 3D magic circle rising at the death point, with separate screen-edge art and synthesized sound for hit/kill |
 
 ---
 
-## 2. หกสูตรคีย์เฟรม Particle (`.ypt`) ที่ยกระดับงานให้ดูแพง
+## 2. Six particle (`.ypt`) keyframe recipes that make work look expensive
 
-สูตรทั้งหมดด้านล่างถูกเพิ่มเข้าตัวสร้าง `scripts/ptfx/` เรียบร้อยแล้ว สามารถเรียกใช้ผ่าน `use` ใน Design JSON หรือเริ่มจากธีมใหม่ (`lantern`, `butterfly`, `velvet`, `pirate`, `spooky`, `sweet`) ได้ทันที
+All recipes below have been added to the builder `scripts/ptfx/`; call them via `use` in Design JSON, or start from the new themes (`lantern`, `butterfly`, `velvet`, `pirate`, `spooky`, `sweet`) right away
 
-### 2.1 ดาวกะพริบหลายจังหวะในอายุเดียว (`twinkle_glints`)
-แทนที่จะปล่อยอนุภาคถี่ ๆ ซึ่งเปลืองงบ `alive` ให้ตั้งอายุอนุภาคยาวขึ้น (`1.1–1.7 s`) แล้วบังคับ `alphaKeys` ให้สว่าง-หรี่สลับกัน 3 รอบในหนึ่งชีวิต:
+### 2.1 Multi-phase twinkling stars within one lifetime (`twinkle_glints`)
+Instead of emitting particles densely, which wastes the `alive` budget, give particles a longer lifetime (`1.1–1.7 s`) and force `alphaKeys` to brighten and dim 3 cycles in one life:
 
 ```json
 {
@@ -34,10 +34,10 @@
 }
 ```
 
-### 2.2 แสงเทียนไหวในวงแหวนกลวง (`lantern_float` + `emissiveKeys`)
-ใช้กับโคมลอย วิญญาณ หรือลูกไฟศักดิ์สิทธิ์ที่ลอยล้อมศพโดยไม่บังตัวละครตรงกลาง:
-- เกิดในทรงกระบอกกลวง (`shape: "cylinder"`, `radius: 1.85`, `inner: 1.15`) ทำให้ตรงกลางโปร่งโล่ง
-- ใช้คีย์ใหม่ `emissiveKeys` สั่นค่า `EmissiveIntensityKFP` ขึ้นลงเหมือนเปลวเทียนต้องลม:
+### 2.2 Flickering candlelight in a hollow ring (`lantern_float` + `emissiveKeys`)
+For sky lanterns, spirits or holy fireballs floating around a corpse without hiding the character in the middle:
+- Spawn in a hollow cylinder (`shape: "cylinder"`, `radius: 1.85`, `inner: 1.15`) so the center stays clear
+- Use the new key `emissiveKeys` to oscillate `EmissiveIntensityKFP` like a candle flame in the wind:
 
 ```json
 {
@@ -48,10 +48,10 @@
 }
 ```
 
-### 2.3 เอฟเฟกต์จังหวะสองแบบซ่อนตัว (`delayed_petal_burst` + `accelKeys`)
-ใน `.ypt` แบบ `one-shot` หากต้องการให้ตราบนพื้นบานออกมาก่อน (`0.0–1.2 s`) แล้วค่อยมีพายุกลีบดอกไม้หรือเศษวิญญาณพุ่งสวนขึ้นฟ้าในช่วงครึ่งหลัง โดยไม่ต้องแยกเป็น 2 effect ใน Lua:
-- ปล่อยอนุภาคตั้งแต่ `t = 0` แต่กด `alphaKeys` เป็น `0` จนถึง `t = 0.56`
-- ใช้คีย์ใหม่ `accelKeys` ให้ความเร่งเป็น `0` ในช่วงแรก แล้วเปิดแรงลมยกตัวขึ้นพร้อมกับดีด `alpha` ขึ้นที่ `t = 0.58`:
+### 2.3 Hidden second-beat effect (`delayed_petal_burst` + `accelKeys`)
+In a `one-shot` `.ypt`, to have the ground stamp bloom first (`0.0–1.2 s`) and then a petal storm or spirit shards shoot skyward in the second half, without splitting into 2 effects in Lua:
+- Emit particles from `t = 0` but hold `alphaKeys` at `0` until `t = 0.56`
+- Use the new key `accelKeys` with `0` acceleration at first, then switch on the lifting wind while popping `alpha` up at `t = 0.58`:
 
 ```json
 {
@@ -63,8 +63,8 @@
 }
 ```
 
-### 2.4 ตราประทับพื้นเด้งเกินขนาดแล้วหดกลับ (`pop_seal`)
-วงเวท ดอกบัว หรือตราฟักทองบนพื้นจะดูมีแรงกระแทกทันทีเมื่อ `sizeKeys` ขยายเลยขนาดจริงไปที่ `1.12x` ในเสี้ยววินาทีแรกแล้วหดกลับลงมาที่ `0.98x -> 1.02x`:
+### 2.4 Ground stamp that overshoots and shrinks back (`pop_seal`)
+A magic circle, lotus or pumpkin crest on the ground gains instant impact when `sizeKeys` expands past true size to `1.12x` in the first split second, then shrinks back to `0.98x -> 1.02x`:
 
 ```json
 {
@@ -76,20 +76,20 @@
 }
 ```
 
-### 2.5 เส้นริบบิ้นสองชั้น แกนคม + ปลอกแสงฟุ้ง (`ribbon_trail` + `ribbon_halo`)
-เคล็ดลับของเส้นแสงตามมือที่ดูนุ่มเหมือนผ้าไหมแต่เห็นแกนชัด:
-- ชั้นที่ 1: `ribbon_trail` (`blend: "normal"`, `size: 0.10`, `emissive: 2.5`) รักษาสีแท้ไม่ขาวโพลนตอนกลางวัน
-- ชั้นที่ 2: `ribbon_halo` (`blend: "add"`, `size: 0.20`, `alpha: 0.22`, `emissive: 6`) คลุมรอบนอกเป็นรัศมีเรืองแสง
-- ชั้นที่ 3: `shape_float` (`butterfly`, `petal`, หรือ `sparkle`) อัตราต่ำ (`rate: 3–4`) ทิ้งไว้ตามแนวเหวี่ยง
+### 2.5 Two-layer ribbon: sharp core + soft light sheath (`ribbon_trail` + `ribbon_halo`)
+The trick for a hand-following light line that looks silky soft yet shows a clear core:
+- Layer 1: `ribbon_trail` (`blend: "normal"`, `size: 0.10`, `emissive: 2.5`) keeps true color without washing white in daytime
+- Layer 2: `ribbon_halo` (`blend: "add"`, `size: 0.20`, `alpha: 0.22`, `emissive: 6`) wraps the outside as a glow
+- Layer 3: `shape_float` (`butterfly`, `petal`, or `sparkle`) at a low rate (`rate: 3–4`) left along the swing path
 
-### 2.6 แฟลชส่องพื้นจริงคู่ควันดำตัดขอบ (`light_flash` + `shadow_smoke`)
-บนพื้นถนนสีเทาสว่างตอนเที่ยงของ GTA V เอฟเฟกต์แบบ `add` ล้วนจะจมหายไปกับแดด การใส่ `shadow_smoke` (`blend: "normal"` สีเข้ม) รองพื้นด้านล่างคู่กับ `light_flash` ที่มีพอยต์ไลต์ส่องฉากจริง (`intensity: 4.5`, `range: 3.8 m`) ทำให้ทั้งจังหวะมืดตัดขอบและแสงสะท้อนบนตัวละครรอบข้างชัดเจนทุกสภาพอากาศ
+### 2.6 Real ground-lighting flash paired with edge-cutting black smoke (`light_flash` + `shadow_smoke`)
+On GTA V's bright grey road at noon, pure `add` effects sink into the sunlight. A `shadow_smoke` underlay (`blend: "normal"`, dark) with a `light_flash` that has a real scene point light (`intensity: 4.5`, `range: 3.8 m`) makes both the edge-cutting darkness and the reflections on nearby characters clear in every weather
 
-### 2.7 ก้อนบล็อก/ชิ้นส่วนดีดตัวขึ้นเป็นวิถีพาราโบลาแล้วตกกระทบพื้น (`brick_pop_arc` + `accelKeys` + Multi-Color Sheet)
-สำหรับสกินแนวพลาสติกประกอบร่าง (`brick_modular` / ธีม `brick` / `lego`), เหรียญคาสิโน หรือเศษคริสตัลที่ต้องการให้ชิ้นส่วนหลายสีพุ่งโค้งขึ้นแล้วร่วงลงพื้นตามแรงโน้มถ่วงจริง:
-- **ห้ามใช้ `IsLit = 1` + `SuperAlpha = 20`:** ผลผ่า `lego.ypt` รุ่นเก่าพบว่าค่าดังกล่าวทำให้บล็อกสีสดกลายเป็นก้อนสีขาวด้านกลางแดด ต้องใช้ `blend: "normal"` (`BlendSet = 0`), `IsLit = 0`, `LightingMode = 0`, `SuperAlpha = 1.0`, `emissive: 2.25–2.4`
-- **หลากสีสดใน 1 Emitter ด้วย Sheet ใต้ชื่อช่องเกม:** วาดบล็อก ABS 16 ชิ้นแยกสีลงใน sheet `4x4` (`ptfx_insects_rgb` เช่น `sheet_lego_bricks` / `sheet_brick`: ก้อน `2×4` แดง `#e3242b`, `2×2` เหลือง `#ffd500`, `1×2` น้ำเงิน `#006cb7`, คาน Technic เทา `#2f353d`, นีออนฟ้า `#00eeff`, มะนาว `#9dff00`) และปุ่มกลม `1×1` ลงใน sheet `2x2` (`ptfx_fishes`) แล้วตั้ง `color: "#ffffff"` พร้อมสุ่มเฟรมเริ่ม (`frames: [0, 15]`) จะได้ชิ้นส่วนคละสีแท้ครบทั้งชุดใน 1 layer!
-- **กฎวิถีโค้งพาราโบลาที่ตรงกันทั้งในเกมและใน `YptPreview` (`YptPreview.cs:265`):** ตัวจำลอง `.preview.png` อ่านค่าความเร่งที่ `t = 0` ดังนั้น **ให้ส่งแรงยกตัวขาขึ้นผ่านความเร็วต้น (`dir: [0.0, 0.0, 0.45..0.88]`, `spread: 0.95..1.25`, `speed: [2.2, 5.8]`) และตั้ง `accelKeys` แกน Z ให้ติดลบทุกระยะ (`-7.2 → -11.5 → -13.2`)** จะได้วิถีโค้งพุ่งขึ้นแล้วร่วงลงบนตราพื้นจริงทั้งในเกมและในภาพ preview:
+### 2.7 Blocks/pieces popping up in a parabola and falling to the ground (`brick_pop_arc` + `accelKeys` + Multi-Color Sheet)
+For plastic assembly skins (`brick_modular` / theme `brick` / `lego`), casino coins or crystal shards where multi-color pieces must arc up and fall with real gravity:
+- **Never use `IsLit = 1` + `SuperAlpha = 20`:** teardown of the old `lego.ypt` found those values turn bright blocks into dull white lumps in sunlight. Use `blend: "normal"` (`BlendSet = 0`), `IsLit = 0`, `LightingMode = 0`, `SuperAlpha = 1.0`, `emissive: 2.25–2.4`
+- **Multi-color in 1 emitter with a sheet under a game slot name:** draw 16 ABS blocks in different colors into a `4x4` sheet (`ptfx_insects_rgb`, e.g. `sheet_lego_bricks` / `sheet_brick`: `2×4` red `#e3242b`, `2×2` yellow `#ffd500`, `1×2` blue `#006cb7`, grey Technic beam `#2f353d`, neon blue `#00eeff`, lime `#9dff00`) and round `1×1` studs into a `2x2` sheet (`ptfx_fishes`), then set `color: "#ffffff"` with a random start frame (`frames: [0, 15]`): a full true-color assortment in 1 layer!
+- **Parabolic arc rule matching both in game and in `YptPreview` (`YptPreview.cs:265`):** the `.preview.png` simulator reads acceleration at `t = 0`, so **deliver the upward lift through initial velocity (`dir: [0.0, 0.0, 0.45..0.88]`, `spread: 0.95..1.25`, `speed: [2.2, 5.8]`) and set `accelKeys` Z negative at every stage (`-7.2 → -11.5 → -13.2`)**; this gives an arc up then down onto the ground stamp both in game and in the preview:
 
 ```json
 {
@@ -118,43 +118,43 @@
 }
 ```
 
-- **ข้อสังเกตสคีมา `YptDesign.cs`:** คีย์ระดับบนสุด `"effects"` ต้องเป็น JSON array (`[...]`), ทรงกลม/ทรงกระบอกกลวงใช้คีย์ `"shape"` คู่กับ `"inner"` (ไม่ใช่ `spawn`/`innerRadius`), และ `"textures"` รองรับ `"width"`/`"height"` แยกกัน (เช่น `512` × `128` สำหรับริบบิ้นไร้รอยต่อที่เว้นขอบบน-ล่าง `alpha = 0`)
+- **`YptDesign.cs` schema note:** the top-level key `"effects"` must be a JSON array (`[...]`), hollow sphere/cylinder uses key `"shape"` with `"inner"` (not `spawn`/`innerRadius`), and `"textures"` supports separate `"width"`/`"height"` (e.g. `512` × `128` for a seamless ribbon leaving `alpha = 0` top and bottom edges)
 
-### 2.8 พิมพ์เขียวอ้างอิง 4 เอฟเฟกต์ของตระกูล `brick_modular` (`weapon_lego/stream/lego.ypt`, `331 KB`, `0 WARN / 0 ERR`)
-โครงสร้างจริงที่ผ่าน `ptfx.ps1 lint` (`fields=27301 errors=0 warnings=0 notes=0`, `textures=8` POT DXT5 ครบ mipmaps, `gfx=1.5 MB`):
-- **`lego_hold` (`loop: true`, `1.20 s`, 4 layers, `~37 alive`):** (1) `snap_ribbon` เส้นพลังงานปุ่มตัวต่อ `512×128` (`rateOverDist: 20`, `attach: [[0,0.55],[0.22,0],[1,0]]`), (2) `floating_studs` ปุ่มกลม `2x2` ลอยขึ้นฟ้าด้วย `gravity: -0.24` (`attach: 0`), (3) `micro_bricks` ก้อนตัวต่อ `4x4` หมุนช้า (`gravity: -0.18`, `attach: 0`), (4) `plastic_glints` ประกาย `twinkle_glints`
-- **`lego_hit` (`loop: false`, `0.58 s`, 5 layers, `~39 alive`):** (1) `snap_flash` แฟลชปะทะ `0.14–0.20 s`, (2) `shock_ring` วงคลื่นกระแทก, (3) `scatter_bricks` ก้อนตัวต่อ `12` ชิ้นดีดโค้งด้วย `accelKeys` (`-7.5 → -13.2`), (4) `scatter_studs` ปุ่มกลม `14` เม็ดตกด้วย `gravity: 10.2`, (5) `click_sparks` เส้นประกาย
-- **`lego_kill` (`loop: false`, `1.95 s`, 7 layers, `~89 alive`):** (1) `baseplate_ground_seal` แป้นตัวต่อแปดเหลี่ยม + รูสลัก Technic บนพื้น (`z = -0.90`, `pop_seal`), (2) `toy_flash_core` แสงศูนย์กลางพร้อม dynamic `Light`, (3) `multi_stage_shock_ring`, (4) `brick_fountain_main` น้ำพุตัวต่อ `26` ชิ้นตกลงบนแป้นซีล, (5) `stud_geyser_shower` ปุ่มกลม `28` เม็ด, (6) `second_stage_brick_pop` ระเบิดซ้ำที่ `start: 0.24`, (7) `celebration_stud_sparkles`
-- **`lego` เดี่ยว (`loop: false`, `0.78 s`, 3 layers, `~25 alive`):** one-shot ขนาดกะทัดรัดที่ `ZoomScalar = 100` คงไว้เพื่อรองรับ EffectMix เก่าที่เรียก `particleName = "lego"` โดยไม่พัง
+### 2.8 Reference blueprints of 4 `brick_modular` effects (`weapon_lego/stream/lego.ypt`, `331 KB`, `0 WARN / 0 ERR`)
+Real structure passing `ptfx.ps1 lint` (`fields=27301 errors=0 warnings=0 notes=0`, `textures=8` POT DXT5 with full mipmaps, `gfx=1.5 MB`):
+- **`lego_hold` (`loop: true`, `1.20 s`, 4 layers, `~37 alive`):** (1) `snap_ribbon` brick-stud energy line `512×128` (`rateOverDist: 20`, `attach: [[0,0.55],[0.22,0],[1,0]]`), (2) `floating_studs` round `2x2` studs floating upward with `gravity: -0.24` (`attach: 0`), (3) `micro_bricks` slowly spinning `4x4` bricks (`gravity: -0.18`, `attach: 0`), (4) `plastic_glints` `twinkle_glints` sparkles
+- **`lego_hit` (`loop: false`, `0.58 s`, 5 layers, `~39 alive`):** (1) `snap_flash` impact flash `0.14–0.20 s`, (2) `shock_ring` shock wave ring, (3) `scatter_bricks` `12` bricks arcing with `accelKeys` (`-7.5 → -13.2`), (4) `scatter_studs` `14` round studs falling with `gravity: 10.2`, (5) `click_sparks` streak lines
+- **`lego_kill` (`loop: false`, `1.95 s`, 7 layers, `~89 alive`):** (1) `baseplate_ground_seal` octagon brick plate + carved Technic holes on the ground (`z = -0.90`, `pop_seal`), (2) `toy_flash_core` center light with dynamic `Light`, (3) `multi_stage_shock_ring`, (4) `brick_fountain_main` fountain of `26` bricks falling onto the seal plate, (5) `stud_geyser_shower` `28` round studs, (6) `second_stage_brick_pop` repeat burst at `start: 0.24`, (7) `celebration_stud_sparkles`
+- **Standalone `lego` (`loop: false`, `0.78 s`, 3 layers, `~25 alive`):** compact one-shot at `ZoomScalar = 100`, kept so old EffectMix calling `particleName = "lego"` does not break
 
 ---
 
-## 3. กฎการเล่นจริงและฟิลด์ลับของ `1nfx_weaponskin`
+## 3. Actual playback rules and hidden fields of `1nfx_weaponskin`
 
-ตรวจยืนยันตรงจาก `core/sh_mixing.lua:304–352` (`DamagePlayback`) และ `core/cl_effects.lua` ของเซิร์ฟเวอร์ `[1nfx]`:
+Verified directly from `core/sh_mixing.lua:304–352` (`DamagePlayback`) and `core/cl_effects.lua` of the `[1nfx]` server:
 
-### 3.1 ตารางพฤติกรรมรายช่องอาวุธ (สำคัญมากเมื่อออกแบบเซ็ต)
+### 3.1 Behavior table per weapon slot (very important when designing a set)
 
-| ช่องอาวุธ | ตี/ยิงโดน (ยังไม่ตาย `not died`) | ฆ่าตายสำเร็จ (`died`) | ข้อควรระวังในการออกแบบ |
+| Weapon slot | Hit (not dead `not died`) | Kill succeeded (`died`) | Design caution |
 | --- | --- | --- | --- |
-| `Poolcue`, `Bottle` | เล่น `Hit.Effect` + `Hit.Screen` (แต่ถ้าไม่ตั้ง `Hit.Effect` จะ **ไม่** ดึง `Kill.Effect` มาเล่นแทน และไม่สปอว์น `Kill.Prop`) | เล่น `Kill.Effect` (ถ้าไม่มี fallback ไป `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` | ต้องกำหนด `Hit.Effect` ไว้ให้ครบทุกช่องเพื่อให้จังหวะฟันโดนมี feedback ทันที และทุ่มจุดเด่นชุดใหญ่ไว้ที่ `Kill.Effect` |
-| `Revolver` | เข้า `phase = "hit"` เสมอ: เล่น `Hit.Effect` (ถ้าไม่มีจะ fallback ไป `Kill.Effect`) + `Hit.Screen` | ใช้เส้นทางเดียวกับ `hit` เสมอ (แม้กระสุนนัดนั้นจะฆ่าตาย!) | `Hit.Effect.Revolver` ต้องคมชัดที่ `scale = 1.0` และถ้ามี `Kill.Prop` บน `Revolver` **ต้องใส่ `on_hit = true` ใน prop ตัวแรกของ `Revolver`** มิฉะนั้น prop จะไม่ถูกเรียกเลย |
-| `Knuckle`, `Machete`, `Knife`, `Bat` | เล่น `Hit.Effect` + `Hit.Screen` ครบ | เล่น `Kill.Effect` + `Kill.Prop` + `Kill.Screen` ครบ | `Hit.Effect` ต้องกระชับ (`0.50–0.65 s`) ไม่บังเป้าเล็งต่อเนื่อง |
+| `Poolcue`, `Bottle` | Plays `Hit.Effect` + `Hit.Screen` (but if `Hit.Effect` is unset it does **not** pull `Kill.Effect` instead, and spawns no `Kill.Prop`) | Plays `Kill.Effect` (else fallback to `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` | Define `Hit.Effect` on every slot so swing hits give instant feedback, and put the big highlight in `Kill.Effect` |
+| `Revolver` | Always enters `phase = "hit"`: plays `Hit.Effect` (else falls back to `Kill.Effect`) + `Hit.Screen` | Always the same path as `hit` (even if that bullet kills!) | `Hit.Effect.Revolver` must be crisp at `scale = 1.0`, and if there is a `Kill.Prop` on `Revolver` you **must set `on_hit = true` on the first `Revolver` prop**, otherwise the prop is never called |
+| `Knuckle`, `Machete`, `Knife`, `Bat` | Plays `Hit.Effect` + `Hit.Screen` fully | Plays `Kill.Effect` + `Kill.Prop` + `Kill.Screen` fully | `Hit.Effect` must be tight (`0.50–0.65 s`) and not block the crosshair on repeated hits |
 
-### 3.2 ฟิลด์ขั้นสูงใน `Effect` ของ Lua (`cl_main.lua`)
+### 3.2 Advanced fields in Lua `Effect` (`cl_main.lua`)
 
-นอกเหนือจาก `scale`, `offset`, `rot`, `bone`, `attach`, `delay` ระบบ `1nfx_weaponskin` รองรับคีย์ควบคุมการเคลื่อนไหวเพิ่มเติมดังนี้ (และ `new-skin.ps1` รองรับการส่งผ่านจาก `spec.json` แล้ว):
+Beyond `scale`, `offset`, `rot`, `bone`, `attach`, `delay`, `1nfx_weaponskin` supports these motion control keys (and `new-skin.ps1` already passes them through from `spec.json`):
 
-- `ground = true`: ก่อนวาง particle ระบบจะยิง `GetGroundZFor_3dCoord` หาพื้นจริงใต้จุดเกิด เหมาะกับเอฟเฟกต์ `Kill` ที่ไม่อยากให้วงเวทลอยค้างระดับเอวเมื่อศพกำลังล้ม
-- `orbit_turns = 1.5`: สำหรับ looped particle (`isLoop = true` และกำหนด `duration` เป็น ms) ระบบจะหมุนจุดเกิดเป็นวงกลมรอบตัวละครทุก `33 ms` จนครบจำนวนรอบภายใน `duration` โดยใช้ `offset.x`/`offset.y` เป็นรัศมีวงโคจร
-- `growScale = 2.2`, `growSteps = 12`, `growStepTime = 80`: ค่อย ๆ ขยายขนาดของ looped particle จาก `scale` เริ่มต้นไปยัง `growScale` ทีละขั้นด้วย `SetParticleFxLoopedScale`
+- `ground = true`: before placing the particle, `GetGroundZFor_3dCoord` finds the real ground under the spawn point; suits `Kill` effects whose magic circle must not float at waist height while the body is falling
+- `orbit_turns = 1.5`: for looped particles (`isLoop = true` with `duration` in ms), the system rotates the spawn point in a circle around the character every `33 ms` until the turn count completes within `duration`, using `offset.x`/`offset.y` as orbit radius
+- `growScale = 2.2`, `growSteps = 12`, `growStepTime = 80`: gradually grows a looped particle from the initial `scale` to `growScale` step by step with `SetParticleFxLoopedScale`
 
 ---
 
-## 4. สถาปัตยกรรม `Kill.Prop` (3D Finisher) และโมเดลอาวุธมีชีวิต
+## 4. `Kill.Prop` (3D Finisher) architecture and living weapon models
 
-### 4.1 การประกอบ `Kill.Prop` แบบหลายชิ้น (Parent Ground + Child Billboard/Anim)
-`WeaponSkinProps:Play` (`cl_main.lua:3295–3463`) รองรับทั้งการใส่ตารางเดียวใช้ทุกอาวุธ หรือแยกตารางตามชื่ออาวุธ (`Poolcue = { ... }, Revolver = { ... }`) โดยจำกัดสูงสุด `12` ชิ้นพร้อมกันในระยะ `15 m`:
+### 4.1 Multi-piece `Kill.Prop` assembly (Parent Ground + Child Billboard/Anim)
+`WeaponSkinProps:Play` (`cl_main.lua:3295–3463`) supports one table for all weapons or separate tables by weapon name (`Poolcue = { ... }, Revolver = { ... }`), limited to `12` simultaneous pieces within `15 m`:
 
 ```lua
 Prop = {
@@ -195,62 +195,62 @@ Prop = {
 },
 ```
 
-- **งบโพลีกอนของ `Kill.Prop`:** ควรอยู่ที่ **`150–4,000 tris`** เท่านั้น (ตัวอย่างคริสตัลระเบิดพื้นในงานจริงใช้เพียง `160 tris` แต่ดูคมกริบเพราะรูปทรงเหลี่ยมชัด + shader `emissive`)
-- `scale` ใน `Kill.Prop` ทำงานจริงผ่านการคูณ basis vectors ใน `SetEntityMatrix` ทุกเฟรม จึงย่อ/ขยายโมเดล prop เดียวกันให้ต่างขนาดตามช่องอาวุธได้
+- **`Kill.Prop` polygon budget:** should be **`150–4,000 tris`** only (a real ground-burst crystal uses just `160 tris` yet looks crisp thanks to clear facets + `emissive` shader)
+- `scale` in `Kill.Prop` really works by multiplying basis vectors in `SetEntityMatrix` every frame, so one prop model can be sized differently per weapon slot
 
-### 4.1.1 สี่พิมพ์เขียว `Kill.Prop` ยอดนิยมจากตลาด FiveM จริง (Commercial 3D Finishers)
-จากการศึกษาชุดโชว์เคสเชิงพาณิชย์จริงครบ **60 ชุด** (YouTube 23 คลิป + TikTok 16 คลิป + ชุดภาพ 21 ชุด) พบ 4 รูปแบบ 3D Finisher ที่สร้างความประทับใจสูงสุดโดยยังคุมโพลีและหน่วยความจำได้สะอาด:
+### 4.1.1 Four popular `Kill.Prop` blueprints from the real FiveM market (Commercial 3D Finishers)
+From studying all **60 sets** of real commercial showcases (YouTube 23 clips + TikTok 16 clips + 21 image sets), 4 3D Finisher patterns impress most while keeping polys and memory clean:
 
-| รูปแบบ Finisher | ลักษณะ 3D Prop (`<= 1,500 tris`) | การวางใน `Kill.Prop` | จับคู่ธีม `.ypt` ที่เข้ากัน |
+| Finisher pattern | 3D Prop traits (`<= 1,500 tris`) | Placement in `Kill.Prop` | Compatible `.ypt` themes |
 | --- | --- | --- | --- |
-| **1. Overhead Broadsword Drop (`sword_drop`)** | ดาบใหญ่โลหะเงิน/โครเมียมปักดิ่งลงกลางจุดตาย | `ground = true`, `duration = 2200`, `delay = 40`, `offset.z = 0.0` (แอนิเมชันดิ่งลงใน `.ycd`) | `spectral_cross` (เปลวไฟขาว + ควันดำ + กางเขนลอย) |
-| **2. Singularity Black-Hole Sphere (`black_hole`)** | ทรงกลมดำสนิทกลางวงแหวนมวลสารเรืองแสงไซอัน-ขาว (`~400–600 tris`) | `ground = true`, `offset.z = 1.15`, `duration = 2400`, `delay = 140` (เกิดพร้อมจังหวะคลี่ของ `accretion_vortex`) | `singularity` (`shadow_smoke` แกนดำ + `accretion_vortex` ไซอัน + `ground_shock`) |
-| **3. Hovering Chrome Gothic Cross (`chrome_cross`)** | ไม้กางเขนโกธิกโครเมียมเงาขนาดกลางลอยนิ่ง/หมุนช้าเหนือศพ (`~700 tris`) | `ground = true`, `offset.z = 1.10`, `billboard = false`, `delay = 80` | `spectral_cross` หรือ `mono_drip` |
-| **4. Winged Emblem / Chibi Finisher (`winged_emblem`)** | ตราหัวใจติดปีกพาสเทลเคลือบเงาหรือตรามาสคอตต้นฉบับลอยขึ้น (`~1,200 tris`) | `ground = true`, `offset.z = 1.25`, `billboard = true`, `delay = 100` | `plush_cloud` / `sweet` / `kawaii` (ก้อนเมฆขาว `normal` + กลีบหัวใจ + ดาว 8 แฉก) |
+| **1. Overhead Broadsword Drop (`sword_drop`)** | Silver/chrome metal greatsword plunging into the death point | `ground = true`, `duration = 2200`, `delay = 40`, `offset.z = 0.0` (plunge animation in `.ycd`) | `spectral_cross` (white flames + black smoke + floating crosses) |
+| **2. Singularity Black-Hole Sphere (`black_hole`)** | Pitch-black sphere amid a glowing cyan-white mass ring (`~400–600 tris`) | `ground = true`, `offset.z = 1.15`, `duration = 2400`, `delay = 140` (appears as `accretion_vortex` unfurls) | `singularity` (black core `shadow_smoke` + cyan `accretion_vortex` + `ground_shock`) |
+| **3. Hovering Chrome Gothic Cross (`chrome_cross`)** | Medium silver chrome gothic cross, still/slowly rotating above the corpse (`~700 tris`) | `ground = true`, `offset.z = 1.10`, `billboard = false`, `delay = 80` | `spectral_cross` or `mono_drip` |
+| **4. Winged Emblem / Chibi Finisher (`winged_emblem`)** | Glossy winged pastel heart emblem or original mascot emblem rising up (`~1,200 tris`) | `ground = true`, `offset.z = 1.25`, `billboard = true`, `delay = 100` | `plush_cloud` / `sweet` / `kawaii` (white `normal` cloud + heart petals + 8-point stars) |
 
-> **กฎประสาน 3D Prop กับ Particle (Zero-Bury Rule):** เมื่อมี 3D `Kill.Prop` อยู่ตรงกลางศพ **ห้ามวาง `flash` ใหญ่ (`> 1.1 m`) หรือควันทึบมาบังหน้าโมเดล 3D เกิน `0.25 s`** ให้วาง `shadow_smoke` ต่ำกว่า (`z = -0.5..0.0`) หรือล้อมเป็นวงกลวง (`inner > 0.35 m`) เพื่อให้ทรง 3D (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) อ่านชัดคมกริบตั้งแต่วินาทีแรกที่โผล่!
+> **3D Prop and particle coordination (Zero-Bury Rule):** with a 3D `Kill.Prop` at the corpse center, **never place a large `flash` (`> 1.1 m`) or solid smoke in front of the 3D model for more than `0.25 s`**. Place `shadow_smoke` lower (`z = -0.5..0.0`) or as a hollow ring (`inner > 0.35 m`) so the 3D shape (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) reads sharp from the first second it appears!
 
-> **กฎ PvP Zero-Screen-Clutter (พบในคลิปสายแข่งขันกว่า 50%):** ชุดสาย PvP จริงจัง (เช่น `sky_thunder`, `spectral_cross`, `mono_drip`, `motorsport`) นิยม **ไม่ใส่กรอบ Screen Overlay หนาตอน Hit** (หรือใส่เฉพาะตอน Kill แบบขอบบาง/มุมบนอย่างเดียว) เพื่อให้ผู้เล่นมองเห็นเป้าและศัตรูคนต่อไปได้ 100% ตลอดเวลา
+> **PvP Zero-Screen-Clutter rule (seen in over 50% of competitive clips):** serious PvP sets (e.g. `sky_thunder`, `spectral_cross`, `mono_drip`, `motorsport`) usually **use no thick Screen Overlay on Hit** (or only on Kill, thin edge/top corners only) so the player sees the crosshair and next enemy 100% at all times
 
 ---
 
-## 4.5 คู่มือความสวยงามและจังหวะ VFX เชิงพาณิชย์ (Commercial VFX Beauty & Choreography — จาก 60 ชุดโชว์เคส)
+## 4.5 Commercial VFX look and rhythm guide (Commercial VFX Beauty & Choreography, from 60 showcase sets)
 
-จากการถอดรหัสภาพและวิดีโอต่อสู้จริงทั้ง 60 ชุด พบว่าสิ่งที่แยก VFX ระดับขายจริงออกจากเอฟเฟกต์ทั่วไปไม่ได้อยู่ที่ "ยิ่งเยอะยิ่งดี" แต่คือ **คอนทราสต์กลางวัน-กลางคืน, การจัดลำดับเวลา 3 จังหวะ และการเลือกโครง Kill ให้ตรงบุคลิกอาวุธ**:
+Decoding images and real combat video from all 60 sets shows that what separates sellable VFX from ordinary effects is not "more is better" but **day-night contrast, 3-phase timing order and choosing a Kill structure that fits the weapon's personality**:
 
-### 4.5.1 สูตรจังหวะและงบอนุภาคมาตรฐาน (`Hold < Hit < Kill`)
+### 4.5.1 Standard rhythm and particle budget (`Hold < Hit < Kill`)
 
-| ช่วง | ระยะเวลา | จำนวน Layer | งบ `alive` เป้าหมาย | เส้นโค้งจังหวะ (Timing Curve) | กฎกันรกสายตา |
+| Phase | Duration | Layer count | Target `alive` budget | Timing Curve | Anti-clutter rule |
 | --- | --- | --- | --- | --- | --- |
-| **Hold** | `1.0–1.3 s` (loop) | `2–4` | `18–45` (เพดาน 60) | ต่อเนื่องเนียนตา; `attach = 0` สำหรับริบบิ้นและของลอย | `glow_pulse` เล็กสุด `<= 0.14 m`, `alpha <= 0.26`; ห้ามสร้างลูกบอลทึบบังมือ |
-| **Hit** | `0.50–0.62 s` | `4–5` | `30–65` (เพดาน 80) | `0.00` แฟลชสั้น `0.14 s` → `0.00–0.02` รอยตีหลัก/ควัน/เมฆ → `0.02–0.04` สะเก็ด/ไอคอน → `0.04` วงคลื่น | จบคมก่อนการฟันครั้งถัดไป ไม่ให้ซ้อนกันเป็นปื้นขาวตอนรัวตี |
-| **Kill** | `1.85–2.60 s` | `6–7` | `75–140` (เพดาน 160) | **Beat 1** (`0.00–0.14`) เกริ่น/รองพื้นเงา → **Beat 2** (`0.12–0.20`) จุดระเบิดหลัก + dynamic `light` → **Beat 3** (`0.18–0.85`) น้ำพุพาราโบลา/คลื่นสอง/ประกายค้าง | คุมพื้นที่รวม `blend: "add"` **ต่ำกว่า `40 m²`** และปิดขอบรูปด้วย `edgeFade` เสมอ |
+| **Hold** | `1.0–1.3 s` (loop) | `2–4` | `18–45` (ceiling 60) | Smooth continuous; `attach = 0` for ribbons and floaters | Smallest `glow_pulse` `<= 0.14 m`, `alpha <= 0.26`; never a solid ball hiding the hand |
+| **Hit** | `0.50–0.62 s` | `4–5` | `30–65` (ceiling 80) | `0.00` short flash `0.14 s` → `0.00–0.02` main hit mark/smoke/cloud → `0.02–0.04` sparks/icons → `0.04` wave ring | Ends crisply before the next swing, no stacking into a white smear on rapid hits |
+| **Kill** | `1.85–2.60 s` | `6–7` | `75–140` (ceiling 160) | **Beat 1** (`0.00–0.14`) lead-in/shadow underlay → **Beat 2** (`0.12–0.20`) main burst + dynamic `light` → **Beat 3** (`0.18–0.85`) parabolic fountain/second wave/lingering sparks | Keep total `blend: "add"` area **below `40 m²`** and always close image edges with `edgeFade` |
 
-### 4.5.2 สมดุลคอนทราสต์กลางคืน vs กลางวัน (`normal` vs `add` & `edgeFade`)
+### 4.5.2 Night vs day contrast balance (`normal` vs `add` & `edgeFade`)
 
-1. **พื้นถนนมืดตอนกลางคืน (85% ของคลิปโชว์):** Layer `add` ที่มี `emissive` สูงจะติด Bloom ของ GTA V แรงมาก หากซ้อน `flash`, `pillar`, `shockwave` ขนาดใหญ่พร้อมกันเกิน `40 m²` สีจริงจะหายกลายเป็นก้อนขาวโพลนทั้งจอ (และ `YptLint` จะแจ้งเตือน `additive layers cover about N m2`)
-2. **พื้นถนนเทาสว่างตอนเที่ยง:** สีพาสเทล (ชมพู, ฟ้าอ่อน, ครีม) หรือสีดำ-ขาวแบบ `add` ล้วนจะจางกลืนไปกับแสงแดดทันที
-3. **กฎทอง `60% normal + 40% add`:**
-   - ใช้ **`blend: "normal"` + `IsLit = 0` + `SuperAlpha = 1.0` + `emissive: 2.2–3.4`** กับวัตถุที่ต้องการสีสดคมและรูปทรงชัดทั้งกลางวันและกลางคืน: เส้นริบบิ้นแกนหลัก (`ribbon_trail`), ก้อนเมฆการ์ตูน (`cloud_puff_burst`, `cloud_column`), ตารางหมากรุก (`checker_scatter`), ไอคอนพลาสติก/ของเล่น (`sheet_brick`, `sheet_plush`), ควันถ่านตัดพื้น (`shadow_smoke`) และตราประทับสีสด (`pop_seal`)
-   - ใช้ **`blend: "add"`** เฉพาะชั้นที่ต้องเปล่งแสงจริง: วาบศูนย์กลาง (`flash`, `light_flash`), แฟลร์ 8 แฉก (`starburst_glints`), สายฟ้า (`sky_bolt_strike`, `ground_arc_web`), สะเก็ดความเร็วสูง (`spark_burst`) และปลอกริบบิ้นจาง (`ribbon_halo` ที่ `alpha <= 0.24`)
-   - **กำจัดกรอบสี่เหลี่ยมลอยกลางอากาศ (`Zero Square Quad Artifact`):** ห้ามวาด glow ชนขอบรูปสไปรต์ ให้ใช้ขอบจางแบบวงกลม (`edgeFade` ใน `sprite`) เสมอเพื่อให้ `alpha = 0` ก่อนถึงขอบพิกเซล — ไม่มีกล่องสี่เหลี่ยมจาง ๆ โผล่รอบอนุภาคในฉากกลางคืน
+1. **Dark road at night (85% of showcase clips):** high-`emissive` `add` layers catch GTA V Bloom hard. Stacking large `flash`, `pillar`, `shockwave` at once beyond `40 m²` loses true color into a screen-wide white blob (and `YptLint` warns `additive layers cover about N m2`)
+2. **Bright grey road at noon:** pastels (pink, light blue, cream) or black-white in pure `add` wash out into the sunlight instantly
+3. **Golden rule `60% normal + 40% add`:**
+   - Use **`blend: "normal"` + `IsLit = 0` + `SuperAlpha = 1.0` + `emissive: 2.2–3.4`** for things needing vivid crisp color and clear shape day and night: main core ribbon (`ribbon_trail`), cartoon clouds (`cloud_puff_burst`, `cloud_column`), checker grids (`checker_scatter`), plastic/toy icons (`sheet_brick`, `sheet_plush`), ground-cutting charcoal smoke (`shadow_smoke`) and bright stamped seals (`pop_seal`)
+   - Use **`blend: "add"`** only for layers that truly emit light: center flash (`flash`, `light_flash`), 8-point flare (`starburst_glints`), lightning (`sky_bolt_strike`, `ground_arc_web`), high-speed sparks (`spark_burst`) and faint ribbon sheath (`ribbon_halo` at `alpha <= 0.24`)
+   - **Eliminate floating square frames (`Zero Square Quad Artifact`):** never draw glow touching the sprite image edge; always use a circular soft edge (`edgeFade` in `sprite`) so `alpha = 0` before the pixel edge: no faint square boxes around particles in night scenes
 
-### 4.5.3 ห้าแม่แบบ Kill เชิงพาณิชย์ (5 Commercial Kill Archetypes)
+### 4.5.3 Five commercial Kill archetypes (5 Commercial Kill Archetypes)
 
-| แม่แบบ Kill | สูตรแกนกลาง | ระยะเวลา & คอนทราสต์ | เหมาะกับแนวอาวุธ |
+| Kill template | Core recipe | Duration & contrast | Suits weapon style |
 | --- | --- | --- | --- |
-| **1. Grand Ground-Seal Ritual** | `implode` → `light_flash` → `pop_seal` / `magic_circle` + `light_beam` + `delayed_petal_burst` / `lantern_float` | `2.1–2.8 s`; เน้นความอลังการบนพื้นและจังหวะสอง | โบสถ์โกธิก, เวทมนตร์, โคมลอย, ซากุระ, ราชวงศ์, สตรีทอาร์เคด (`arcade_clean`) |
-| **2. Sky-Strike Lightning** | `light_flash` → `sky_bolt_strike` (`offset: [0,0,1.35]`) ×2 + `ground_arc_web` (`offset: [0,0,-0.80]`) + `plasma_orb` | `1.8–2.0 s`; สูงเฉียบคมในแนวดิ่ง ไม่มีวงเวทบังพื้น | สายฟ้า PvP (`sky_thunder`), อาวุธโลหะคลีน, ไซไฟพลังงาน |
-| **3. Singularity Void** | `implode` → `shadow_smoke` (แกนดำกลาง) → `accretion_vortex` (วังวนขอบสว่าง) + `ground_shock` + `ripples` | `2.1–2.3 s`; มืดดูดเข้าตรงกลางตัดขอบเรืองแสงไซอัน/ม่วง | ไซไฟอวกาศ (`singularity`), เนบิวลา, วอยด์, หุ่นยนต์เมคา |
-| **4. Compact High-Punch PvP Burst** | ไม่มีวงเวทพื้นยักษ์! เลือกใช้: (ก) `spectral_flames` + `checker_scatter`, (ข) `shadow_smoke` + `starburst_glints` สีขาวจ้า, หรือ (ค) `cloud_column` (`normal`) + ชาร์มลอย | `1.7–2.0 s`; กะทัดรัด อ่านจุดศพง่ายในไฟต์กลุ่ม เฟรมเรตลื่น | มอเตอร์สปอร์ต (`motorsport`), โมโนโครม (`mono_drip`), คาวาอี้เมฆ (`plush_cloud`), สัตว์เลี้ยงอุ่น (`cozy_pet`), จังหวะดนตรี (`orbit_beat`) |
-| **5. 3D `Kill.Prop` Finisher Pairing** | โมเดล 3D `<= 1,500 tris` (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) + `.ypt` รองฐาน/ล้อมวงกลวง | `2.0–2.4 s`; โมเดล 3D เป็นพระเอก, `.ypt` ส่งเงาและประกายรอบนอก | โกธิกโครเมียม (`spectral_cross`), หลุมดำ 3D (`singularity`), มาสคอตติดปีก (`plush_cloud`) |
+| **1. Grand Ground-Seal Ritual** | `implode` → `light_flash` → `pop_seal` / `magic_circle` + `light_beam` + `delayed_petal_burst` / `lantern_float` | `2.1–2.8 s`; emphasizes grandeur on the ground and a second beat | gothic church, magic, sky lantern, sakura, royal, street arcade (`arcade_clean`) |
+| **2. Sky-Strike Lightning** | `light_flash` → `sky_bolt_strike` (`offset: [0,0,1.35]`) ×2 + `ground_arc_web` (`offset: [0,0,-0.80]`) + `plasma_orb` | `1.8–2.0 s`; tall sharp verticality, no magic circle covering the ground | PvP lightning (`sky_thunder`), clean metal weapons, energy sci-fi |
+| **3. Singularity Void** | `implode` → `shadow_smoke` (black center core) → `accretion_vortex` (bright-edged vortex) + `ground_shock` + `ripples` | `2.1–2.3 s`; darkness sucking into the center against glowing cyan/purple edges | space sci-fi (`singularity`), nebula, void, mecha |
+| **4. Compact High-Punch PvP Burst** | No giant ground circle! Choose: (a) `spectral_flames` + `checker_scatter`, (b) `shadow_smoke` + bright white `starburst_glints`, or (c) `cloud_column` (`normal`) + floating charms | `1.7–2.0 s`; compact, death point easy to read in group fights, smooth framerate | motorsport (`motorsport`), monochrome (`mono_drip`), kawaii cloud (`plush_cloud`), warm pets (`cozy_pet`), music beat (`orbit_beat`) |
+| **5. 3D `Kill.Prop` Finisher Pairing** | 3D model `<= 1,500 tris` (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) + `.ypt` base underlay/hollow surround | `2.0–2.4 s`; the 3D model is the star, `.ypt` adds shadow and outer sparkle | gothic chrome (`spectral_cross`), 3D black hole (`singularity`), winged mascot (`plush_cloud`) |
 
-### 4.5.4 สูตร Hold แบบหมุนโคจรรอบอาวุธ (`orbit_cards` + Lua `orbit_turns`)
+### 4.5.4 Orbiting Hold recipe around the weapon (`orbit_cards` + Lua `orbit_turns`)
 
-เหมาะอย่างยิ่งสำหรับชุดแนวไซเบอร์พังก์, สตรีทไฮป์, โฮโลแกรม หรือเครื่องเล่นเพลง (`orbit_beat`) ที่ต้องการการ์ด UI / แผ่นเสียง / โน้ตดนตรีลอยโคจรรอบอาวุธโดยไม่กิน handle เยอะ:
+Ideal for cyberpunk, street hype, hologram or music player (`orbit_beat`) sets that want UI cards / records / music notes orbiting the weapon without eating many handles:
 
-1. **แบบ 1 Handle ใน `.ypt` (`orbit_cards`):** ปล่อย `ui_card` หรือ `sheet_ui_orbit` ในทรงกระบอกกลวง (`shape: "cylinder"`, `radius: 0.24`, `inner: 0.16`, `gravity: -0.18`, `attach: [[0,0.85],[0.35,0.25],[1,0]]`, `blend: "normal"` + `emissive: 3.2`) คู่กับริบบิ้นนีออนบาง ๆ — อ่านลายการ์ดชัดทั้งกลางวันและกลางคืน
-2. **แบบวงโคจรหมุนจริงด้วยฟิลด์ `orbit_turns` ใน Lua (`1nfx_weaponskin`):** ใช้ looped effect กะทัดรัด 1 ตัวแล้วสั่งให้หมุนรอบตัวละครอัตโนมัติ (ใช้แค่ `1 handle` จากเพดาน `20` ห้ามวนลูปสร้างหลาย handle เด็ดขาด):
+1. **1 Handle in `.ypt` (`orbit_cards`):** emit `ui_card` or `sheet_ui_orbit` in a hollow cylinder (`shape: "cylinder"`, `radius: 0.24`, `inner: 0.16`, `gravity: -0.18`, `attach: [[0,0.85],[0.35,0.25],[1,0]]`, `blend: "normal"` + `emissive: 3.2`) with thin neon ribbons: card patterns read clearly day and night
+2. **Real rotating orbit with the Lua `orbit_turns` field (`1nfx_weaponskin`):** use 1 compact looped effect and have it auto-rotate around the character (only `1 handle` of the `20` ceiling; never loop to create many handles):
 
 ```lua
 Hold = {
@@ -278,48 +278,48 @@ Hold = {
 },
 ```
 
-### 4.2 สี่ระดับ Shader ที่ใช้ในโมเดลอาวุธและ 3D FX
+### 4.2 Four shader tiers used in weapon models and 3D FX
 
-| ระดับ | Shader ใน GTA V / Sollumz | การใช้งานจริง |
+| Tier | Shader in GTA V / Sollumz | Actual use |
 | --- | --- | --- |
-| **Tier 1: Flat Glow** | `emissive` / `emissivestrong` / `emissivenight` | เส้นเรืองแสง คริสตัล วงเวท 3D หรือใบมีดพลังงานล้วน |
-| **Tier 2: PBR + Glow** | `normal_spec` คู่กับ `normal_spec_emissive` | มาตรฐานหลักของอาวุธคุณภาพสูง: ตัวเรือนโลหะ/คาร์บอนรับแสงฉากคมชัด แยก material เฉพาะร่องรูนหรือดวงตาให้เรืองแสง |
-| **Tier 3: UV-Scroll Aura Shell** | `emissive_additive_uv_alpha` + texture แถบไล่สี `1024x8` (DXT5) | สร้างเปลือก mesh บาง ๆ คลุมห่างผิวใบมีด `2–4 mm` แล้วใช้ `.ycd` เลื่อน UV ตลอดเวลา ทำให้เห็นคลื่นพลังงานวิ่งไหลไปตามคมดาบหรือเสาแสงตอนฆ่า |
-| **Tier 4: Glass Enclosure** | `glass` + `spec` ห่อแกน `emissive` ด้านใน | ขวดแก้ว โคมแก้ว หรือคทาที่มองทะลุเห็นของเหลว/หัวใจเรืองแสงข้างใน |
+| **Tier 1: Flat Glow** | `emissive` / `emissivestrong` / `emissivenight` | Glow lines, crystals, 3D magic circles or pure energy blades |
+| **Tier 2: PBR + Glow** | `normal_spec` with `normal_spec_emissive` | The main standard for high-quality weapons: metal/carbon body taking scene light crisply, separate material only on rune grooves or eyes to glow |
+| **Tier 3: UV-Scroll Aura Shell** | `emissive_additive_uv_alpha` + gradient strip texture `1024x8` (DXT5) | Build a thin mesh shell `2–4 mm` off the blade surface and scroll UVs constantly with `.ycd`, showing energy waves running along the edge or light pillars on kill |
+| **Tier 4: Glass Enclosure** | `glass` + `spec` around an inner `emissive` core | Glass bottles, lanterns or scepters showing liquid/a glowing heart inside |
 
-### 4.3 การทำโมเดลอาวุธขยับเองด้วย `.ytyp` + `.ycd`
-เมื่อต้องการให้ชิ้นส่วนบนอาวุธ (เช่น วงแหวนเวท ปีกผีเสื้อ ฟันเฟือง หรือแถบแสง UV) ขยับเองตลอดเวลาโดยไม่ต้องเขียนสคริปต์ Lua คุมทีละเฟรม:
-1. แยก bone ย่อยของชิ้นส่วนที่ขยับไว้ใต้ `Gun_Root` ใน `.ydr`
-2. ส่งออก animation clip เป็น `clip@<model>.ycd`
-3. ผูก `<clipDictionary>clip@<model></clipDictionary>` ในไฟล์ `<model>.ytyp` และประกาศ `data_file "DLC_ITYP_REQUEST" "stream/<model>.ytyp"` ใน `fxmanifest.lua`
+### 4.3 Self-animating weapon models with `.ytyp` + `.ycd`
+To make weapon parts (magic rings, butterfly wings, gears or UV light bands) move constantly without Lua scripting every frame:
+1. Put child bones for the moving parts under `Gun_Root` in the `.ydr`
+2. Export the animation clip as `clip@<model>.ycd`
+3. Bind `<clipDictionary>clip@<model></clipDictionary>` in `<model>.ytyp` and declare `data_file "DLC_ITYP_REQUEST" "stream/<model>.ytyp"` in `fxmanifest.lua`
 
 ---
 
-## 5. แปดข้อผิดพลาดจริงที่ห้ามทำซ้ำ (Forensic Anti-Patterns Checklist)
+## 5. Eight real mistakes never to repeat (Forensic Anti-Patterns Checklist)
 
-จากการตรวจสอบไฟล์จริงกว่า `254` `.ypt` dictionaries และสคริปต์ภายนอกกว่า `3,700` ไฟล์ พบข้อผิดพลาดรุนแรงที่ทำให้สกินพังหรือทำให้ไคลเอนต์หน่วยความจำเต็ม ต้องตรวจเช็กทุกครั้งก่อนส่งงาน (ดูสัญญาระดับโค้ดครบใน **`references/bone-and-memory-safety.md`**):
+Examining over `254` real `.ypt` dictionaries and over `3,700` external scripts found severe mistakes that break skins or fill client memory; check every time before delivery (full code-level contract in **`references/bone-and-memory-safety.md`**):
 
-1. **ชื่อ `DICT` ข้างในไฟล์ `.ypt` ไม่ตรงกับชื่อไฟล์ หรือตั้งทับชื่อเกมหลัก (`scr_*`, `cut_*`, `des_*`):**
-   - *ปัญหาที่พบ:* แพ็กภายนอกบางชุดเปลี่ยนชื่อไฟล์บนดิสก์แต่ชื่อ dictionary ข้างในยังเป็นชื่อเก่า หรือตั้งชื่อเป็น `scr_ba_club.ypt` / `cut_martin1.ypt` ไปทับเอฟเฟกต์หลักของ GTA V ทั้งเซิร์ฟเวอร์
-   - *วิธีป้องกัน:* สร้างด้วย `ptfx.ps1 build` เสมอ ซึ่งบังคับชื่อภายในและชื่อไฟล์ให้ตรงกัน (`<id>.ypt` หรือ `<id>_fx.ypt`) และผ่านการตรวจซ้ำกับ `server-catalog.md`
-2. **ฝังเท็กซ์เจอร์ขยะ 4K ที่ไม่ได้ใช้ (`32 MB` GFX Leak) หรือใช้ภาพไม่บีบอัด `A8R8G8B8`:**
-   - *ปัญหาที่พบ:* ไฟล์ `.ypt` ภายนอกบางไฟล์มีเอฟเฟกต์จริงเพียง `8 KB` แต่ลืมลบเท็กซ์เจอร์ `4096×4096` ที่ไม่มี rule ใดอ้างถึง กินหน้าหน่วยความจำ `gfx` ไป `32 MB` ฟรี ๆ; และหลายไฟล์ฝังภาพ `A8R8G8B8` 12–14 ใบ (ใหญ่กว่า `DXT5` 4 เท่า)
-   - *วิธีป้องกัน:* ใช้เฉพาะ `DXT5`/`DXT1` ขนาดกำลังสอง (`128`–`512 px`) พร้อม mipmaps ครบ และห้ามมี orphan texture/emitter ค้าง (`ptfx.ps1 lint` ตรวจให้อัตโนมัติ)
-3. **ตั้งชื่อใหม่เองให้กับ Sprite Sheet หลายเฟรม (`ClipRegions` Failure):**
-   - *ปัญหาที่พบ:* แพ็กภายนอกบางไฟล์ฝังตารางหลายเฟรมภายใต้ชื่อใหม่ที่เกมไม่รู้จัก (เช่น `electric_blue_hit_neon_splash`) ทำให้ GTA V ไม่รู้จักตารางตัดเฟรมและวาดสไปรต์ทั้งแผ่นซ้อนเป็นสี่เหลี่ยมเดียว
-   - *วิธีป้องกัน:* ให้ `sheets` ใน `ptfx.ps1 build` ฝังแผ่นหลายเฟรมใต้ชื่อช่องเกมมาตรฐาน (`ptfx_fishes` `2x2`, `ptfx_multi_sheet_002_debris` `4x4` ฯลฯ) เสมอ
-4. **เอาเอฟเฟกต์ขนาดยักษ์ (`ZoomScalar != 100`) มาย่อ `scale = 0.02–0.10` ใน Lua:**
-   - *ปัญหาที่พบ:* การย่อด้วย `scale` ต่ำมากใน Lua ไม่ได้แก้ `ViewportCullingSphereOffset` ทำให้หันกล้องนิดเดียวเอฟเฟกต์ก็ดับวูบ
-   - *วิธีป้องกัน:* ตั้ง `ZoomScalar = 100`, ออกแบบขนาดจริงใน JSON แล้วใช้ `scale = 1.0` ใน Lua เสมอ
-5. **วนลูปสปอว์น `StartParticleFxLooped*` เป็นวงกลมใน Lua หรือยิง `StartNetworkedParticleFx*` รัว ๆ:**
-   - *ปัญหาที่พบ:* สคริปต์ภายนอกบางตัววนลูปสร้าง handle 36 จุด × 4 ชั้น = กว่า 144–400 handles ต่อคนเดียวจนพูล PTFX เต็มและเกมแครช หรือยิง `StartNetworkedParticleFx*` จนโดน OneSync เตะ
-   - *วิธีป้องกัน:* ทำวงแหวนด้วย `shape: "cylinder"` ใน `.ypt` (ใช้แค่ 1 handle) และใช้ local PTFX คู่กับระบบจัดการหน่วยความจำใน `references/bone-and-memory-safety.md`
-6. **โมเดล Sculpt/AI ดิบไม่ลดโพลี หรือปุ่มเลโก้ถี่รอบก้าน (`37k–398k tris`) และใช้ Texture NPOT:**
-   - *ปัญหาที่พบ:* โมเดลขนมเค้ก `398,128 tris` (`7068×2776` NPOT) และไม้คิวเลโก้รุ่นเก่าที่เรียงปุ่ม 26 segments รอบก้าน 700 ปุ่มจนพุ่ง `37,276 tris`
-   - *วิธีป้องกัน:* อาวุธทุกชิ้นอยู่ในงบ **`4,500–25,000 tris`** (`Kill.Prop` `<= 4,000 tris`), ปุ่ม Hero Brick ใช้ 10–12 segments เปิดฐานล่าง, โซนมือจับเรียบ SNOT และแผ่นภาพกำลังสอง (`512`–`2048`) DXT1/DXT5 พร้อม mipmaps
-7. **วางแกนใบมีดผิดระบบ (`+Y` Addon เทียบกับ `+Z` Component ของ `[1nfx]`):**
-   - *ปัญหาที่พบ:* โมเดลอาวุธ Addon เดี่ยวมักหันปลายไปทาง `+Y` ถ้านำมาใส่เป็น `COMPONENT_SKIN_*` โดยไม่หมุนแกน ดาบจะชี้ทะลุหลังมือตั้งฉาก `90°`
-   - *วิธีป้องกัน:* อาวุธประชิดวางปลายชี้ **`+Z`** (ระนาบ XZ คมหัน `+X`, สนับมือรูนิ้วชี้ `-Y`, ปืน `Revolver` ปากกระบอกชี้ **`+X`**) และตรวจด้วย `validate_model.py` + `inspect-ydr.ps1` ทุกครั้ง
-8. **โมเดลช่อง `Bottle` ไม่มีกระดูก `Gun_Root` หรือส่ง `boneIndex == -1` เข้า Native:**
-   - *ปัญหาที่พบ:* โมเดลขวดแบบ static mesh ไม่มี armature ทำให้สวมผ่าน `<AttachBone>gun_root</AttachBone>` ไม่ได้ และสคริปต์ที่ไม่เช็ก `GetPedBoneIndex ~= -1` ทำให้เอฟเฟกต์หลุดไปเกิดที่พิกัดโลก `(0,0,0)`
-   - *วิธีป้องกัน:* ทุกช่องทั้ง 7 ช่องต้องมี armature + `Gun_Root` เสมอ และฝั่ง Lua ต้องผ่าน `ResolveSafePedBone` / `DoesEntityExist` ทุกครั้ง
+1. **The `DICT` name inside `.ypt` does not match the file name, or overrides base game names (`scr_*`, `cut_*`, `des_*`):**
+   - *Problem found:* some external packs rename the file on disk but the dictionary name inside stays old, or name it `scr_ba_club.ypt` / `cut_martin1.ypt`, overriding GTA V's base effects server-wide
+   - *Prevention:* always build with `ptfx.ps1 build`, which forces internal and file names to match (`<id>.ypt` or `<id>_fx.ypt`) and passes the recheck against `server-catalog.md`
+2. **Embedding unused 4K junk textures (`32 MB` GFX Leak) or uncompressed `A8R8G8B8` images:**
+   - *Problem found:* some external `.ypt` files hold only `8 KB` of real effect but forgot to remove a `4096×4096` texture no rule references, eating `32 MB` of `gfx` pages for free; and many embed 12–14 `A8R8G8B8` images (4x larger than `DXT5`)
+   - *Prevention:* use only power-of-two `DXT5`/`DXT1` (`128`–`512 px`) with full mipmaps, with no orphan texture/emitter left (`ptfx.ps1 lint` checks automatically)
+3. **Giving a multi-frame sprite sheet your own new name (`ClipRegions` Failure):**
+   - *Problem found:* some external packs embed multi-frame grids under new names the game does not know (e.g. `electric_blue_hit_neon_splash`), so GTA V knows no frame table and draws the whole sheet stacked into one square
+   - *Prevention:* have `sheets` in `ptfx.ps1 build` always embed multi-frame sheets under standard game slot names (`ptfx_fishes` `2x2`, `ptfx_multi_sheet_002_debris` `4x4`, etc.)
+4. **Taking a giant effect (`ZoomScalar != 100`) and shrinking it with `scale = 0.02–0.10` in Lua:**
+   - *Problem found:* very low `scale` in Lua does not fix `ViewportCullingSphereOffset`, so turning the camera slightly makes the effect vanish
+   - *Prevention:* set `ZoomScalar = 100`, design at true size in JSON, then always use `scale = 1.0` in Lua
+5. **Looping `StartParticleFxLooped*` spawns in a circle in Lua, or spamming `StartNetworkedParticleFx*`:**
+   - *Problem found:* some external scripts loop creating handles at 36 points × 4 layers = over 144–400 handles per person until the PTFX pool fills and the game crashes, or spam `StartNetworkedParticleFx*` until OneSync kicks them
+   - *Prevention:* make rings with `shape: "cylinder"` in `.ypt` (only 1 handle) and use local PTFX with the memory management in `references/bone-and-memory-safety.md`
+6. **Raw sculpt/AI models without poly reduction, or dense LEGO studs around a shaft (`37k–398k tris`), and NPOT textures:**
+   - *Problem found:* a cake model at `398,128 tris` (`7068×2776` NPOT) and the old LEGO cue with 700 26-segment studs around the shaft reaching `37,276 tris`
+   - *Prevention:* every weapon stays within **`4,500–25,000 tris`** (`Kill.Prop` `<= 4,000 tris`), Hero Brick studs use 10–12 open-bottom segments, SNOT smooth grip zones and power-of-two sheets (`512`–`2048`) DXT1/DXT5 with mipmaps
+7. **Blade axis in the wrong system (`+Y` Addon vs `+Z` Component of `[1nfx]`):**
+   - *Problem found:* standalone Addon weapon models usually point the tip along `+Y`; used as `COMPONENT_SKIN_*` without rotating axes, the sword sticks out the back of the hand at `90°`
+   - *Prevention:* melee tips point **`+Z`** (XZ plane, edge facing `+X`; knuckle finger holes point `-Y`; `Revolver` muzzle points **`+X`**) and always verify with `validate_model.py` + `inspect-ydr.ps1`
+8. **`Bottle` slot model without a `Gun_Root` bone, or passing `boneIndex == -1` into a Native:**
+   - *Problem found:* static-mesh bottle models have no armature so they cannot attach via `<AttachBone>gun_root</AttachBone>`, and scripts not checking `GetPedBoneIndex ~= -1` let the effect fall to world coordinate `(0,0,0)`
+   - *Prevention:* all 7 slots must always have armature + `Gun_Root`, and Lua must pass `ResolveSafePedBone` / `DoesEntityExist` every time

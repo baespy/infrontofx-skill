@@ -67,5 +67,6 @@ Write full sentences only for the part that needs it (the rest stays short, the 
 | Need | Open |
 | --- | --- |
 | Thai before/after examples (lint result, a bug found in the console, status report) | `references/examples.md` |
+| Short review lines, commit messages, shrinking an instruction file | `references/extras.md` |
+| Full caveman guides: voice, ultra, commit, review, compress | `references/caveman/caveman.md` and the files beside it |
 | Code and report rules the replies describe | pack root `SKILL.md`, `dev-flow/references/verify.md` |
-| Original Thai wording of these rules | `references/rules-th.md` |

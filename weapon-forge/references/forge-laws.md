@@ -31,9 +31,9 @@ Full text of the laws that `SKILL.md` keeps short. Moved here verbatim so the en
 - **Locked files**: never decrypt, extract or edit `.fxap` (escrow) resources; reference only their file lists. Open for study: `weapon_elys`, `weapon_extreme`, `weapon_lego`, `weapon_white_rabbit`, `weapon_eclipse`, `weapon_halloween`, `weapon_flood_bite`, `weapon_effects`, `weapon_core`. Never copy another creator's dictionary; outside study folders are direction only.
 - **System files**: `new-skin.ps1` never touches live files; back up meta, config and `items.json` before edits; SQL and server restarts need the owner's OK.
 - **Paths**: PowerShell on `[resources]`, `[weapon]`, `[1nfx]`, `[core]` paths uses `-LiteralPath`; copy bracket folders with `robocopy` or `[System.IO.File]::Copy`, not `Copy-Item -LiteralPath "$src\*"`.
-- **Tools**: particles, screens, sounds need only Windows PowerShell 5.1; models need Blender (+ Antigravity `blender` MCP); never add scripts needing a separate Python or Node.
-- **Collaboration**: other agents edit this folder too: check modified times first, one agent per skin. Edit only `.claude/skills/infrontofx/weapon-forge`, never `.agents/skills/weapon-forge`; sync after each source edit.
-- **Honest report**: split checked from untried in game. `RESULT ok` means valid structure and real-file value ranges, not in-game proof; previews are simulations; synthesized sounds are unheard until the owner judges. Owner in-game results update the recipe defaults and "สิ่งที่พิสูจน์แล้ว" in `references/particles.md`.
+- **Tools**: particles, screens, sounds need only Windows PowerShell 5.1; models need Blender (+ `blender` MCP); never add scripts needing a separate Python or Node.
+- **Collaboration**: another session may be editing: check modified times first, one agent per skin.
+- **Honest report**: split checked from untried in game. `RESULT ok` means valid structure and real-file value ranges, not in-game proof; previews are simulations; synthesized sounds are unheard until the owner judges. Owner in-game results update the recipe defaults and "Proven and not yet proven" in `references/particles.md`.
 - **Lua**: root standard, 4 spaces, double quotes, trailing commas, no comments.
 
 ## Natural look

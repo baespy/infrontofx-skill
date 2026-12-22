@@ -20,10 +20,10 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 2. New map: concept images from 2 views (3/4 overview, player eye level); the owner approves look and layout before any 3D.
 3. Copy `templates/map-spec.example.json` to `work/<map>/source/map-spec.json`: `anchor`, architecture pieces (modular or hero shell), GTA V props from `references/gta-prop-catalog.md`, `Drawable.lights`, `vanilla_ytyps`.
 4. Build with the Blender 4.2.3 CLI (saves `BLENDER-v402`, opens in 4.2.3 and 5.3): real architecture (columns, beams, plinths, trusses, roofs, awnings, stairs, fences, planter rims), no bare boxes or cartoon lumps. World-scale tiled UV on `"UVMap 0"`, shaders per `references/shaders-lighting-vcol.md`, Cycles AO baked into `"Color 1"` with `G = 0` outdoors (raise `G` only under lamps or indoors). Separate collider `<id>_col_0` on the real floor (under 0.02 m off at warp points).
-5. Visual QA in at least 6 views (3/4 overview, top-down, player POV at the warp, hero close-up, seating or walkway detail, underside and edges), rendered in 4.2.3 or live in Steam Blender 5.3 MCP per `references/antigravity.md`; open every image.
+5. Visual QA in at least 6 views (3/4 overview, top-down, player POV at the warp, hero close-up, seating or walkway detail, underside and edges), rendered in 4.2.3 or live in Steam Blender 5.3 MCP per `references/blender-live.md`; open every image.
 6. Export without `--factory-startup` (Sollumz and PyMateria must load) -> `.ydr`, shared `.ytd`, static world `.ybn`, `.ytyp`, `.ymap`, `_manifest.ymf`, resource folder with `fxmanifest.lua` -> `MAP_EXPORT_PASS ydr_ok=<n> fail=0`.
 7. Inspect `stream/` until `MAP_INSPECT_PASS fail=0` (RSC7, FVF `TEXTURE0`/`TANGENT0`/`DIFFUSE`, YTD VRAM and mips, YBN floor Z and `CollisionFlags`, YMAP `content_flags`, quaternions, extents, `_manifest.ymf`), then `scripts/blender/probe_floor.py` until `PROBE_PASS fail=0` (script points, prop seating, walk grid).
-8. Deliver: place the resource, back up config first, report Blender/PyMateria checks apart from what waits for the owner's server test. Skill edited: `scripts/sync-antigravity.ps1`.
+8. Deliver: place the resource, back up config first, report Blender/PyMateria checks apart from what waits for the owner's server test.
 
 ## Choose
 
@@ -39,6 +39,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | sky map (no falling) | embedded `BoundGeometryBVH` in the `.ydr` and a static world `.ybn`; `.ymap` `content_flags = 65` (HAS_ENTITIES_HD + HAS_PHYSICS), `physics_dictionaries = [ybn_name]` |
 | free textures and HDRI | `scripts/blender/fetch_polyhaven.py` (`--dry-run` first) per `references/polyhaven-cc0.md` |
 | curved hero pieces (round rims, arc stairs, sweeping rails, arches, planters, islands) | `sculpt-forge`, then `export_map.py` here |
+| repeating walls, floors, roofs; many trees, bushes, clutter | `scripts/blender/kit_check.py`; `scripts/blender/scatter_props.py`, both in `references/kit-and-scatter.md` |
 | single props | `prop-forge` |
 
 ## Hard rules
@@ -46,8 +47,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 - **Golden rules**: the model/place split, tiled PBR, texture tiers, `G = 0` outdoors, night lights and sky-map dual collision in Choose are the studio standard (full text in `references/details.md`).
 - **100% original**: never copy meshes, textures, `.ydr`, `.ytd`, logos or layouts from other studios' maps; use only engineering principles and standard proportions.
 - **Never touch `.fxap`**: never edit, delete or try to open a resource with `.fxap`; if the map overlaps one, ask the owner to move or disable it in `server.cfg`.
-- **Blender**: build and export with the 4.2.3 CLI; Windows paths with `[ ]` use `-LiteralPath` (`references/antigravity.md`).
-- **Source**: edit only `.claude/skills/infrontofx/map-forge`, never `.agents/skills/map-forge`; sync after edits.
+- **Blender**: build and export with the 4.2.3 CLI; Windows paths with `[ ]` use `-LiteralPath` (`references/blender-live.md`).
 - **Honest report**: `MAP_INSPECT_PASS fail=0` and EEVEE renders prove file structure and first look, not a FiveM test; say it is not walked in game until the owner tests and confirms.
 - **Lua** (warp points, AFK zones): root `SKILL.md` only: OOP module table, no comments, no file-level `local function`, 4 spaces, double quotes, trailing commas.
 
@@ -59,7 +59,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 - [ ] Collider within 0.02 m of the floor at warp points; sky maps have both collisions
 - [ ] City block: QA gates in `references/city-parcel.md` all 0, script coords re-synced
 - [ ] Resource placed, config backed up, no `.fxap` touched
-- [ ] Report splits Blender/PyMateria checks from the owner's in-game test; skill edits synced
+- [ ] Report splits Blender/PyMateria checks from the owner's in-game test
 
 ## References
 
@@ -69,7 +69,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | 15 RAGE shaders with real values, vertex colour `#FF00FF`, DirectX `-Y` normals, `Drawable.lights`, 12-tri emitter | `references/shaders-lighting-vcol.md` |
 | Real GTA V props, Z offsets, `_manifest.ymf`, `h4_*` Cayo caution | `references/gta-prop-catalog.md` |
 | Export, collision, YMAP/YTYP/YBN/YMF, MLO, inverted quaternions, shared YTD, install, QA, proven log | `references/pipeline.md` |
-| Antigravity + Blender MCP (4.2.3 vs 5.3 `BLENDER17`), `-LiteralPath`, 6-view checklist | `references/antigravity.md` |
+| Blender MCP (4.2.3 vs 5.3 `BLENDER17`), `-LiteralPath`, 6-view checklist | `references/blender-live.md` |
 | Poly Haven CC0 PBR and HDRI: choose, convert normals, roughness to spec, pow2, DDS, shared `.ytd` | `references/polyhaven-cc0.md` |
 | City block: survey, vanilla clearing, AVB, script coords, QA gates, budgets | `references/city-parcel.md` |
-| Golden rules in full, commands, tool catalog, original Thai steps and rules | `references/details.md` |
+| Golden rules in full, commands, tool catalog | `references/details.md` |

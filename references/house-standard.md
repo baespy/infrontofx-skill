@@ -4,46 +4,46 @@ The owner's full rule text, examples and lessons, moved here from `SKILL.md` on 
 
 ## Principles
 
-1. เขียนใหม่ด้วยวิธีที่ดีที่สุดและลื่นที่สุด โดยพฤติกรรมที่ผู้เล่นเห็นต้องเท่าเดิม
-2. ทุกบทเรียนและคำสั่งใหม่ของเจ้าของต้องถูกบันทึกลง skill
-3. แยกสคริปที่รวมกันและมีระบบซ้ำกัน โดยการทำงานต้องเหมือนเดิม
-4. ไม่มี comment ในโค้ด
-5. ไม่ใช้โฟลเดอร์ `config/function` และไม่มีตาราง `FC` เขียนลงใน `core/` โดยตรง
-6. ห้ามตั้งตัวแปรย่อชื่อ resource, ห้ามมี `local function` ระดับไฟล์, ต้องเป็น OOP (method ของโมดูล)
-7. ห้ามมีค่าคงที่ระดับไฟล์ เขียนค่าจริงตรงจุดที่ใช้
-8. optimize ทุก resource โดยคงการทำงานเดิม
-9. secret ต้องอยู่ฝั่ง server เท่านั้น ไม่ส่งให้ client
-10. ช่องโหว่และจุดช้าที่ตรวจยืนยันจากโค้ดแล้ว แก้ได้เลยไม่ต้องถาม แล้วรายงานหลังแก้พร้อมพฤติกรรมที่เปลี่ยน ยกเว้นเรื่องที่ต้องมีข้อมูลใหม่หรือต้องตัดสินใจเชิงดีไซน์ (เจ้าของสั่ง 2026-11-23)
-11. ใช้ sub agent พร้อมกันไม่เกิน 1-2 ตัว ห้ามให้ agent แตก agent ย่อยเอง และห้าม workflow ขนาดใหญ่ เพราะใช้ usage limit หมดกลางงาน (เจ้าของสั่ง 2026-11-23)
+1. Rewrite in the best and smoothest way while the behavior players see stays the same
+2. Every new lesson and order from the owner must be recorded in the skill
+3. Split scripts that are bundled together and have duplicate systems, keeping behavior the same
+4. No comments in code
+5. No `config/function` folder and no `FC` table; write directly into `core/`
+6. No variables abbreviating the resource name, no file-level `local function`, must be OOP (module methods)
+7. No file-level constants; write the actual value at the point of use
+8. Optimize every resource while keeping the same behavior
+9. Secrets must stay server side only, never sent to the client
+10. Vulnerabilities and slow spots confirmed from code may be fixed without asking, then reported after the fix with the changed behavior, except matters needing new data or a design decision (owner's order 2026-11-23)
+11. Use no more than 1-2 sub agents at once, never let an agent spawn its own sub agents, and no large workflows, because the usage limit runs out mid-task (owner's order 2026-11-23)
 
 ## Per-resource steps
 
-1. อ่านทุกไฟล์ของ resource และ grep หาผู้ใช้ภายนอก: ชื่อ resource, exports, ชื่อ event, NUI callback
-2. สำรองไปที่ `_backup/<YYYY-MM-DD>/<resource>` ก่อนแก้ (โปรเจกต์ไม่มี git)
-3. เขียนใหม่ตามกฎด้านล่าง ห้ามเปลี่ยนสิ่งที่คนอื่นเรียกใช้: ชื่อ export, ชื่อ event, key ใน `Config`, รูปแบบ payload ของ NUI, ชื่อตาราง/คอลัมน์ DB
-4. optimize ตามหัวข้อ "Optimize"
-5. ลบของตาย (ไฟล์ที่ไม่ถูกโหลด, callback ที่ไม่มีใครเรียก, โหมด preview/mock) หลังยืนยันด้วย grep แล้วเท่านั้น
-6. ตรวจซ้ำ: ทุก event/export/callback เดิมยังอยู่ครบ, `\bFC\b` = 0, `^local function` = 0, ไม่มี `--`, จำนวน `function|if|do|repeat` เท่ากับ `end|until`, วงเล็บเปิดปิดเท่ากัน
-7. อัปเดตบันทึกความคืบหน้า แล้วทำตัวถัดไปต่อ
+1. Read every file of the resource and grep for external users: resource name, exports, event names, NUI callbacks
+2. Back up to `_backup/<YYYY-MM-DD>/<resource>` before editing (the project has no git)
+3. Rewrite per the rules below; never change what others call: export names, event names, `Config` keys, NUI payload shape, DB table/column names
+4. Optimize per the "Optimize" section
+5. Delete dead things (files never loaded, callbacks nobody calls, preview/mock modes) only after confirming with grep
+6. Recheck: every original event/export/callback still exists, `\bFC\b` = 0, `^local function` = 0, no `--`, count of `function|if|do|repeat` equals `end|until`, brackets balanced
+7. Update the progress log, then continue with the next one
 
 ## File layout
 
 ```
 fxmanifest.lua
-config/config.lua     ค่าที่เจ้าของเซิร์ฟปรับ
+config/config.lua     values the owner tunes
 core/cl_main.lua
 core/sv_main.lua
 ```
 
-- resource ใหญ่ให้แตก `core/` ตามหน้าที่ (`cl_<feature>.lua`, `sv_<feature>.lua`) ไฟล์ละเรื่องเดียว
-- manifest: `lua54 "yes"`, รายการแรกใน `shared_scripts` คือ `"@1nfx_lib/init.lua"` ตามด้วย `"@1nfx_core/imports.lua"` (แทนที่ `ox_lib`, `er_lib`, `cfxlua-require`), `files` ใส่เฉพาะไฟล์ที่หน้าเว็บอ้างถึงจริง ห้ามมี `dependencies`/`dependency`, `escrow_ignore`, `author`, `description`, `version` (เจ้าของสั่ง 2026-11-27) ลำดับ start ตั้งใน `server.cfg`
-- ตรรกะบริสุทธิ์ที่ใช้ร่วมกันทั้ง client และ server จริงๆ (เช่น คำนวณโซน, แปลงเวลา, codec, normalize สูตร) ให้แยกไว้ใน `core/sh_<domain>.lua` ภายใต้ `shared_scripts` เป็น `<Module>Shared = {}` แล้วผูก `setmetatable(Module, { __index = <Module>Shared })` ทั้งสองฝั่ง ห้ามก๊อปไฟล์เหมือนกันเป็นคู่แฝด `cl_<x>.lua` + `sv_<x>.lua` และห้ามเอา helper ที่ใช้แค่ฝั่งเดียวไปใส่ `sh_*.lua`
-- ห้ามแยกตารางเทียบค่าหรือ helper เล็กๆ ออกเป็น resource แยกต่างหากเมื่อโมดูลหลักมีอยู่แล้ว และห้าม `ensure <resource>` รายตัวซ้ำใน `server.cfg` เมื่ออยู่ในโฟลเดอร์ `[category]` ที่ถูก `ensure` แล้ว เว้นแต่ต้องบังคับลำดับเปิดก่อนหมวดนั้นจริงๆ
-- export ที่ประกาศด้วย `exports("name", fn)` ในโค้ดแล้ว ไม่ต้องซ้ำใน manifest
+- For large resources split `core/` by duty (`cl_<feature>.lua`, `sv_<feature>.lua`), one topic per file
+- manifest: `lua54 "yes"`, first entry in `shared_scripts` is `"@1nfx_lib/init.lua"` followed by `"@1nfx_core/imports.lua"` (replacing `ox_lib`, `er_lib`, `cfxlua-require`), `files` lists only files the web page actually references; no `dependencies`/`dependency`, `escrow_ignore`, `author`, `description`, `version` (owner's order 2026-11-27); set start order in `server.cfg`
+- Pure logic truly shared by client and server (e.g. zone math, time conversion, codec, formula normalization) goes in `core/sh_<domain>.lua` under `shared_scripts` as `<Module>Shared = {}`, bound with `setmetatable(Module, { __index = <Module>Shared })` on both sides; never copy identical twin files `cl_<x>.lua` + `sv_<x>.lua`, and never put a helper used by only one side into `sh_*.lua`
+- Never split lookup tables or small helpers into a separate resource when the main module already has them, and never `ensure <resource>` individually again in `server.cfg` when it is in an already `ensure`d `[category]` folder, unless it truly must start before that category
+- Exports declared with `exports("name", fn)` in code need not be repeated in the manifest
 
 ## OOP only
 
-ห้ามเขียนแบบนี้:
+Do not write this:
 
 ```lua
 local TEXTUI = "1nfx_textui"
@@ -54,7 +54,7 @@ local function showHold(options)
 end
 ```
 
-ให้เขียนแบบนี้:
+Write this:
 
 ```lua
 local Airdrop = {
@@ -74,146 +74,146 @@ function Airdrop:Open()
 end
 ```
 
-- ห้ามตั้งตัวแปรย่อชื่อ resource เขียนชื่อเต็มตรงจุดที่เรียก
-- ห้ามมีค่าคงที่ระดับไฟล์ เช่น `local REFRESH_INTERVAL = 1000` ให้เขียน `Wait(1000)` ตรงจุดที่ใช้
-- ห้ามย่อ Config ระดับไฟล์ เขียน `Config.General.x` ตรงจุดที่ใช้ ถ้าใช้ถี่ใน loop ให้ดึงเป็น local ภายใน method นั้น
-- ตารางข้อมูลที่ใช้ร่วมหลาย method เป็น field ของโมดูล (`Module.Kinds = {...}`) ไม่ใช่ `local` ระดับไฟล์
-- บนหัวไฟล์มี `local` ได้แค่: ตัวแปร framework, `scriptname`, ตารางโมดูล
-- ห้ามมี `local function` ระดับไฟล์ ทุกฟังก์ชันเป็น method เรียกด้วย `self:` หรือชื่อโมดูล
-- ตัวห่อบรรทัดเดียว (เรียก export หรือ event ตรงๆ) ไม่ต้องมี เขียนคำสั่งจริงตรงที่ใช้
-- ทำเป็น method เมื่อมีตรรกะจริง (pcall, เช็ก nil, เช็ก `GetResourceState`, คำนวณ) และใช้มากกว่าหนึ่งที่
-- `local function` ซ้อนใน method (closure) ใช้ได้
-- โมดูลหลักเป็น table เดียว มี `ServerState` (ข้อมูลจาก server) กับ `PlayerState` (สถานะฝั่งตัวเอง)
-- event handler และ thread เป็นแค่ตัวเรียก method ไม่ใส่ตรรกะไว้ใน handler
-- ใน callback ของ `lib.points` (`nearby`, `onEnter`, `onExit`) `self` คือตัว point ไม่ใช่โมดูล ให้เรียกผ่านชื่อโมดูล
+- No variables abbreviating resource names; write the full name at the call site
+- No file-level constants such as `local REFRESH_INTERVAL = 1000`; write `Wait(1000)` at the point of use
+- No file-level Config abbreviation; write `Config.General.x` at the point of use; if used heavily in a loop, pull it into a local inside that method
+- Data tables shared by several methods are module fields (`Module.Kinds = {...}`), not file-level `local`
+- The only `local`s allowed at file top: framework variable, `scriptname`, module table
+- No file-level `local function`; every function is a method called via `self:` or the module name
+- One-line wrappers (calling an export or event directly) are unnecessary; write the real call where used
+- Make a method when there is real logic (pcall, nil check, `GetResourceState` check, computation) used in more than one place
+- `local function` nested in a method (closure) is allowed
+- The main module is one table with `ServerState` (data from server) and `PlayerState` (own-side state)
+- Event handlers and threads only call methods; no logic inside handlers
+- In `lib.points` callbacks (`nearby`, `onEnter`, `onExit`) `self` is the point, not the module; call via the module name
 
 ## Lua rules
 
-- ไม่มี comment
-- `local scriptname = GetCurrentResourceName()` และชื่อ event เป็น `scriptname .. ":SV:<name>"` / `scriptname .. ":CL:<name>"`
-- global มีได้แค่ `Config` และตารางโมดูลของ resource เท่านั้น (`Module` / `ModuleServer` และ `<Module>Shared` ใน `core/sh_*.lua` กรณีมีตรรกะร่วมสองฝั่ง)
-- ประกาศ `Config = {}` ครั้งเดียวใน `config/config.lua` แล้วกำหนดแต่ละตารางย่อยตรงๆ (`Config.General = { ... }`, `Config.Text = { ... }`) ห้ามเขียน `Config.X = Config.X or {}`, `if not Config.X then Config.X = {} end` หรือ loop รวมค่า default ซ้อนในไฟล์ config และต้องระบุไฟล์ config ใน manifest เรียงตามลำดับโหลดจริง ไม่ใช้ glob
-- ห้ามทิ้ง key หรือไฟล์ตายใน `config/` ที่ `core/` ไม่ได้อ่านจริง และห้ามสร้างไฟล์ config แยกสำหรับค่า tuning ภายในหรือโหมดจำลองที่ไม่ได้ให้เจ้าของเซิร์ฟปรับจริง
-- จัดรูปตารางใน `config/` ให้อ่านง่าย (เจ้าของสั่ง 2026-11-27): ตารางที่มีสมาชิก 3 ตัวขึ้นไป หรือมีตารางซ้อนที่ไม่ว่าง หรือยาวเกิน 100 ตัวอักษร ให้ขึ้นบรรทัดละ 1 สมาชิก เปิดปีกกาท้ายบรรทัดเดิม ปิดปีกกาบรรทัดเดียว และมี comma ท้ายทุกสมาชิก; ตารางเล็ก 1-2 สมาชิกที่สั้น (`{ 0, 24 }`, `{ admin = true, superadmin = true }`, `{ coords = vector3(...), radius = 25.0 }`) เขียนบรรทัดเดียวได้
-- log และของรางวัล (เจ้าของสั่ง 2026-11-27): ชื่อ event, สี, ข้อความ template และชื่อ resource ของ log เขียนเป็นค่าตรงๆ ใน method ที่ส่ง log ไม่ทำเป็น key ใน config; ตารางของรางวัล/ไอเทมที่ได้รับอยู่ใน `config/config.lua` ที่ใช้ร่วมสองฝั่ง ไม่แยกไฟล์ `config.server.lua` เฉพาะรางวัล; `config.server.lua` เก็บได้เฉพาะ secret (webhook, token, channel id, คำตอบที่ห้ามให้ client เห็น) และค่าตรวจ anti-cheat เท่านั้น ถ้าว่างให้ลบไฟล์และบรรทัดใน manifest
-- ห้ามมีตัวแปร global ของสถานะ เช่น `itemCount = itemCount or {}` หรือ `scriptname = GetCurrentResourceName()` ในไฟล์ config ให้เก็บเป็น field ของโมดูล (`Module.PlayerState.itemCount`) และให้แต่ละไฟล์ที่ใช้ประกาศ `local scriptname` เอง
-- ตรวจค่าคงที่ระดับไฟล์ด้วย regex `(?m)^local [A-Z][A-Z0-9_]* = ` ต้องไม่เจอ
-- ดึง `xPlayer` ครั้งเดียวต่อหนึ่งงาน แล้วเช็ก nil ก่อนใช้
-- ลบ fallback หลายชั้นที่ไม่จำเป็น เหลือทางเดียวที่ framework ของเซิร์ฟมีจริง
-- server ตรวจเองเสมอ (ตำแหน่ง, ของในตัว, cooldown) ไม่เชื่อค่าที่ client ส่งมา และ throttle event ที่ client ยิงได้
-- โค้ดที่ใช้ `+=` หรือ `//` ต้องมี `lua54 "yes"` ใน manifest
+- No comments
+- `local scriptname = GetCurrentResourceName()` and event names are `scriptname .. ":SV:<name>"` / `scriptname .. ":CL:<name>"`
+- Only allowed globals: `Config` and the resource's module tables (`Module` / `ModuleServer`, and `<Module>Shared` in `core/sh_*.lua` when logic is shared by both sides)
+- Declare `Config = {}` once in `config/config.lua`, then assign each subtable directly (`Config.General = { ... }`, `Config.Text = { ... }`); never write `Config.X = Config.X or {}`, `if not Config.X then Config.X = {} end` or nested default-merge loops in config files; list config files in the manifest in real load order, no globs
+- Never leave dead keys or files in `config/` that `core/` does not actually read, and never create separate config files for internal tuning or simulation modes not meant for the server owner to adjust
+- Format tables in `config/` for readability (owner's order 2026-11-27): a table with 3 or more members, or with a non-empty nested table, or longer than 100 characters, puts 1 member per line, opening brace at the end of the same line, closing brace on its own line, trailing comma on every member; short tables of 1-2 members (`{ 0, 24 }`, `{ admin = true, superadmin = true }`, `{ coords = vector3(...), radius = 25.0 }`) may be on one line
+- Logs and rewards (owner's order 2026-11-27): log event names, colors, template text and resource names are literal values in the method that sends the log, not config keys; reward/received-item tables live in `config/config.lua` shared by both sides, no separate reward-only `config.server.lua`; `config.server.lua` may hold only secrets (webhook, token, channel id, answers the client must not see) and anti-cheat check values; if empty, delete the file and its manifest line
+- No global state variables such as `itemCount = itemCount or {}` or `scriptname = GetCurrentResourceName()` in config files; keep them as module fields (`Module.PlayerState.itemCount`) and have each file that uses it declare its own `local scriptname`
+- Check for file-level constants with the regex `(?m)^local [A-Z][A-Z0-9_]* = `; it must find nothing
+- Fetch `xPlayer` once per task, then nil-check before use
+- Remove unnecessary multi-layer fallbacks, leaving the single path the server's framework actually has
+- The server always verifies itself (position, inventory, cooldown), never trusts client values, and throttles events the client can fire
+- Code using `+=` or `//` needs `lua54 "yes"` in the manifest
 
 ## Optimize
 
-ผลลัพธ์ที่ผู้เล่นเห็นต้องเหมือนเดิม ถ้า optimize แล้วพฤติกรรมเปลี่ยน ต้องเขียนในรายงาน
+Results players see must stay the same; if optimizing changes behavior, write it in the report
 
 Client:
 
-- ใช้ `lib.zones` / `lib.points` / `lib.grid` (stationary-skip + กำลังสองระยะ) และ `lib.spawn` (`prop`, `ped`, `blip`, `pointProp`, `pointPed`, `clearAll`) แทน loop วัดระยะและจัดการ entity เอง
-- `Wait(0)` มีได้เฉพาะตอนที่ต้องใช้จริง (อยู่ในโซน, เปิดเมนู, ต้อง disable ปุ่ม) นอกนั้นใช้ช่วงเวลาที่ยาวที่สุดที่ยังได้ผลเท่าเดิม
-- งานหนักใน loop ต่อเฟรม (หาของในตัว, นับ entity, เรียก export) ต้องมี interval คุม
-- ส่ง NUI เฉพาะตอนค่าเปลี่ยน และห้ามส่งข้อมูลเดียวกันจากสอง loop
-- ห้ามสร้าง thread ใหม่ทุกครั้งที่ส่ง NUI
-- ใช้ `cache` ของ `1nfx_lib` (`ped`, `coords`, `vehicle`, `seat`, `weapon`, `playerId`, `serverId`, `pauseActive`) แทนการเรียก native ซ้ำ
-- ค่าที่ไม่เปลี่ยนใน loop (config, label, hash) ดึงมาเก็บนอก loop
-- เปรียบเทียบระยะด้วยค่ากำลังสอง ไม่ใช้ `#(a - b)` ใน loop ถี่
-- โหลด model/anim แล้วต้อง `SetModelAsNoLongerNeeded` / `RemoveAnimDict` และลบ entity เมื่อออกจากพื้นที่หรือ resource หยุด
+- Use `lib.zones` / `lib.points` / `lib.grid` (stationary-skip + squared distance) and `lib.spawn` (`prop`, `ped`, `blip`, `pointProp`, `pointPed`, `clearAll`) instead of hand-written distance loops and entity management
+- `Wait(0)` only when truly needed (inside a zone, menu open, keys must be disabled); otherwise use the longest interval that gives the same result
+- Heavy work in per-frame loops (inventory lookup, entity counting, export calls) needs an interval
+- Send NUI only when values change, and never send the same data from two loops
+- Never create a new thread for each NUI send
+- Use `1nfx_lib`'s `cache` (`ped`, `coords`, `vehicle`, `seat`, `weapon`, `playerId`, `serverId`, `pauseActive`) instead of repeated native calls
+- Values unchanging in a loop (config, label, hash) are fetched and stored outside the loop
+- Compare distances with squared values; no `#(a - b)` in frequent loops
+- After loading a model/anim use `SetModelAsNoLongerNeeded` / `RemoveAnimDict`, and delete entities on leaving the area or resource stop
 
 Server:
 
-- ไม่ query DB ใน loop ใช้ cache ในหน่วยความจำแล้วเขียนกลับเป็นช่วง
-- รวม `while true` หลายตัวเป็น loop กลางตัวเดียว ใช้ตัวนับต่อหัวข้อ แล้วพักยาวเมื่อไม่มีงาน (`next(sessions)` เป็น nil) ปลุกด้วย `promise` จากจุดที่สร้าง state
-- เรียกแต่ละ tick ของ loop รวมผ่าน `pcall` และ print ชื่อ tick เมื่อล้มเหลว
-- broadcast ถึงทุกคนใช้ `TriggerClientEvent(event, -1, ...)` และรวมเป็นรอบ (debounce)
-- request/response ใช้ 1-packet `lib.callback` แทนคู่ event ไป-กลับ และใช้ `lib.guard` (`throttle`, `isThrottled`, `lock`/`unlock`/`withLock`, `toAmount`, `isNear`) กับโครงสร้างข้อมูล (`lru`, `heap`, `ringbuffer`) ของ `1nfx_lib`
-- ตารางต่อผู้เล่นต้องล้างใน `playerDropped`
-- ก่อนแก้เรื่อง FPS/network ให้วัดก่อนเสมอ (`resmon`, ตัวนับ network ต่อ resource) แล้วเทียบก่อน-หลังในสถานการณ์เดียวกัน
+- No DB queries in loops; use an in-memory cache and write back periodically
+- Merge multiple `while true` into one central loop with per-topic counters, then sleep long when there is no work (`next(sessions)` is nil), waking with a `promise` from where state is created
+- Call each tick of the merged loop through `pcall` and print the tick name on failure
+- Broadcasts to everyone use `TriggerClientEvent(event, -1, ...)`, batched in rounds (debounce)
+- Request/response uses 1-packet `lib.callback` instead of an event round-trip pair; use `lib.guard` (`throttle`, `isThrottled`, `lock`/`unlock`/`withLock`, `toAmount`, `isNear`) and `1nfx_lib` data structures (`lru`, `heap`, `ringbuffer`)
+- Per-player tables must be cleared in `playerDropped`
+- Before fixing FPS/network issues always measure first (`resmon`, per-resource network counters), then compare before and after in the same scenario
 
-ไฟล์:
+Files:
 
-- เอารูป เสียง svg ที่ไม่มีใครอ้างออกจาก `files`
-- ถ้าชื่อรูปมาจาก `Config` ที่เจ้าของแก้ได้ ให้คง glob ไว้ ห้ามเปลี่ยนเป็นรายชื่อตายตัว
+- Remove unreferenced images, sounds, svg from `files`
+- If image names come from an owner-editable `Config`, keep the glob; never turn it into a fixed list
 
 ## Edit levels
 
-- resource เล็ก (core รวมไม่เกินราว 30KB): เขียนไฟล์ core ใหม่ทั้งไฟล์
-- resource ใหญ่ที่อยู่ในโครงมาตรฐานแล้ว: ไม่พิมพ์ตรรกะใหม่ทั้งหมด ย้ายของเดิมเข้า core เป็น method, ลบของตาย, optimize จุดที่ช้าหรือผิดจริง แล้วระบุในรายงานว่าส่วนไหนคงเดิม
-- resource ที่ถูก obfuscate ห้ามแตะทั้งไฟล์และ manifest
+- Small resource (core total no more than about 30KB): rewrite whole core files
+- Large resource already in the standard structure: do not retype all logic; move existing code into core as methods, delete dead code, optimize truly slow or wrong spots, and state in the report which parts are unchanged
+- Obfuscated resources: do not touch any file or the manifest
 
 ## FC migration
 
-1. หา `FC.*` ที่ core เรียกจริงด้วย regex `\bFC\.\w+` ตัวที่ไม่มีใครเรียก ลบทิ้ง
-2. ตัวห่อบรรทัดเดียว แทนที่จุดเรียกด้วยคำสั่งจริง ตัวที่มีตรรกะ ย้ายเป็น method ของโมดูล
-3. ก่อนตั้งชื่อ method เช็กว่าไม่ชนกับ method ที่มีอยู่
-4. เวลาแทนที่ด้วย regex ใช้ `(?<![\w.:])name\(` กันไปโดนชื่อ field หรือ method อื่น
-5. ลบโฟลเดอร์ `config/function` และเอาออกจาก `fxmanifest.lua`
+1. Find the `FC.*` that core actually calls with the regex `\bFC\.\w+`; delete those nobody calls
+2. One-line wrappers: replace call sites with the real call; ones with logic become module methods
+3. Before naming a method, check it does not clash with an existing one
+4. When replacing by regex use `(?<![\w.:])name\(` to avoid hitting other field or method names
+5. Delete the `config/function` folder and remove it from `fxmanifest.lua`
 
 ## Field lessons
 
-- ก่อนลบ callback/event/export ให้ grep ทั้งโปรเจกต์ รวมไฟล์ build ของหน้าเว็บและไฟล์ test
-- เทียบรายการ `RegisterNetEvent` / `AddEventHandler` / `RegisterNUICallback` / `lib.callback.register` / `RegisterCommand` / `exports(` กับ backup ก่อนและหลังแก้ ตรวจว่า method ที่ถูกเรียกมีนิยามครบ
-- ถ้า `local function` ถูกประกาศก่อนตารางโมดูล ให้ย้ายตารางขึ้นบนสุดก่อน ห้ามใส่ `local X = {}` ซ้ำ เพราะการ assign ตารางทีหลังจะทับ method ทิ้ง
-- `function Name() ... end` ตามด้วย `exports("Name", Name)` แปลงเป็น `exports("Name", function(...) ... end)` ได้ เพื่อไม่ทิ้ง global
-- เปลี่ยน global ชื่อโมดูลเป็น `local` ได้เมื่อโมดูลมีไฟล์เดียวและไม่มีใครอ้างข้าม resource (grep `loadfile` และชื่อไฟล์ core ก่อน)
-- JS export ที่ Lua เรียกผ่าน `exports[scriptname]` ห้ามเปลี่ยนชื่อ
-- การนับ keyword ตอนตรวจ ต้องตัด string literal และ comment ออกก่อน
-- แก้เป็นชุดด้วยสคริปต์ที่ `Replace` แบบ exact และ throw ถ้าไม่พบหรือจำนวนไม่ตรง ก่อนเขียนไฟล์ให้เช็กว่าข้อความไม่ใช่ null
-- ไฟล์ Lua อาจมีทั้ง CRLF และ LF ปนกัน ให้ normalize เป็น LF ก่อน `.Replace` ข้อความหลายบรรทัด
-- ใน PowerShell: path ที่มี `[ ]` ใช้ `-LiteralPath` เสมอ, ห้ามตั้งชื่อฟังก์ชันตัวช่วยชนกับ alias (`rd`, `mv`, `R`), ใช้ `[IO.File]::WriteAllText(path, text, [Text.UTF8Encoding]::new($false))` เพื่อไม่ให้มี BOM
-- ก่อนเปลี่ยนไฟล์ stream ที่โหลดอัตโนมัติ (`stream/`) ไม่ต้องใส่ใน `files`
-- ระบบที่ซ้ำกันหลาย resource (culling, กราฟิก/FPS) ให้มีเจ้าของที่เดียว ก่อนเพิ่มระบบ sync ใหม่ให้ grep หาระบบเดิมก่อน
+- Before deleting a callback/event/export, grep the whole project, including web build files and test files
+- Compare the lists of `RegisterNetEvent` / `AddEventHandler` / `RegisterNUICallback` / `lib.callback.register` / `RegisterCommand` / `exports(` against the backup before and after editing; verify every called method is defined
+- If a `local function` is declared before the module table, move the table to the top first; never add a second `local X = {}`, because assigning the table later wipes the methods
+- `function Name() ... end` followed by `exports("Name", Name)` can become `exports("Name", function(...) ... end)` to leave no global
+- A global module name can become `local` when the module has one file and nothing references it across resources (grep `loadfile` and core file names first)
+- JS exports that Lua calls via `exports[scriptname]` must not be renamed
+- When counting keywords during checks, strip string literals and comments first
+- Batch edits with a script that does exact `Replace` and throws if not found or count mismatches; check the text is not null before writing the file
+- Lua files may mix CRLF and LF; normalize to LF before `.Replace` of multi-line text
+- In PowerShell: paths containing `[ ]` always use `-LiteralPath`; never name helper functions that clash with aliases (`rd`, `mv`, `R`); use `[IO.File]::WriteAllText(path, text, [Text.UTF8Encoding]::new($false))` to avoid a BOM
+- Before changing auto-loaded stream files (`stream/`), no need to put them in `files`
+- Systems duplicated across resources (culling, graphics/FPS) should have one owner; before adding a new sync system, grep for the existing one first
 
-- สถานะที่ต้องหายเมื่อออกเกม (เช่น เลือกโรงเรียน/ทีมต่อรอบ) ไม่ต้องลง DB เก็บใน `ServerState` + `Player(src).state` ล้างใน `1nfx_core:playerLoaded` และตอน resource start ให้อ่านคืนจาก `Player(src).state` ของผู้เล่นที่ออนไลน์อยู่ จะได้ไม่หายตอนรีสตาร์ต resource
-- `theme/ui.js` ที่ใช้ร่วมทุก UI มีแค่ `BillieSound.click`/`hover` เสียงเฉพาะ resource (tick, reveal) ต้องเล่นเองใน class ของหน้านั้น เรียก method ที่ไม่มีจะ throw แล้ว animation ค้าง
-- `lib.callback.register(name, function(src, ...))` ได้ `src` เป็นพารามิเตอร์ ไม่ต้องมี `local src = source` (กฎนี้ใช้กับ `RegisterNetEvent` เท่านั้น)
-- `provide "x"` ใน manifest ไม่ได้ทำให้ `exports["x"]:fn()` ใช้ได้ เพราะ Lua export ผูกกับชื่อ resource จริงผ่าน event `__cfx_export_<resource>_<name>` ถ้าต้องรับ export แทน resource อื่น (เช่น `es_extended:getSharedObject`) ให้ `AddEventHandler("__cfx_export_es_extended_getSharedObject", function(setCB) setCB(fn) end)`
+- State that must vanish on logout (e.g. school/team choice per round) need not go to the DB: keep in `ServerState` + `Player(src).state`, clear on `1nfx_core:playerLoaded`, and at resource start read back from online players' `Player(src).state` so it survives a resource restart
+- The `theme/ui.js` shared by all UIs has only `BillieSound.click`/`hover`; resource-specific sounds (tick, reveal) must be played in that page's class; calling a missing method throws and the animation freezes
+- `lib.callback.register(name, function(src, ...))` receives `src` as a parameter; no `local src = source` needed (that rule applies only to `RegisterNetEvent`)
+- `provide "x"` in the manifest does not make `exports["x"]:fn()` work, because Lua exports bind to the real resource name via the `__cfx_export_<resource>_<name>` event; to serve exports for another resource (e.g. `es_extended:getSharedObject`) use `AddEventHandler("__cfx_export_es_extended_getSharedObject", function(setCB) setCB(fn) end)`
 
 ## UI
 
-- UI ที่ไม่ต้องใช้เมาส์ ควรโฮสต์รวมใน HUD hub ตัวเดียว ส่งข้อมูลผ่าน export แทนการสร้างหน้าเว็บต่อ resource
-- resource ที่เปิดเมนูแบบมี focus (`SetNuiFocus`) มี `ui_page` ของตัวเอง
-- รายละเอียด NUI/DUI อยู่ที่ `NUI_DUI.md`
+- UI that needs no mouse should be hosted together in a single HUD hub, sending data via export instead of a web page per resource
+- Resources that open a focused menu (`SetNuiFocus`) have their own `ui_page`
+- NUI/DUI details are in `NUI_DUI.md`
 
 ## Secrets
 
-- ไฟล์ที่มี secret (webhook, token, รหัสผ่าน, api key) ต้องอยู่ใน `server_scripts` เท่านั้น ห้ามอยู่ใน `shared_scripts` / `client_scripts` / `files` (รวม glob เช่น `config/**`)
-- ถ้า config เดิมเป็น shared ให้แยก secret ไปไฟล์ใหม่ฝั่ง server และเหลือค่าว่างในไฟล์ shared
-- ห้ามส่งค่า secret ให้ client ผ่าน event/callback/export
-- เจอ secret ในโค้ด ห้ามคัดลอกลงรายงาน บอกแค่ตำแหน่ง
-- ห้ามเก็บ secret ลง repo สาธารณะ ใส่ไฟล์ config ลง `.gitignore`
+- Files with secrets (webhook, token, password, api key) must be in `server_scripts` only, never in `shared_scripts` / `client_scripts` / `files` (including globs such as `config/**`)
+- If the old config is shared, move secrets to a new server-side file and leave empty values in the shared file
+- Never send secret values to the client through event/callback/export
+- If you find a secret in code, never copy it into a report; give only its location
+- Never store secrets in a public repo; put config files in `.gitignore`
 
 ## Database
 
-- ตรวจ schema จริงก่อน สร้าง index เฉพาะที่ยังไม่มี (ดู prefix ซ้าย) ด้วย `ALGORITHM=INPLACE, LOCK=NONE` สำรอง schema ก่อนเสมอ
-- เก็บสคริปต์ `indexes.sql` ใน resource ด้วย `ADD INDEX IF NOT EXISTS` สำหรับเครื่องอื่น
+- Check the real schema first, create only indexes that do not exist (check left prefix) with `ALGORITHM=INPLACE, LOCK=NONE`; always back up the schema first
+- Keep an `indexes.sql` script in the resource using `ADD INDEX IF NOT EXISTS` for other machines
 
 ## Original intro
 
-ชุดเดียวครบสำหรับเซิร์ฟเวอร์ FiveM ตระกูล `1nfx_*` มี 8 ส่วน: มาตรฐานโค้ด (ไฟล์นี้และโฟลเดอร์ `skills/`), `dev-flow/`, `terse/`, `poster-forge/`, `weapon-forge/`, `prop-forge/`, `sculpt-forge/` และ `map-forge/`
-เป้าหมายของมาตรฐานโค้ด: การทำงานในเกมของแต่ละ resource เหมือนเดิมทุกอย่าง โค้ดสั้นลง ลื่นขึ้น ไม่มีของซ้ำ
+One complete set for `1nfx_*` family FiveM servers, with 8 parts: code standard (this file and the `skills/` folder), `dev-flow/`, `terse/`, `poster-forge/`, `weapon-forge/`, `prop-forge/`, `sculpt-forge/` and `map-forge/`
+Goal of the code standard: every resource works the same in game, with shorter code, smoother, no duplicates
 
 ## Original route table
 
 Superseded by Auto-route and References in `SKILL.md`; kept for the owner's wording.
 
-| งาน | อ่านไฟล์นี้ก่อน |
+| Task | Read this file first |
 | --- | --- |
-| เขียน/รีไรต์/optimize resource | `SKILL.md` (ไฟล์นี้) แล้วตามด้วยหัวข้อด้านล่าง |
-| สร้าง resource ใหม่ | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs` |
-| ตรวจ/รีวิวโค้ด | `checklists/review.md`, `scripts/lint-resource.mjs`, `rules/contracts.md` |
-| สถาปัตยกรรม, config, event, network | `skills/common/architecture.md`, `config.md`, `events.md`, `networking.md` |
-| เรียก framework, แจ้งเตือน, log (ไม่ใช้ FC) | `skills/common/core-api.md`, `references/esx-api.md`, `references/pnotify-api.md` |
-| ฐานข้อมูล | `skills/common/database.md` |
-| ประสิทธิภาพ, native, 1nfx_lib, runtime | `skills/common/performance.md`, `natives.md`, `skills/common/1nfx-lib.md`, `runtime.md`, `memory/performance-research.md`, `memory/native-gotchas.md` |
-| ความปลอดภัย, ดีบัก, สไตล์ | `skills/common/security.md`, `debugging.md`, `style.md`, `memory/security-exploits.md`, `memory/patterns.md` |
-| UI (NUI/DUI) | `NUI_DUI.md` แล้วตามด้วย `skills/ui/design-system.md` (สไตล์ 1nfx), `nui-bridge.md`, `dui.md`, `vanilla-ui.md`, `react-vite.md`, `vue-svelte.md` |
-| เครื่องมือเสริม MCP ความจำ ประหยัด token | `TOOLING.md` |
-| คิดก่อนทำ, วางแผนทีละ resource, ดีบักเป็นระบบ, ตรวจหลักฐานก่อนบอกว่าเสร็จ, รีวิว/ออดิตแบบ lazy senior, สรุปส่งต่อข้ามเซสชัน | `dev-flow/SKILL.md` |
-| ตอบสั้นประหยัด token (เปิดค้างทั้งเซสชัน) | `terse/SKILL.md` |
-| โปสเตอร์ Support / Welfare / แจกของ | `poster-forge/SKILL.md` |
-| สกินอาวุธ, โมเดล, ptfx (.ypt), เอฟเฟกต์หน้าจอ, เสียง | `weapon-forge/SKILL.md` |
-| ปั้น prop (ป้าย, ATM, ตู้เซฟ, กล่อง, หีบ, โต๊ะคราฟต์, marker), ytyp, stream prop | `prop-forge/SKILL.md` |
-| ปั้นให้เนียน: ทรงพอง ผสานชิ้นแบบมี fillet ตัวอักษร/ป้ายพอง หยดสไลม์ ต้นไม้ เมฆ ฟิกเกอร์ ราว บันได ซุ้มโค้ง แล้วย่อเป็น low-poly ที่ยังเนียน | `sculpt-forge/SKILL.md` |
-| ปั้นแมพ FiveM (Sky AFK, Lobby, Airdrop/Warzone, Garage, Outpost, MLO), ymap, ybn, lighting, texture CC0 | `map-forge/SKILL.md` |
+| Write/rewrite/optimize a resource | `SKILL.md` (this file), then the sections below |
+| Create a new resource | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs` |
+| Check/review code | `checklists/review.md`, `scripts/lint-resource.mjs`, `rules/contracts.md` |
+| Architecture, config, event, network | `skills/common/architecture.md`, `config.md`, `events.md`, `networking.md` |
+| Calling the framework, notifications, log (no FC) | `skills/common/core-api.md`, `references/esx-api.md`, `references/pnotify-api.md` |
+| Database | `skills/common/database.md` |
+| Performance, natives, 1nfx_lib, runtime | `skills/common/performance.md`, `natives.md`, `skills/common/1nfx-lib.md`, `runtime.md`, `memory/performance-research.md`, `memory/native-gotchas.md` |
+| Security, debugging, style | `skills/common/security.md`, `debugging.md`, `style.md`, `memory/security-exploits.md`, `memory/patterns.md` |
+| UI (NUI/DUI) | `NUI_DUI.md`, then `ui-forge/SKILL.md` (look per page), `skills/ui/foundation.md`, `nui-bridge.md`, `dui.md`, `vanilla-ui.md`, `react-vite.md`, `vue-svelte.md` |
+| MCP helper tools, memory, token saving | `TOOLING.md` |
+| Think before doing, plan resource by resource, systematic debugging, verify evidence before saying done, lazy-senior review/audit, cross-session handoff summary | `dev-flow/SKILL.md` |
+| Short token-saving replies (stays on for the whole session) | `terse/SKILL.md` |
+| Support / Welfare / giveaway posters | `poster-forge/SKILL.md` |
+| Weapon skins, models, ptfx (.ypt), screen effects, sound | `weapon-forge/SKILL.md` |
+| Model props (signs, ATM, safes, boxes, chests, craft tables, markers), ytyp, stream prop | `prop-forge/SKILL.md` |
+| Smooth modeling: inflated shapes, filleted blending of parts, puffy lettering/signs, slime drips, trees, clouds, figures, railings, stairs, arches, then reduce to still-smooth low-poly | `sculpt-forge/SKILL.md` |
+| Model FiveM maps (Sky AFK, Lobby, Airdrop/Warzone, Garage, Outpost, MLO), ymap, ybn, lighting, CC0 textures | `map-forge/SKILL.md` |
 
-เมื่อเข้าเส้นทางของ `dev-flow`, `terse`, `poster-forge`, `weapon-forge`, `prop-forge`, `sculpt-forge` หรือ `map-forge` ให้เปิด `SKILL.md` ของโฟลเดอร์นั้นและทำตามนั้นทั้งหมด พาธใน skill เหล่านั้นอิงจากโฟลเดอร์ของมันเอง งานปั้นที่ต้องการผิวเนียนให้ปั้นด้วย `sculpt-forge` แล้ว export ผ่าน `prop-forge` หรือ `map-forge` ตามชนิดงาน
+When entering the route of `dev-flow`, `terse`, `poster-forge`, `weapon-forge`, `prop-forge`, `sculpt-forge` or `map-forge`, open that folder's `SKILL.md` and follow it entirely; paths in those skills are relative to their own folder. Modeling work that needs smooth surfaces is modeled with `sculpt-forge`, then exported through `prop-forge` or `map-forge` by work type

@@ -3,12 +3,31 @@
     "owner": {
         "name": "baespy"
     },
+    "description": "FiveM skills and tools for Claude Code by infrontofx.",
+    "allowCrossMarketplaceDependenciesOn": [
+        "claude-plugins-official"
+    ],
     "plugins": [
         {
             "name": "infrontofx-skill",
             "source": "./",
-            "description": "infrontofx FiveM toolkit with automatic skill routing: Lua/NUI standard, dev-flow, terse, poster, weapon, prop, sculpt, map and perf forges.",
+            "description": "infrontofx FiveM toolkit with automatic skill routing: Lua and NUI standard, dev-flow, ui-forge, terse, and the poster, weapon, prop, sculpt, map and perf forges.",
             "strict": true
+        },
+        {
+            "name": "infrontofx-full",
+            "source": "./plugins/infrontofx-full",
+            "description": "One install for the skill pack, live Blender, the NUI browser and skill-creator."
+        },
+        {
+            "name": "infrontofx-blender",
+            "source": "./plugins/infrontofx-blender",
+            "description": "Live Blender 4.2+ through rust-blender-mcp (third party, Apache-2.0)."
+        },
+        {
+            "name": "infrontofx-nui",
+            "source": "./plugins/infrontofx-nui",
+            "description": "Browser control for NUI pages through chrome-devtools-mcp (Google, Apache-2.0)."
         }
     ]
 }

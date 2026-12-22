@@ -1,0 +1,18 @@
+{
+    "name": "infrontofx-full",
+    "version": "1.0.0",
+    "description": "Installs everything: the infrontofx skill pack, live Blender, the NUI browser and Anthropic's skill-creator.",
+    "author": {
+        "name": "baespy"
+    },
+    "license": "MIT",
+    "dependencies": [
+        "infrontofx-skill",
+        "infrontofx-blender",
+        "infrontofx-nui",
+        {
+            "name": "skill-creator",
+            "marketplace": "claude-plugins-official"
+        }
+    ]
+}

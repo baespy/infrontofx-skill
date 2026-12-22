@@ -1000,7 +1000,7 @@ class MapKitRecipes:
 
     def ornament_lantern(self, loc=(0.0, 0.0, 0.0), height=1.6, work_dir=None, voxel=0.007, budget=2200, high_tris=150000, name="lantern"):
         sf = MapKitEngine.load("sculpt_forge", self.engine_dir)
-        work = work_dir or os.path.join(tempfile.gettempdir(), "mapkit_ornament")
+        work = work_dir or os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "mapkit_ornament")
         os.makedirs(work, exist_ok=True)
         oid = (self.prefix + "_" + name + "_src").lower()
         k = height / 1.6
@@ -1444,7 +1444,7 @@ class MapKitCli:
     def parse(argv):
         parser = argparse.ArgumentParser(prog="mapkit.py")
         parser.add_argument("--demo", action="store_true")
-        parser.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "sculpt_mapkit_demo"))
+        parser.add_argument("--out", default=os.path.join(os.environ.get("INFRONTOFX_CACHE") or tempfile.gettempdir(), "sculpt_mapkit_demo"))
         parser.add_argument("--prefix", default="1nfx_mk")
         parser.add_argument("--palette", default="house", choices=["house", "pastel"])
         parser.add_argument("--engine-dir", dest="engine_dir", default="")

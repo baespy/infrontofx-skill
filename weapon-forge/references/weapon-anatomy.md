@@ -1,88 +1,88 @@
 # Weapon Anatomy
 
-ตัวเลขทั้งหมดอ่านจาก `.ydr` ของสกินที่ไม่ได้ล็อกในเซิร์ฟเวอร์ (elys, extreme, lego, eclipse, halloween, white_rabbit) หน่วยเป็นเมตร สถิติทั้งเซิร์ฟเวอร์ที่อัปเดตได้อยู่ใน `server-catalog.md`
+All numbers were read from `.ydr` files of unlocked skins on the server (elys, extreme, lego, eclipse, halloween, white_rabbit), units in meters. Updatable server-wide statistics are in `server-catalog.md`
 
-## สกินมีสองแบบ
+## Two kinds of skin
 
-| แบบ | ลักษณะ | ตัวอย่าง |
+| Kind | Traits | Examples |
 | --- | --- | --- |
-| ปั้นโมเดลใหม่ | 5k–40k tris ฝัง texture หรือมี `.ytd` คู่ | elys, extreme, lego |
-| เปลี่ยน texture บนโมเดลเดิม | `.ydr` ราว 4 KB (106 tris, `_hi` 282 tris) กับ `.ytd` ชื่อเดียวกัน | `w_me_poolcue_kradikjuu`, `_event`, `_lv1` |
+| Newly sculpted model | 5k–40k tris, embedded texture or paired `.ytd` | elys, extreme, lego |
+| Retexture of the original model | `.ydr` about 4 KB (106 tris, `_hi` 282 tris) with a same-named `.ytd` | `w_me_poolcue_kradikjuu`, `_event`, `_lv1` |
 
-แบบที่สองเบาและเร็ว เหมาะกับสกินแก๊งหรือสกินระดับ ถ้าโจทย์ไม่ต้องการรูปทรงใหม่ ให้เสนอแบบนี้ก่อน
+The second kind is light and fast, suited to gang or tier skins; if the brief does not need a new shape, offer this first
 
-## ทิศแกน
+## Axis directions
 
-- อาวุธระยะประชิด: แกนยาว = `+Z` จุดกำเนิด (origin) อยู่ตรงมือ ปลายอาวุธไป `+Z` ก้นด้ามไป `-Z`
-  - **Bottle / Knife (มีดสั้น / คารัมบิต):** ส้นด้าม (หรือห่วงนิ้ว) อยู่ที่ `Z ≈ -0.048 ถึง -0.055`, จุดกึ่งกลางด้ามจับตรงมือ (`Z = +0.0123`) ต้องอยู่ตรงแกน `X = 0, Y = 0` พอดี (ห้ามให้ใบหรือด้ามเอียงทแยงออกนอกแกน `+Z`), กระบังมือ (guard/tsuba) ต้องเริ่มที่ `Z ≈ +0.032 ถึง +0.038` ชิดเหนือสันมือ และปลายใบมีดอยู่ที่ `Z ≈ +0.24 ถึง +0.28` ความหนา `Y` ของด้ามและใบประมาณ `0.020–0.042 ม.`
-  - **Machete:** ส้นด้ามอยู่ที่ `Z ≈ -0.045`, ร่องนิ้วด้ามจับอยู่ที่ `Z = -0.035 ถึง +0.035` (`X = 0, Y = 0`), กระบังมืออยู่ที่ `Z ≈ +0.038 ถึง +0.080` และปลายใบมีดอยู่ที่ `Z ≈ +0.41 ถึง +0.48` ความหนา `Y` ประมาณ `0.025–0.046 ม.`
-  - **Poolcue:** ด้ามจับช่วงมือขวา (`Gun_GripR` ที่ `Z = +0.0123`) และมือซ้าย (`Gun_GripL` ที่ `Z = +0.4127`) ต้องเป็นทรงกระบอกเรียบศูนย์กลางอยู่ที่ `(X = 0, Y = 0)` ส้นด้ามอยู่ที่ `Z ≈ -0.10 ถึง -0.13`
-- ใบมีด: แบนในระนาบ XZ ความหนาคือ Y คมหันไป `+X`
-- สนับมือ: แบนในระนาบ YZ ความหนาคือ X (`[-0.011, +0.011]`) แถวนิ้วเรียงตาม Z (`[-0.068, +0.068]`) **สำคัญ:** สันฝ่ามือต้องอยู่ฝั่ง `+Y` (`+0.022 ถึง +0.025`) และรูสอดนิ้ว 4 รู + เดือย/หนามด้านหน้าต้องชี้ไปทาง `-Y` (`-0.065 ถึง -0.080`) ห้ามกลับหัว 180°
-- ปืน: ปากกระบอกไป `+X` ด้านบนคือ `+Z` ด้ามลง `-Z` ด้ามปืนต้องครอบ `Gun_GripR (-0.0948, -0.0167, -0.0614)` ไกปืนอยู่แถว `(X = 0, Z = -0.008)` ความหนา `Y` ของตัวปืนต้องไม่เกิน `0.034–0.052 ม.` และความสูง `Z` ช่วง `[-0.11, +0.11]`
-- ข้อยกเว้นที่พบ: `white_rabbit_poolcue` วางแกนยาวบน Y ห้ามเลียนแบบ
+- Melee weapons: long axis = `+Z`, origin at the hand, weapon tip toward `+Z`, butt toward `-Z`
+  - **Bottle / Knife (short knife / karambit):** pommel (or finger ring) at `Z ≈ -0.048 to -0.055`; the grip center at the hand (`Z = +0.0123`) must sit exactly on axis `X = 0, Y = 0` (blade or handle must not tilt diagonally off the `+Z` axis); the guard (guard/tsuba) must start at `Z ≈ +0.032 to +0.038` right above the edge of the hand, and the blade tip at `Z ≈ +0.24 to +0.28`; handle and blade thickness `Y` about `0.020–0.042 m`
+  - **Machete:** pommel at `Z ≈ -0.045`, grip finger grooves at `Z = -0.035 to +0.035` (`X = 0, Y = 0`), guard at `Z ≈ +0.038 to +0.080`, blade tip at `Z ≈ +0.41 to +0.48`; thickness `Y` about `0.025–0.046 m`
+  - **Poolcue:** grip zones for the right hand (`Gun_GripR` at `Z = +0.0123`) and left hand (`Gun_GripL` at `Z = +0.4127`) must be smooth cylinders centered at `(X = 0, Y = 0)`; butt at `Z ≈ -0.10 to -0.13`
+- Blade: flat in the XZ plane, thickness is Y, edge faces `+X`
+- Knuckle duster: flat in the YZ plane, thickness is X (`[-0.011, +0.011]`), finger row along Z (`[-0.068, +0.068]`). **Important:** the palm ridge must be on the `+Y` side (`+0.022 to +0.025`) and the 4 finger holes + front studs/spikes must point toward `-Y` (`-0.065 to -0.080`); never flip 180°
+- Gun: muzzle toward `+X`, top is `+Z`, grip goes down `-Z`; the grip must enclose `Gun_GripR (-0.0948, -0.0167, -0.0614)`, trigger around `(X = 0, Z = -0.008)`; gun body thickness `Y` no more than `0.034–0.052 m`, height `Z` within `[-0.11, +0.11]`
+- Exception found: `white_rabbit_poolcue` puts the long axis on Y; do not imitate
 
-## ขนาดและงบ (มาตรฐานสมดุลทุกชิ้น - Server Standard Bounding Box)
+## Size and budget (balance standard for every piece, Server Standard Bounding Box)
 
-| ช่อง | ความยาวรวม | ขอบเขต X (min…max) | ขอบเขต Y (min…max) | ขอบเขต Z (min…max) | จุดจับมือ (`Gun_GripR`) |
+| Slot | Total length | X bounds (min…max) | Y bounds (min…max) | Z bounds (min…max) | Hand grip point (`Gun_GripR`) |
 | --- | --- | --- | --- | --- | --- |
-| **Bottle** (มีดสั้น/วากิซาชิ) | **0.332 ม.** | `-0.042 … +0.036` | `-0.016 … +0.018` | **`-0.050 … +0.282`** | ด้ามจับที่ `Z ∈ [-0.040, +0.025]` ต้องอยู่ตรงกลาง `(X=0, Y=0)` พอดี |
-| **Knife** (มีดสั้น/คารัมบิต) | **0.290 ม.** | `-0.048 … +0.038` | `-0.0165 … +0.0165` | **`-0.052 … +0.238`** | ด้ามจับที่ `Z ∈ [-0.020, +0.028]` ต้องอยู่ตรงกลาง `(X=0, Y=0)` พอดี |
-| **Machete** (ดาบ/มีดสปาต้า) | **0.482 ม.** | `-0.038 … +0.038` | `-0.016 … +0.016` | **`-0.046 … +0.436`** | แกนด้ามจับ (`Z ∈ [-0.038, +0.035]`) ต้องตั้งตรงตาม `+Z` ที่ `(X=0, Y=0)` |
-| **Knuckle** (สนับมือ) | **Z = 0.163 ม.** | **`+0.011 … +0.035`** | **`-0.062 … +0.024`** | **`-0.054 … +0.109`** | สันฝ่ามืออยู่ `+Y` (`+0.024`), รูนิ้วและหนามชี้ไป `-Y` (`-0.062`) |
-| **Poolcue** (ไม้คิว/หอก/ง้าว) | **0.837 ม.** | `-0.027 … +0.027` | `-0.027 … +0.027` | **`-0.142 … +0.695`** | ด้ามจับช่วง `Z ∈ [-0.08, +0.45]` ต้องอยู่ตรงแกนกลาง `(X=0, Y=0)` |
-| **Revolver** (ปืนพก) | **X = 0.332 ม.** | **`-0.119 … +0.213`** | **`-0.021 … +0.021`** | **`-0.125 … +0.088`** | ด้ามปืนครอบ `Gun_GripR (-0.0948, -0.0167, -0.0614)` ลำกล้องชี้ `+X` |
+| **Bottle** (short knife / wakizashi) | **0.332 m** | `-0.042 … +0.036` | `-0.016 … +0.018` | **`-0.050 … +0.282`** | Grip at `Z ∈ [-0.040, +0.025]` must be exactly centered at `(X=0, Y=0)` |
+| **Knife** (short knife / karambit) | **0.290 m** | `-0.048 … +0.038` | `-0.0165 … +0.0165` | **`-0.052 … +0.238`** | Grip at `Z ∈ [-0.020, +0.028]` must be exactly centered at `(X=0, Y=0)` |
+| **Machete** (sword / machete) | **0.482 m** | `-0.038 … +0.038` | `-0.016 … +0.016` | **`-0.046 … +0.436`** | Grip axis (`Z ∈ [-0.038, +0.035]`) must stand straight along `+Z` at `(X=0, Y=0)` |
+| **Knuckle** (knuckle duster) | **Z = 0.163 m** | **`+0.011 … +0.035`** | **`-0.062 … +0.024`** | **`-0.054 … +0.109`** | Palm ridge at `+Y` (`+0.024`), finger holes and spikes point to `-Y` (`-0.062`) |
+| **Poolcue** (cue / spear / glaive) | **0.837 m** | `-0.027 … +0.027` | `-0.027 … +0.027` | **`-0.142 … +0.695`** | Grip range `Z ∈ [-0.08, +0.45]` must be on the center axis `(X=0, Y=0)` |
+| **Revolver** (handgun) | **X = 0.332 m** | **`-0.119 … +0.213`** | **`-0.021 … +0.021`** | **`-0.125 … +0.088`** | Gun grip encloses `Gun_GripR (-0.0948, -0.0167, -0.0614)`, barrel points `+X` |
 
-เป้าหมาย: 8,000–25,000 tris ต่อชิ้น เกิน 30,000 ให้ลด (ของจริงสูงสุด 36k เป็นกรณีพิเศษ) ไฟล์ `.ydr` เฉลี่ย 1.0–1.2 MB
+Target: 8,000–25,000 tris per piece; above 30,000 reduce (real maximum 36k is a special case). `.ydr` files average 1.0–1.2 MB
 
-## มาตรฐานรูปไอคอนสกินใน `1nfx_assetsimg/items/` (Dual Icon Standard 96×96)
+## Skin icon standard in `1nfx_assetsimg/items/` (Dual Icon Standard 96×96)
 
-ทุกสกินต้องมีไอคอน `96×96` RGBA พื้นโปร่งใสครบ **2 ชุด** ใน `1nfx_assetsimg/items/` และ `weapon_<id>/assets/items/`:
-1. **`COMPONENT_SKIN_<SLOT>_<ID>.png` (รูปอาวุธเดี่ยวพร้อมเงาตกกระทบ)**:
-   - **Bottle / Knife / Machete / Poolcue**: วางเฉียงทแยงมุมตามเข็มนาฬิกา (`+32° ถึง +42°`) ด้ามจับอยู่มุมล่างซ้าย ปลายอาวุธชี้ออกมุมบนขวา คมมีดหันลงด้านขวาล่าง
-   - **Knuckle**: วางแนวนอน (`Horizontal`) สันฝ่ามืออยู่ด้านล่าง รูสอดนิ้วทั้ง 4 และหนาม/หัวปีศาจชี้ขึ้นด้านบน (`+Y` ของภาพชี้ขึ้น)
-   - **Revolver**: ด้ามปืนอยู่ด้านล่างซ้าย ปากกระบอกปืนชี้เฉียงขึ้นไปทางขวาบน (`~42°`)
-2. **`skin_<slot>_<id>.png` (รูปแพ็กการ์ด `"CARD SKIN"` Blister Pack 3D)**:
-   - ใช้การ์ด `"CARD SKIN"` เอียงตามเข็มนาฬิกา `~16°` พร้อมพลาสติกใสครอบด้านหน้า (`blister reflection`)
-   - อาวุธทุกชิ้นวางอยู่ภายในกรอบพลาสติกใสเหนือข้อความ `"CARD SKIN"` (สำหรับ `Knuckle` ให้วางตั้งตามแนวกล่องพลาสติกโดยหันด้านหนามไปทางซ้ายบนและสันฝ่ามืออยู่ด้านขวา)
+Every skin needs `96×96` RGBA transparent-background icons, both **2 sets**, in `1nfx_assetsimg/items/` and `weapon_<id>/assets/items/`:
+1. **`COMPONENT_SKIN_<SLOT>_<ID>.png` (single weapon image with drop shadow)**:
+   - **Bottle / Knife / Machete / Poolcue**: placed diagonally clockwise (`+32° to +42°`), handle at bottom left, tip pointing out top right, edge facing down toward bottom right
+   - **Knuckle**: horizontal (`Horizontal`), palm ridge at the bottom, the 4 finger holes and spikes/demon head pointing up (image `+Y` up)
+   - **Revolver**: grip at bottom left, muzzle angled up to top right (`~42°`)
+2. **`skin_<slot>_<id>.png` (card pack image `"CARD SKIN"` 3D Blister Pack)**:
+   - Use a `"CARD SKIN"` card tilted clockwise `~16°` with a clear plastic cover in front (`blister reflection`)
+   - Every weapon sits inside the clear plastic frame above the `"CARD SKIN"` text (for `Knuckle`, stand it along the plastic box with the spiked side to the top left and the palm ridge on the right)
 
 ## Skeleton
 
-ทุกสกินคง bone ของอาวุธต้นฉบับไว้ ค่าตำแหน่งเป็น local ต่อ parent
+Every skin keeps the original weapon's bones; positions are local to parent
 
-| ช่อง | Bones |
+| Slot | Bones |
 | --- | --- |
-| Melee ทั้งหมด | `Gun_Root (0,0,0)` → `Gun_GripR (-0.0456, 0.0020, 0.0123)` → `Gun_Main_Bone (0.0425, -0.0195, -0.0072)` |
-| Poolcue | เหมือน melee + `Gun_GripL (0, 0, 0.4127)` |
+| All melee | `Gun_Root (0,0,0)` → `Gun_GripR (-0.0456, 0.0020, 0.0123)` → `Gun_Main_Bone (0.0425, -0.0195, -0.0072)` |
+| Poolcue | Same as melee + `Gun_GripL (0, 0, 0.4127)` |
 | Revolver | 10 bones: `Gun_Root`, `Gun_GripR (-0.0948, -0.0167, -0.0614)`, `Gun_Main_Bone`, `gun_crane`, `gun_cylinder`, `Gun_VFX_Eject`, `WAPClip`, `Gun_Muzzle (0.2468, 0, 0.0389)`, `Gun_Trigger_Pr`, `Gun_Hammer` |
 
-**กฎสำคัญของ Skeleton ใน `.ydr` (`export_ydr.py`):**
-- `Gun_GripR` ใน GTA V **ไม่ได้มี rotation เป็น identity `(0,0,0,1)`**:
-  - Melee / Poolcue: `Gun_GripR` มี `rot = (0.618959, -0.106120, 0.017754, 0.778019)` และ `Gun_Main_Bone` มี rotation ผกผัน `(-0.618959, 0.106120, -0.017754, 0.778019)` ทำให้ world matrix ของ `Gun_Main_Bone` (bone index `2` ที่ผูก vertex ทั้งหมด) เป็น Identity (`Inv[2] = Identity`) พอดี ถ้าใส่ `(0,0,0,1)` อาวุธจะบิดผิดมุม ~78° ตอนถือในมือ
-  - Revolver: `Gun_GripR` มี `rot = (0.655222, -0.003139, 0.038073, 0.754470)` และ `Gun_Main_Bone` มี rotation ผกผัน `(-0.655223, 0.003139, -0.038074, 0.754469)`
-- Bone tag ต้องคำนวณด้วย `ElfHashUpperCase % 0xFE8F + 0x170` (ไม่ใช่ `joaat & 0xFFFF`): `Gun_Root=0`, `Gun_GripR=18308`, `Gun_Main_Bone=3360`, `Gun_GripL=18302`, `gun_crane=18771`, `gun_cylinder=3562`, `Gun_VFX_Eject=28405`, `WAPClip=1477`, `Gun_Muzzle=17833`, `Gun_Trigger_Pr=56099`, `Gun_Hammer=24730`
-- `ChildParentIndices` ที่ `skel + 0x40` ต้องไม่เป็น NULL และ `BoneHashTable` ต้องรวม `Gun_Root` (`idx=0, tag=0`) ด้วย
-- ไฟล์ `.ytd` คู่กับ `.ydr` ต้องมี `grcTextureDX11` + ข้อมูล DXT5 จริง (`texCount >= 1`, `sf=0x00020000`, `gf=0xD0000086`) ห้ามสร้างไฟล์ `.ytd` ว่างขนาด 66 ไบต์ (`texCount = 0`) เด็ดขาดเพราะจะทำให้เกมหา texture ไม่เจอ
+**Key Skeleton rules in `.ydr` (`export_ydr.py`):**
+- `Gun_GripR` in GTA V **does not have identity rotation `(0,0,0,1)`**:
+  - Melee / Poolcue: `Gun_GripR` has `rot = (0.618959, -0.106120, 0.017754, 0.778019)` and `Gun_Main_Bone` has the inverse rotation `(-0.618959, 0.106120, -0.017754, 0.778019)`, making the world matrix of `Gun_Main_Bone` (bone index `2`, which all vertices bind to) exactly Identity (`Inv[2] = Identity`). With `(0,0,0,1)` the weapon twists ~78° off in the hand
+  - Revolver: `Gun_GripR` has `rot = (0.655222, -0.003139, 0.038073, 0.754470)` and `Gun_Main_Bone` has the inverse rotation `(-0.655223, 0.003139, -0.038074, 0.754469)`
+- Bone tags must be computed with `ElfHashUpperCase % 0xFE8F + 0x170` (not `joaat & 0xFFFF`): `Gun_Root=0`, `Gun_GripR=18308`, `Gun_Main_Bone=3360`, `Gun_GripL=18302`, `gun_crane=18771`, `gun_cylinder=3562`, `Gun_VFX_Eject=28405`, `WAPClip=1477`, `Gun_Muzzle=17833`, `Gun_Trigger_Pr=56099`, `Gun_Hammer=24730`
+- `ChildParentIndices` at `skel + 0x40` must not be NULL and `BoneHashTable` must include `Gun_Root` (`idx=0, tag=0`)
+- The `.ytd` paired with `.ydr` must have `grcTextureDX11` + real DXT5 data (`texCount >= 1`, `sf=0x00020000`, `gf=0xD0000086`); never create an empty 66-byte `.ytd` (`texCount = 0`) because the game will not find textures
 
-## ช่องที่รองรับในระบบ
+## Supported slots
 
-| Config key | Item prefix | ไฟล์ attach point | หมายเหตุ |
+| Config key | Item prefix | Attach point file | Note |
 | --- | --- | --- | --- |
 | `Poolcue` | `skin_p_` | `weaponpoolcue.meta` | |
-| `Bottle` | `skin_b_` | `weaponbottle.meta` | โมเดลจริงเป็นคทา/มีดสั้นได้ ไม่จำเป็นต้องเป็นขวด |
+| `Bottle` | `skin_b_` | `weaponbottle.meta` | The actual model may be a scepter/short knife; need not be a bottle |
 | `Knuckle` | `skin_k_` | `weaponknuckle.meta` | |
 | `Machete` | `skin_m_` | `weaponmachete.meta` | |
-| `Revolver` | `skin_r_` | `weaponrevolver.meta` | โมเดลจริงมักเป็นทรงปืนสั้นสมัยใหม่ |
-| `Knife` | `skin_knife_` | `weapons.meta` | มีแค่ STLGreen กับ Rainbow |
-| `Bat` | `skin_bat_` | `weapons.meta` | **ยังไม่มี `config/weapons/bat.lua`** สกิน Bat จึงไม่ทำงานจนกว่าจะเพิ่มไฟล์นี้ |
-| `Dagger` | - | - | มี config แต่ `skins = {}` |
+| `Revolver` | `skin_r_` | `weaponrevolver.meta` | The actual model is usually a modern handgun shape |
+| `Knife` | `skin_knife_` | `weapons.meta` | Only STLGreen and Rainbow exist |
+| `Bat` | `skin_bat_` | `weapons.meta` | **No `config/weapons/bat.lua` yet**, so Bat skins do not work until this file is added |
+| `Dagger` | - | - | Has config but `skins = {}` |
 
-## ไอเดียการออกแบบตามช่อง
+## Design ideas per slot
 
-ทุกตระกูลใน `style-families.md` ใช้โครงเดียวกัน คือ "เนื้อวัสดุสองโทน + ลวดลายนูนหนึ่งชนิด + ของห้อยหนึ่งชิ้น"
+Every family in `style-families.md` uses the same structure: "two-tone material body + one kind of relief pattern + one hanging piece"
 
-- **Poolcue/Bat:** แบ่ง 4 โซน คือด้ามจับ, คอลลาร์, ตัวก้าน, ปลาย จุดเด่นอยู่ด้านบน (`topper`: `mascot`, `wings`, `shell`, `dragon`) หรือพันเป็นเกลียว (`wrap`: `scale`, `dragon`, `thorn`, `chain`)
-- **Bottle:** เลือกรูปทรงผ่าน `style.bottle_type`: `bottle` (ขวดมงกุฎหยัก), `scepter` (คทาหัวใจ/ปีกแบบ ELYS/BALDWIN), `balisong` (มีดผีเสื้อแบบ RYX), `war_pick` (เคียวศึกสองหัวแบบ OUTCAST), หรือ `katana` (ดาบซามูไรยาว ~0.80 ม.)
-- **Machete/Knife:** ใบมีด 3D สองชั้น (คมหน้าเรียว + สัน shinogi + ร่องเลือด `fuller`) วางลายบนหน้าใบและด้ามจับร่องนิ้ว (`handle()`)
-- **Knuckle:** เลือกรูปทรงผ่าน `style.knuckle_type`: `standard` (สนับมือ 4 ห่วง + เดือย), `blade_knuckle` (สนับมือติดใบมีดคู่แบบ RYX), `lace_fan` (สนับมือพัดลูกไม้แบบ BALDWIN), หรือ `jaw_shield` (สนับมือเกราะกรามปีศาจแบบ OUTCAST)
-- **Revolver:** ลายสองจุดที่สไลด์และด้าม รองรับ `optic` (ศูนย์เล็งโฮโลแกรม), `tac_light` (ไฟฉายใต้ลำกล้อง), `dragon_slide` (หัวมังกรบนสไลด์), และ `wings_slide` (ปีกข้างสไลด์) ของประดับต้องไม่บังศูนย์เล็ง
+- **Poolcue/Bat:** split into 4 zones: grip, collar, shaft, tip. The focal point is on top (`topper`: `mascot`, `wings`, `shell`, `dragon`) or spiral wrapped (`wrap`: `scale`, `dragon`, `thorn`, `chain`)
+- **Bottle:** choose the shape with `style.bottle_type`: `bottle` (crown-jag bottle), `scepter` (heart/winged scepter like ELYS/BALDWIN), `balisong` (butterfly knife like RYX), `war_pick` (double-headed war sickle like OUTCAST), or `katana` (samurai sword ~0.80 m long)
+- **Machete/Knife:** two-layer 3D blade (slim front edge + shinogi ridge + blood groove `fuller`), pattern on the blade face and finger-grooved handle (`handle()`)
+- **Knuckle:** choose the shape with `style.knuckle_type`: `standard` (4-ring knuckle + studs), `blade_knuckle` (knuckle with twin blades like RYX), `lace_fan` (lace fan knuckle like BALDWIN), or `jaw_shield` (demon jaw armor knuckle like OUTCAST)
+- **Revolver:** patterns at two spots, slide and grip; supports `optic` (holographic sight), `tac_light` (under-barrel flashlight), `dragon_slide` (dragon head on slide) and `wings_slide` (wings on slide sides); ornaments must not block the sight
