@@ -30,7 +30,7 @@ Drawable checked: the object named like the file; else meshes with `prop_forge`/
 
 high must match low (box difference no more than max(2 cm, 25% of diagonal)), else `high_poly` warns they are different shapes and every check relying on high (`normal_error`, `deviation`, and the high parts of `folds` and `lumpiness`) is skipped
 
-Output format: header line `== <file> :: <drawable> [<target>]`, then one line per check `LEVEL key: ข้อความ` (LEVEL = `OK`, `INFO`, `WARN`, `FAIL`), `RESULT <drawable> fail=N warn=M`, summary `SCULPT_QA_SUMMARY drawables=N files=M` and the last line `SCULPT_QA fail=N warn=M`. Headless returns exit code 1 on any FAIL. JSON has the shape `{"drawables": [{"file", "drawable", "target", "fail", "warn", "checks": [{"level", "key", "text"}], "metrics": {...}}], "fail", "warn"}`
+Output format: header line `== <file> :: <drawable> [<target>]`, then one line per check `LEVEL key: message` (LEVEL = `OK`, `INFO`, `WARN`, `FAIL`), `RESULT <drawable> fail=N warn=M`, summary `SCULPT_QA_SUMMARY drawables=N files=M` and the last line `SCULPT_QA fail=N warn=M`. Headless returns exit code 1 on any FAIL. JSON has the shape `{"drawables": [{"file", "drawable", "target", "fail", "warn", "checks": [{"level", "key", "text"}], "metrics": {...}}], "fail", "warn"}`
 
 Through MCP: `ns = runpy.run_path(r"<skill>\sculpt-forge\scripts\blender\validate_sculpt.py", run_name="mcp")` then `ns["SculptValidator"](ns["CommandLine"].parse([])).run()` checks the open scene. In the UI never pass another `--blend` file (it opens over the scene, or refuses if unsaved)
 
@@ -113,7 +113,7 @@ You must open and view every image (read the PNG files) before saying it passes
 
 ### Gate v2: calibration (2026-11-24)
 
-The same files checked with the old gate and gate v2, without rebuilding (`validate_sculpt.py --blend <โฟลเดอร์>` folder by folder):
+The same files checked with the old gate and gate v2, without rebuilding (`validate_sculpt.py --blend <folder>` folder by folder):
 
 | Set | Old gate | Gate v2 |
 | --- | --- | --- |

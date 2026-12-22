@@ -48,7 +48,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 - **System files**: never touch `.fxap` resources. Editing `fxmanifest.lua`, another resource's config, or restarting the server needs a backup and the owner's OK.
 - **Tools**: Blender 4.2.3 only to build and check, no add-ons or separate Python; Sollumz only at export, run without `--factory-startup`. PyMateria has a licence with Take-Two/Rockstar: never install it for the owner.
 - **Collaboration**: one set per agent; never two agents driving one live Blender.
-- **Honest report**: `RESULT fail=0` means the `.blend` meets the contract; previews are Eevee renders. Until the owner exports and sees it in game, say it is untested in game; record the owner's in-game results under "สิ่งที่พิสูจน์แล้ว" in `references/integration.md`.
+- **Honest report**: `RESULT fail=0` means the `.blend` meets the contract; previews are Eevee renders. Until the owner exports and sees it in game, say it is untested in game; record the owner's in-game results under "What has been proven" in `references/integration.md`.
 - **Lua** (spawn, interaction): root `SKILL.md` rules, OOP module table, no comments, no file-level `local function`, 4 spaces, double quotes, trailing commas, `lib.spawn.pointProp` from `1nfx_lib`.
 
 ## Done when

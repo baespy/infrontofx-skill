@@ -16,7 +16,7 @@ The numbers and architectural guidance below are lessons from engineering analys
 
 > [!WARNING]
 > **Anti-Patterns to avoid absolutely (found in failing sample work and real lessons):**
-> - **Raw CAD/SketchUp dump over hundreds of thousands of tris:** e.g. a single shell of 165,000–640,000 tris using 30+ MB of disk, causing stutter as soon as players gather. Never exceed 40,000 tris in a single shell
+> - **Raw CAD/SketchUp dump past a hundred thousand tris:** e.g. a single shell of 165,000–640,000 tris using 30+ MB of disk, causing stutter as soon as players gather. Never exceed 40,000 tris in a single shell
 > - **DXT5 for all opaque images + 1024px on every slot:** VRAM exceeds 14 MB with only 12 images. Converting opaque surfaces to PCA DXT1 and shrinking flat colors to `4x4`–`32x32` cuts VRAM 60–85% with sharper images
 > - **Modeling your own trees/shrubs with primitives or metaballs:** looks like plastic cartoon, wastes tris and lacks GTA V wind/leaf shadows
 > - **"AI-made / cartoon house" look:** never make a flat round flying-saucer island + box houses with flat yellow stuck-on windows + wavy `sin()` wood grain + mud-brown planters. Use a real contemporary architectural language (rectangular/stepped plaza `110–140m × 50–65m`, deep Curtain Wall glass showing real 3D rooms inside, straight anisotropic wood slats, Terrazzo/architectural concrete with thin 2px joints, real green lawn and reflecting pools)

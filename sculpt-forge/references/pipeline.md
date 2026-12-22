@@ -212,7 +212,7 @@ Object metadata:
 
 Keys of each piece: `id` (required), builder kwargs (`budget`, `size_class`, `lod_dist`, `colliders`, `style`, `target`, `archetype`, `voxel`, `default_role`, `iso`, `ao_distance`, `ao_strength`, `atlas`, `keep_high`, `high_tris`, `smooth_roles`, `font`, `stage_ratio`, `detail_share`, `uv_spread`, `crisp_roles`), `bones` (`[{"name", "pivot", "parent"}]`), `anim` (kwargs of `set_anim`), `nodes`
 
-A node is `{"type": "<ชื่อ method>", ...kwargs}`. Usable types: `sphere`, `ellipsoid`, `capsule`, `round_cone`, `round_box`, `pillow_box`, `round_cyl`, `torus`, `lathe`, `extrude2d`, `tube`, `beads`, `drips`, `scallops`, `text`, `mesh_part`, `cut`, `bevel_box` and group `{"type": "group", "name": "roof", "fillet": 0.03, "op": "union", "nodes": [...]}`. Node keys `name` and `note` are ignored (usable for notes). Tuples are written as lists. `poly_part`, radius functions and Object work only in Python
+A node is `{"type": "<method name>", ...kwargs}`. Usable types: `sphere`, `ellipsoid`, `capsule`, `round_cone`, `round_box`, `pillow_box`, `round_cyl`, `torus`, `lathe`, `extrude2d`, `tube`, `beads`, `drips`, `scallops`, `text`, `mesh_part`, `cut`, `bevel_box` and group `{"type": "group", "name": "roof", "fillet": 0.03, "op": "union", "nodes": [...]}`. Node keys `name` and `note` are ignored (usable for notes). Tuples are written as lists. `poly_part`, radius functions and Object work only in Python
 
 Precedence: `defaults` < piece value < CLI option (None values ignored). The set palette is built once before build, collecting every role the nodes use, so all pieces share one PNG
 
@@ -321,7 +321,7 @@ Use in `KawaiiBuilder`: load the JSON, set `card["matrix"]` to `mathutils.Matrix
 ## 13. Export through prop-forge
 
 1. `validate_prop.py --blend <out>` must give `RESULT fail=0 warn=0` on every file (`TOTAL files=N fail=0`)
-2. Run `export_prop.py --blend <ไฟล์หรือโฟลเดอร์> --out <stream> --format native --max-res 512 [--shared-ytd <set>_tex]` without `--factory-startup` (Sollumz 2.9.1 + PyMateria must load); a folder is exported one file at a time in separate subprocesses
+2. Run `export_prop.py --blend <file or folder> --out <stream> --format native --max-res 512 [--shared-ytd <set>_tex]` without `--factory-startup` (Sollumz 2.9.1 + PyMateria must load); a folder is exported one file at a time in separate subprocesses
 3. Measured: single-file kiosk gives `EXPORT {"ok": true, ..., "ydr_check": {"geometries": 1, "embedded_textures": 1}}` (`.ydr` 246 KB + `.ytyp`); whole set shared gives `RESULT ok=3 fail=0` + `1nfx_puff_tex.ytd` (palette 128 × 128 DXT1 7 mip, VRAM 10 KB). PyMateria round trip: NORMAL in `.ydr` matches Blender custom normals, average 0.0072°, max 0.034°
 4. Integrate into the server per `prop-forge/references/integration.md` (stream, `DLC_ITYP_REQUEST`, spawn code). PyMateria is under a license agreement with Take-Two: never install it on the owner's behalf
 
@@ -362,7 +362,7 @@ The dense grid works up to about 3 m at voxel 1 cm. For larger pieces use `Sweep
 | small letters break into lumps | letter strokes < 6-8 voxel or too little budget | letters ≥ ~0.15 m at 5 mm, or `voxel` 0.003-0.004, set `max_width`, give letters budget (a sign with 0.12 m letters at 3,000 tris FAILs; 0.22 m letters at 6,000 passes) |
 | small parts or cavities disappear | shells smaller than max(4·voxel, 15 mm) and internal cavities are dropped in repair | enlarge the part or connect it to the main body, lower `voxel` |
 | tiny inverted triangles in concave grooves | left after repair (kiosk 8, sign 3, a few mm² per face) | game backface culling may show pinholes up close; increase fillet at that groove |
-| `validate_sculpt` skips `normal_error`/`deviation` | `_high/<id>_high.blend` not found (moved or deleted, or built with `keep_high=False`) | run the whole folder (it finds `_high/` itself) or pass `--high <ไฟล์>` when high is elsewhere; rebuild with `keep_high=True` |
+| `validate_sculpt` skips `normal_error`/`deviation` | `_high/<id>_high.blend` not found (moved or deleted, or built with `keep_high=False`) | run the whole folder (it finds `_high/` itself) or pass `--high <file>` when high is elsewhere; rebuild with `keep_high=True` |
 | `Warning: Library file, loading empty scene` | files written with `libraries.write` (MCP path, `_high`, map shell) have no UI data | harmless, objects load completely |
 | slow build or RAM full | large grid | `voxel` 0.008-0.01 for pieces > 2.5 m; pieces > 3 m use `SweepBuilder` |
 | `export_prop.py` cannot open the file | saved from 5.x | rebuild with CLI 4.2.3 |

@@ -120,7 +120,7 @@ concrete_floor_01       2.00x2.00  ok      256       floor  outdoor  weathered,w
 | `map_forge_shader` | `normal_spec.sps` |
 | `map_forge_bumpiness` | `1.0` |
 | `map_forge_spec_int` | matte `0.15`, varnish `0.30`, glazed `0.45`, metal `0.65` (use metal when the metal mask covers ≥ 50%) |
-| `map_forge_spec_falloff` | `25 + 75 × ค่าเฉลี่ย gloss` (within 25–100) |
+| `map_forge_spec_falloff` | `25 + 75 × mean gloss` (within 25–100) |
 | `map_forge_spec_fresnel` | matte `0.80`, varnish `0.85`, glazed `0.90`, metal `0.95` |
 
 - **Pow2 downscale:** long side equals `--size` (128/256/512/1024), short side rounded to the pow2 closest to the true aspect, never upscaled beyond the source. Area filter: Diffuse averaged in linear light (true sRGB), Normal vector-averaged then normalized, Spec/AO/Metal averaged directly. Defaults: Diffuse `512`, Normal `min(size, 512)`, Spec `min(size, 256)`. If the aspect changes by more than 3% or the pixel aspect does not match the real size (e.g. `beige_wall_002` is 32767x8192 px but declared 3x3 m), the script emits `note`: check the asset page.
@@ -153,7 +153,7 @@ concrete_floor_01       2.00x2.00  ok      256       floor  outdoor  weathered,w
 | Rule | Value when unset | Effect on Poly Haven textures |
 | --- | --- | --- |
 | `default_diffuse_max_res` | `512` | a `1024` Diffuse is downscaled to `512` |
-| `hero_diffuse_max_res` + `hero_prefixes` | `1024` + `logo_`, `sign_`, `brand_` | a `1024` hero floor needs a prefix such as `hero_` added to `hero_prefixes`, then run with `--name hero_<ชื่อ>` |
+| `hero_diffuse_max_res` + `hero_prefixes` | `1024` + `logo_`, `sign_`, `brand_` | a `1024` hero floor needs a prefix such as `hero_` added to `hero_prefixes`, then run with `--name hero_<name>` |
 | `normal_max_res` / `spec_max_res` | `256` (template sets `512`) | a `512` Normal is downscaled to `256` unless `map-spec.json` sets this rule (both cases tested) |
 | `swatch_prefixes` | `swatch_`, `trim_` → `32` px | never name a tile surface starting with these |
 

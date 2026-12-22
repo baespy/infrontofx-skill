@@ -203,7 +203,7 @@ Always cap threads: `MapKitRecipes.run_tool` passes `-t <bpy.context.scene.rende
 | `--no-render` | | skip kit preview images |
 | `--quick` | | preview samples 16, and no vcol/tex/high/normal close-up images (size 900 × 560 in both modes) |
 
-Outputs: `props/<shell>.blend` + `props/<shell>_high.blend`, `textures/` (PNG before export, DDS after export), `renders/` (`overview_clay`, `overview_tex`, `overview_vcol`, `night_overview`, `night_eye` and close-ups with suffix `_lo`, `_tex`, `_hi`, `_nlo`, `_nhi`, `_nerr`), `map-spec.json`, `mapkit_report.json` (`shells`, `screen_normal_lo_vs_dense`, `export`, `validate`), `mapkit_demo_all.blend`, `work/ornament/`, `pkg/stream/` + `pkg/fxmanifest.lua`, `inspect_report.json`, `sculpt_qa.json`. Printed lines: `MAPKIT_REPORT {...}` (per shell: tris, budget, dihedral p90, max normal err, average outdoor G), `MAPKIT_EXPORT <บรรทัด tag>`, `MAPKIT_VALIDATE <บรรทัด>`
+Outputs: `props/<shell>.blend` + `props/<shell>_high.blend`, `textures/` (PNG before export, DDS after export), `renders/` (`overview_clay`, `overview_tex`, `overview_vcol`, `night_overview`, `night_eye` and close-ups with suffix `_lo`, `_tex`, `_hi`, `_nlo`, `_nhi`, `_nerr`), `map-spec.json`, `mapkit_report.json` (`shells`, `screen_normal_lo_vs_dense`, `export`, `validate`), `mapkit_demo_all.blend`, `work/ornament/`, `pkg/stream/` + `pkg/fxmanifest.lua`, `inspect_report.json`, `sculpt_qa.json`. Printed lines: `MAPKIT_REPORT {...}` (per shell: tris, budget, dihedral p90, max normal err, average outdoor G), `MAPKIT_EXPORT <tag line>`, `MAPKIT_VALIDATE <line>`
 
 ## 10. Measured demo
 
@@ -233,7 +233,7 @@ Blender 4.2.3, 2026-11-24, palette `house`, 30 × 22 m plaza with R 5 m corners,
 | What you see | Key or line shown | Cause | Fix |
 | --- | --- | --- | --- |
 | `overview_vcol.png` and night image: whole bench glows though it has no light | `inspect_map` WARN `high outdoor DIFFUSE.G (65.3 > 45.0)` | single-placement shell lies almost entirely inside another shell's lamp radius | move it outside the lamp radius, or lower the neighbor lamp's `light_radius`/`g`, then `finish` again |
-| export fails on every drawable | `Missing pre-encoded DDS for DiffuseSampler: <พาธเก่า>`, `MAP_EXPORT_FAIL` | output folder moved or renamed after build | rebuild in the destination folder |
+| export fails on every drawable | `Missing pre-encoded DDS for DiffuseSampler: <old path>`, `MAP_EXPORT_FAIL` | output folder moved or renamed after build | rebuild in the destination folder |
 | plaza or stair edge looks faceted in close-up clay | `sagitta` (map) | passed a coarse `turn=` or resampled the path yourself before the kit | use `turn_deg` 4° and the default chord rules; pass a fine path (step 0.02 m) and let the kit resample |
 | bench tube legs show red dots at the bends in `_nerr.png` | `normal_error` FAIL, screen p99 47° | r 2.8 cm 12-sided tube bent at 7 cm radius | acceptable at distance; if seen up close, build them yourself with `tube(segments=4)` (16 sides) and measure again |
 | planter soil red in `_nerr.png` | screen p99 50.8° | coarse CDT soil (point every 0.45 m) | cover with vanilla shrubs (demo does it via `map_spec(vanilla=...)`) |

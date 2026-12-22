@@ -3,11 +3,11 @@
 The third prop-forge path, used when a piece is an organic shape primitives cannot reach: plush mascots, figures sitting on cabinets, clouds, animal heads capping cabinets, chunky 3D logos, animal-shaped rides. Boxes/signs/plain cabinets are still modeled with `forge_prop.py` or `kawaii_studio.py` as before because they are crisper and lighter.
 
 ```text
-โจทย์ + พาเลตต์แบรนด์
-  -> 1. Concept sheet (image gen)         รูป 3/4 พื้นขาว ชิ้นเดียว ไม่มีพื้น
-  -> 2. Image-to-3D (บริการหรือโมเดลโลคัลตัวใดก็ได้)       ได้ .glb พร้อม texture
-  -> 3. import_ai_prop.py (Blender 4.2.3 CLI)             ย่อ tris + อบ atlas ใหม่ + origin + ชน
-  -> 4. แต่งใน Blender 5.3 สดผ่าน MCP (ถ้าจำเป็น)          แยกชิ้นขยับ ใส่ emissive/decal
+Brief + brand palette
+  -> 1. Concept sheet (image gen)                         3/4 view, white background, one piece, no floor
+  -> 2. Image-to-3D (any service or local model)          .glb with texture
+  -> 3. import_ai_prop.py (Blender 4.2.3 CLI)             fewer tris + new atlas bake + origin + collision
+  -> 4. Live touch-up through Blender MCP (if needed)     separate moving parts, add emissive/decal
   -> 5. validate_prop.py -> export_prop.py -> 1nfx_prop    .ydr + .ytyp (+ .ycd) + shared .ytd
 ```
 
@@ -49,7 +49,7 @@ Add Meshy to the project's `.mcp.json` (or `claude mcp add`). The owner enters t
     "meshy": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@meshy-ai/meshy-mcp-server"],
-      "env": { "MESHY_API_KEY": "<ใส่เอง>" }
+      "env": { "MESHY_API_KEY": "<your key>" }
     }
   }
 }

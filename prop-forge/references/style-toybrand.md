@@ -70,11 +70,11 @@ Real lessons from zoom-inspecting every frame and fixing clipping/seam bugs to s
    - **Marker (`mascot_marker`):** squat vinyl can/mascot-head shape with a thick dark-edged collar, metaball drips on cheeks and can bottom, dark-outlined stars and glossy drops orbiting tightly.
 
 2. **Truly organic slime with Blender Metaballs (`metaball_slime`, `slime_cap_mb`, `slime_frame_mb`, `slime_skirt_mb`, `slime_drips_mb`):**
-   - Use `bpy.data.metaballs` instead of joining capsules segment by segment: seamless viscous curved joins like ZBrush sculpting, in `< 0.5 วินาที`.
+   - Use `bpy.data.metaballs` instead of joining capsules segment by segment: seamless viscous curved joins like ZBrush sculpting, in `< 0.5 s`.
    - **Rule against holes and broken beads (Threshold Compensation):** at `threshold = 0.60` the real metaball surface radius is `~0.63 * R`. So the safe top lid must be covered by a single solid `CUBE` metaball sheet (`slime_cap_mb`) instead of a grid of ellipsoids, and tube frames and drips must use densely overlapping `BALL` chains (`eff_r = rad * 1.40..1.58`, `step <= rad * 0.85`).
    - **Clean geometry to pass the contract 100%:** after `convert` -> `SMOOTH` -> `DECIMATE`, always run `bmesh.ops.dissolve_degenerate(bm, dist=0.0003)` and delete tiny triangles, to get `0` non-manifold edges and `0` degenerate triangles, passing `validate_prop.py` `fail=0 warn=0`.
 
-3. **Hand-Painted Vinyl-Toy Cycles Baker (`_vinyl_toy_colors` + `bake_finish()` — Hue-Aware HSV):**
+3. **Hand-Painted Vinyl-Toy Cycles Baker (`_vinyl_toy_colors` + `bake_finish()`: Hue-Aware HSV):**
    - With `"style": "vinyl_toy"` and running `--bake 1024`, Cycles computes shades automatically in HSV from the actual color pair in the spec (supports blood red-neon red-chrome white, purple-lime, navy-sky blue etc., not locked to yellow), then bakes 4 layers into `_atlas.png` (16 samples) so it looks good immediately on `default_spec.sps`:
      - **Hue-Shifted Vertical Gradient:** dark saturated body (`v < 0.58`) grades from deep velvet -> soft light; bright pop colors (`v >= 0.58`) grade from saturated shadow -> bright top (cap red highlight saturation `>= 0.74` so red surfaces do not wash out to salmon pink).
      - **Painted Top-Front Candy Gloss Sheen:** paint a candy-gloss highlight on the top-front (`Normal · (-0.30, -0.58, 0.75)`) directly into the color.
@@ -148,7 +148,7 @@ Upgrade from lessons of V11's real in-game GTA V images (Smart-UV smudges `margi
 
 ## V13 Unified Warm-Brown Edge-Craft Engine standard (`kawaii_studio.py` V13)
 
-Upgrade from V12 so the whole collection of **14 pieces blends into one warm BILLIE BROWN tone 100%** and **finishes the edges of every corner/ring/sign frame/awning meticulously (`เก็บรายละเอียดตามขอบทั้งหมด`)** while keeping low-poly smoothness (`2,490–4,798` tris/piece, `auto_decimate=False`):
+Upgrade from V12 so the whole collection of **14 pieces blends into one warm BILLIE BROWN tone 100%** and **finishes the edges of every corner/ring/sign frame/awning meticulously** while keeping low-poly smoothness (`2,490–4,798` tris/piece, `auto_decimate=False`):
 
 1. **Unified Warm-Brown Studio Palette (`billie_master_pal.png` `1024px` + `billie_glow_pal.png` `256px`):**
    - All body colors belong to the **BILLIE BROWN Studio Caramel-Cocoa-Cream-Gold** family: `cream` `#FFFBF4`, `latte` `#FAF0E2`, `biscuit` `#F0DEC6`, `honey` `#E5B98A`, `caramel` `#C8966B`, `caramel_deep` `#A67248`, `walnut` `#7C4F32`, `cocoa` `#3B281E`, `espresso` `#2B1B13`, `chestnut` `#A84438` & `chestnut_soft` `#C86454` (roasted chestnut red for the Redbox cabinet to fit the warm brown tone), `gold` `#FFD147`, `gold_deep` `#D99B26`, `amber` `#F5A623`, `orange` `#FFA34F`, `sage_warm` `#8BB084` (leaves/banknotes), `aqua_cream` `#C6DDE6` (glass/water drops), `blush` `#EFA49B`, `skin` `#FFF0E1`, `metal_warm` `#D4C4B4`
@@ -168,12 +168,12 @@ Upgrade from V12 so the whole collection of **14 pieces blends into one warm BIL
 Lessons on structure, proportion and real function from 8 studio-level FiveM prop clips (`trainskills`; only structure/proportion/layout used, 0% copying of others' brands/logos/mascots):
 
 1. **A true craft table (`workbench` / `billie_crafting`: no cafe awning!):**
-   - **True workbench proportions:** width `~1.95–2.05 m × ลึก 0.85–0.90 m × สูงท็อป ~0.88–0.92 m`; sturdy legs at all four corners with mounting plates and X bolts (`bolt_cap_x`) at both the bottom base and top of the upper posts.
+   - **True workbench proportions:** width `~1.95–2.05 m × depth 0.85–0.90 m × top height ~0.88–0.92 m`; sturdy legs at all four corners with mounting plates and X bolts (`bolt_cap_x`) at both the bottom base and top of the upper posts.
    - **Symmetric 3-bay lower cabinet:** 2-drawer units left and right (4 drawers total) flanking a center bay with a medallion/circular mascot (`smooth_bezel_ring` / `v4_art_medallion`).
    - **Tabletop full of real craft gear:** cutting mat + blueprint in the center, tape dispenser (`craft_tape_dispenser`), tool/brush cup, two-tone toolbox (`craft_toolbox`), glue/oil bottles, and a bench vise at the table edge.
    - **Full-width Pegboard back panel (no canvas awning):** 2 shelves on the left (3 paint jars + 2 parts boxes) next to a perforated pegboard (`halftone_brown`) center-right hung with a full 3D tool set (`craft_hammer`, `_mini_wrench`, `craft_screwdriver`, a swinging star wand), topped with a `CRAFTING` sign and a mascot head peeking over the top edge.
-2. **Flat floor-standing shop sign (`kiosk_sign` / `billie_shop`: `แบนๆ`, not a thick arch!):**
-   - **Very slim proportions for FiveM storefronts/sidewalks:** width `~0.96–1.16 m × ลึกไม่เกิน 0.34–0.38 m` (actual sign panel only `14 cm` thick!), height `~1.55–1.65 m`.
+2. **Flat floor-standing shop sign (`kiosk_sign` / `billie_shop`: flat, not a thick arch!):**
+   - **Very slim proportions for FiveM storefronts/sidewalks:** width `~0.96–1.16 m × depth up to 0.34–0.38 m` (actual sign panel only `14 cm` thick!), height `~1.55–1.65 m`.
    - **Complete 2-layer front-back structure 360°:** thin stepped base with warm LED strips front and back, vertical `edge_piped_box` panel clearly split in 2 zones (top = crisp 2:1 `SHOP` sign; bottom = large main art + 4 cm low-relief shopping basket charm in front / official logo on the back), top with a thin cloud+mascot ears+gold star flush with the sign plane (`~3,060 tris`, `2` thin collision boxes).
 3. **New helper tools in `kawaii_studio.py` V14:** `bolt_cap_x`, `craft_toolbox`, `craft_tape_dispenser`, `craft_hammer`, `craft_screwdriver`: reusable in any set with low tris (`<= 4,800` for craft tables, `<= 3,400` for flat Shop signs).
 

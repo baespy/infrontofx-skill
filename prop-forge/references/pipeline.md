@@ -19,7 +19,7 @@
 
 **Low-Poly Mode (`"low_poly": true`) & Sharp PCA DDS Codec (`dds_codec.py`).** Turn on `"low_poly": true` in `props.json` to cut triangles ~50% (bevel segments to 1, drop micro-bevels on parts <3.2 cm, lower metaball target tris, crease angle 50° so vinyl surfaces still curve smoothly). At export, `dds_codec.py` encodes with **PCA principal-axis + exact RGB565 Euclidean argmin**: opaque atlases use **`DXT1` (4 bpp)**, half the VRAM of DXT5 (PSNR ~32.5 dB, solid blocks locked to prevent carry overflow); transparent decals use **`DXT5` (8 bpp)** + RGB bleed around transparent edges + linear premultiplied-alpha mipmaps + unsharp preservation `0.20` on mips 1-3 so lettering and logos do not blur at mid range
 
-**Shared `.ytd` for the whole set (`--shared-ytd <ชื่อ>` e.g. `1nfx_ext_tex`).** Pass `--max-res 512 --shared-ytd <name>` when running `export_prop.py --format native` to stop duplicate texture embedding in `.ydr` (`embedded = False`), pack all unique textures (e.g. 12 atlases + 2 logos = 14 entries) into one binary `<name>.ytd` file (`RSC7`) via `pmg8.TextureDictionary.export_rsc`, and set `texture_dictionary = <name>` with **`hd_texture_dist = lod_dist`** (`80-120 ม.`) in every `.ytyp` so the game does not drop mipmaps and blur too early. Cuts VRAM by up to ~90% and total download size ~65%
+**Shared `.ytd` for the whole set (`--shared-ytd <name>` e.g. `1nfx_ext_tex`).** Pass `--max-res 512 --shared-ytd <name>` when running `export_prop.py --format native` to stop duplicate texture embedding in `.ydr` (`embedded = False`), pack all unique textures (e.g. 12 atlases + 2 logos = 14 entries) into one binary `<name>.ytd` file (`RSC7`) via `pmg8.TextureDictionary.export_rsc`, and set `texture_dictionary = <name>` with **`hd_texture_dist = lod_dist`** (`80-120 m`) in every `.ytyp` so the game does not drop mipmaps and blur too early. Cuts VRAM by up to ~90% and total download size ~65%
 
 ## AI decals
 
@@ -94,7 +94,7 @@ Things to know:
 
 - Blender 4.2.3 crashes on exit after export (`EXCEPTION_ACCESS_VIOLATION` in `node_free_node`). Files are fully written before the crash, so the script flushes its output then exits with `os._exit`, and uses one process per piece. Never remove either
 - ytyp is one file per prop (`<id>.ytyp`), like the existing `1nfx_prop`; add `data_file "DLC_ITYP_REQUEST"` one file at a time
-- Recommended: use `--max-res 512 --shared-ytd <ชื่อ>` to pack all unique textures into one `.ytd` (e.g. 12 DXT1 512x512 atlases + 2 DXT5 512x256 logos = ~2.33 MB VRAM / ~1.31 MB on disk) instead of embedding duplicates in each `.ydr` (which costs ~24.7 MB VRAM). FiveM streams `stream/*.ytd` automatically with no special `data_file` in `fxmanifest.lua`
+- Recommended: use `--max-res 512 --shared-ytd <name>` to pack all unique textures into one `.ytd` (e.g. 12 DXT1 512x512 atlases + 2 DXT5 512x256 logos = ~2.33 MB VRAM / ~1.31 MB on disk) instead of embedding duplicates in each `.ydr` (which costs ~24.7 MB VRAM). FiveM streams `stream/*.ytd` automatically with no special `data_file` in `fxmanifest.lua`
 - Model names must not collide with any other prop on the whole server; search `resources` before naming
 
 ## Animation & Native `.ycd` (no CodeWalker needed)

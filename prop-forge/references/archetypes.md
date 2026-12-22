@@ -54,7 +54,7 @@ Every prop accepts `seed` (changes slime drip and scallop shapes), `palette` (pe
 
 ## Adding a new archetype
 
-Write function `build_<ชื่อ>(b, p)` in `forge_prop.py` then add it to `ARCHETYPES` and `TRIS_BUDGET`; build every part with `PropBuilder` (`b`) methods:
+Write function `build_<name>(b, p)` in `forge_prop.py` then add it to `ARCHETYPES` and `TRIS_BUDGET`; build every part with `PropBuilder` (`b`) methods:
 
 | Method | Use |
 | --- | --- |
