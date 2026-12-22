@@ -1,6 +1,6 @@
 # Screens
 
-Layout recipes for the screens a FiveM server really has. All numbers are on the 1920x1080 artboard and go through `calc(N * var(--px))`.
+Layout recipes for the screens a FiveM server really has. The structure is a checklist, not a layout to copy; the page's direction decides where things sit. All numbers are on the 1920x1080 artboard and go through `calc(N * var(--px))`.
 
 ## Where the eye is
 
@@ -40,6 +40,7 @@ Give every state a row in the scenario file.
 | Selected | background step plus one more cue (bar, check, weight) |
 | Busy | button disabled with progress copy, rest of the page readable, a second click impossible |
 | Failed | back to the state before the click, input kept; the message comes from the Lua notify |
+| Succeeded | the new balance, stock or slot changes in place, the button returns, the cart empties; no dialog. The message comes from the Lua notify |
 | Not enough money, level or space | action disabled, the missing amount in its place |
 | Out of stock or locked | item stays visible, dimmed, with the reason |
 | Partial | what succeeded and what did not |
@@ -51,7 +52,10 @@ Give every state a row in the scenario file.
 - Spacing on a 4 grid: 4, 8, 12, 16, 24, 32. Space inside a group is smaller than space between groups, always.
 - Nested radius = outer radius - padding, never below 4.
 - Three text roles are enough: title, body, meta. More than about 6 different sizes on one screen means the hierarchy is guessing.
-- At most 4 choices of equal weight at once; group or page the rest.
+- At most 4 actions of equal weight at once; group the rest. Tabs and categories may go to about 7, then a side list.
+- A list with a hidden scrollbar shows that it scrolls: the last row is cut by the edge or fades out with `mask-image`.
+- A grid keeps its row height when it is full (`grid-auto-rows`, `align-content: start`) and scrolls; test it with 50 or more items.
+- Item art is the server's own: use the image path the inventory already uses, `object-fit: contain` in a square box, and the first letter of the name when the file is missing. Look at dark items on the dark card.
 - Numbers align right, names left. Icons share one stroke width and one optical size.
 - Squint at the screenshot: the first thing still visible must be the thing named in the brief line.
 - Swap test: put another server's name on it. If nothing feels wrong, the screen says nothing about this feature; use its real content (item art, map, vehicle) instead of decoration.

@@ -1,6 +1,6 @@
 # Vue And Svelte NUI
 
-Read nui-bridge.md and design-system.md first. Preserve an established frontend framework unless a migration is requested. React, Vue and Svelte share the same Lua bridge and server authority contract.
+Read nui-bridge.md and foundation.md first. Preserve an established frontend framework unless a migration is requested. React, Vue and Svelte share the same Lua bridge and server authority contract.
 
 Components, scripts and styles contain zero comments and no file-level constants.
 

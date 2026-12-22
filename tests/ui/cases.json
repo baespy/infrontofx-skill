@@ -1,4 +1,4 @@
 {
-    "scan": ["remote-asset", "full-screen-blur", "browser-dialog", "transition-all", "border-line", "purple-gradient", "gradient-text", "tiny-text", "low-contrast", "emoji-icon", "button-type", "raw-px", "filler-copy"],
+    "scan": ["remote-asset", "full-screen-blur", "browser-dialog", "transition-all", "purple-gradient", "gradient-text", "tiny-text", "low-contrast", "emoji-icon", "button-type", "raw-px", "filler-copy"],
     "shot": ["browser-dialog", "page-error", "remote-request", "missing-file", "missing-selector", "missing-post", "off-screen", "still-painting", "no-ui-ready", "clipped-text", "small-text", "low-contrast"]
 }

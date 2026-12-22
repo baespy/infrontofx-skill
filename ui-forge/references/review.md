@@ -19,7 +19,7 @@ Look first, read code second. Change nothing until the owner asks for the fix.
 | Is the state of the system visible? | loading, busy, result, selected |
 | Does it speak the player's words? | labels, units, Thai |
 | Can the player get out and undo? | ESC, cancel, back, remove from cart |
-| Is it consistent with the other `1nfx_*` screens? | tokens, button order, wording |
+| Does it behave like the other `1nfx_*` screens, and look like itself? | ESC, button order, wording; a look that fits this page |
 | Does it prevent mistakes? | disabled with a reason, limits, confirm on loss |
 | Can the player recognise instead of remember? | icons with names, totals, owned money |
 | Is it quick for someone who does this daily? | clicks, keys, last choice kept |

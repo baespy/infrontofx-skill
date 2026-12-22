@@ -254,13 +254,10 @@ class UiScan {
             if (/^animation(-iteration-count)?$/.test(prop) && /infinite/.test(flat)) {
                 this.add(file, line, "info", "infinite-motion", "must sit inside something that is display: none while closed or idle");
             }
-            if (/^border(-left|-right)?$/.test(prop) && /solid|dashed|dotted|double/.test(flat) && !/transparent/.test(flat)) {
-                this.add(file, line, "warn", prop === "border" ? "border-line" : "side-stripe", "the house style is borderless; separate layers with surface steps");
-            }
             if (/^(box-shadow|text-shadow)$/.test(prop)) {
                 const vivid = this.colorsIn(flat).filter((c) => c[3] >= 0.15 && this.hsl(c)[1] > 0.4 && this.hsl(c)[2] > 0.25);
                 if (vivid.length > 0) {
-                    this.add(file, line, "warn", "colour-glow", "coloured glow reads as a template; use --shadow or a brighter surface");
+                    this.add(file, line, "info", "colour-glow", "coloured glow often looks generated; keep it only when the direction asks for it");
                 }
             }
             if (/gradient\(/.test(flat)) {
@@ -269,11 +266,11 @@ class UiScan {
                     return c[3] > 0.2 && sat > 0.35 && hue >= 235 && hue <= 315;
                 });
                 if (purple.length > 0) {
-                    this.add(file, line, "warn", "purple-gradient", "violet/indigo gradient is off the house palette");
+                    this.add(file, line, "info", "purple-gradient", "violet/indigo gradient often looks generated; keep it only when the direction asks for it");
                 }
             }
             if (/^(-webkit-)?background-clip$/.test(prop) && /\btext\b/.test(flat)) {
-                this.add(file, line, "warn", "gradient-text", "gradient text hides the value; use --text or --red");
+                this.add(file, line, "info", "gradient-text", "gradient text is hard to read; never on prices, amounts or Thai body text");
             }
             if (prop === "font-size") {
                 const size = this.designPx(flat);
@@ -360,6 +357,9 @@ class UiScan {
         }
         if (/toLocaleString|Intl\.NumberFormat|\bprice|money|timer|countdown/i.test(this.markup) && !/tabular-nums/.test(css)) {
             this.add(entry, 1, "warn", "jumping-numbers", "money, amounts and timers need font-variant-numeric: tabular-nums");
+        }
+        if ((this.vars.get("--accent") || "").trim() === "#dfe3e8") {
+            this.add(entry, 1, "info", "template-palette", "still the neutral template palette; give this page its own direction");
         }
         const sizes = new Set();
         for (const { rules } of this.css) {

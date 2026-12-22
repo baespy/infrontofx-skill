@@ -60,7 +60,7 @@ class ShopMenu {
         Nui.on("close", () => this.hide());
         document.getElementById("close").addEventListener("click", () => this.close());
         window.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !this.root.hidden && !this.busy) {
+            if (event.key === "Escape" && !this.root.hidden) {
                 event.preventDefault();
                 this.close();
             }
@@ -106,8 +106,8 @@ class ShopMenu {
     }
 
     async close() {
-        await Nui.post("close").catch(() => null);
         this.hide();
+        await Nui.post("close").catch(() => null);
     }
 }
 
@@ -119,7 +119,7 @@ new ShopMenu();
 - One class per app; state as fields; methods `open / render / hide / close` plus actions.
 - Build DOM with `createElement` + `textContent`. Template strings only for static markup without data.
 - `busy` flag around every server round trip; disable buttons while busy.
-- `render()` rebuilds a list with `replaceChildren` - cheap for < 200 rows. For bigger lists, update rows in place by id.
+- `render()` with `replaceChildren` only when new data arrives (open, filter, search). A click, amount or stock change updates the existing row by id, so motion and scroll position stay.
 - Never trust numbers from Lua blindly in math: `Number(x) || 0`.
 - Format dates with `toLocaleString("th-TH", {...})`, guard invalid dates.
 - No comments in HTML, CSS or JS; no file-level constants (write the literal at the use site).

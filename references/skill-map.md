@@ -4,13 +4,13 @@ The owner may use the name of an outside skill or one of its commands. Do the wo
 
 | Outside skill | Name or command | Use here | Left out |
 | --- | --- | --- | --- |
-| ui-ux-pro-max | design system, UI patterns, UX rules | `ui-forge` build + `skills/ui/design-system.md` | 60+ styles, palettes and font pairs, web stacks: the server has one look |
+| ui-ux-pro-max | design system, UI patterns, UX rules | `ui-forge` direction and build | its database of ready styles and palettes, web stacks: the look is derived from each page |
 | impeccable | shape, craft, build | `ui-forge` build | brand interviews and its own files |
 | impeccable | critique, audit, heuristics | `ui-forge` review | |
 | impeccable | polish, distill, quieter, bolder, typeset, layout, colorize, clarify, harden | `ui-forge` polish, same words | live overlay editor |
 | impeccable | animate; optimize | `ui-forge` motion; `perf-forge` | |
 | unslop | unslop, "looks like AI" | `ui-forge` polish and `ui-forge/scripts/ui-scan.mjs` | web page and marketing checks |
-| ui-craft | craft, review, states, tokens | `ui-forge` build and review | its token file: the house tokens win |
+| ui-craft | craft, review, states, tokens | `ui-forge` build and review | its token file |
 | transitions.dev | polish, transitions | `ui-forge` motion | its snippets and library (own licence, not copied) |
 | superpowers | brainstorming | `dev-flow` think-first | a question per message |
 | superpowers | writing-plans, executing-plans | `dev-flow` plan | git worktrees, branches |
@@ -25,6 +25,6 @@ The owner may use the name of an outside skill or one of its commands. Do the wo
 | rust-blender-mcp | live Blender | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
 | blender-skills (EL4CTEO, arjun988), cc-blender-skill | modular kit, scatter, hard surface, review shots | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
 | smidity-mcp | asset inspection | optional, see `TOOLING.md` | not bundled: uploads files |
-| frontend-design | visual direction | `ui-forge` | it asks for a new look each time |
+| frontend-design | visual direction | `ui-forge` direction | |
 
 Licences and copyright lines: `references/credits.md`.

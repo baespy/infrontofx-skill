@@ -77,7 +77,7 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 - Client: `lib.zones`/`points`/`grid`, `lib.spawn`, no distance loops; `Wait(0)` only while needed, else the longest equal wait; interval-gate heavy work; `cache` not repeated natives; invariants out of loops; release models, anim dicts, entities on leave and stop. NUI: send on change only, from one loop.
 - Server: no DB query in loops (cache, write-back); one central loop, per-topic counters, ticks in `pcall`, idle sleep woken by a `promise`; one-packet `lib.callback`; `lib.guard`, `lru`, `heap`, `ringbuffer`; send only to players using the feature, batched.
 
-**UI**: `ui-forge`, style in `skills/ui/design-system.md`. NUI `{ action, data }`, `uiReady` handshake, `cb` once per callback, `textContent`, `--px` scaling on 1920x1080.
+**UI**: `ui-forge` designs a look per page, none fixed. NUI `{ action, data }`, `uiReady` handshake, `cb` once per callback, `textContent`, `--px` scaling on 1920x1080.
 
 **Secrets**: secret files only in `server_scripts`, never shared, client or `files` (nor by a glob like `config/**`); never sent to clients; report a found one by location, never its value; never committed (gitignore the config).
 
@@ -104,4 +104,4 @@ Pick skills yourself (the owner never names them); else read `<name>/SKILL.md` h
 | New resource; review | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs`; `checklists/review.md`, `rules/contracts.md` |
 | Topics: architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, server-hardening, debugging, style | `skills/common/<topic>.md` |
 | Core API, notify; gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
-| UI: design-system, nui-bridge, dui, vanilla-ui, react-vite, vue-svelte; tokens, MCP | `NUI_DUI.md`, then `skills/ui/<name>.md`; `TOOLING.md` |
+| UI: foundation, nui-bridge, dui, vanilla-ui, react-vite, vue-svelte; plugins, MCP | `NUI_DUI.md`, then `skills/ui/<name>.md`; `TOOLING.md` |

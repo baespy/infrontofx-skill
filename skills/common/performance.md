@@ -77,7 +77,7 @@ Do not claim a performance improvement without before/after evidence from the sa
 - Bound pre-ready and request queues. Coalesce replaceable actions instead of allowing an unlimited backlog.
 - Stop timers, animation frames, media, observers, and expensive renders while hidden.
 - Pool DUI instances and reuse runtime textures. Destroy them on stop.
-- Use CSS transitions for ordinary motion. Profile canvas/WebGL/filters in Chromium devtools before keeping them. Blur is expensive in CEF: avoid large `backdrop-filter` areas (see `skills/ui/design-system.md`).
+- Use CSS transitions for ordinary motion. Profile canvas/WebGL/filters in Chromium devtools before keeping them. Blur is expensive in CEF: avoid large `backdrop-filter` areas (see `skills/ui/foundation.md`).
 
 ## Database
 

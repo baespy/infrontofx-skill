@@ -16,7 +16,7 @@ This repo, and any FiveM workspace it is installed in, uses `infrontofx` as the 
 10. Clean up fully in `onResourceStop` and `playerDropped`.
 11. Secrets stay in server-only files and never enter a repo.
 12. Manifests have no `dependencies`/`dependency` and no `escrow_ignore`. No micro-resource for what a main module already owns, and no `ensure <resource>` in `server.cfg` for something inside an ensured `[category]`, unless order must be forced.
-13. UI uses the 1nfx style in `skills/ui/design-system.md` (borderless dark layered panels, crimson `#632524` buttons).
+13. No fixed UI look: colours, fonts, shapes, layout and motion are designed per page from what the page is about (`ui-forge/references/direction.md`). Fixed is only what makes a page work in the game (`skills/ui/foundation.md`).
 
 ## Working on this pack
 

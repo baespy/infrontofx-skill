@@ -9,16 +9,20 @@ Both run on Node 22+ with nothing to install. Neither starts FiveM: they check t
 | Level | Rules |
 | --- | --- |
 | error | `remote-asset`, `full-screen-blur` (black screen in CEF), `browser-dialog` (`alert`, `confirm`, `prompt`) |
-| warn | `large-blur`, `layout-motion`, `transition-all`, `slow-motion`, `border-line`, `side-stripe`, `colour-glow`, `purple-gradient`, `gradient-text`, `tiny-text`, `off-scale`, `raw-px`, `low-contrast`, `emoji-icon`, `fake-button`, `filler-copy`, `button-type`, `missing-state`, `jumping-numbers` |
-| info | `infinite-motion`, `cef-support` (newer than Chromium 103), `type-scale` |
+| warn | `large-blur`, `layout-motion`, `transition-all`, `slow-motion`, `tiny-text`, `off-scale`, `raw-px`, `low-contrast`, `emoji-icon`, `fake-button`, `filler-copy`, `button-type`, `missing-state`, `jumping-numbers` |
+| info | `colour-glow`, `purple-gradient`, `gradient-text` (fine when the direction calls for them), `template-palette`, `infinite-motion`, `cef-support` (newer than Chromium 103), `type-scale` |
 
 A warning can be right to ignore; say why in the report.
+
+## get-font.mjs
+
+`node ui-forge/scripts/get-font.mjs <name> [--weights 400,600] [--subsets thai,latin] [--out <folder>]` downloads one open font from the npm registry (Fontsource) and writes the `woff2` files, `<name>.css` and the licence. Names with Thai: `references/direction.md`.
 
 ## ui-shot.mjs
 
 `node ui-forge/scripts/ui-shot.mjs <html folder> --scenario <file> [--out <folder>] [--only <state>] [--chrome <path>]`
 
-Serves the folder, answers `fetch("https://<resource>/<callback>")` from the scenario, plays each state with a real mouse and keyboard, and writes one PNG per state and size, `sheet.png` (all of them, cropped to the interface) and `report.json`. Every state runs at 1080p on a bright and a dark background; the first state also at 720p, 1440p, 4K and 3440x1440. Without `--out` it writes to `ui-shots` in the cache folder (`INFRONTOFX_CACHE`, else the system temp folder). About 1-2 seconds per picture.
+Serves the folder, answers `fetch("https://<resource>/<callback>")` from the scenario, plays each state with a real mouse and keyboard, and writes one PNG per state and size, `sheet.png`, `sheet-2.png`, ... (12 per sheet, cropped to the interface) and `report.json`. Every state runs at 1080p on a bright and a dark background; the first state also at 720p, 1440p, 4K and 3440x1440. Without `--out` it writes to `ui-shots` in the cache folder (`INFRONTOFX_CACHE`, else the system temp folder). About 1-2 seconds per picture.
 
 | Scenario field | Meaning |
 | --- | --- |
@@ -35,4 +39,4 @@ Serves the folder, answers `fetch("https://<resource>/<callback>")` from the sce
 | warn | `console-error`, `no-ui-ready`, `covered`, `small-target`, `small-text`, `clipped-text`, `low-contrast` |
 | info | `soft-contrast`, `infinite-motion`, `clipped-text` with an ellipsis |
 
-Contrast is measured against a plain sky or night colour and skips text over images and gradients: check those on the sheet. A React or Vite project is built first and the `dist` folder is given.
+Contrast is measured against a plain sky or night colour and skips text over images and gradients: check those on the sheet. A sheet shows composition; small text and icon alignment only show in the full-size PNG. A React or Vite project is built first and the `dist` folder is given.

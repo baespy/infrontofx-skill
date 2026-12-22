@@ -137,7 +137,7 @@ export function debugData<T>(events: { action: string; data: T }[], delay = 300)
 
 - Zero comments in TS/TSX/CSS, no file-level constants (write the literal at the use site); React hooks and components are the only top-level functions allowed.
 - State management: React state/context; Zustand for large apps. No Redux boilerplate.
-- Styling: Tailwind or CSS modules, using the tokens from `skills/ui/design-system.md` (`--px` scaling).
+- Styling: Tailwind or CSS modules, with the page's own tokens (`skills/ui/foundation.md`, `--px` scaling).
 - Never `dangerouslySetInnerHTML` with game data.
 - Memoize big lists (`React.memo`, keyed rows); virtualize > 300 rows.
 - Keep the bundle small: no moment.js, no full icon packs (import single icons).

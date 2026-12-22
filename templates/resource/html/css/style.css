@@ -5,12 +5,13 @@
     --card-bg: rgba(255, 255, 255, 0.04);
     --card-bg-hover: rgba(255, 255, 255, 0.08);
     --input-bg: rgba(0, 0, 0, 0.35);
-    --btn-red: #632524;
-    --btn-red-hover: #7a2e2d;
-    --btn-red-active: #521e1d;
-    --btn-secondary: rgba(255, 255, 255, 0.06);
-    --btn-secondary-hover: rgba(255, 255, 255, 0.12);
-    --red: #ff1a1a;
+    --accent: #dfe3e8;
+    --accent-hover: #ffffff;
+    --accent-active: #c4cad2;
+    --on-accent: #14171c;
+    --control: rgba(255, 255, 255, 0.06);
+    --control-hover: rgba(255, 255, 255, 0.12);
+    --mark: #c9ced6;
     --text: #ffffff;
     --text2: rgba(255, 255, 255, 0.55);
     --text3: rgba(255, 255, 255, 0.35);
@@ -60,7 +61,7 @@ body {
     background: transparent !important;
     backdrop-filter: none !important;
     overflow: hidden;
-    font-family: "Bai Jamjuree", "Segoe UI", sans-serif;
+    font-family: "Segoe UI", sans-serif;
     color: var(--text);
     cursor: default !important;
 }
@@ -129,10 +130,10 @@ header {
     gap: calc(10 * var(--px));
 }
 
-.red-pill {
+.brand-mark {
     width: calc(4 * var(--px));
     height: calc(24 * var(--px));
-    background: var(--red);
+    background: var(--mark);
     border-radius: 999px;
     flex-shrink: 0;
 }
@@ -147,7 +148,7 @@ header {
     font-size: calc(9.5 * var(--px));
     font-weight: 800;
     letter-spacing: 0.08em;
-    color: var(--text3);
+    color: var(--text2);
 }
 
 h1 {
@@ -162,7 +163,7 @@ h1 {
     height: calc(34 * var(--px));
     padding: 0 calc(12 * var(--px));
     color: var(--text2);
-    background: var(--btn-secondary);
+    background: var(--control);
     border-radius: calc(8 * var(--px));
     font-size: calc(10.5 * var(--px));
     font-weight: 800;
@@ -172,7 +173,7 @@ h1 {
 
 .close-button:hover {
     color: var(--text);
-    background: var(--btn-red);
+    background: var(--control-hover);
     transform: translateY(calc(-1.5 * var(--px)));
 }
 
@@ -260,8 +261,8 @@ h1 {
 }
 
 .row.selected {
-    color: var(--text);
-    background: var(--btn-red);
+    color: var(--on-accent);
+    background: var(--accent);
     transform: translateX(calc(2 * var(--px)));
 }
 
@@ -272,14 +273,15 @@ h1 {
 }
 
 .row-price {
-    color: #ff6060;
+    color: var(--text);
     font-size: calc(12.5 * var(--px));
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
 
+.row.selected .row-name,
 .row.selected .row-price {
-    color: var(--text);
+    color: inherit;
 }
 
 footer {
@@ -328,26 +330,26 @@ footer {
 }
 
 .primary-button {
-    color: var(--text);
-    background: var(--btn-red);
+    color: var(--on-accent);
+    background: var(--accent);
 }
 
 .primary-button:hover:not(:disabled) {
-    background: var(--btn-red-hover);
+    background: var(--accent-hover);
     transform: translateY(calc(-1.5 * var(--px)));
 }
 
 .primary-button:active:not(:disabled) {
-    background: var(--btn-red-active);
+    background: var(--accent-active);
     transform: scale(0.98);
 }
 
 .secondary-button {
     color: var(--text2);
-    background: var(--btn-secondary);
+    background: var(--control);
 }
 
 .secondary-button:hover:not(:disabled) {
     color: var(--text);
-    background: var(--btn-secondary-hover);
+    background: var(--control-hover);
 }

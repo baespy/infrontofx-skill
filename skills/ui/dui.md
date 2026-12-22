@@ -55,7 +55,7 @@ entity.dui:sendMessage({ action = "update", progress = progressPct })
 
 ## Page Rules
 
-- Same design tokens as NUI (`skills/ui/design-system.md`), fixed artboard (854x580) instead of `--px`.
+- Look per page like NUI (`ui-forge/references/direction.md`), fixed artboard (854x580) instead of `--px`.
 - Read `id` and `resource` from `location.search` to post the ready callback.
 - No pointer events; DUI is display only.
 

@@ -351,13 +351,26 @@ class UiShot {
                 }
                 const size = parseFloat(style.fontSize) / scale;
                 if (size < 9.4) {
-                    push("warn", "small-text", `${name(node)} renders at ${size.toFixed(1)}; the smallest house size is 9.5`);
+                    push("warn", "small-text", `${name(node)} renders at ${size.toFixed(1)}; 9.5 is the smallest readable size`);
                 }
                 if (/hidden|clip/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1) {
                     push(style.textOverflow === "ellipsis" ? "info" : "warn", "clipped-text", `${name(node)} cuts "${text.slice(0, 40)}"`);
                 }
                 if (/hidden|clip/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 3) {
                     push("warn", "clipped-text", `${name(node)} cuts the height of "${text.slice(0, 40)}"`);
+                }
+                for (const [item, itemStyle] of chain.slice(1)) {
+                    if (/auto|scroll/.test(itemStyle.overflowY + itemStyle.overflowX)) {
+                        break;
+                    }
+                    if (item === document.body || !/hidden|clip/.test(itemStyle.overflowY + itemStyle.overflowX)) {
+                        continue;
+                    }
+                    const frame = item.getBoundingClientRect();
+                    if (box.bottom > frame.bottom + 3 || box.top < frame.top - 3 || box.right > frame.right + 3 || box.left < frame.left - 3) {
+                        push("warn", "clipped-text", `${name(item)} cuts off ${name(node)} "${text.slice(0, 40)}"`);
+                        break;
+                    }
                 }
                 if (node.closest(":disabled, [aria-disabled=true]") || chain.some(([, item]) => item.backgroundImage !== "none" && !item.backgroundImage.startsWith("radial-gradient(circle at"))) {
                     continue;
@@ -375,9 +388,9 @@ class UiShot {
                 const ratio = (pair[0] + 0.05) / (pair[1] + 0.05);
                 const large = size >= 24 || (size >= 18.5 && Number(style.fontWeight) >= 700);
                 if (ratio < 3) {
-                    push("warn", "low-contrast", `${name(node)} is ${ratio.toFixed(1)}:1; raise it to 3 or more`);
+                    push("warn", "low-contrast", `${name(node)} is ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1; raise it to 3 or more`);
                 } else if (ratio < 4.5 && !large) {
-                    push("info", "soft-contrast", `${name(node)} is ${ratio.toFixed(1)}:1; keep only for secondary text`);
+                    push("info", "soft-contrast", `${name(node)} is ${(Math.floor(ratio * 100) / 100).toFixed(2)}:1; keep only for secondary text`);
                 }
             }
             const loops = document.getAnimations().filter((item) => item.effect && item.effect.getComputedTiming().endTime === Infinity && item.playState === "running").length;
@@ -445,7 +458,7 @@ class UiShot {
         const top = empty ? 0 : Math.max(0, shot.area.top - margin);
         const width = empty ? shot.width : Math.min(shot.width, shot.area.right + margin) - left;
         const height = empty ? shot.height : Math.min(shot.height, shot.area.bottom + margin) - top;
-        const zoom = Math.min(484 / width, 440 / height);
+        const zoom = Math.min(650 / width, 560 / height);
         const source = readFileSync(join(this.out, shot.file)).toString("base64");
         return `<figure><div style="width:${width * zoom}px;height:${height * zoom}px"><img style="width:${shot.width * zoom}px;left:${-left * zoom}px;top:${-top * zoom}px" src="data:image/png;base64,${source}"></div><figcaption>${shot.label.replace(/[<&]/g, "")}</figcaption></figure>`;
     }
@@ -467,16 +480,22 @@ class UiShot {
         }
     }
 
-    async sheet() {
-        const html = `<!DOCTYPE html><style>body{margin:0;background:#333;color:#fff;font:15px sans-serif;display:grid;grid-template-columns:repeat(4,484px);gap:8px;padding:8px;width:1960px;align-items:end}figure{margin:0}figure div{position:relative;overflow:hidden}img{position:absolute;display:block}figcaption{height:22px}</style>${this.shots.map((shot) => this.cell(shot)).join("")}`;
+    async sheets() {
+        for (let page = 0; page * 12 < this.shots.length; page++) {
+            await this.sheet(this.shots.slice(page * 12, page * 12 + 12), page === 0 ? "sheet.png" : `sheet-${page + 1}.png`);
+        }
+    }
+
+    async sheet(shots, file) {
+        const html = `<!DOCTYPE html><style>body{margin:0;background:#333;color:#fff;font:15px sans-serif;display:grid;grid-template-columns:repeat(3,650px);gap:8px;padding:8px;width:1966px;align-items:end}figure{margin:0}figure div{position:relative;overflow:hidden}img{position:absolute;display:block}figcaption{height:22px}</style>${shots.map((shot) => this.cell(shot)).join("")}`;
         const tree = await this.send("Page.getFrameTree");
-        await this.send("Emulation.setDeviceMetricsOverride", { width: 1976, height: 100, deviceScaleFactor: 1, mobile: false });
+        await this.send("Emulation.setDeviceMetricsOverride", { width: 1982, height: 100, deviceScaleFactor: 1, mobile: false });
         await this.send("Page.setDocumentContent", { frameId: tree.frameTree.frame.id, html });
         await this.settle();
         const height = await this.evaluate(() => document.documentElement.scrollHeight);
-        await this.send("Emulation.setDeviceMetricsOverride", { width: 1976, height, deviceScaleFactor: 1, mobile: false });
+        await this.send("Emulation.setDeviceMetricsOverride", { width: 1982, height, deviceScaleFactor: 1, mobile: false });
         const image = await this.send("Page.captureScreenshot", { format: "png" });
-        writeFileSync(join(this.out, "sheet.png"), Buffer.from(image.data, "base64"));
+        writeFileSync(join(this.out, file), Buffer.from(image.data, "base64"));
     }
 
     jobs(states) {
@@ -520,7 +539,7 @@ class UiShot {
                 }
             }));
             this.shots.sort((a, b) => a.order - b.order);
-            await tabs[0].sheet();
+            await tabs[0].sheets();
         } finally {
             this.server.close();
             this.server.closeAllConnections();

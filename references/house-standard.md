@@ -206,7 +206,7 @@ Superseded by Auto-route and References in `SKILL.md`; kept for the owner's word
 | Database | `skills/common/database.md` |
 | Performance, natives, 1nfx_lib, runtime | `skills/common/performance.md`, `natives.md`, `skills/common/1nfx-lib.md`, `runtime.md`, `memory/performance-research.md`, `memory/native-gotchas.md` |
 | Security, debugging, style | `skills/common/security.md`, `debugging.md`, `style.md`, `memory/security-exploits.md`, `memory/patterns.md` |
-| UI (NUI/DUI) | `NUI_DUI.md`, then `skills/ui/design-system.md` (1nfx style), `nui-bridge.md`, `dui.md`, `vanilla-ui.md`, `react-vite.md`, `vue-svelte.md` |
+| UI (NUI/DUI) | `NUI_DUI.md`, then `ui-forge/SKILL.md` (look per page), `skills/ui/foundation.md`, `nui-bridge.md`, `dui.md`, `vanilla-ui.md`, `react-vite.md`, `vue-svelte.md` |
 | MCP helper tools, memory, token saving | `TOOLING.md` |
 | Think before doing, plan resource by resource, systematic debugging, verify evidence before saying done, lazy-senior review/audit, cross-session handoff summary | `dev-flow/SKILL.md` |
 | Short token-saving replies (stays on for the whole session) | `terse/SKILL.md` |

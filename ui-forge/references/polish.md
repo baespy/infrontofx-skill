@@ -1,6 +1,6 @@
 # Polish
 
-Refine an existing screen without redesigning it. Work through the passes in order, because each one changes what the next one needs. Take a sheet before the first pass and after the last one, and compare.
+Refine an existing screen without redesigning it: its own look stays. Work through the passes in order, because each one changes what the next one needs. Take a sheet before the first pass and after the last one, and compare.
 
 ## Passes
 
@@ -10,7 +10,7 @@ Refine an existing screen without redesigning it. Work through the passes in ord
 | 2 | Space | 4 grid, tighter inside groups, wider between them, equal edges, one left line per column |
 | 3 | Hierarchy | one lead element, one primary button, the rest one step quieter |
 | 4 | Type | three roles, line height 1.35+ for Thai, 1.5 for paragraphs, tabular numbers, no letter-spacing on Thai |
-| 5 | Colour | tokens only; count the red marks and keep the ones that mean something |
+| 5 | Colour | the page's own tokens only; count the marks and keep the ones that mean something |
 | 6 | Copy | table below |
 | 7 | States | every state from `references/screens.md` present and drawn |
 | 8 | Details | nested radius, optical centring of icons, text baseline in rows, hit area 24+ (32+ for the main action), clipped shadows |
@@ -21,7 +21,7 @@ Refine an existing screen without redesigning it. Work through the passes in ord
 
 | Word | Passes | Meaning here |
 | --- | --- | --- |
-| quieter, เบาลง | 1, 3, 5, 9 | fewer red marks, less motion, lower contrast between secondary parts |
+| quieter, เบาลง | 1, 3, 5, 9 | fewer marks, less motion, lower contrast between secondary parts |
 | bolder, เด่นขึ้น | 3, 4 | make the lead element bigger and heavier; do not add effects |
 | distill, ลดของ | 1, 3 | cut until removing one more thing would lose information |
 | typeset | 4 | sizes, weights, line heights |
@@ -33,11 +33,11 @@ Refine an existing screen without redesigning it. Work through the passes in ord
 
 ## Signs of generic design
 
-`ui-scan.mjs` finds the ones marked *. The others need eyes on the sheet.
+They are faults only when the page's direction does not call for them. `ui-scan.mjs` finds the ones marked *. The others need eyes on the sheet.
 
 | Sign | Instead |
 | --- | --- |
-| Purple to blue gradient *, gradient text * | flat house surfaces, white text |
+| Purple to blue gradient *, gradient text * | a palette taken from what the page is about, plain text colour |
 | Coloured glow around cards * | one background step |
 | Stripe down the side of every card * | stripe only on the active one |
 | Three equal cards in a row with icon, title, sentence | a list, or one large and two small when they really differ |
@@ -54,7 +54,7 @@ Refine an existing screen without redesigning it. Work through the passes in ord
 
 | Rule | Bad | Good |
 | --- | --- | --- |
-| Button says the verb | `OK` | `CONFIRM`, `BUY` |
+| Button says the verb | ตกลง, `OK` | ซื้อ, จ่าย $350, `BUY` |
 | Say what is missing | ทำรายการไม่สำเร็จ | เงินสดไม่พอ ขาดอีก $350 |
 | Empty says the next step | ไม่มีข้อมูล | ยังไม่มีรถในอู่นี้ นำรถมาจอดได้ที่จุดสีแดง |
 | One word per idea | ซื้อ / สั่งซื้อ / ชำระ | pick one and keep it |

@@ -4,6 +4,8 @@ Motion answers one of three questions: where did this come from, did my click wo
 
 ## Values
 
+Calm defaults. The direction may change the character (snap for a terminal, bounce for a toy shop, one slow moment for a casino); the limits in Rules stay.
+
 | Moment | Duration | Change | Easing |
 | --- | --- | --- | --- |
 | Panel opens | 220 ms | opacity, `translateY(12)`, `scale(.96)` to rest | `--ease` |
