@@ -27,7 +27,7 @@ Each page defines its own values under role names, so that a change of direction
 | `--accent`, `--accent-hover`, `--accent-active`, `--on-accent` | main action and the text on it |
 | `--control`, `--control-hover` | quiet buttons |
 | `--mark` | small highlight: active bar, price, badge |
-| `--good`, `--warn`, `--bad` | meaning, never decoration |
+| `--good`, `--warn`, `--bad` | meaning, never decoration; a page about damage or danger still uses `--bad` for it, not `--mark` |
 | `--text`, `--text2`, `--text3` | information, secondary, placeholder |
 | `--shadow`, `--ease` | depth and movement of this page |
 
@@ -105,6 +105,6 @@ window.addEventListener("keydown", (event) => {
 - Every control is a `<button type="button">` or an input.
 - ESC closes an open dialog first, then the page: hide, then post `close`.
 - Action buttons are disabled while `busy` and show progress copy.
-- Animate `transform` and `opacity` only; nothing endless while hidden.
+- Animate `transform` and `opacity`; nothing endless while hidden.
 - Notifications and errors go through `Module:Notify` on the Lua side, not a toast inside the page.
-- No comments in produced HTML, CSS, JS, TS, Svelte or Vue; no file-level constants; one class per app.
+- No comments in produced HTML, CSS, JS, TS, Svelte or Vue; no file-level constants except the `Nui` bridge object; one class per app.

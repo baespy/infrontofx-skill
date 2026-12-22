@@ -11,7 +11,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 
 1. Read `skills/ui/foundation.md`, the resource's `html/` and the Lua that opens it (every `action`, every NUI callback, every field sent). New resource with no Lua yet: write that contract down first and put it in the report.
 2. Pick the mode in Choose. Write one line: who looks at this screen, for how long, and the one thing they must find first. For a new page or a redesign, then write the direction (`references/direction.md`) before any CSS.
-3. List the states before drawing (table in `references/screens.md`): open, loading, empty, selected, busy, failed, not allowed, long Thai text, closed.
+3. List the states before drawing (table in `references/screens.md`): open, loading (when data comes later), empty, selected, busy, failed, not allowed, long Thai text, closed.
 4. Build or change it. Contracts stay: `action` names, `data` shape, callback names.
 5. Copy `templates/scenario.example.json`, fill it with the real `open` payload and one entry per state.
 6. `node ui-forge/scripts/ui-scan.mjs <html folder>`: `error=0`; each `warn` fixed or explained.
@@ -49,7 +49,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 ## Done when
 
 - [ ] `UI_SCAN error=0`, warnings fixed or explained
-- [ ] `UI_SHOT error=0`; every sheet and the key full-size PNGs looked at: bright, dark, 720p, 1440p, 4K, ultrawide
+- [ ] `UI_SHOT error=0`; every sheet and the key full-size PNGs looked at: bright, dark, 720p (main and densest state), 1440p, 4K, ultrawide
 - [ ] New look: the direction lines are in the report and would not fit another page
 - [ ] Hover, press, busy, failed, empty, long text and closed all in the scenario
 - [ ] NUI contract unchanged, or each change reported

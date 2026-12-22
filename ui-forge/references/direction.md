@@ -32,20 +32,22 @@ For a big page, or when the vibe can be read two ways, show the owner 2 directio
 
 ## 3. How a vibe becomes design
 
-Starting points for thinking, not presets to copy. Mix, turn around, or find something closer to the page.
+Borrow from a real object, then let that object decide colour, type, edges and movement. List at least three objects for the page, drop the first one that came to mind unless it is still the best, and pick the one whose way of working matches the task.
 
-| Page | Could borrow from | Colour and surface | Shape and type | Motion |
-| --- | --- | --- | --- | --- |
-| Convenience store | shelf labels, receipt, neon sign | light warm shelf, one loud price colour | rounded, friendly sans, big prices | quick, bouncy add to basket |
-| Hospital, EMS | patient chart, monitor | clean off-white or deep teal, one alert colour | thin lines, calm sans, numbers in mono | steady, no bounce |
-| Police, dispatch | terminal, case file | dark blue-grey or paper file | dense table, narrow type, stamps | instant, no show |
-| Black market | burner phone, taped parcel | near black, dirty accent, low light | rough edges, mono or stencil heads | short cuts, slight flicker once |
-| Garage, tuning | dashboard, spec sheet | dark metal, signal orange or cyan | slanted edges, wide numerals, gauges | sweep of a needle |
-| Casino, gacha | cabinet, chips, velvet | rich dark, gold used little | decorative head, centred stage | slow build, one big moment |
-| Fishing, farming | crate, seed bag, wood sign | earth, leaf, water tones | soft corners, hand-drawn head | gentle sway once |
-| Bank | card, statement | quiet, one trustworthy hue | precise grid, serif or neat sans | restrained |
-| Gang, warzone | scoreboard, spray, dog tag | team colour leads | heavy condensed, hard edges | hard slide, impact |
-| Seasonal event | the festival itself | its own palette | playful head, plain body | one festive entrance |
+| Page | Objects that work in different ways |
+| --- | --- |
+| Convenience store | receipt, shelf labels, vending machine, delivery flyer |
+| Hospital | examination form, ward whiteboard, medicine bag, queue ticket |
+| Police, dispatch | radio console, evidence bag, wanted board, city map |
+| Black market | burner phone, taped parcel, ledger, car boot |
+| Garage | service sheet, dashboard, key cabinet, tyre wall |
+| Casino, gacha | chips, slot cabinet, playing cards, prize ticket |
+| Farming, fishing | seed bag, crate stencil, tide table, market scale |
+| Bank | cheque, card, safe door, queue screen |
+| Gang, warzone | scoreboard, dog tags, spray wall, field map |
+| Seasonal event | the festival's own things, food stall, lantern, invitation |
+
+One line per choice: "because this is a <object>, the colour is ..., the edges are ..., it opens by ...". If the reason could be written for any object, choose again.
 
 Light panels are allowed: the game behind is dark at night and bright at noon, so test both.
 

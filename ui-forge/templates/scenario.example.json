@@ -25,7 +25,7 @@
         { "name": "busy", "callbacks": { "buy": { "delay": 60000 } }, "steps": [{ "click": ".row" }, { "click": "#buy-button" }], "posts": ["buy"] },
         { "name": "failed", "callbacks": { "buy": { "fail": true } }, "steps": [{ "click": ".row" }, { "click": "#buy-button" }, { "wait": 300 }] },
         { "name": "empty", "message": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ", "money": 0, "maxAmount": 1, "items": [] } } },
-        { "name": "long-text", "message": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ 24 ชั่วโมง สาขาถนนใหญ่ข้างสถานีตำรวจ", "money": 1234567890, "maxAmount": 1, "items": [{ "name": "long", "label": "ชุดอุปกรณ์ซ่อมรถฉุกเฉินแบบพกพาพร้อมกล่องเครื่องมือครบชุดสำหรับรถบรรทุก", "price": 987654321 }] } } },
+        { "name": "long-text", "sizes": ["720p"], "message": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ 24 ชั่วโมง สาขาถนนใหญ่ข้างสถานีตำรวจ", "money": 1234567890, "maxAmount": 1, "items": [{ "name": "long", "label": "ชุดอุปกรณ์ซ่อมรถฉุกเฉินแบบพกพาพร้อมกล่องเครื่องมือครบชุดสำหรับรถบรรทุก", "price": 987654321 }] } } },
         { "name": "closed", "closed": true, "steps": [{ "key": "Escape" }, { "wait": 200 }], "posts": ["close"] },
         { "name": "reopened", "steps": [{ "key": "Escape" }, { "send": { "action": "open", "data": { "label": "ร้านสะดวกซื้อ", "money": 10, "maxAmount": 1, "items": [{ "name": "water", "label": "น้ำดื่ม", "price": 20 }] } } }, { "wait": 300 }] }
     ]

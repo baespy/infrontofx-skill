@@ -122,7 +122,7 @@ new ShopMenu();
 - `render()` with `replaceChildren` only when new data arrives (open, filter, search). A click, amount or stock change updates the existing row by id, so motion and scroll position stay.
 - Never trust numbers from Lua blindly in math: `Number(x) || 0`.
 - Format dates with `toLocaleString("th-TH", {...})`, guard invalid dates.
-- No comments in HTML, CSS or JS; no file-level constants (write the literal at the use site).
+- No comments in HTML, CSS or JS; no file-level constants except the `Nui` bridge object (write the literal at the use site).
 - Keep files unminified in the repo; minify only at release if needed.
 
 ## Dev Without FiveM

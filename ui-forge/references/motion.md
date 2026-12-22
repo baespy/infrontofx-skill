@@ -23,7 +23,7 @@ Calm defaults. The direction may change the character (snap for a terminal, boun
 
 ## Rules
 
-- Animate `transform` and `opacity`. Width, height, top, left and shadow repaint every frame while the game renders.
+- Animate `transform` and `opacity`. Width, height, top, left and shadow repaint every frame while the game renders. A small line drawn once with `stroke-dashoffset` (a tick, a signature) is fine.
 - Total entrance under 500 ms including stagger. A player who opens the shop twenty times a night waits every time.
 - Exits are shorter and smaller than entrances. Input to the game returns at once: post `close` right away, let the panel fade by itself.
 - No entrance motion while typing in a search box, filtering, sorting or receiving updates.

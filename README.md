@@ -43,7 +43,7 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | --- | --- |
 | `infrontofx` | house standard for Lua 5.4 resources and NUI/DUI, router for the rest |
 | `dev-flow` | think first, plan, debug to the root cause, least code, verify with evidence, review, handoff |
-| `ui-forge` | design, polish, motion and review of NUI screens, with a scanner and a screenshot harness |
+| `ui-forge` | gives each NUI page a look of its own, then polish, motion and review, with a scanner and a screenshot harness |
 | `terse` | short Thai replies that keep every fact exact |
 | `perf-forge`, `perf-architect` | find and fix lag; design cheaper systems |
 | `sculpt-forge` | smooth, organic shapes from signed distance fields |
@@ -97,7 +97,7 @@ node perf-forge/scripts/stream-audit.mjs resources --top=25
 | --- | --- |
 | `scripts/lint-resource.mjs` | house rules, trust and lifecycle problems, manifest |
 | `scripts/audit-tools.mjs` | every untrusted boundary of a resource, audit findings |
-| `ui-forge/scripts/ui-scan.mjs` | design tokens, generic looks, remote assets, features newer than the game browser |
+| `ui-forge/scripts/ui-scan.mjs` | scaling, contrast, remote assets, features newer than the game browser |
 | `ui-forge/scripts/ui-shot.mjs` | drives a NUI page through its states and sizes, one contact sheet and a report |
 | `perf-forge/scripts/stream-audit.mjs`, `perf-forge/scripts/perf-scan.mjs` | streamed asset memory; hot spots in Lua and NUI |
 | `map-forge/scripts/blender/kit_check.py`, `map-forge/scripts/blender/scatter_props.py` | modular kit fit; placing trees and clutter |

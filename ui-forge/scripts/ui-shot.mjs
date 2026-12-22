@@ -505,10 +505,9 @@ class UiShot {
             if (!state.closed) {
                 jobs.push({ state, sizeName: "1080p", scene: "dark" });
             }
-            if (index === 0) {
-                for (const sizeName of this.scenario.sizes || ["720p", "1440p", "4k", "ultrawide"]) {
-                    jobs.push({ state, sizeName, scene: "bright" });
-                }
+            const sizes = state.sizes || (index === 0 ? this.scenario.sizes || ["720p", "1440p", "4k", "ultrawide"] : []);
+            for (const sizeName of sizes) {
+                jobs.push({ state, sizeName, scene: "bright" });
             }
         }
         return jobs.map((job, order) => ({ ...job, order }));

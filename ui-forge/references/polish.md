@@ -39,7 +39,7 @@ They are faults only when the page's direction does not call for them. `ui-scan.
 | --- | --- |
 | Purple to blue gradient *, gradient text * | a palette taken from what the page is about, plain text colour |
 | Coloured glow around cards * | one background step |
-| Stripe down the side of every card * | stripe only on the active one |
+| Stripe down the side of every card | stripe only on the active one |
 | Three equal cards in a row with icon, title, sentence | a list, or one large and two small when they really differ |
 | Big number with a tiny caption, repeated four times | the one number that matters, the rest in a row |
 | Everything centred | left-aligned text, right-aligned numbers |

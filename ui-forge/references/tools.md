@@ -30,7 +30,7 @@ Serves the folder, answers `fetch("https://<resource>/<callback>")` from the sce
 | `open` | message (or list of messages) posted after `uiReady` |
 | `callbacks` | reply per NUI callback: `body`, `delay` in ms, `status`, `fail: true` |
 | `sizes` | sizes for the first state, from `720p`, `1440p`, `4k`, `ultrawide` |
-| `states[]` | `name`, and optionally `message` (replaces `open`), `callbacks`, `steps`, `posts` (callbacks that must have been called), `closed: true` (nothing may stay visible) |
+| `states[]` | `name`, and optionally `message` (replaces `open`), `callbacks`, `steps`, `sizes` (extra sizes for this state; give the densest state `["720p"]`), `posts` (callbacks that must have been called), `closed: true` (nothing may stay visible) |
 | `steps[]` | `click`, `hover`, `press` (held down), `type` with `into`, `key`, `wait`, `send` (another message); values are CSS selectors |
 
 | Level | Checks |
@@ -39,4 +39,4 @@ Serves the folder, answers `fetch("https://<resource>/<callback>")` from the sce
 | warn | `console-error`, `no-ui-ready`, `covered`, `small-target`, `small-text`, `clipped-text`, `low-contrast` |
 | info | `soft-contrast`, `infinite-motion`, `clipped-text` with an ellipsis |
 
-Contrast is measured against a plain sky or night colour and skips text over images and gradients: check those on the sheet. A sheet shows composition; small text and icon alignment only show in the full-size PNG. A React or Vite project is built first and the `dist` folder is given.
+Contrast is measured against a plain sky or night colour and skips text over images and gradients, and lines and shapes drawn in SVG: check those by eye. `ui-scan` compares text with `--panel` only, so text on a light card inside a dark panel can be reported wrongly. Three zeros do not mean finished: overlapping marks, seams and buttons that only look clickable are found by looking. A sheet shows composition; small text and icon alignment only show in the full-size PNG. A React or Vite project is built first and the `dist` folder is given.

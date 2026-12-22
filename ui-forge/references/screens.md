@@ -34,13 +34,13 @@ Give every state a row in the scenario file.
 
 | State | Show |
 | --- | --- |
-| Loading | nothing for the first 200 ms, then a placeholder in the shape of the content, kept 500 ms once shown |
+| Loading, only when data arrives after opening | nothing for the first 200 ms, then a placeholder in the shape of the content, kept 500 ms once shown |
 | Empty, first time | what this place is for and what to do next |
 | Empty, filtered | the filter that caused it and one click to clear it |
 | Selected | background step plus one more cue (bar, check, weight) |
 | Busy | button disabled with progress copy, rest of the page readable, a second click impossible |
 | Failed | back to the state before the click, input kept; the message comes from the Lua notify |
-| Succeeded | the new balance, stock or slot changes in place, the button returns, the cart empties; no dialog. The message comes from the Lua notify |
+| Succeeded | the new balance, stock or slot changes in place, the button returns, the cart empties; no dialog. A one-time purchase or check-in shows its result and the next step (bed 4, 60 seconds) instead. The message comes from the Lua notify |
 | Not enough money, level or space | action disabled, the missing amount in its place |
 | Out of stock or locked | item stays visible, dimmed, with the reason |
 | Partial | what succeeded and what did not |
