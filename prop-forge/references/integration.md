@@ -29,7 +29,7 @@ data_file "DLC_ITYP_REQUEST" "stream/1nfx_goo_garage.ytyp"
 data_file "DLC_ITYP_REQUEST" "stream/1nfx_goo_atm.ytyp"
 ```
 
-ทุกคำสั่ง PowerShell ที่อ้าง `[resources]` หรือ `[1nfx]` ต้องใช้ `-LiteralPath` และคัดลอกด้วย `robocopy` หรือ `[IO.File]::Copy` (ดู `../weapon-forge/references/antigravity.md`)
+ทุกคำสั่ง PowerShell ที่อ้าง `[resources]` หรือ `[1nfx]` ต้องใช้ `-LiteralPath` และคัดลอกด้วย `robocopy` หรือ `[IO.File]::Copy` (ดู `../weapon-forge/references/blender-mcp.md`)
 
 ## Spawn
 

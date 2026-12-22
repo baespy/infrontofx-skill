@@ -1,262 +1,262 @@
-# Style Families (แรงบันดาลใจและฐานอ้างอิง — ไม่ใช่เมนูพรีเซ็ตตายตัว)
+# Style Families (inspiration and reference base, not a fixed preset menu)
 
-> **สำคัญ:** ทั้ง 25 ตระกูลในไฟล์นี้เป็น **คลังแรงบันดาลใจและชุดจุดเริ่มต้น (Inspiration & Starting Kits)** เท่านั้น **ไม่ใช่ข้อจำกัดหรือเมนูพรีเซ็ตตายตัว** — สำหรับทุกโจทย์ใหม่หรือแนวลูกผสม ให้แตกโจทย์ 6 แกนตาม `references/universal-sculpt-craft.md` แล้วปั้นและออกแบบ VFX เฉพาะชุดจากศูนย์ด้วย `scripts/blender/lib_weapon_craft.py` และ `ptfx.design.json` เสมอ
+> **Important:** all 25 families in this file are only a **library of inspiration and starting kits (Inspiration & Starting Kits)**, **not a limit or fixed preset menu**. For every new or hybrid brief, break it down on the 6 axes in `references/universal-sculpt-craft.md`, then always sculpt and design set-specific VFX from scratch with `scripts/blender/lib_weapon_craft.py` and `ptfx.design.json`
 
-เอกสารนี้อธิบายหน้าตาของแต่ละตระกูลเป็นตัวหนังสือล้วน จัดเป็น 25 ตระกูลอ้างอิง ไม่ต้องเปิดรูปอ้างอิงใด ๆ ค่าสีและสัดส่วนเป็นจุดเริ่มต้นที่ปรับหรือผสมข้ามแนวได้อิสระทั้งหมด
+This document describes each family's look purely in words, as 25 reference families; no reference images need opening. Color and proportion values are starting points, freely adjustable or mixable across styles
 
-## โครงที่ทุกตระกูลใช้ร่วมกัน (กฎองค์ประกอบจากเซ็ตพรีเมียม)
+## Structure all families share (composition rules from premium sets)
 
-ทุกชุดอ่านออกในพริบตาในมุมกล้องบุคคลที่สามของ GTA V (`ระยะห่าง 2.5–4.0 ม.`) เพราะยึดกฎวิศวกรรมภาพ 7 ข้ออย่างเคร่งครัด:
+Every set reads at a glance from GTA V's third-person camera (`distance 2.5–4.0 m`) because it strictly follows 7 visual engineering rules:
 
-1. **สัดส่วนบล็อกสีและวัสดุ `70 / 20 / 10` (ห้ามกระจายสีเป็นจุดเล็ก ๆ แบบสายรุ้งรกตา):**
-   - **~65–70% สีโครงหลัก:** วัสดุเดียวคุมเส้นเงาภายนอก (`silhouette`) ให้อ่านทรงชัดตัดกับพื้นถนนวุ่นวายของ Los Santos
-   - **~20–25% สีรองแยกโซนตามยาว:** แบ่งตัวอาวุธเป็น 3–4 โซนชัดเจน (`ส้นด้าม → ด้ามจับ → กระบัง/โครงปืน → ใบมีด/ลำกล้อง/ยอด`)
-   - **~5–10% จุดเน้นเรืองแสง (`emit`):** วางเฉพาะจุดที่สายตาหยุด (แกนกระบังมือ, ร่องเลือด, โม่ปืน/ศูนย์เล็ง, ยอดไม้คิว/ไม้เบสบอล) ในกรอบวัสดุเข้มเพื่อไม่ให้แสงฟุ้งขาวโพลนจาก PostFX Bloom
-2. **ขนาดรายละเอียดขั้นต่ำที่อ่านออกในเกม (`Third-Person & Mipmap Readability`):**
-   - รายละเอียดที่เล็กกว่า **`4.0 มม.` (`0.004 ม.`)** จะเลือนหายหรือแตกเป็นคลื่นใน mipmap ระดับ 2–4 ของเท็กซ์เจอร์ `1024×1024` DXT5
-   - ชุดแนวบล็อก/พิกเซล/ตัวต่อ ต้องขยายสัดส่วนปุ่มและขั้นบันไดขึ้น `1.25×–1.5×` จากสเกลของจริง: ขั้นบันไดคมมีดลึกอย่างน้อย `3.5–6.0 มม.`, ลบมุมขอบคม (`bevel`) กว้าง `0.8–1.5 มม.` และต้องเซาะร่องรอยต่อลึก `0.6–1.0 มม.` เพื่ออบเงาซอก AO เข้ม (`45–55%` floor) มิฉะนั้นก้อนสีเดียวกันจะกลืนเป็นแผ่นแบนใต้ `emissive.sps`
-3. **ลวดลายนูนหนึ่งชนิดและยอดเด่นหนึ่งชิ้น:** ซ้ำให้เห็นในทุกชิ้นของชุดเดียวกัน เมื่อวางเรียงทั้ง 6–7 ช่องต้องดูเป็นครอบครัวเดียวกันทันที
-4. **โซนมือจับปลอดปุ่มและหนาม (`Hand-Safe Ergonomic Grip Envelope`):**
-   - ช่วงอุ้งมือรอบ `Gun_GripR` (`Z ∈ [-0.038, +0.032]` สำหรับอาวุธประชิด; `(-0.0948, -0.0167, -0.0614)` สำหรับ `Revolver`) และ `Gun_GripL` (`Z ∈ [+0.355, +0.465]` บน `Poolcue`) ต้องเป็นปลอกจับเรียบมน (`Ø 26–32 มม.`) **ห้ามวางปุ่มสตั๊ด หนาม หรือพู่ห้อยในบริเวณที่นิ้วมือกำเด็ดขาด** ดันกระบังและของประดับให้อยู่เหนือ `Z = +0.038 ม.` หรือต่ำกว่า `Z = -0.048 ม.` เสมอ
-5. **แยกทรงรายช่องให้ชัด:** `Bottle` (มีดสั้น/คทา `~0.33 ม.`) กับ `Machete` (ดาบใหญ่/ปังตอ `~0.48 ม.`) ห้ามเป็นแค่โมเดลเดียวกันย่อ-ขยาย; `Poolcue` (`~0.84 ม.`) ต้องมียอดเด่นช่วงปลาย `15 ซม.` สุดท้าย; `Knuckle` สันฝ่ามือเรียบอยู่ `+Y` และหนาม/หัวกระแทกชี้ไป `-Y` เสมอ
-6. **การจัดเฟรมไอคอน `96×96` และภาพขอบจอ `1920×1080`:**
-   - ไอคอนอาวุธ (`COMPONENT_SKIN_<SLOT>_<ID>.png`) เอียง `+38° ถึง +42°` กินพื้นที่ `82–88%` ของกรอบ `96×96` พื้นโปร่งใส คู่กับไอคอนแพ็กการ์ด `skin_<slot>_<id>.png` (ห้ามนำภาพเต็มจอ `1920×1080` มาใส่แทนไอคอนไอเทมเด็ดขาด)
-   - ภาพเต็มจอ Hit/Kill (`1920×1080` RGBA) จำกัดลวดลายไว้เฉพาะขอบนอก `12–18%` และบังคับพื้นที่กลางจอ `60%` (`x ∈ [384, 1536], y ∈ [216, 864]`) ให้มี **`alpha = 0` สนิท** เพื่อไม่บังเป้าเล็ง
-7. **วินัยซิลูเอตคลีนระดับสตูดิโอและกราฟิก 2D (`Clean Pro-Studio Discipline`, รายละเอียดเต็มใน `references/clean-studio-craft.md`):**
-   - สำหรับแนวคลีน (`street_arcade`, `clean_lux`, `pop_arcade`, `mono_street`, `clean_scifi`): คง `Poolcue` เป็นทรงไม้คิวบิลเลียดตรงเพรียว (`max_radius_xy <= 0.022 ม.`) ไม่มีหัวคทา/ปีกยักษ์ และคง `Bottle` เป็นมีดดีไซเนอร์กะทัดรัด (`bolster <= 0.044 ม.`)
-   - ใช้ผิวซาตินเนียนไร้จุด noise เลอะเทอะ คู่ขอบมน `1.4–2.4 มม.` + ร่อง AO เข้ม + สติกเกอร์เวกเตอร์ 2D ที่แก้สัดส่วน `aspect_v` ตามพื้นที่ผิวจริง ผ่าน `scripts/blender/clean_forge.py`
-   - คุมโทนกลางคืน `2–3` ค่าน้ำหนัก และจัดลำดับ VFX `Hold < Hit < Kill` ไม่ให้บังสายตาตอนต่อสู้
+1. **Color block and material ratio `70 / 20 / 10` (no scattering color into small spots like a busy rainbow):**
+   - **~65–70% primary body color:** one material controls the outer silhouette (`silhouette`) so the shape reads clearly against Los Santos' busy road surfaces
+   - **~20–25% secondary color zoned along the length:** split the weapon into 3–4 clear zones (`butt → grip → guard/frame → blade/barrel/tip`)
+   - **~5–10% glowing accent (`emit`):** only where the eye rests (guard core, blood groove, revolver cylinder/sight, cue/bat tip), inside a dark material frame so PostFX Bloom does not wash it white
+2. **Minimum detail size readable in game (`Third-Person & Mipmap Readability`):**
+   - Details smaller than **`4.0 mm` (`0.004 m`)** vanish or break into moire at mip levels 2–4 of a `1024×1024` DXT5 texture
+   - Block/pixel/brick sets must enlarge studs and steps `1.25×–1.5×` from real scale: blade-edge steps at least `3.5–6.0 mm` deep, sharp-edge bevel (`bevel`) `0.8–1.5 mm` wide, and joint grooves cut `0.6–1.0 mm` deep to bake dark crevice AO (`45–55%` floor), otherwise same-color blocks merge into a flat sheet under `emissive.sps`
+3. **One raised motif and one hero topper:** repeat them on every piece of the set; laid side by side in all 6–7 slots it must instantly read as one family
+4. **Grip zone free of studs and spikes (`Hand-Safe Ergonomic Grip Envelope`):**
+   - The palm span around `Gun_GripR` (`Z ∈ [-0.038, +0.032]` for melee; `(-0.0948, -0.0167, -0.0614)` for `Revolver`) and `Gun_GripL` (`Z ∈ [+0.355, +0.465]` on `Poolcue`) must be a smooth rounded sleeve (`Ø 26–32 mm`). **Never place studs, spikes or hanging tassels where fingers close.** Always push guard and ornaments above `Z = +0.038 m` or below `Z = -0.048 m`
+5. **Distinct shape per slot:** `Bottle` (dagger/scepter `~0.33 m`) and `Machete` (greatsword/cleaver `~0.48 m`) must not be the same model scaled; `Poolcue` (`~0.84 m`) needs a hero feature on the last `15 cm` of the tip; `Knuckle` smooth palm spine is at `+Y` and spikes/striking heads always point to `-Y`
+6. **Framing of `96×96` icons and `1920×1080` screen-edge art:**
+   - Weapon icon (`COMPONENT_SKIN_<SLOT>_<ID>.png`) tilted `+38° to +42°`, filling `82–88%` of the `96×96` frame on transparent background, paired with the card pack icon `skin_<slot>_<id>.png` (never substitute a full `1920×1080` screen image for an item icon)
+   - Hit/Kill full-screen art (`1920×1080` RGBA) keeps patterns to the outer `12–18%` edge only and forces the central `60%` (`x ∈ [384, 1536], y ∈ [216, 864]`) to **exact `alpha = 0`** so the crosshair is not obscured
+7. **Studio-grade clean silhouette and 2D graphics discipline (`Clean Pro-Studio Discipline`, full detail in `references/clean-studio-craft.md`):**
+   - For clean styles (`street_arcade`, `clean_lux`, `pop_arcade`, `mono_street`, `clean_scifi`): keep `Poolcue` a straight slim billiard cue (`max_radius_xy <= 0.022 m`) with no scepter head/giant wings, and keep `Bottle` a compact designer knife (`bolster <= 0.044 m`)
+   - Use a smooth satin surface without messy noise, `1.4–2.4 mm` rounded edges + dark AO grooves + 2D vector stickers with `aspect_v` corrected to the real surface area, via `scripts/blender/clean_forge.py`
+   - Hold night tones to `2–3` values and order VFX `Hold < Hit < Kill` without blocking view in combat
 
-## ตารางจับคู่
+## Matching table
 
-| family (ค่าใน spec) | แนวที่ใกล้เคียง | screen | sound |
+| family (spec value) | Closest style | screen | sound |
 | --- | --- | --- | --- |
-| `holy_gothic` | โบสถ์โกธิก ขาว-ดำ-ทอง | `gothic` | `bell` |
-| `obsidian_beast` | สัตว์หรือมังกรสีดำหิน ขาวเงิน | `gothic` | `blade` |
-| `silver_chain` | เงินแปรงเงา พันโซ่ | `gothic` | `blade` |
-| `mono_street` | ขาวดำสตรีท คู่สีดำ-ขาว ตัวอักษรใหญ่ ป้ายโซ่ไข่ปลา (`clean_forge.py` `hangtag/sawback`, `fx.theme: "mono_drip"`) | `tactical` | `gunmetal` / `blade` |
-| `street_racing` | สตรีทซิ่งมอเตอร์สปอร์ต คาร์บอนดำ-มะนาวนีออน ตารางหมากรุก มีดสันหยัก (`clean_forge.py` `checker/sawback`, `fx.theme: "motorsport"`) | `tactical` | `gunmetal` / `cyber_blast` |
-| `toxic_graffiti` | กราฟฟิตี้ สไลม์เขียว ไซเบอร์ม่วง | `drip` | `slime` / `glitch` |
-| `clean_scifi` | ไซไฟขาวสะอาด หลุมดำอวกาศ เส้นเรืองแสง (`fx.theme: "singularity"` / `cyber`) | `mecha_hud` / `circuit` | `glitch` / `cyber_blast` |
-| `mecha_armor` | หุ่นยนต์เมคาสามสี ขาว-น้ำเงิน-แดง-เหลือง ร่องเกราะคม ดาบบีมเรืองแสง (`render_clean_screens.py` `mecha_hud`) | `mecha_hud` | `glitch` / `cyber_blast` |
-| `storm` | สายฟ้าฟาดแนวดิ่ง ดำ-เงิน หรือ ขาว-ทอง ตัดไฟฟ้าฟ้า-ขาว (`fx.theme: "sky_thunder"` / `storm`) | `bolt` | `thunder` |
-| `cosmos` | กาแล็กซี เนบิวลาม่วง | `nebula` | `cosmic` |
-| `ocean` | ทะเล ฟ้า-ขาว-มุก | `bubbles` | `splash` |
-| `kawaii_mascot` | มาสคอตน่ารัก ชมพูพาสเทล | `hearts` | `toy` |
-| `pastel_jewel` | พลอยพาสเทล หรูหราหวาน | `hearts` / `bubbles` | `chime` |
-| `pop_arcade` | อาร์เคด สติกเกอร์ พิกเซล | `pixel` | `coin` |
-| `street_arcade` | คลีนดีไซเนอร์สตรีทอาร์เคด หล่อมน สติกเกอร์เวกเตอร์คม ใบมีดไล่เฉด (`clean_forge.py`, `fx.theme: "arcade_clean"`) | `pixel` | `toy` / `coin` |
-| `clean_lux` | คลีนหรูมินิมอล ขาวมุก/ดำด้าน-ทองแชมเปญ ซิลูเอตเพรียวไร้ชิ้นส่วนรก (`clean_forge.py`) | `holy_halo` | `chime` / `coin` |
-| `field_tactical` | เครื่องมือสนาม ขาวสกปรก เขียวขี้ม้า | `tactical` | `gunmetal` |
-| `oni_blackgold` | โอนิดำ-ทอง-แดงเรือง | `oni` | `oni` |
-| `festival_lantern` | โคมลอยเทศกาล บัวบาน ดำแลกเกอร์-ทอง-ชมพู (`fx.theme: "lantern"`) | `holy_halo` / `sakura_slash` | `chime` / `bell` |
-| `crystal_prism` | ผลึกปริซึม ผีเสื้อแก้ว รุ้งพาสเทล (`fx.theme: "butterfly"`) | `frost` / `shatter` | `chime` / `shatter_glass` |
-| `velvet_venom` | กำมะหยี่พิษ ดำคาร์บอน-แดงบานเย็นเข้ม (`fx.theme: "velvet"`) | `gothic` / `drip` | `blade` / `chain_whip` |
-| `cursed_pirate` | โจรสลัดต้องสาป หยกมืด-เขียวมรกตวิญญาณ-ทอง (`fx.theme: "pirate"`) | `bubbles` / `gothic` | `splash` / `thunder` |
-| `pumpkin_specter` | ฟักทองฮาโลวีน ม่วงมืด-ส้มไฟ-เขียวมะนาว (`fx.theme: "spooky"`) | `gothic` / `oni` | `toy` / `dragon_roar` |
-| `sweet_confection` | ลูกกวาดฝันหวาน ชมพูครีม-ฟ้าพาสเทล-ดาวเหลือง (`fx.theme: "sweet"`) | `hearts` | `toy` / `chime` |
-| `brick_modular` | ตัวต่อพลาสติก ABS โมดูลาร์ แดง-เหลือง-น้ำเงิน-เทาเทคนิค ปุ่มสตั๊ดใสเรืองแสง | `pixel` | `toy` / `coin` |
+| `holy_gothic` | gothic church, white-black-gold | `gothic` | `bell` |
+| `obsidian_beast` | black-stone beast or dragon, white silver | `gothic` | `blade` |
+| `silver_chain` | brushed silver, wrapped chains | `gothic` | `blade` |
+| `mono_street` | street black-and-white, black-white pair, large lettering, ball-chain hang tag (`clean_forge.py` `hangtag/sawback`, `fx.theme: "mono_drip"`) | `tactical` | `gunmetal` / `blade` |
+| `street_racing` | motorsport street racing, black carbon-neon lime, checkers, serrated-spine knife (`clean_forge.py` `checker/sawback`, `fx.theme: "motorsport"`) | `tactical` | `gunmetal` / `cyber_blast` |
+| `toxic_graffiti` | graffiti, green slime, purple cyber | `drip` | `slime` / `glitch` |
+| `clean_scifi` | clean white sci-fi, space black hole, glowing lines (`fx.theme: "singularity"` / `cyber`) | `mecha_hud` / `circuit` | `glitch` / `cyber_blast` |
+| `mecha_armor` | tri-color mecha robot, white-blue-red-yellow, sharp armor grooves, glowing beam sword (`render_clean_screens.py` `mecha_hud`) | `mecha_hud` | `glitch` / `cyber_blast` |
+| `storm` | vertical lightning strike, black-silver or white-gold, cut with blue-white electricity (`fx.theme: "sky_thunder"` / `storm`) | `bolt` | `thunder` |
+| `cosmos` | galaxy, purple nebula | `nebula` | `cosmic` |
+| `ocean` | sea, blue-white-pearl | `bubbles` | `splash` |
+| `kawaii_mascot` | cute mascot, pastel pink | `hearts` | `toy` |
+| `pastel_jewel` | pastel gems, sweet luxury | `hearts` / `bubbles` | `chime` |
+| `pop_arcade` | arcade, stickers, pixels | `pixel` | `coin` |
+| `street_arcade` | clean designer street arcade, rounded cast, crisp vector stickers, gradient blade (`clean_forge.py`, `fx.theme: "arcade_clean"`) | `pixel` | `toy` / `coin` |
+| `clean_lux` | minimal clean luxury, pearl white/matte black-champagne gold, slim silhouette with no clutter parts (`clean_forge.py`) | `holy_halo` | `chime` / `coin` |
+| `field_tactical` | field tools, dirty white, olive drab | `tactical` | `gunmetal` |
+| `oni_blackgold` | black-gold-glowing red oni | `oni` | `oni` |
+| `festival_lantern` | festival sky lanterns, blooming lotus, black lacquer-gold-pink (`fx.theme: "lantern"`) | `holy_halo` / `sakura_slash` | `chime` / `bell` |
+| `crystal_prism` | prism crystals, glass butterflies, pastel rainbow (`fx.theme: "butterfly"`) | `frost` / `shatter` | `chime` / `shatter_glass` |
+| `velvet_venom` | venom velvet, carbon black-deep magenta (`fx.theme: "velvet"`) | `gothic` / `drip` | `blade` / `chain_whip` |
+| `cursed_pirate` | cursed pirate, dark jade-ghost emerald-gold (`fx.theme: "pirate"`) | `bubbles` / `gothic` | `splash` / `thunder` |
+| `pumpkin_specter` | Halloween pumpkin, dark purple-fire orange-lime (`fx.theme: "spooky"`) | `gothic` / `oni` | `toy` / `dragon_roar` |
+| `sweet_confection` | dreamy candy, cream pink-pastel blue-yellow star (`fx.theme: "sweet"`) | `hearts` | `toy` / `chime` |
+| `brick_modular` | modular ABS plastic bricks, red-yellow-blue-technic grey, clear glowing studs | `pixel` | `toy` / `coin` |
 
-ชื่อชุดจริงของผู้สร้างอื่นไม่ต้องจำ และห้ามนำมาตั้งชื่อชุดของเรา ใช้คอลัมน์ "แนวที่ใกล้เคียง" เลือก family ให้ตรงกับโจทย์ของผู้ใช้
+Do not memorize other creators' real set names, and never use them to name our sets. Use the "Closest style" column to choose the family matching the owner's brief
 
-## DNA แต่ละตระกูล
+## DNA of each family
 
 ### holy_gothic
-- **รูปทรง:** ใบมีดโค้งปลายแหลม ฟันเลื่อยด้านสัน หรือไม้คิว/ไม้เบสบอลทรงคลีนสีเงิน-ดำประดับไม้กางเขนโกธิก
-- **วัสดุ:** ดำเงาตัดขาวกระเบื้อง โครเมียมเงา ด้ามลายนวม (quilted) รุ่นสว่างเป็นขาว + ทอง หรือรุ่นวิญญาณเงิน-ดำ (`spectral_cross`)
-- **ลวดลาย:** ไม้กางเขนปลายบาน ดาบจิ๋ว หนามพันรอบ สายประคำห้อย ลูกไม้ตาข่าย รูปนูนสลักแบบโบสถ์
-- **สี:** `#0d0d11` `#f1eee7` `#dcdce4` รุ่นทอง `#f4f1ea` + `#c9a45c`
-- **FX:** ธีม `holy` (ทองศักดิ์สิทธิ์) หรือธีม **`spectral_cross`** (เปลวไฟขาว `spectral_flames` + ควันถ่านดำ + กางเขน/ดาบจิ๋ว `sheet_mono_drip` + ดาว 8 แฉก `starburst_glints` เหมาะจับคู่ 3D `Kill.Prop` ดาบใหญ่ปักพื้นหรือกางเขนโครเมียม คู่กรอบจอ **`gothic_filigree`**)
+- **Shape:** curved pointed blade, saw teeth on the spine, or a clean silver-black cue/bat with gothic crosses
+- **Material:** gloss black against porcelain white, polished chrome, quilted grip; the light version is white + gold, or a silver-black ghost version (`spectral_cross`)
+- **Motif:** flared crosses, mini swords, wrapping thorns, hanging rosary, lace mesh, church-style relief carving
+- **Colors:** `#0d0d11` `#f1eee7` `#dcdce4`, gold version `#f4f1ea` + `#c9a45c`
+- **FX:** theme `holy` (sacred gold) or theme **`spectral_cross`** (white flames `spectral_flames` + charcoal smoke + crosses/mini swords `sheet_mono_drip` + 8-point stars `starburst_glints`; suits pairing a 3D `Kill.Prop` greatsword stuck in the ground or chrome cross, with screen frame **`gothic_filigree`**)
 
 ### obsidian_beast
-- **รูปทรง:** ด้ามยาวเรียบ มีสัตว์หรือมังกรเลื้อยพันเป็นชิ้นนูนใหญ่ หัวสัตว์จบที่ปลาย
-- **วัสดุ:** ดำหินอ่อนลายขาวบาง เงินขัดเงา รุ่น NINJA ใช้ด้ามพันขาว + น้ำเงินเข้ม
-- **ลวดลาย:** เกล็ด เขี้ยว ลายน้ำดามัสกัส หน้ากากปีศาจ ดาวกระจาย
-- **สี:** `#08080b` `#f2f2f4` `#e6e6ea` รุ่น NINJA เพิ่ม `#1d2747`
-- **FX:** ควันดำไหลต่ำ ประกายเงิน เสียงโลหะ
+- **Shape:** long smooth grip, a beast or dragon coiling around it as large relief, the head ending at the tip
+- **Material:** black marble with thin white veins, polished silver; the NINJA version has white-wrapped grip + dark navy
+- **Motif:** scales, fangs, damascus water pattern, demon mask, shuriken
+- **Colors:** `#08080b` `#f2f2f4` `#e6e6ea`, NINJA version adds `#1d2747`
+- **FX:** low-flowing black smoke, silver sparks, metal sounds
 
 ### silver_chain
-- **รูปทรง:** มีดพกทหาร คมโค้ง ฟันเล็กตรงสัน
-- **วัสดุ:** เงินแปรงเงาจัด ด้ามดำลายสาน
-- **ลวดลาย:** โซ่จริงพันเฉียง หนามบนโซ่ ดาวสี่แฉกเป็นโลโก้ซ้ำ
-- **สี:** `#d9dbe2` `#16171c` `#f7f8fb`
-- **FX:** แฟลร์ประกายแหลมสั้น ๆ
+- **Shape:** military pocket knife, curved edge, small teeth on the spine
+- **Material:** high-gloss brushed silver, black woven grip
+- **Motif:** real chain wrapped diagonally, spikes on the chain, four-point star as a repeated logo
+- **Colors:** `#d9dbe2` `#16171c` `#f7f8fb`
+- **FX:** short sharp glint flares
 
 ### mono_street
-- **รูปทรง:** ซิลูเอตคลีนเพรียว (`clean_forge.py`) นิยมทำคู่สีดำ-ขาว (`Twin Black & White Colorway`) บนโครงเดียวกัน: `Poolcue` ตรงกริปถักลาย, `Bottle` มีดยุทธวิธีสันหยักฟันเลื่อย (`style.sawback: true`) และเอกลักษณ์ **ป้ายโซ่ไข่ปลาโลหะห้อยข้างปลอกคอ/กระบัง (`style.hangtag: true`)** ปลอดโซนอุ้งมือ
-- **วัสดุ:** ดำคาร์บอนด้าน ขาวชอล์กด้าน ฮาร์ดแวร์เงินโครเมียมแปรง (ไม่ใช้สีนีออน อาศัยคอนทราสต์ขาว-ดำจัด)
-- **ลวดลาย:** ตัวอักษรใหญ่พิมพ์คม, เครื่องหมาย `∞` / `X`, แถบเฉียงหรือตารางหมากรุก (`style.checker`), ป้ายห้อยโซ่ไข่ปลา
-- **สี:** `#111216` ดำคาร์บอน, `#f4f4f6` ขาวชอล์ก, `#d8dce4` โครเมียมแปรง
-- **FX:** ธีม `mono_drip` — ริบบิ้นขาวเรียวสะบัดกว้าง + สัญลักษณ์ขาว (`∞`/`✦`) ตอนถือ, **ควันถ่านดำ `shadow_smoke` ตัดประกายและดาว 4 แฉกสีขาวจ้า** ตอนตี/ฆ่า (แบบ Compact ไม่มีวงเวทพื้น), กรอบจอ Editorial (มุมกระจกร้าว + แถบเทปเฉียง + ป้ายมุม)
+- **Shape:** slim clean silhouette (`clean_forge.py`), often a black-white pair (`Twin Black & White Colorway`) on the same frame: `Poolcue` straight with woven grip, `Bottle` tactical knife with saw-tooth spine (`style.sawback: true`), and the signature **metal ball-chain hang tag beside the collar/guard (`style.hangtag: true`)** clear of the palm zone
+- **Material:** matte carbon black, matte chalk white, brushed chrome silver hardware (no neon, relies on strong black-white contrast)
+- **Motif:** large crisp lettering, `∞` / `X` marks, diagonal stripes or checkers (`style.checker`), ball-chain hang tag
+- **Colors:** `#111216` carbon black, `#f4f4f6` chalk white, `#d8dce4` brushed chrome
+- **FX:** theme `mono_drip`: slim wide-flicking white ribbon + white symbols (`∞`/`✦`) while held, **charcoal smoke `shadow_smoke` cutting sparks and bright white 4-point stars** on hit/kill (Compact, no ground circle), Editorial screen frame (cracked-glass corners + diagonal tape strips + corner labels)
 
 ### street_racing
-- **รูปทรง:** ซิลูเอตคลีนสายมอเตอร์สปอร์ต (`clean_forge.py` + `style.checker: true`, `style.sawback: true`): `Poolcue` ก้านตรงกริปดำคาร์บอน ปลอกแหวนนีออนคู่ คาดลายตารางหมากรุกและตัวอักษรแนวตั้ง; `Bottle` มีดยุทธวิธีสันหยักฟันเลื่อย ปลอกห่วงท้ายนีออน และใบมีดสกรีนลายเต็มแผ่นพร้อมเส้นคมเรืองแสง
-- **วัสดุ:** คาร์บอนดำด้าน ตัดกราฟิกขาวคมและขอบคมเรืองแสงเขียวมะนาวนีออน (เด่นชัดมากในฉากกลางคืน)
-- **ลวดลาย:** แถบตารางหมากรุกธงแข่ง `2×2`, เส้นสปีดเฉียง, รหัสแข่งตัวเลข/อักษรย่อ
-- **สี:** `#111316` คาร์บอนดำ, `#f5f7fa` ขาวกราฟิก, `#9eff00` เขียวมะนาวนีออน, `#ff2a3a` แดงเรซซิ่ง
-- **FX:** ธีม `motorsport` — ริบบิ้นมะนาวพันเกลียว + ไอควันขาวลอยบางตอนถือ, เปลวไฟมะนาว + ตารางหมากรุกขาว-ดำ + สะเก็ดสามเหลี่ยมตอนตี/ฆ่า (Compact High-Punch ไม่ต้องมีวงเวทพื้น), กรอบมุมธงหมากรุกเฉียง (Hit 2 มุม / Kill 4 มุม)
+- **Shape:** motorsport clean silhouette (`clean_forge.py` + `style.checker: true`, `style.sawback: true`): `Poolcue` straight shaft, carbon black grip, twin neon ring collars, checker band and vertical lettering; `Bottle` tactical knife with saw-tooth spine, neon rear loop, full-printed blade with glowing edge line
+- **Material:** matte carbon black with crisp white graphics and glowing neon lime edges (very prominent at night)
+- **Motif:** `2×2` racing checker band, diagonal speed lines, race numbers/initials
+- **Colors:** `#111316` carbon black, `#f5f7fa` graphic white, `#9eff00` neon lime, `#ff2a3a` racing red
+- **FX:** theme `motorsport`: twisting lime ribbon + faint floating white smoke while held, lime flames + black-white checkers + triangle flecks on hit/kill (Compact High-Punch, no ground circle needed), diagonal checkered-flag corner frames (Hit 2 corners / Kill 4 corners)
 
 ### toxic_graffiti
-- **รูปทรง:** ของเดิมถูกเคลือบ โครงกระดูกขาวพันรอบ
-- **วัสดุ:** ดำเงา ขาวกระดูก สไลม์เงา
-- **ลวดลาย:** หยดย้อยหนา สเปรย์กระเซ็น มงกุฎกราฟฟิตี้ หน้ายิ้มตากากบาท รุ่น CYBERGEAR เพิ่มสายเคเบิลและพัดลม
-- **สี:** `#060608` `#f5f5f2` `#8cff1a` รุ่น CYBERGEAR `#6a2bd9` `#3affb2` `#ff2fd0`
-- **FX:** สาดสีเขียว ฟองของเหลว เสียงเละ
+- **Shape:** an existing item coated over, white bone frame wrapped around
+- **Material:** gloss black, bone white, glossy slime
+- **Motif:** thick drips, spray splatter, graffiti crown, smiley with X eyes; the CYBERGEAR version adds cables and fans
+- **Colors:** `#060608` `#f5f5f2` `#8cff1a`, CYBERGEAR version `#6a2bd9` `#3affb2` `#ff2fd0`
+- **FX:** green splashes, liquid bubbles, squelch sounds
 
 ### clean_scifi
-- **รูปทรง:** ระนาบตัดคม ปลายทรงทันโตะหรือมีดยุทธวิธีเพรียว ชิ้นส่วนเกราะแยกร่องสะอาด (`clean_forge.py` / `lib_weapon_craft.py`)
-- **วัสดุ:** ขาวเซรามิกอากาศยาน ดำยาง/กันเมทัลด้าน เส้นเรืองแสงไซอัน-ขาว
-- **ลวดลาย:** เส้นวงจรบาง (`circuit_traces`) ช่องระบาย รหัสตัวเลข แถบฟ้า/แดง
-- **สี:** `#f2f5f8` `#15181d` `#3ce8ff` รอง `#d8504f`
-- **FX:** ธีม **`singularity`** (แกนหลุมดำ `shadow_smoke` + `accretion_vortex` ไซอัน + วงคลื่นพื้น + รองรับ `Kill.Prop` ทรงกลมหลุมดำ 3D), ธีม **`orbit_beat`** (ไฟนีออน + การ์ดโฮโลแกรม `orbit_cards` / `sheet_ui_orbit` โคจรรอบอาวุธ + ช็อกเบส/กลิตช์) หรือธีม `cyber`
+- **Shape:** sharp-cut planes, tanto or slim tactical knife tip, armor parts split by clean grooves (`clean_forge.py` / `lib_weapon_craft.py`)
+- **Material:** aerospace ceramic white, matte rubber black/gunmetal, cyan-white glowing lines
+- **Motif:** thin circuit lines (`circuit_traces`), vents, number codes, blue/red stripes
+- **Colors:** `#f2f5f8` `#15181d` `#3ce8ff`, secondary `#d8504f`
+- **FX:** theme **`singularity`** (black hole core `shadow_smoke` + cyan `accretion_vortex` + ground waves + supports a 3D black-hole sphere `Kill.Prop`), theme **`orbit_beat`** (neon light + holographic cards `orbit_cards` / `sheet_ui_orbit` orbiting the weapon + bass shock/glitch), or theme `cyber`
 
 ### mecha_armor
-- **รูปทรง:** อาวุธเกราะหุ่นยนต์มีเส้นแบ่งแผ่นเกราะ (`panel lines`) ชัดเจน, มีดพกเกราะเหลี่ยมคม, กระบอง/ดาบลำแสงแกนขาวเรือง และด้ามจับทรงกลไก
-- **วัสดุ:** พลาสติก/เซรามิกขาวด้าน ตัดเกราะสีหลักน้ำเงินโคบอลต์-แดง-เหลืองสัญญาณ และแกนพลังงานขาว-ไซอันเรืองแสงสูง (อ่านชัดตอนกลางคืน)
-- **ลวดลาย:** เส้นร่องเกราะ หมุดย้ำ โค้ดรหัสยูนิต ช่องระบายอากาศ และแถบสัญญาณเตือน
-- **สี:** `#f4f6fa` ขาวเกราะ, `#1c54d8` น้ำเงินโคบอลต์, `#e0282e` แดงสัญญาณ, `#ffd028` เหลือง, `#3ce8ff` พลาสมาไซอัน
-- **FX:** ประกายไฟฟ้าฟ้าตอนตี, ระเบิดพลาสมาฟ้า-ขาว + สะเก็ดดาวขาว-เหลืองตอนฆ่า คู่กรอบจอ **`mecha_hud`** (ห้องนักบินหุ่นยนต์ตอกหมุด กลางจอใส 100%)
+- **Shape:** robot armor weapons with clear panel lines (`panel lines`), sharp faceted armor pocket knife, white-core glowing beam baton/sword, mechanical grip
+- **Material:** matte white plastic/ceramic cut with cobalt blue-red-signal yellow main armor, and a high-glow white-cyan energy core (reads clearly at night)
+- **Motif:** armor groove lines, rivets, unit code numbers, vents and warning stripes
+- **Colors:** `#f4f6fa` armor white, `#1c54d8` cobalt blue, `#e0282e` signal red, `#ffd028` yellow, `#3ce8ff` cyan plasma
+- **FX:** blue electric sparks on hit, blue-white plasma burst + white-yellow star flecks on kill, with screen frame **`mecha_hud`** (riveted robot cockpit, center 100% clear)
 
 ### storm
-- **รูปทรง:** มี 2 สาย — สายแฟนตาซี (ใบมีดซิกแซก/ค้อน) และ **สายคลีนยอดนิยม (`sky_thunder`)** ที่ใช้ไม้คิว/ไม้เบสบอลทรงกระบอกเพรียว (ขาว-ทอง หรือ กันเมทัล-เงิน) มีเส้นประจุไฟฟ้าวิ่งตามก้าน
-- **วัสดุ:** ดำเงา/กันเมทัล หรือ ขาวมุกตัดปลอกทองอุ่น พร้อมร่องประจุไฟฟ้าฟ้า-ขาวสว่างจัดกลางคืน
-- **ลวดลาย:** เส้นสายฟ้าแตกแขนง ปลอกแหวนโลหะ
-- **สี:** `#07090f` / `#f4f6fa`, `#58d4ff` ฟ้าไฟฟ้า, `#ffffff` แกนขาว, `#e0b861` ทองอุ่น (รุ่นขาว-ทอง)
-- **FX:** ธีม **`sky_thunder`** — ประจุไฟฟ้าวิ่งเลียบก้านตอนถือ, ลูกบอลพลาสมาแกนขาว + ไฟฟ้าแตกแขนงตอนตี (ไร้กรอบจอรบกวน), **สายฟ้าฟาดแนวดิ่งจากฟ้าลงศพ + แขนงไฟฟ้าบนพื้น** ตอนฆ่า
+- **Shape:** 2 lines: a fantasy line (zigzag blade/hammer) and a **popular clean line (`sky_thunder`)** using a slim cylindrical cue/bat (white-gold or gunmetal-silver) with electric charge lines running along the shaft
+- **Material:** gloss black/gunmetal, or pearl white with warm gold collars, with blue-white charge grooves very bright at night
+- **Motif:** branching lightning lines, metal ring collars
+- **Colors:** `#07090f` / `#f4f6fa`, `#58d4ff` electric blue, `#ffffff` white core, `#e0b861` warm gold (white-gold version)
+- **FX:** theme **`sky_thunder`**: electric charge running along the shaft while held, white-core plasma ball + branching electricity on hit (no obtrusive screen frame), **vertical lightning from the sky into the corpse + electric branches on the ground** on kill
 
 ### cosmos
-- **รูปทรง:** ใบมีดพลิ้วเรียวยาว ด้ามดำคาร์บอนทางเทคนิค
-- **วัสดุ:** เนบิวลาม่วงไล่น้ำเงิน มีจุดดาว
-- **ลวดลาย:** ประกายสี่แฉก ฝุ่นดาว
-- **สี:** `#3b1a9e` `#ff9df2` `#b58cff` `#16141c`
-- **FX:** ฝุ่นดาวหมุนวน รัศมีม่วง
+- **Shape:** flowing long slender blade, technical black carbon grip
+- **Material:** purple-to-blue nebula with star dots
+- **Motif:** four-point sparkles, stardust
+- **Colors:** `#3b1a9e` `#ff9df2` `#b58cff` `#16141c`
+- **FX:** swirling stardust, purple halo
 
 ### ocean
-- **รูปทรง:** ตะขอ เคียว ตรีศูล เปลือกหอยหนาม หัวฉลาม
-- **วัสดุ:** ฟ้าลายน้ำบนขาว โครเมียมเทา มุกขาว มีรุ่นคู่ดำ/ขาว
-- **ลวดลาย:** เกลียวเชือก เพชรสี่เหลี่ยม ครีบ ฟัน
-- **สี:** `#7fd0f2` `#f4fbff` `#c9ced6`
-- **FX:** ฟองน้ำลอย สาดน้ำ
+- **Shape:** hook, sickle, trident, spiny shell, shark head
+- **Material:** water-pattern blue on white, grey chrome, pearl white, with a black/white pair version
+- **Motif:** rope spiral, square gems, fins, teeth
+- **Colors:** `#7fd0f2` `#f4fbff` `#c9ced6`
+- **FX:** floating bubbles, water splashes
 
 ### kawaii_mascot
-- **รูปทรง:** ข้อยกเว้นสายหวาน — `Poolcue` ก้านลายลูกกวาดเพรียว + ปลอกทอง + โบว์ 3D ตรงกระบัง + หัวมาสคอตจิบิ 3D ต้นฉบับบนยอด; `Bottle` มีดคมคลื่นก้อนเมฆ + จี้ผลไม้/ขนมจิ๋วห้อยโซ่ตรงกระบัง + ฟิกเกอร์จิ๋วเกาะสันมีด (รวมถึงสาย **Cozy Toy / Pet** ที่ใช้ด้ามเรียบครีม-น้ำตาลอุ่นกับกระดูก/ขนมจิ๋ว; ห้ามลอกมาสคอตมีลิขสิทธิ์)
-- **วัสดุ:** พลาสติกไวนิล/กระเบื้องเงาหวาน (`gloss` / `porcelain`) หรือซาตินด้านนุ่มสไตล์ของเล่นฟิกเกอร์ โกลว์นุ่มให้ silhouette เด่นตอนกลางคืน
-- **ลวดลาย:** ลายลูกกวาด โบว์ ผลไม้/ขนม ดาว 4–5 แฉก ก้อนเมฆ ลูกไม้ หรือเส้น doodle สีขาวสไตล์สเก็ตช์
-- **สี:** `#fff3f0` ครีมนม, `#ffd6e2` ชมพูอ่อน, `#d9c2ff` ลาเวนเดอร์, `#ff86ab` ชมพูสด, `#e6be6a` ทอง (สาย Cozy Pet: `#f6ead8` ครีม, `#d8b692` แทน, `#7a5438` น้ำตาลอุ่น)
-- **FX:** ธีม **`plush_cloud`** (ริบบิ้นไหมพาสเทลคู่ + ดาว 8 แฉกตอนถือ, ก้อนเมฆการ์ตูนสีขาวพอง `cloud_puff_burst` `blend: "normal"` หุ้มแกนชมพูตอนตี, เสาก้อนเมฆ `cloud_column` + โบว์/ผลไม้/ดาว `sheet_plush` ตอนฆ่า) หรือธีม **`cozy_pet`** (สายสัตว์เลี้ยงครีม-แทนอุ่น: `bone_cute` + `cloud_column` + ดาว 8 แฉก doodle) คู่กรอบจอ **`cloud_lace`** (ลูกไม้เมฆขอบหยักเปิดช่องวงรีกลางจอ) หรือ **`starburst_clean`** (`center60_max_alpha = 0`) และเสียงของเล่น
+- **Shape:** the sweet-style exception: `Poolcue` slim candy-striped shaft + gold collar + 3D bow at the guard + original 3D chibi mascot head on top; `Bottle` cloud-wave-edged knife + mini fruit/snack charm chained at the guard + mini figure perched on the spine (includes the **Cozy Toy / Pet** line with a plain cream-warm brown grip and mini bones/snacks; never copy copyrighted mascots)
+- **Material:** sweet glossy vinyl/tile plastic (`gloss` / `porcelain`) or soft matte toy-figure satin, soft glow so the silhouette stands out at night
+- **Motif:** candy stripes, bows, fruit/snacks, 4–5 point stars, clouds, lace, or sketch-style white doodle lines
+- **Colors:** `#fff3f0` milk cream, `#ffd6e2` light pink, `#d9c2ff` lavender, `#ff86ab` bright pink, `#e6be6a` gold (Cozy Pet line: `#f6ead8` cream, `#d8b692` tan, `#7a5438` warm brown)
+- **FX:** theme **`plush_cloud`** (twin pastel silk ribbon + 8-point stars while held, puffy white cartoon cloud `cloud_puff_burst` `blend: "normal"` wrapping a pink core on hit, cloud column `cloud_column` + bows/fruit/stars `sheet_plush` on kill) or theme **`cozy_pet`** (warm cream-tan pet line: `bone_cute` + `cloud_column` + 8-point doodle stars), with screen frame **`cloud_lace`** (scalloped cloud lace leaving an oval opening in the center) or **`starburst_clean`** (`center60_max_alpha = 0`) and toy sounds
 
 ### pastel_jewel
-- **รูปทรง:** ประดับหนัก คทาหัวใจ มีปีกข้าง
-- **วัสดุ:** หินอ่อนพาสเทล มุก ไอริเดสเซนต์ แก้วใส รุ่น AQUARIUM ใส่น้ำและทรายในหลอดแก้ว
-- **ลวดลาย:** พลอยเรียงแถว เชือกพัน ผีเสื้อ กุญแจหัวใจ ลูกไม้ เปลือกหอยทอง
-- **สี:** `#f6e3ef` `#cfe0f7` `#f6b7cd` รุ่นโรสเงิน `#e9a7b3` `#d7d3d6`
-- **FX:** ผีเสื้อ ประกายอ่อน ริบบิ้นโค้ง
+- **Shape:** heavy ornament, heart scepter, side wings
+- **Material:** pastel marble, pearl, iridescent, clear glass; the AQUARIUM version puts water and sand in the glass tube
+- **Motif:** gems in rows, wrapped cord, butterflies, heart key, lace, gold shell
+- **Colors:** `#f6e3ef` `#cfe0f7` `#f6b7cd`, rose-silver version `#e9a7b3` `#d7d3d6`
+- **FX:** butterflies, soft sparkles, curved ribbons
 
 ### pop_arcade
-- **รูปทรง:** ใบมีดขั้นบันไดแบบพิกเซล ปุ่มกด ปุ่มอุ้งเท้า
-- **วัสดุ:** พลาสติกเงา ครีมด้าน สติกเกอร์ติดเต็ม
-- **ลวดลาย:** สติกเกอร์ ป้ายเตือน ดาว หัวใจ แถบพลัง ลายฮาล์ฟโทน
-- **สี:** `#ff2f8e` `#f7e3c5` `#16161c` รุ่น 8BIT `#e8352e` `#2f6fe0` `#f6e7c9`
-- **FX:** บล็อกพิกเซล เหรียญ คอนเฟตตี้
+- **Shape:** pixel-style stepped blade, buttons, paw buttons
+- **Material:** gloss plastic, matte cream, covered in stickers
+- **Motif:** stickers, warning labels, stars, hearts, power bars, halftone
+- **Colors:** `#ff2f8e` `#f7e3c5` `#16161c`, 8BIT version `#e8352e` `#2f6fe0` `#f6e7c9`
+- **FX:** pixel blocks, coins, confetti
 
 ### field_tactical
-- **รูปทรง:** เครื่องมือสนาม พลั่ว ขวาน คารัมบิต
-- **วัสดุ:** ขาวสกปรก ขอบถลอก เขียวขี้ม้า ยางดำ
-- **ลวดลาย:** แถบเฉียง ตัวเลขสเตนซิล แถบแดง
-- **สี:** `#eaeae2` `#4b5a2b` `#d8342a` `#1b1b1b`
-- **FX:** ประกายไฟ ควันเทา เสียงโลหะหนัก
+- **Shape:** field tools, shovel, axe, karambit
+- **Material:** dirty white, worn edges, olive drab, black rubber
+- **Motif:** diagonal stripes, stencil numbers, red band
+- **Colors:** `#eaeae2` `#4b5a2b` `#d8342a` `#1b1b1b`
+- **FX:** sparks, grey smoke, heavy metal sounds
 
 ### oni_blackgold
-- **รูปทรง:** ทุกชิ้นใช้ builder เฉพาะ (`ONI_BUILDERS` ใน `forge_weapon.py`) เมื่อ style มี `oni: true`: Poolcue = ไม้เท้ามังกรทองพัน + หัวมังกร 3D (`dragon_head()`) + หน้ากากโอนิสองหน้าเป็นยอด, Bottle = ดาบคะตะนะ (ยาว ~0.8 ม. เกินช่อง Bottle จริง), Knuckle = สนับมือสี่ห่วงพร้อมใบมีดข้างและหน้ากากโอนิ, Machete = ดาบเรูนฟันเลื่อย, Revolver = ปืนสั้นมีลายวงจรและศูนย์เล็งเรืองแสง, Knife = คารัมบิต
-- **วัสดุ:** ดำเงา (`porcelain`) + ทองโครม + แดงเรืองแสง ด้ามดำพันแดงลายข้าวหลามตัด (`tsuka-maki`)
-- **ลวดลาย:** หน้ากากโอนิโค้ง 3D `oni_mask()` (คิ้วนูน เบ้าตาลึกเรืองแสง โหนกแก้ม กรามโค้ง เขี้ยว 4 ซี่ เขาปล้องโค้ง) ซ้ำทุกชิ้น, รูนบนใบดาบ, ขอบคมเรืองแสงเป็นลอน
-- **สี:** `#0b0a0e` ดำ, `#e2b24c` ทอง, `#ff2d3d` แดงเรือง, `#a31828` แดงเข้มสำหรับเชือกพัน
-- **FX:** สะเก็ดแดง EMP ซ้อน, ภาพเต็มจอ `oni` (รอยฟัน กลีบซากุระ ประกายไฟ 鬼影), เสียงกลองต่ำ + ดาบเฉือน
+- **Shape:** every piece uses a dedicated builder (`ONI_BUILDERS` in `forge_weapon.py`) when the style has `oni: true`: Poolcue = staff wrapped by a golden dragon + 3D dragon head (`dragon_head()`) + two-faced oni mask as topper, Bottle = katana (length ~0.8 m, over the real Bottle slot), Knuckle = four-ring knuckle with side blades and oni mask, Machete = saw-toothed rune sword, Revolver = short gun with circuit pattern and glowing sight, Knife = karambit
+- **Material:** gloss black (`porcelain`) + chrome gold + glowing red, black grip wrapped in red diamond pattern (`tsuka-maki`)
+- **Motif:** curved 3D oni mask `oni_mask()` (raised brows, deep glowing eye sockets, cheekbones, curved jaw, 4 fangs, segmented curved horns) repeated on every piece, runes on the blade, scalloped glowing edge
+- **Colors:** `#0b0a0e` black, `#e2b24c` gold, `#ff2d3d` glowing red, `#a31828` dark red for the wrapping cord
+- **FX:** layered red EMP sparks, full-screen `oni` art (slashes, sakura petals, sparks, 鬼影), low drum + sword slash sounds
 
 ### festival_lantern
-- **รูปทรง:** ใบมีดคะตะนะเพรียวมีร่องเลือด คทาโคมแก้วหรือพัดลูกไม้บนช่องรอง พู่ไหมห้อยปลายด้าม
-- **วัสดุ:** ไม้เคลือบแลกเกอร์สีน้ำตาลอมม่วงมืด (`lacquer`) ตัดกระเบื้องสีครีมงาช้าง (`porcelain`) และข้อต่อทองคำอุ่น (`gold`)
-- **ลวดลาย:** ดอกบัวบาน กลีบดอกไม้ โคมลอยไฟอุ่น เชือกริบบิ้นพันด้าม ดาวสี่แฉกทอง
-- **สี:** `#1d1018` แลกเกอร์มืด, `#f7ebd9` ครีมงาช้าง, `#ff9ec6` ชมพูกลีบบัว, `#ffcf6e` ทองแสงเทียน, `#e6b85c` ทองโลหะ
-- **FX:** ธีม `lantern` — ดาวกะพริบ 3 จังหวะที่มือ รอยฟันทองพัดกลีบ ตราดอกบัวเด้งเปิดบนพื้น โคมลอยเรียงวงแหวนไฟกระพริบ และพายุกลีบดอกไม้จังหวะสอง
+- **Shape:** slim katana blade with blood groove, glass lantern scepter or lace fan in secondary slots, silk tassel at the butt
+- **Material:** dark plum-brown lacquered wood (`lacquer`) against ivory-cream porcelain (`porcelain`) and warm gold joints (`gold`)
+- **Motif:** blooming lotus, flower petals, warm sky lanterns, ribbon cord wrapping the grip, gold four-point stars
+- **Colors:** `#1d1018` dark lacquer, `#f7ebd9` ivory cream, `#ff9ec6` lotus petal pink, `#ffcf6e` candlelight gold, `#e6b85c` metal gold
+- **FX:** theme `lantern`: 3-phase twinkling stars at the hand, gold petal-fan slash, lotus crest popping open on the ground, sky lanterns in a flickering ring and a second-beat petal storm
 
 ### crystal_prism
-- **รูปทรง:** ใบมีดทรงหอกเหลี่ยมเจียระไน คทาหัวอัญมณี ปีกผีเสื้อใสประดับกระบังมือและสไลด์ปืน
-- **วัสดุ:** ผลึกเหลือบรุ้ง (`iridescent`) หินอ่อนร้าวเรืองแสง (`cracked_marble`) และขอบเงินโครเมียมเงาจัด
-- **ลวดลาย:** ผีเสื้อแก้ว เกล็ดปริซึม พลอยเรียงแถว เส้นแสงบางตามสันคม
-- **สี:** `#e8f6ff` ฟ้าแก้วใส, `#c7a8ff` ม่วงลาเวนเดอร์, `#7be3ff` ฟ้าปริซึม, `#ff9ce6` ชมพูเหลือบ
-- **FX:** ธีม `butterfly` — เส้นริบบิ้นสองชั้น (แกนคม + ปลอกแสงฟุ้ง) พร้อมผีเสื้อบินตามมือ เศษผลึกแตกกระจายตอนตี เสาแสงปริซึมและฝูงผีเสื้อลอยขึ้นตอนฆ่า
+- **Shape:** faceted spear-like blade, gem-headed scepter, clear butterfly wings decorating guard and gun slide
+- **Material:** iridescent crystal (`iridescent`), glowing cracked marble (`cracked_marble`) and high-gloss chrome silver edges
+- **Motif:** glass butterflies, prism scales, gems in rows, thin light lines along sharp ridges
+- **Colors:** `#e8f6ff` clear glass blue, `#c7a8ff` lavender purple, `#7be3ff` prism blue, `#ff9ce6` iridescent pink
+- **FX:** theme `butterfly`: two-layer ribbon (sharp core + soft light sheath) with butterflies following the hand, crystal shards on hit, prism light column and rising butterfly swarm on kill
 
 ### velvet_venom
-- **รูปทรง:** ใบมีดคดกริช (`kris`) มีฟันเลื่อยและร่องเลือด มีดบาลิซอง สนับมือติดคมเขี้ยว ยอดมังกรและเล็บแหลม
-- **วัสดุ:** คาร์บอนฟอร์จสีดำสนิท (`forged_carbon`) สลับแลกเกอร์แดงเลือดหมูมืด (`lacquer`) ด้ามบุนวมดำ (`quilted`)
-- **ลวดลาย:** หนามกุหลาบพันด้าม เกล็ดเพชร หยดพิษสีบานเย็นเข้ม ไม้กางเขนห้อยท้าย
-- **สี:** `#090408` ดำสนิท, `#38091e` แดงกำมะหยี่มืด, `#ff2468` แดงอมชมพูพิษ, `#ff5c9a` ชมพูเรือง
-- **FX:** ธีม `velvet` — เส้นริบบิ้นไหมสีแดงบานเย็นคู่ไอพิษและสะเก็ดไฟ รอยฟันพิษสาด ควันดำสนิทตัดพื้นสว่าง วงไฟและเสาแสงสีเลือดนกพร้อมพอยต์ไลต์ส่องพื้น
+- **Shape:** wavy kris blade (`kris`) with saw teeth and blood groove, balisong knife, knuckle with fang blades, dragon topper and sharp claws
+- **Material:** pitch black forged carbon (`forged_carbon`) alternating with dark oxblood lacquer (`lacquer`), black quilted grip (`quilted`)
+- **Motif:** rose thorns wrapping the grip, diamond scales, deep magenta poison drops, cross hanging at the end
+- **Colors:** `#090408` pitch black, `#38091e` dark velvet red, `#ff2468` venom pinkish red, `#ff5c9a` glowing pink
+- **FX:** theme `velvet`: magenta-red silk ribbon with poison vapor and fire flecks, poison splash slash, pitch black smoke against the bright ground, blood-crimson fire ring and light column with a point light on the ground
 
 ### cursed_pirate
-- **รูปทรง:** ใบมีดโค้งตะขอเคียว (`scythe`) ขวานเจาะเกราะ (`war_pick`) สนับมือเกราะกราม (`jaw_shield`) ยอดเปลือกหอยหนาม
-- **วัสดุ:** หยกทะเลลึก (`jade`) เหล็กลายน้ำดามัสกัสสีเขียวเข้ม (`damascus`) และเครื่องประดับทองโบราณ (`gold`) พันเชือกและโซ่
-- **ลวดลาย:** สมอเรือ หัวกะโหลก มงกุฎโจรสลัด โซ่ตรวน เหรียญทองต้องสาป
-- **สี:** `#071c1b` เขียวก้นสมุทร, `#13423c` เขียวดามัสกัส, `#26f2a6` เขียวมรกตวิญญาณ, `#ffd15c` ทองเหรียญโบราณ
-- **FX:** ธีม `pirate` — ไอหมอกวิญญาณเขียวมรกตที่มือ รอยฟันสมอเรือและละอองน้ำเค็ม วังวนน้ำวนสีมรกต เหรียญทอง สมอ และกะโหลกพุ่งกระจายเหนือกลุ่มควันเงา
+- **Shape:** curved sickle-hook blade (`scythe`), armor-piercing war pick (`war_pick`), jaw-armor knuckle (`jaw_shield`), spiny shell topper
+- **Material:** deep-sea jade (`jade`), dark green damascus water-pattern steel (`damascus`) and antique gold ornaments (`gold`) wrapped with rope and chain
+- **Motif:** anchors, skulls, pirate crown, shackle chains, cursed gold coins
+- **Colors:** `#071c1b` sea-floor green, `#13423c` damascus green, `#26f2a6` spirit emerald, `#ffd15c` old coin gold
+- **FX:** theme `pirate`: emerald spirit mist at the hand, anchor slash and salt spray, emerald whirlpool vortex, gold coins, anchors and skulls bursting above a shadow cloud
 
 ### pumpkin_specter
-- **รูปทรง:** ใบมีดปังตอหนักฟันเลื่อย (`cleaver`) ขวานหัวหยัก สนับมือกรามปีศาจ ปีกค้างคาวประดับยอด
-- **วัสดุ:** แลกเกอร์ม่วงรัตติกาล (`lacquer`) ตัดเคลือบเงาสีส้มฟักทอง (`gloss`) และเหล็กขัดด้านสีเทาเข้ม (`brushed_steel`)
-- **ลวดลาย:** หน้าฟักทองแสยะยิ้ม โครงกระดูกพันด้าม หยดย้อยสีส้ม ค้างคาวและใยแมงมุม
-- **สี:** `#160824` ม่วงดำ, `#ff7b1a` ส้มตะเกียงฟักทอง, `#9b3cff` ม่วงวิญญาณ, `#9dff3a` เขียวมะนาวเรือง
-- **FX:** ธีม `spooky` — ไอม่วงและค้างคาวบินรอบมือ ลูกกวาดและหน้าฟักทองแตกกระจายตอนตี ตราฟักทองเรืองแสงเด้งเปิดบนพื้นพร้อมฝูงค้างคาวบินวนตอนฆ่า
+- **Shape:** heavy saw-toothed cleaver blade (`cleaver`), notched-head axe, demon-jaw knuckle, bat wings on the topper
+- **Material:** midnight purple lacquer (`lacquer`) against pumpkin orange gloss (`gloss`) and dark grey brushed steel (`brushed_steel`)
+- **Motif:** grinning pumpkin faces, skeleton wrapping the grip, orange drips, bats and spider webs
+- **Colors:** `#160824` black purple, `#ff7b1a` pumpkin lantern orange, `#9b3cff` spirit purple, `#9dff3a` glowing lime
+- **FX:** theme `spooky`: purple vapor and bats circling the hand, candy and pumpkin faces bursting on hit, glowing pumpkin crest popping open on the ground with a circling bat swarm on kill
 
 ### sweet_confection
-- **รูปทรง:** ทรงมนพองนุ่ม คทาขนมหวาน ด้ามบุนวมเหมือนคุกกี้และมาร์ชเมลโลว์ มาสคอตแมวเหมียวนอนหลับบนยอด
-- **วัสดุ:** เคลือบด้านนุ่มสีพาสเทล (`porcelain`) ตัดเคลือบน้ำตาลไอซิ่งมันวาว (`gloss`) ไม่มีผิวโครเมียมแข็ง
-- **ลวดลาย:** ลูกกวาดห่อโบว์ ดาวห้าแฉก หัวใจ ฟองสบู่ สติกเกอร์ขนม และตัวอักษร `Z` ฝันหวาน
-- **สี:** `#ffd8ec` ชมพูนมเย็น, `#fff7fb` ขาวครีม, `#8be8ff` ฟ้าโซดา, `#ffe875` เหลืองเลมอนดาว
-- **FX:** ธีม `sweet` — ลูกกวาด หัวใจ และตัว `Z` ลอยเอื่อยรอบมือ เกล็ดน้ำตาลและรอยครีมสาดตอนตี ตราดอกไม้เด้งเปิดพร้อมสายฝนลูกกวาด คอนเฟตตี้ และฟองสบู่ตอนฆ่า
+- **Shape:** soft rounded puffy forms, candy scepter, cookie-and-marshmallow padded grip, sleeping kitten mascot on top
+- **Material:** soft matte pastel (`porcelain`) against shiny icing glaze (`gloss`), no hard chrome surfaces
+- **Motif:** bow-wrapped candy, five-point stars, hearts, soap bubbles, snack stickers, and dreamy `Z` letters
+- **Colors:** `#ffd8ec` iced milk pink, `#fff7fb` cream white, `#8be8ff` soda blue, `#ffe875` lemon star yellow
+- **FX:** theme `sweet`: candy, hearts and `Z` letters drifting lazily around the hand, sugar flakes and cream splash on hit, flower crest popping open with candy rain, confetti and soap bubbles on kill
 
 ### brick_modular
-- **รูปทรง:** อาวุธต่อจากก้อนอิฐตัวต่อ LEGO สี่เหลี่ยมจริงทั้งชิ้นแบบ **`LegoMocForge` True Interlocking Shell-Voxel MOC** — ย่อยกริดสตั๊ดจำนวนเต็ม 3 มิติเป็นก้อนอิฐประสานสลับรอยต่อ (`staggered running-bond`: `4×2`, `3×2`, `2×2`, `4×1`, `3×1`, `2×1`, `1×1`) **เฉพาะเปลือกนอก (`outer-shell-only`)** โดยปล่อยแกนในกลวงเพื่อคุมโพลีให้อยู่ใน `< 28,000 tris` (`gap = 0` คู่กับขอบปาด `45°` `chamfer 0.55 มม.` เกิดร่องตัว V กว้าง `1.1 มม.` คมชัดไร้แสงรั่ว) พร้อมปุ่มสตั๊ดทรงกระบอก 3D 10 เหลี่ยมเปิดฐานล่าง (`20 tris/stud`) บนทุกขั้นบันไดที่เปิดโล่ง! อาร์คีไทป์ตรงตามของจริง: `Bottle` = ขวดน้ำ/ขวดแก้วต่อจากก้อนเลโก้จริง (ใช้ `stud_dir = -1` ให้ปุ่มบนไหล่ขวดและฝาชี้ขึ้นหาฝาขวด), `Poolcue` = ไม้คิวต่อจากก้อนเลโก้ทั้งแท่ง, `Bat` = ไม้เบสบอลก้อนเลโก้ไล่ขั้น, `Revolver` = ปืนลูกโม่ก้อนเลโก้กว้าง 4 สตั๊ด, `Machete` = ดาบก้อนเลโก้, `Knuckle` = สนับมือก้อนเลโก้ (ก้านฝ่ามือเรียบ `+Y`, แป้นสตั๊ดชี้ `-Y`, ห้ามมีหนามแหลมหรือเขี้ยวสัตว์ และโซนอุ้งมือ `Gun_GripR`/`Gun_GripL` เรียบไม่บาดมือ)
-- **วัสดุ:** พลาสติกฉีดขึ้นรูป ABS เงาสดใสคลาสสิก (`gloss` ไร้ความเป็นโลหะ และ **ไม่ใส่ไฟนีออนไซไฟ `emit`** เมื่อต้องการลุคของเล่นตัวต่อคลาสสิกแท้) อบเงาซอก AO ลงตามร่อง V-groove `1.1 มม.` และโคนปุ่มสตั๊ดทุกเม็ดให้เห็นรอยต่อแต่ละก้อนคมกริบทุกสภาพแสง
-- **ลวดลาย:** แนวเรียงสลับก้อนอิฐจริง (`running-bond brick seams`), ขั้นบันไดปุ่มสตั๊ดกลม 3D บนสันอาวุธ ไหล่ขวด สไลด์ปืน และหัวไม้เบสบอล, แถบคาดแม่สีตัดกันสะอาดตา
-- **สี (Classic Glossy LEGO ABS Palette):** `#dd1a21` แดงเลโก้คลาสสิก, `#fac80a` เหลืองสด, `#0057a8` น้ำเงินสด, `#f4f4f2` ขาวสะอาด, `#a5aab0` เทาอ่อน, `#4c5157` เทาเข้ม และ `#1b1e23` ดำ (ไร้สีนีออนฟ้าเรืองแสงสำหรับชุดคลาสสิก; ใช้ `emit` เฉพาะเมื่อผู้ใช้ขอแนว Sci-Fi Technic เท่านั้น)
-- **FX:** ธีม `brick` / `lego` — เส้นริบบิ้นปุ่มตัวต่อพร้อมสตั๊ดจิ๋ว `1×1` และบล็อก `2×2` ลอยรอบมือด้วยแรงโน้มถ่วงโลก (`gravity`) ตอนตีแตกกระจายเป็นชิ้นตัวต่อและสตั๊ดกระเด็นโค้งตกตามแรงโน้มถ่วง ตอนฆ่าเปิดแป้นตัวต่อบนพื้นพร้อมน้ำพุชิ้นตัวต่อหลากสี กรอบจอตัวต่อที่กลางจอ `alpha = 0` สนิท และเสียงพลาสติกกระทบกันใสคม
+- **Shape:** weapons assembled entirely from real square LEGO-style bricks as a **`LegoMocForge` True Interlocking Shell-Voxel MOC**: subdivide a 3D integer stud grid into staggered interlocking bricks (`staggered running-bond`: `4×2`, `3×2`, `2×2`, `4×1`, `3×1`, `2×1`, `1×1`) for the **outer shell only (`outer-shell-only`)**, leaving the core hollow to keep polys within `< 28,000 tris` (`gap = 0` with `45°` edge `chamfer 0.55 mm` giving a crisp `1.1 mm` wide V-groove with no light leak), plus open-bottom 10-sided 3D cylinder studs (`20 tris/stud`) on every exposed step! Archetypes true to the real thing: `Bottle` = water/glass bottle built from real LEGO bricks (use `stud_dir = -1` so studs on the bottle shoulder and cap point up toward the cap), `Poolcue` = cue built entirely of LEGO bricks, `Bat` = stepped brick baseball bat, `Revolver` = brick revolver 4 studs wide, `Machete` = brick sword, `Knuckle` = brick knuckle (smooth palm bar `+Y`, stud plate pointing `-Y`, no sharp spikes or animal fangs, and smooth non-cutting palm zones `Gun_GripR`/`Gun_GripL`)
+- **Material:** classic bright glossy injection-molded ABS (`gloss`, no metallic, and **no sci-fi neon `emit`** for a genuine classic toy-brick look), AO baked into the `1.1 mm` V-groove and around every stud base so each brick joint is crisp in all lighting
+- **Motif:** real staggered brick seams (`running-bond brick seams`), stepped round 3D studs on weapon spine, bottle shoulder, gun slide and bat head, clean contrasting primary-color bands
+- **Colors (Classic Glossy LEGO ABS Palette):** `#dd1a21` classic LEGO red, `#fac80a` bright yellow, `#0057a8` bright blue, `#f4f4f2` clean white, `#a5aab0` light grey, `#4c5157` dark grey and `#1b1e23` black (no glowing neon blue for classic sets; use `emit` only when the owner asks for a Sci-Fi Technic style)
+- **FX:** theme `brick` / `lego`: toy-brick stud ribbon with tiny `1×1` studs and `2×2` blocks floating around the hand under world gravity (`gravity`), on hit bursting into brick pieces and studs arcing and falling with gravity, on kill a brick plate opening on the ground with a multicolor brick fountain, brick screen frame with center `alpha = 0` exactly, and crisp plastic-clack sounds
 
 ### street_arcade
-- **รูปทรง:** สไตล์คลีนดีไซเนอร์ระดับสตูดิโอ สร้างผ่าน `scripts/blender/clean_forge.py` ตาม `references/clean-studio-craft.md` — `Poolcue` ทรงไม้คิวบิลเลียดตรงเพรียว (`max_radius_xy <= 0.022 ม.`) ไม่มีหัวคทา/ปีกยักษ์ มีรางกันกระแทกแนบลำตัว น็อตหกเหลี่ยมจิ๋ว และตราวงกลม 3D ฝังเรียบที่ปลอกคอ; `Bottle` มีดยุทธวิธีดีไซเนอร์กะทัดรัด (`Z ∈ [-0.055, +0.282] ม.`, กระบังมน `<= 0.044 ม.`) พร้อมแผ่นเกราะสันใบมีดเรียวสอบรับปลายคมและห่วงท้ายด้ามลบมุมมน
-- **วัสดุ:** พลาสติก ABS ซาติน-ด้านเนียนกริบไร้ noise เลอะเทอะ ขอบหล่อมน `1.4–2.4 มม.` ตัดยางจับสีถ่านร่องถี่, โลหะโครเมียมซาติน และใบมีดอโนไดซ์ไล่เฉดสีเรียบลื่น (`violet → hot pink → coral → gold`)
-- **ลวดลาย:** สติกเกอร์เวกเตอร์ 2D SDF ที่แก้สัดส่วน `aspect_v` รายชิ้น (แถบเฉียงเตือนภัย, ป้ายสามเหลี่ยมเตือน, วงกลมขีดทับ, จุดฮาล์ฟโทน, บาร์โค้ด, ป้ายคำสั้น `PLAY`/`01`/`1UP`) คู่ตราวงกลม 3D พองนูนหนึ่งสัญลักษณ์ซ้ำทุกชิ้น
-- **สี:** ครีมอุ่น `#f3ddc1`, ชมพูนีออน `#ff3a98`, เทาถ่านด้าน `#181a22`, เน้นเหลือง `#ffd43b` และฟ้าไซอัน `#29e8ff`
-- **FX:** ธีม `arcade_clean` — ริบบิ้นคู่ (`ribbon_trail` `normal` + `ribbon_halo` `add` เบา) กับไอคอนดาว/สายฟ้า/เหรียญลอยช้า ๆ ตอนถือ, รอยฟันสั้น `0.52 s` + ประกายดาวตอนตี, ตราดาว `pop_seal` (`normal` blend สีสดชัดไม่ขาวโพลน) + น้ำพุไอคอนพาราโบลา + วงแหวนลอยตอนฆ่า และกรอบจอขอบนอกคลีนที่กลางจอ `alpha = 0`
+- **Shape:** studio-grade clean designer style, built with `scripts/blender/clean_forge.py` per `references/clean-studio-craft.md`: `Poolcue` straight slim billiard cue (`max_radius_xy <= 0.022 m`) with no scepter head/giant wings, flush bumper rails, mini hex bolts and a flush 3D round crest on the collar; `Bottle` compact designer tactical knife (`Z ∈ [-0.055, +0.282] m`, rounded guard `<= 0.044 m`) with tapered spine armor plate following the point and a rounded-chamfer butt ring
+- **Material:** smooth satin-matte ABS with no messy noise, `1.4–2.4 mm` rounded cast edges, fine-grooved charcoal rubber grip, satin chrome and smooth gradient anodized blade (`violet → hot pink → coral → gold`)
+- **Motif:** 2D SDF vector stickers with per-piece `aspect_v` correction (diagonal hazard stripes, triangle warning labels, circle-slash, halftone dots, barcode, short word labels `PLAY`/`01`/`1UP`) with one puffy 3D round crest symbol repeated on every piece
+- **Colors:** warm cream `#f3ddc1`, neon pink `#ff3a98`, matte charcoal `#181a22`, yellow accent `#ffd43b` and cyan `#29e8ff`
+- **FX:** theme `arcade_clean`: twin ribbon (`ribbon_trail` `normal` + `ribbon_halo` light `add`) with slowly floating star/bolt/coin icons while held, short `0.52 s` slash + star sparks on hit, star crest `pop_seal` (`normal` blend, vivid and not washed white) + parabolic icon fountain + floating rings on kill, and a clean outer-edge screen frame with center `alpha = 0`
 
 ### clean_lux
-- **รูปทรง:** ซิลูเอตเพรียวบางแบบเดียวกับ `street_arcade` (`Poolcue` ตรงกระชับ `r <= 0.022 ม.`, `Bottle` มีดพกเรียบหรูไร้ส่วนยื่นเกะกะ) เน้นเส้น chamfer ลึกคม โลหะตัดสีแบบทูโทน และตราฝังเรียบมินิมอล 1 จุด
-- **วัสดุ:** ขาวมุกเซรามิกหรือดำด้านซาติน (`noise-free`) ตัดโลหะทองแชมเปญ/เงินแปรงละเอียด และใบมีดโลหะเงาเรียบ
-- **ลวดลาย:** แถบเรขาคณิตบาง ตัวเลขซีเรียลมินิมอล ปลอกแหวนโลหะขัดขอบ และตราสัญลักษณ์ฝังเรียบ
-- **สี:** `#f2f0eb` ขาวมุก หรือ `#121318` ดำด้าน, `#e0b861` ทองแชมเปญ, `#d8dee8` เงินซาติน
-- **FX:** ประกายดาว 4 แฉกบางเบา + ริบบิ้นเส้นเรียวตอนถือ, แฟลร์สั้นคมตอนตี, วงแหวนและแสงลำนุ่มตอนฆ่า (คุมโทนกลางคืนไม่ฟุ้งขาว)
+- **Shape:** slim silhouette like `street_arcade` (`Poolcue` straight and tight `r <= 0.022 m`, `Bottle` refined plain pocket knife with no cluttering protrusions), emphasizing deep sharp chamfer lines, two-tone metal color breaks and 1 minimal flush crest
+- **Material:** pearl white ceramic or satin matte black (`noise-free`) against champagne gold/fine brushed silver, and smooth polished metal blade
+- **Motif:** thin geometric bands, minimal serial numbers, edge-polished metal ring collars and a flush emblem
+- **Colors:** `#f2f0eb` pearl white or `#121318` matte black, `#e0b861` champagne gold, `#d8dee8` satin silver
+- **FX:** faint 4-point star sparkles + thin ribbon while held, short sharp flare on hit, ring and soft light beam on kill (hold night tones, no white wash)
 
-## ถอดสไตล์ใหม่จากคำอธิบาย (Bespoke 6-Axis Breakdown)
+## Deriving a new style from a description (Bespoke 6-Axis Breakdown)
 
-เมื่อผู้ใช้ขอแนวใหม่ แนวลูกผสม หรือส่งภาพอ้างอิงมาในแชต **ห้ามบีบโจทย์ให้เข้าพรีเซ็ตตายตัว** ให้แตกโจทย์แบบ First-Principles ตาม `references/universal-sculpt-craft.md`:
+When the owner asks for a new style, a hybrid, or sends reference images in chat, **never force the brief into a fixed preset**. Break it down First-Principles per `references/universal-sculpt-craft.md`:
 
-1. สรุปจากคำขอของผู้ใช้ให้ครบ **6 แกน**: (1) ซิลูเอต & ช่องอาวุธ, (2) ภาษาทรง Hard-Surface vs Organic SDF, (3) ฮาร์ดแวร์/จุดจำ 3D ซ้ำทุกชิ้น, (4) ลายกราฟิก 2D Vector (`DecalCanvas`), (5) วัสดุ & คอนทราสต์กลางคืน (เป็นค่า hex), และ (6) พฤติกรรม VFX (`Hold`/`Hit`/`Kill` + `Kill.Prop` + กรอบจอหรือ PvP Zero-Screen)
-2. เขียนสคริปต์ปั้นเฉพาะชุด `weapon_<id>/source/build_<id>.py` โดยนำเข้า `scripts/blender/lib_weapon_craft.py` (และใช้ `sculpt-forge` เพิ่มหากมีมาสคอต/ตัวอักษรพอง/ทรงออร์แกนิกซับซ้อน) พร้อมออกแบบ `source/ptfx.design.json` เฉพาะชุด
-3. หากต้องการบันทึกแนวใหม่ไว้เป็นแรงบันดาลใจสำหรับชุดถัดไป สามารถเพิ่มบล็อก DNA ต่อท้ายหมวดด้านบนด้วยหัวข้อเดียวกัน (รูปทรง, วัสดุ, ลวดลาย, สี, FX) โดยคงความเป็นต้นฉบับ 100% ห้ามใช้ชื่อแบรนด์หรือตัวละครของผู้อื่น
+1. Summarize the owner's request into all **6 axes**: (1) silhouette & weapon slots, (2) form language Hard-Surface vs Organic SDF, (3) 3D hardware/signature repeated on every piece, (4) 2D Vector graphic pattern (`DecalCanvas`), (5) material & night contrast (as hex values), and (6) VFX behavior (`Hold`/`Hit`/`Kill` + `Kill.Prop` + screen frame or PvP Zero-Screen)
+2. Write a set-specific sculpt script `weapon_<id>/source/build_<id>.py` importing `scripts/blender/lib_weapon_craft.py` (plus `sculpt-forge` if there are mascots/puffy letters/complex organic forms), and design a set-specific `source/ptfx.design.json`
+3. To keep a new style as inspiration for the next set, add a DNA block at the end of the section above with the same headings (Shape, Material, Motif, Colors, FX), keeping 100% originality; never use other people's brand or character names
 
-## เกณฑ์ตรวจหน้าตาก่อนส่งงาน
+## Look check before delivery
 
-เทียบ `<id>_sheet.png` กับคำอธิบาย DNA ของ family ที่เลือก ไม่ใช่กับรูปภาพ:
+Compare `<id>_sheet.png` with the chosen family's DNA description, not with images:
 
-- สีหลักตรงกับ hex ที่ระบุและกินพื้นที่มากที่สุด สีรองและสีเน้นปรากฏเป็นสัดส่วนน้อยกว่าตามลำดับ
-- ลวดลายซ้ำของ family ปรากฏในทุกชิ้นของชุดอย่างน้อยหนึ่งจุด
-- ของห้อยหรือยอดของ family อยู่ที่ตำแหน่งที่สายตาหยุด (ปลายด้าม, หัวไม้, ข้างสไลด์)
-- ความมัน/ด้านของพื้นผิวตรงกับช่อง "วัสดุ" เช่น `kawaii_mascot` ต้องด้านนุ่ม ห้ามเป็นโครเมียมเงา ส่วน `holy_gothic` ต้องมีเงาจัด
-- รูปทรงหลักต่างจากชุดต้นแบบที่ใกล้ที่สุดอย่างน้อยหนึ่งจุดเด่น ตามกฎต้นฉบับใน `SKILL.md`
+- Primary color matches the stated hex and covers the most area; secondary and accent colors appear in correspondingly smaller proportions
+- The family's repeated motif appears at least once on every piece of the set
+- The family's charm or topper sits where the eye rests (grip end, cue head, side of the slide)
+- Surface gloss/matte matches the "Material" field, e.g. `kawaii_mascot` must be soft matte, never polished chrome, while `holy_gothic` must be high gloss
+- Main shape differs from the nearest reference set in at least one prominent point, per the originality rule in `SKILL.md`
 
-## ค่า style ที่ปรับได้
+## Adjustable style values
 
-| key | ค่า |
+| key | value |
 | --- | --- |
 | `wrap` | `none` `thorn` `chain` `rope` `ribbon` `bone` `bolt` `scale` `dragon` |
 | `motif` | `none` `cross` `star4` `star5` `heart` `paw` `bolt` `crown` `diamond` `hex` `shuriken` `bars` `butterfly` `x_face` |
@@ -267,6 +267,6 @@
 | `blade` | `clip` `spear` `tanto` `kris` `bolt` `pixel` `scythe` `cleaver` `katana` |
 | `bottle_type` | `bottle` `scepter` `balisong` `war_pick` `katana` |
 | `knuckle_type` | `standard` `blade_knuckle` `lace_fan` `jaw_shield` |
-| สวิตช์ปืน (`revolver`) | `optic` `tac_light` `dragon_slide` `wings_slide` |
-| สวิตช์ทั่วไป | `lace` `stones` `bands` `vents` `glowlines` `stickers` `bow` `serrate` `fuller` |
+| Gun switches (`revolver`) | `optic` `tac_light` `dragon_slide` `wings_slide` |
+| General switches | `lace` `stones` `bands` `vents` `glowlines` `stickers` `bow` `serrate` `fuller` |
 | `finish.*` | `matte` `gloss` `porcelain` `chrome` `carbon` `quilted` `rope` `marble` `nebula` `lightning` `iridescent` `emit` `damascus` `forged_carbon` `cracked_marble` `brushed_steel` `jade` `lava_crack` |

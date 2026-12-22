@@ -85,7 +85,14 @@ button:disabled {
     border-radius: calc(14 * var(--px));
     box-shadow: var(--shadow);
     transform: translate(-50%, -50%);
-    animation: panel-in 220ms var(--ease) both;
+    animation: panel-in 220ms var(--ease) backwards;
+    transition: opacity 140ms ease-in, transform 140ms ease-in;
+}
+
+.panel.leaving {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(calc(6 * var(--px))) scale(0.985);
+    pointer-events: none;
 }
 
 @keyframes panel-in {
@@ -147,7 +154,7 @@ h1 {
     font-size: calc(18 * var(--px));
     font-weight: 800;
     letter-spacing: 0.04em;
-    line-height: 1.05;
+    line-height: 1.35;
     text-transform: uppercase;
 }
 
@@ -194,7 +201,7 @@ h1 {
 
 .summary p {
     margin-top: calc(2 * var(--px));
-    color: var(--text3);
+    color: var(--text2);
     font-size: calc(10.5 * var(--px));
 }
 
@@ -209,7 +216,7 @@ h1 {
     justify-content: space-between;
     margin-bottom: calc(8 * var(--px));
     padding: 0 calc(4 * var(--px));
-    color: var(--text3);
+    color: var(--text2);
     font-size: calc(10 * var(--px));
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -223,6 +230,15 @@ h1 {
     overflow-y: auto;
 }
 
+.item-empty {
+    padding: calc(28 * var(--px)) calc(14 * var(--px));
+    color: var(--text2);
+    font-size: calc(12.5 * var(--px));
+    text-align: center;
+    background: var(--card-bg);
+    border-radius: calc(8 * var(--px));
+}
+
 .row {
     display: flex;
     align-items: center;
@@ -234,7 +250,7 @@ h1 {
     background: var(--card-bg);
     border-radius: calc(8 * var(--px));
     transition: background-color 160ms ease, color 160ms ease, transform 180ms var(--ease);
-    animation: card-in 220ms var(--ease) both;
+    animation: card-in 220ms var(--ease) backwards;
 }
 
 .row:hover {
@@ -256,7 +272,7 @@ h1 {
 }
 
 .row-price {
-    color: var(--red);
+    color: #ff6060;
     font-size: calc(12.5 * var(--px));
     font-weight: 800;
     font-variant-numeric: tabular-nums;

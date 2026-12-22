@@ -1,0 +1,66 @@
+---
+name: ui-forge
+description: Designs, builds, polishes, animates and reviews FiveM NUI screens in the 1nfx style, with a code scan and real screenshots of every state. Use for ทำ UI, ออกแบบหน้า, UI สวย, ขัด UI, ดูเป็น AI, แอนิเมชัน, รีวิว UI, shop, inventory, HUD, menu, or when the owner names impeccable, unslop, ui-ux-pro-max, ui-craft, transitions or polish. Load with infrontofx. Not for posters or Lua-only work.
+---
+
+# UI Forge
+
+One skill for the whole life of a NUI screen: shape, build, polish, motion, critique. The look is already decided in `skills/ui/design-system.md` (pack root); this skill decides layout, hierarchy, states, motion and proof. `references/`, `scripts/` and `templates/` are in this folder, everything else is at the pack root.
+
+## Quick path
+
+1. Read `skills/ui/design-system.md`, the resource's `html/` and the Lua that opens it (every `action`, every NUI callback, every field sent).
+2. Pick the mode in Choose. Write one line: who looks at this screen, for how long, and the one thing they must find first.
+3. List the states before drawing (table in `references/screens.md`): open, loading, empty, selected, busy, failed, not allowed, long Thai text, closed.
+4. Build or change it. Contracts stay: `action` names, `data` shape, callback names.
+5. Copy `templates/scenario.example.json`, fill it with the real `open` payload and one entry per state.
+6. `node ui-forge/scripts/ui-scan.mjs <html folder>`: `error=0`; each `warn` fixed or explained.
+7. `node ui-forge/scripts/ui-shot.mjs <html folder> --scenario <file> --out <folder>` (Node 22+, Chrome or Edge): `error=0`, then open `sheet.png` and look at every cell. Fix, run again, at most 3 rounds before showing the owner.
+8. Finish with `dev-flow` verify. In-game test stays with the owner.
+
+## Choose
+
+| The owner says | Mode | Do | Read |
+| --- | --- | --- | --- |
+| ทำ UI ใหม่, ออกแบบหน้า; build, shape, craft, ui-ux-pro-max | build | brief line, states, layout by screen type, then steps 4-7 | `references/screens.md` |
+| ขัด UI, UI สวยขึ้น, ดูเป็น AI, เรียบร้อยขึ้น; polish, unslop, distill, quieter, bolder, layout, typeset, colorize, clarify, harden | polish | keep the design and behaviour, run the passes in order | `references/polish.md` |
+| แอนิเมชัน, เปิดปิดให้ลื่น; animate, transitions | motion | open, close, list, value and press motion | `references/motion.md` |
+| รีวิว UI, ตรวจหน้า, ให้คะแนน; critique, audit, heuristic | review | screenshots first, score, findings P0-P3, change nothing until asked | `references/review.md` |
+| หน้าจอหน่วง, FPS ตกตอนเปิด UI; optimize | perf | `perf-forge` measures, then fix here | `perf-forge/SKILL.md` |
+
+- "Redesign" (เปลี่ยนใหม่หมด) may replace the layout. Every other word means refine: same layout, same features, better finish.
+- Changing one label or one colour: edit, scan, one screenshot (`--only <state>`), done.
+
+## Hard rules
+
+- **House style wins** over any outside taste rule. Tokens, crimson buttons, borderless panels, Bai Jamjuree, no focus ring, no scrollbar and uppercase English action labels stay. If a token looks wrong, use another token or tell the owner; never change the token values yourself.
+- **One bright thing** per screen: one primary button, `#ff1a1a` only for small marks. If everything glows, nothing leads.
+- **Hierarchy before decoration**: size, weight and space first, colour last. Remove an element before styling it.
+- **Every state is designed**, not only the full happy one. A disabled button says why (`เงินสดไม่พอ`), an empty list says what to do next.
+- **Numbers never jump**: `font-variant-numeric: tabular-nums` on money, timers, counts.
+- **Thai text**: line height 1.35 or more on every line that can hold Thai (tone marks collide below that), 11+ for information, no letter-spacing on Thai, test the longest real name.
+- **Contrast**: information text uses `--text` or `--text2`. `--text3` is for eyebrows, placeholders and disabled parts only; it fails on a bright sky.
+- **Never delay a close**: hide first, then post `close`. Closing is faster and quieter than opening.
+- **No rebuild on click**: selecting or updating toggles classes and text on existing nodes; replacing the list replays entrance motion and loses scroll.
+- **Real data only**: labels, prices and stock come from Lua. No filler copy, no invented numbers, no emoji as icons, no remote font, image or script.
+- **Player errors** go through the server notify on the Lua side, not a toast inside the page.
+- **Proof**: never call a screen finished from code alone. The sheet has to be opened and looked at.
+
+## Done when
+
+- [ ] `UI_SCAN error=0`, warnings fixed or explained
+- [ ] `UI_SHOT error=0`; every cell of `sheet.png` looked at: bright, dark, 720p, 1440p, 4K, ultrawide
+- [ ] Hover, press, busy, failed, empty, long text and closed all in the scenario
+- [ ] NUI contract unchanged, or each change reported
+- [ ] Report in Thai lists what was seen in the browser and what still needs ต้องลองในเกม
+
+## References
+
+| Need | Open |
+| --- | --- |
+| Layout and required states per screen type | `references/screens.md` |
+| Polish passes, signs of generic AI design, Thai copy | `references/polish.md` |
+| Durations, easing, enter and exit code | `references/motion.md` |
+| Scoring, severity, report shape | `references/review.md` |
+| Scenario fields and every check of both tools | `references/tools.md` |
+| Tokens and components; NUI, focus, DUI | `skills/ui/design-system.md`; `NUI_DUI.md` |

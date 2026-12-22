@@ -2,7 +2,7 @@
 
 `scripts/new-skin.ps1` สร้างโฟลเดอร์ `weapon_<id>` พร้อม `patches/` และ `assets/effect/` โดยไม่แตะไฟล์ใช้งานจริง ขั้นตอนด้านล่างเป็นการนำเข้าระบบ
 
-ก่อนแก้ไฟล์ระบบ ให้สำรองไว้นอก `resources` ตามแนวทางใน `weapon_core/README.components.md` เช่น `.codex-backups/<timestamp>_<id>/`
+ก่อนแก้ไฟล์ระบบ ให้สำรองไว้นอก `resources` ตามแนวทางใน `weapon_core/README.components.md` เช่น `_backup/<timestamp>_<id>/`
 
 ## พาธใน `mainserver` และกฎ PowerShell `-LiteralPath`
 

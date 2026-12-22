@@ -4,42 +4,42 @@ The smoothness metric table, original intro, step list and command options, move
 
 ## Smoothness metrics
 
-ความเนียนมาจาก geometry โค้งจริง + normals เรียบทั้งตัว + สีแบนจาก swatch ไม่ใช่ normal map เกณฑ์ด้านล่างคือของ `scripts/blender/validate_sculpt.py` (target prop/library) ซึ่งถอดจาก prop ฮีโร่ของสตูดิโอที่วัดด้วย PyMateria
+Smoothness comes from truly curved geometry + smooth normals over the whole body + flat swatch color, not normal maps. The criteria below are from `scripts/blender/validate_sculpt.py` (target prop/library), derived from studio hero props measured with PyMateria
 
-| ตัวชี้วัด | เป้า | FAIL เมื่อ | key |
+| Metric | Target | FAIL when | key |
 | --- | --- | --- | --- |
-| sagitta ของเหลี่ยมบนโค้ง | p99 ≤ 3 mm (ฮีโร่ 2-3 mm) | p99 > 9 mm | `sagitta` |
-| มุมระหว่างหน้าบนขอบ smooth | p90 ≤ 30°, ≤ 12% เกิน 30°, ≤ 6% เกิน 45° | p90 > 45° หรือ > 25% เกิน 30° | `dihedral` |
-| ขอบที่แยก normal | ≤ 2% | > 10% | `split_edges` |
-| fold (พับ > 120° หรือหน้าพลิก) | 0 | > 24 ขอบ หรือ > 0.1% ของผิว | `folds` |
-| normal เทียบ high-poly | mean ≤ 1°, max ≤ 10° | mean > 2° หรือ p99 > 10° | `normal_error` |
-| ผิวเทียบ high-poly | p95 ≤ 1 mm, จุดเดียว ≤ 5 mm | p95 > 3 mm | `deviation` |
-| ความเป็นก้อน | median ≤ 1.0° (shading), ≤ 1.6° (ผิว) | > 1.6° / > 3.0° | `lumpiness` |
-| export vertex ต่อ vertex ที่ weld | ≤ 2.5 | > 3.0 (triangle soup) | `split_ratio` |
-| ความหนาแน่น | ฮีโร่ 2-4 m ราว 200-320 tris/m², ชิ้นเล็กหนากว่าได้ | ไม่มี FAIL (WARN > 3,000 เมื่อ ≥ 8,000 tris หรือ < 60) | `density` |
-| สถานะ mesh | สามเหลี่ยมทั้งหมด, มี custom normals, `Color 1` BYTE_COLOR/CORNER, UV ชั้นเดียว | quad ที่มี custom normals, `Color 1` ผิดชนิด | `triangles`, `color1` |
+| facet sagitta on curves | p99 ≤ 3 mm (hero 2-3 mm) | p99 > 9 mm | `sagitta` |
+| face angle across smooth edges | p90 ≤ 30°, ≤ 12% over 30°, ≤ 6% over 45° | p90 > 45° or > 25% over 30° | `dihedral` |
+| split-normal edges | ≤ 2% | > 10% | `split_edges` |
+| fold (bent > 120° or flipped face) | 0 | > 24 edges or > 0.1% of surface | `folds` |
+| normal vs high-poly | mean ≤ 1°, max ≤ 10° | mean > 2° or p99 > 10° | `normal_error` |
+| surface vs high-poly | p95 ≤ 1 mm, single point ≤ 5 mm | p95 > 3 mm | `deviation` |
+| lumpiness | median ≤ 1.0° (shading), ≤ 1.6° (surface) | > 1.6° / > 3.0° | `lumpiness` |
+| export vertices per welded vertex | ≤ 2.5 | > 3.0 (triangle soup) | `split_ratio` |
+| density | 2-4 m hero about 200-320 tris/m², small pieces may be denser | no FAIL (WARN > 3,000 when ≥ 8,000 tris, or < 60) | `density` |
+| mesh state | all triangles, custom normals, `Color 1` BYTE_COLOR/CORNER, single UV layer | quads with custom normals, `Color 1` of wrong type | `triangles`, `color1` |
 
 ## Original intro
 
-ปั้นของให้เนียนแบบ designer toy: ทรงพอง ขอบมนต่อเนื่อง ชิ้นส่วนไหลเข้าหากันด้วย fillet ไม่มีรอยทิ่ม ไม่มีขอบเป็นแถบ แต่ยังเบาพอสำหรับ FiveM เครื่องยนต์คำนวณรูปทรงเป็น SDF บน grid ละเอียด สร้าง mesh ด้วย OpenVDB ที่มากับ Blender ย่อด้วย collapse ตามงบ แล้วโอน normals จาก high-poly ลง low-poly เป็นขั้นสุดท้ายของ geometry ไฟล์ที่ได้ผ่านสัญญา prop ของ prop-forge (`validate_prop.py` fail=0 warn=0) และ export ด้วย `export_prop.py` ได้ทันที
+Model designer-toy smooth objects: puffy shapes, continuously rounded edges, parts flowing into each other with fillets, no poke-throughs, no banded edges, yet light enough for FiveM. The engine computes shape as an SDF on a fine grid, builds the mesh with Blender's bundled OpenVDB, reduces by collapse to budget, then transfers normals from high-poly to low-poly as the last geometry step. The resulting file passes prop-forge's prop contract (`validate_prop.py` fail=0 warn=0) and exports with `export_prop.py` immediately
 
-ชิ้นแมพที่ใหญ่เกิน ~3 m ใช้ `SweepBuilder` (sweep โปรไฟล์มนตามเส้นทาง) แทน SDF แล้ว export ผ่าน map-forge
+Map pieces larger than ~3 m use `SweepBuilder` (sweeping a rounded profile along a path) instead of SDF, then export via map-forge
 
 ## Original step list
 
-1. **รับโจทย์:** id `1nfx_<set>_<name>` (ตรง `^[a-z0-9_]{3,60}$`), ขนาดจริงเป็นเมตร, Z ขึ้น, ด้านหน้า -Y, พื้น z = 0, รายการ role สี (palette บ้านใน `references/smooth-craft.md`), งบ (`size_class` hero 12,000 / medium 6,000 / small 3,000 tris)
-2. **ร่างทรงด้วยตัวเลขก่อนเขียนโค้ด:** เปิด `references/smooth-craft.md` และ recipe ตระกูลที่ตรง กำหนดรัศมีขอบ ค่าพอง ท่อ ชั้นตัวอักษร และ fillet ของทุกรอยต่อ
-3. **เขียนสเปก:** คัดลอก `templates/sculpt-spec.example.json` ไปไว้ `<project>/work/<set>/source/sculpt.json` (`type` ของ node = ชื่อ method, key อื่น = kwargs) หรือเขียน builder Python ตาม `references/pipeline.md`
-4. **build:** รัน `forge_sculpt.py` อ่านบรรทัด `SCULPT_DONE` ต้องได้ `"validate": {"fail": 0, "warn": 0}` และ tris ไม่เกินงบ
-5. **QA ตัวเลข:** รัน `validate_sculpt.py` ทีละไฟล์พร้อม `--high <out>/_high/<id>_high.blend` จนได้ `SCULPT_QA fail=0` และอธิบาย WARN ได้ทุกตัว สเปกตัวอย่างเองยังไม่ผ่านครบทุกชิ้น ดู baseline และวิธีแก้ใน `references/qa.md`
-6. **ดูภาพด้วยตา:** รัน `render_sculpt.py` แล้วเปิดอ่าน `<id>_clay.png`, `<id>_zebra.png`, `<id>_turntable.png`, `<id>_colour.png` ทุกใบ ห้ามผ่านจากตัวเลขอย่างเดียว
-7. **แก้แล้ววนข้อ 4-6** จนผ่านทั้งตัวเลขและตา
-8. **export:** prop รัน prop-forge `validate_prop.py` (fail=0 warn=0) แล้ว `export_prop.py --format native` โดยไม่ใส่ `--factory-startup` ชิ้นแมพรัน `SweepBuilder.finish()` แล้ว `export_map.py` + `inspect_map.py` จนได้ `MAP_INSPECT_PASS fail=0`
-9. **ส่งงาน:** เชื่อมเข้าเซิร์ฟเวอร์ตาม `prop-forge/references/integration.md` รายงานแยกสิ่งที่ตรวจแล้ว (Blender, QA, export) กับสิ่งที่ยังไม่ได้ลองในเกม ถ้าแก้ไฟล์ใน skill ให้รัน `scripts/sync-antigravity.ps1 -Check`
+1. **Take the brief:** id `1nfx_<set>_<name>` (matching `^[a-z0-9_]{3,60}$`), real size in meters, Z up, front -Y, floor z = 0, list of color roles (house palette in `references/smooth-craft.md`), budget (`size_class` hero 12,000 / medium 6,000 / small 3,000 tris)
+2. **Draft the shape in numbers before writing code:** open `references/smooth-craft.md` and the matching family recipe; set edge radii, puff values, tubes, letter layers and the fillet of every joint
+3. **Write the spec:** copy `templates/sculpt-spec.example.json` to `<project>/work/<set>/source/sculpt.json` (node `type` = method name, other keys = kwargs), or write a Python builder per `references/pipeline.md`
+4. **build:** run `forge_sculpt.py`; the `SCULPT_DONE` line must give `"validate": {"fail": 0, "warn": 0}` and tris within budget
+5. **Numeric QA:** run `validate_sculpt.py` per file with `--high <out>/_high/<id>_high.blend` until `SCULPT_QA fail=0` and every WARN is explainable. The sample spec itself does not yet pass on every piece; see baseline and fixes in `references/qa.md`
+6. **Look at the images:** run `render_sculpt.py` then open and read every `<id>_clay.png`, `<id>_zebra.png`, `<id>_turntable.png`, `<id>_colour.png`; never pass on numbers alone
+7. **Fix and repeat steps 4-6** until both numbers and eyes pass
+8. **export:** for props run prop-forge `validate_prop.py` (fail=0 warn=0) then `export_prop.py --format native` without `--factory-startup`; for map pieces run `SweepBuilder.finish()` then `export_map.py` + `inspect_map.py` until `MAP_INSPECT_PASS fail=0`
+9. **Deliver:** wire into the server per `prop-forge/references/integration.md`; report what was verified (Blender, QA, export) separately from what has not been tried in game
 
 ## Commands and options
 
-`<skill>` คือโฟลเดอร์ชุด `infrontofx` (เช่น `<project>\.claude\skills\infrontofx`) และ `<blender-4.2.3>` คือโฟลเดอร์ Blender 4.2.3 LTS
+`<skill>` is the `infrontofx` set folder (e.g. `<project>\.claude\skills\infrontofx`) and `<blender-4.2.3>` is the Blender 4.2.3 LTS folder
 
 ```powershell
 $blender = '<blender-4.2.3>\blender.exe'
@@ -56,56 +56,55 @@ $work    = '<project>\work\puff'
 & $blender -b --factory-startup -P "$sf\sculpt_sweep.py" -- --demo --out '<project>\work\sweep' --export
 ```
 
-ตัวเลือก `forge_sculpt.py`: `--only id1,id2`, `--voxel 0.004`, `--budget N`, `--atlas 512|1024`, `--target prop|library` (ทับทุก prop), `--no-render`, `--no-validate`, `--tile 640`, `--samples 24` ชุดตัวอย่าง 3 ชิ้นใช้ ~46 วินาที (kiosk 25 s, sign 16 s, trophy 6 s) รวม sheet และ preview
+Options of `forge_sculpt.py`: `--only id1,id2`, `--voxel 0.004`, `--budget N`, `--atlas 512|1024`, `--target prop|library` (override every prop), `--no-render`, `--no-validate`, `--tile 640`, `--samples 24`. The 3-piece sample set takes ~46 s (kiosk 25 s, sign 16 s, trophy 6 s) including sheet and preview
 
-ผ่าน Blender MCP: exec `sculpt_forge.py` เข้า namespace ที่ `__name__ == "__main__"` แล้วเรียก `ns["SculptBuilder"](...)` ส่ง `font=` เป็นพาธเต็มเสมอ และสร้างใหม่ด้วย CLI 4.2.3 ก่อน export ถ้าฉากเป็น 5.x วิธีเต็มอยู่ใน `references/pipeline.md`
+Via Blender MCP: exec `sculpt_forge.py` into a namespace where `__name__ == "__main__"` then call `ns["SculptBuilder"](...)`; always pass `font=` as a full path, and rebuild with CLI 4.2.3 before export if the scene is 5.x. Full method in `references/pipeline.md`
 
 ## Family builders
 
-builder สำเร็จรูปแยกตระกูล (ป้าย ตู้ ภาชนะ ออร์แกนิก ของกลม ชุดแมพ) อยู่ใน `scripts/blender/recipes/` คู่กับเอกสาร recipe ในตารางเลือกอ่าน
+Ready-made family builders (signs, cabinets, vessels, organics, round things, map sets) are in `scripts/blender/recipes/`, paired with recipe docs in the reading table
 
 ## Original tool choice
 
-| โจทย์ | ใช้ |
+| Need | Use |
 | --- | --- |
-| prop 0.2-3 m ที่ต้องเนียน: ตัวถังพอง ป้ายพอง ตัวอักษรพอง ครีม/หยด ถ้วย lathe ก้อนออร์แกนิก | `SculptBuilder` ใน `scripts/blender/sculpt_forge.py` ผ่านสเปก JSON (`scripts/blender/forge_sculpt.py`) หรือสคริปต์ Python |
-| ชิ้นเนียนที่จะไปประกอบใน `KawaiiBuilder` ของ prop-forge | `--target library` ได้ card `sculpt_mesh` |
-| ชิ้นแมพโค้ง 3-40 m: ลานขอบมน บันไดโค้ง ราว ซุ้ม กระบะต้นไม้ เส้นไฟ | `SweepBuilder` ใน `scripts/blender/sculpt_sweep.py` แล้ว export ด้วย map-forge |
-| แผงแบนคมหรือชิ้นแข็ง (จอ ขอบโลหะ) ในตัวที่ปั้นเนียน | `bevel_box` / `poly_part` ของ `SculptBuilder` (Weighted Normal, ไม่ fillet เข้า SDF) |
-| ชุด archetype สำเร็จรูปทรงคม low-poly 2,400-4,800 tris (ATM เสาป้าย ตู้เซฟ โต๊ะคราฟต์) | prop-forge `forge_prop.py` / `kawaii_studio.py` |
-| ผังแมพ ymap/ybn/ytyp, prop GTA แท้, ไฟ | map-forge |
+| smooth 0.2-3 m prop: puffy body, puffy sign, puffy letters, cream/drips, lathe cup, organic blobs | `SculptBuilder` in `scripts/blender/sculpt_forge.py` via JSON spec (`scripts/blender/forge_sculpt.py`) or a Python script |
+| smooth piece to be assembled into prop-forge's `KawaiiBuilder` | `--target library` gives a `sculpt_mesh` card |
+| curved 3-40 m map piece: rounded plaza, curved stairs, rail, arch, planter, light strip | `SweepBuilder` in `scripts/blender/sculpt_sweep.py` then export with map-forge |
+| crisp flat panels or hard parts (screen, metal trim) inside a smooth-sculpted body | `bevel_box` / `poly_part` of `SculptBuilder` (Weighted Normal, not filleted into the SDF) |
+| ready archetype sets with crisp low-poly 2,400-4,800 tris (ATM, sign post, safe, craft table) | prop-forge `forge_prop.py` / `kawaii_studio.py` |
+| map layout ymap/ybn/ytyp, genuine GTA props, lights | map-forge |
 
 ## Original reading table
 
-| งาน | อ่าน |
+| Task | Read |
 | --- | --- |
-| ตัวเลขทรง: รัศมีขอบตามชนิด, ค่าพอง, ท่อ, ตัวอักษรซ้อนชั้น, ครีม/หยด, งานนูน, fillet, sagitta/segment, tris/m², normals, สีและ texture, emissive, กลางคืน, สิ่งห้ามทำ | `references/smooth-craft.md` |
-| เครื่องยนต์: ลำดับ stage, พารามิเตอร์ `SculptBuilder` ทุกตัว, node ทุกชนิด, สคีมาสเปก JSON, Python/MCP, target library, export, ความเร็ว, แก้ปัญหา | `references/pipeline.md` |
-| QA: `validate_sculpt.py` ทุกเช็กพร้อมเกณฑ์และวิธีแก้, `render_sculpt.py`, วิธีอ่าน clay/zebra/colour, baseline ที่วัดแล้ว | `references/qa.md` |
-| ชิ้นแมพ: `SweepBuilder`, path/profile, งบ, hard-edge guard, RAGE vertex colour, UV world tiling, `export_map`/`inspect_map` | `references/map-pieces.md` |
-| สูตรป้ายและตัวอักษรพอง | `references/recipes-signs.md` |
-| สูตรตู้และเครื่อง (ATM ตู้เซฟ kiosk ตู้ขาย) | `references/recipes-cabinets.md` |
-| สูตรกล่อง หีบ ภาชนะ | `references/recipes-containers.md` |
-| สูตรออร์แกนิก (เมฆ สไลม์ มาสคอตก้อน ต้นไม้) | `references/recipes-organics.md` |
-| สูตรของกลม (ถ้วย ฐาน puck โคม ชิ้น lathe) | `references/recipes-rounds.md` |
-| สูตรชุดชิ้นแมพ | `references/recipes-mapkit.md` |
+| shape numbers: edge radius by type, puff values, tubes, stacked letters, cream/drips, relief, fillet, sagitta/segment, tris/m², normals, color and texture, emissive, night, things never to do | `references/smooth-craft.md` |
+| engine: stage order, every `SculptBuilder` parameter, every node type, JSON spec schema, Python/MCP, target library, export, speed, troubleshooting | `references/pipeline.md` |
+| QA: every `validate_sculpt.py` check with thresholds and fixes, `render_sculpt.py`, how to read clay/zebra/colour, measured baseline | `references/qa.md` |
+| map pieces: `SweepBuilder`, path/profile, budgets, hard-edge guard, RAGE vertex colour, UV world tiling, `export_map`/`inspect_map` | `references/map-pieces.md` |
+| sign and puffy letter recipes | `references/recipes-signs.md` |
+| cabinet and machine recipes (ATM, safe, kiosk, vending) | `references/recipes-cabinets.md` |
+| box, chest and vessel recipes | `references/recipes-containers.md` |
+| organic recipes (clouds, slime, blob mascots, trees) | `references/recipes-organics.md` |
+| round things recipes (cup, base, puck, lamp, lathe pieces) | `references/recipes-rounds.md` |
+| map piece set recipes | `references/recipes-mapkit.md` |
 
 ## Original hard rules
 
-**Custom normals เป็นขั้นสุดท้ายของ geometry.** ลำดับคือ ย่อ, triangulate แล้วโอน normals หลังโอนทำได้แค่ UV, สี, material, ย้าย/หมุน/สเกลเท่ากันทุกแกน และ join ห้ามรัน `_clean_mesh_bmesh` ของ kawaii (mark sharp > 32° ทำ normals เพี้ยน 79.5°), smooth, subsurf, decimate, remesh, Weighted Normal, `set_sharp_from_angle` หรือสเกลไม่เท่ากันทุกแกน (เพี้ยน 10.4°) ต้อง triangulate ก่อนโอนเสมอ เพราะ Sollumz triangulate quad ใหม่แล้ว normals เลื่อนได้ถึง 20.5°
+**Custom normals are the last geometry step.** The order is reduce, triangulate, then transfer normals. After transfer only UV, color, material, move/rotate/uniform scale and join are allowed. Never run kawaii's `_clean_mesh_bmesh` (mark sharp > 32° skews normals 79.5°), smooth, subsurf, decimate, remesh, Weighted Normal, `set_sharp_from_angle` or non-uniform scale (10.4° skew). Always triangulate before transfer, because Sollumz re-triangulating quads can shift normals by up to 20.5°
 
-**บันทึกด้วย 4.2.3.** `export_prop.py` และ `export_map.py` ใน 4.2.3 เปิดไฟล์ที่บันทึกจาก 5.x ไม่ได้ งานที่ปั้นผ่าน MCP บน 5.x ต้อง build ซ้ำด้วย CLI 4.2.3 ก่อน export (engine เตือน `saved by Blender ...; rebuild with the 4.2.3 CLI`)
+**Save with 4.2.3.** `export_prop.py` and `export_map.py` in 4.2.3 cannot open files saved from 5.x. Work modeled via MCP on 5.x must be rebuilt with CLI 4.2.3 before export (the engine warns `saved by Blender ...; rebuild with the 4.2.3 CLI`)
 
-**CLI หนึ่ง process ต่อชุด.** ตอน `-b` ทุก `SculptBuilder()` เรียก `read_factory_settings` ล้างฉาก ห้ามถือ object ข้าม builder ใช้ `forge_sculpt.py` หรือ `SpecRunner` ที่สร้างทีละชิ้นให้แล้ว
+**One CLI process per set.** Under `-b` every `SculptBuilder()` calls `read_factory_settings` to clear the scene; never hold objects across builders; use `forge_sculpt.py` or `SpecRunner`, which create one piece at a time for you
 
-**งบ.** prop ต่อชิ้นตาม `size_class` (hero 12,000, medium 6,000, small 3,000 tris, `budget` ทับได้), material 1-4 ตัว (หนึ่งตัวต่อ finish), texture ยกกำลังสองไม่เกิน 2048 และ palette ร่วมทั้งชุดไฟล์เดียว, shell แมพไม่เกิน 40,000 tris ไม่ใช้ normal map ทำความเนียน ไม่ใช้ mesher adaptivity, octree remesh, Laplacian smooth หรือ Decimate symmetry
+**Budgets.** per prop by `size_class` (hero 12,000, medium 6,000, small 3,000 tris, `budget` can override), 1-4 materials (one per finish), power-of-two textures no larger than 2048 and one shared palette for the whole set, map shell no more than 40,000 tris. Do not use normal maps for smoothness, mesher adaptivity, octree remesh, Laplacian smooth or Decimate symmetry
 
-**ลิขสิทธิ์.** คลิปและไฟล์อ้างอิงเป็นงานของผู้สร้างอื่น ใช้ได้แค่ภาษาทรงและตัวเลข ห้ามลอกชื่อ โลโก้ ตัวละคร มาสคอต layout แบบ 1:1 หรือ texture และห้ามเขียนชื่อแบรนด์ของเขาลงไฟล์ สเปก role หรือเอกสาร ทุกชุดใช้ชื่อแบรนด์ของเราเอง (`1nfx_`)
+**Copyright.** Reference clips and files are other creators' work; use only their shape language and numbers. Never copy names, logos, characters, mascots, 1:1 layouts or textures, and never write their brand names into files, specs, roles or documents. Every set uses our own brand name (`1nfx_`)
 
-**สัญญาพิกัด.** mesh เดียวชื่อเดียวกับไฟล์, transform apply แล้ว, จุดต่ำสุด z = 0 กลาง X/Y (engine จัดให้), กล่องชน `<id>_col_N` ห้ามแก้ชื่อหรือ origin หลังเชื่อมเข้าเซิร์ฟเวอร์แล้ว แก้ทิศด้วย heading ในโค้ด spawn
+**Coordinate contract.** A single mesh named like the file, transforms applied, lowest point z = 0 centered in X/Y (the engine handles it), collision boxes `<id>_col_N`. Never change name or origin after wiring into the server; fix orientation with heading in spawn code
 
-**รายงานตามจริง.** `SCULPT_QA fail=0` และภาพ render คือผลใน Blender ไม่ใช่ในเกม จนกว่าผู้ใช้จะเห็นในเกมให้บอกว่ายังไม่ได้ทดสอบในเกม
+**Report truthfully.** `SCULPT_QA fail=0` and render images are Blender results, not in game. Until the owner sees it in game, say it is not tested in game
 
-**โค้ด Python.** สคริปต์ builder ใหม่เขียนเป็น class + method, ไม่มี comment/docstring, ไม่มี lambda หรือ nested function, มีแค่ `main()` ใต้ `if __name__ == "__main__"`, ใช้แค่ bpy, bmesh, mathutils, numpy, pyopenvdb และ stdlib และรับพาธแบบ explicit เพื่อให้ exec ผ่าน MCP ได้ (ไม่พึ่ง `__file__` อย่างเดียว)
+**Python code.** New builder scripts are class + method, no comments/docstrings, no lambda or nested functions, only `main()` under `if __name__ == "__main__"`, using only bpy, bmesh, mathutils, numpy, pyopenvdb and stdlib, taking explicit paths so they can be exec'd via MCP (not relying on `__file__` alone)
 
-**ที่เก็บต้นฉบับ.** แก้ที่ `.claude/skills/infrontofx/sculpt-forge` เท่านั้น ห้ามแก้สำเนาใน `.agents/skills/sculpt-forge` โดยตรง ซิงก์ด้วย `scripts/sync-antigravity.ps1` (`-Check` ตรวจ, `-Force` เขียนทับ)

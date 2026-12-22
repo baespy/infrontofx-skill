@@ -3,7 +3,7 @@
 Headless:
   blender -b --factory-startup --python-exit-code 1 -P validate_model.py -- --blend model.blend [--slot knife]
 
-Inside a live Blender session (Antigravity / Blender MCP execute_blender_code):
+Inside a live Blender session (Blender MCP execute_blender_code):
   import runpy
   check = runpy.run_path(r"<skill>/scripts/blender/validate_model.py")["validate_scene"]
   print(check("knife"))

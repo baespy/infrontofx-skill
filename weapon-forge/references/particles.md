@@ -1,96 +1,96 @@
 # Particles
 
-Particle คือสิ่งที่ทำให้สกินหนึ่งดูต่างจากอีกสกิน ให้เวลากับส่วนนี้มากที่สุด ไฟล์นี้ครอบคลุม: เลือกทางทำ, ธีมสำเร็จรูป, ออกแบบเอง, หลักออกแบบ, สิ่งที่พิสูจน์แล้วกับที่ยังไม่ได้พิสูจน์, และ config ฝั่ง Lua โครงสร้างไฟล์ `.ypt`, หน่วยของค่า และ texture ของเกมอยู่ใน `ptfx-format.md`
+Particles are what make one skin look different from another: give this part the most time. This file covers: choosing a route, ready-made themes, custom design, design principles, what is proven and what is not, and the Lua-side config. The `.ypt` file structure, value units and game textures are in `ptfx-format.md`
 
-## เลือกทาง
+## Choose a route
 
-| ทาง | ใช้เมื่อ | ได้อะไร |
+| Route | Use when | What you get |
 | --- | --- | --- |
-| A1. เริ่มจากธีม (ชุดจุดเริ่มต้น) | มีธีมใกล้เคียงกับชุด (36 ธีมอ้างอิง) | Hold/Hit/Kill ครบในคำสั่งเดียว พร้อม screen กับ sound ที่เข้าชุด แล้วแก้ต่อได้ทุกค่า |
-| A2. ออกแบบเอง | ชุดมีเอกลักษณ์ที่ธีมไม่มี | `.ypt` ต้นฉบับ ควบคุมสี จังหวะ รูปทรง และ sprite เองทั้งหมด |
-| B. เรียก effect ของเกม | ต้องการเร็ว หรือ effect ของเกมตรงโจทย์ (EMP, พลุ, ไฟ) | ไม่มีไฟล์เพิ่ม ปรับได้แค่ `scale` `color` `alpha` |
-| C. ศึกษาของที่มีอยู่ | อยากรู้ว่า effect ที่ชอบประกอบจากอะไร | ข้อความสรุป ภาพ preview และภาพ texture ใช้เป็นความรู้เท่านั้น |
+| A1. Start from a theme (starting-point set) | A theme is close to the set (36 reference themes) | Hold/Hit/Kill complete in one command, with matching screen and sound; every value editable afterwards |
+| A2. Design your own | The set has an identity no theme has | An original `.ypt`, with full control of color, rhythm, shape and sprites |
+| B. Call game effects | Need speed, or a game effect fits exactly (EMP, fireworks, fire) | No extra files; only `scale` `color` `alpha` adjustable |
+| C. Study existing work | Want to know what an effect you like is made of | Summary text, preview images and texture images; for knowledge only |
 
-ทุกทางผสมกันในสกินเดียวได้ งานขายควรจบที่ A2 เสมอ: เริ่มจากธีมแล้วเปลี่ยนอย่างน้อยหนึ่ง layer เป็นของชุดเอง (sprite จาก `glyph`, sheet ของชุด, หรือภาพของผู้ใช้)
+All routes can be mixed in one skin. Work for sale should always end at A2: start from a theme, then change at least one layer to the set's own (sprite from `glyph`, the set's sheet, or the owner's image)
 
-## A1. ธีมสำเร็จรูป
+## A1. Ready-made themes
 
 ```powershell
-scripts\ptfx\ptfx.ps1 themes                                   # รายการธีม
+scripts\ptfx\ptfx.ps1 themes                                   # list themes
 scripts\ptfx\ptfx.ps1 new -Theme inferno -Name emberfang -Out <โฟลเดอร์> -Colors "primary=#ff5a14"
 scripts\ptfx\ptfx.ps1 build -Spec <โฟลเดอร์>\emberfang.ptfx.json -Out <weapon_x\stream>
 ```
 
-`new` เขียน design ที่มี dictionary `<name>_fx` และ effect `<name>_hold` (looped), `<name>_hit`, `<name>_kill` แก้ palette กับ layer ในไฟล์นั้นได้เลย หรือใส่ใน skin spec แล้วให้ `new-skin.ps1` ทำทั้งสาย:
+`new` writes a design with dictionary `<name>_fx` and effects `<name>_hold` (looped), `<name>_hit`, `<name>_kill`. Edit the palette and layers in that file directly, or put it in a skin spec and let `new-skin.ps1` run the whole chain:
 
 ```json
 "fx": { "theme": "inferno", "theme_colors": "primary=#ff5a14,accent=#ff2a2a" }
 ```
 
-เมื่อใส่ `fx.theme` โดยไม่ระบุอย่างอื่น `new-skin.ps1` จะสร้าง design ไว้ที่ `source\ptfx.design.json` (ครั้งเดียว รอบถัดไปใช้ไฟล์เดิมเพื่อไม่ทับที่แก้มือ), build `.ypt`, เติม `Hold`/`Hit`/`Kill` ใน Lua และเลือก preset ของ screen กับ sound ตามตาราง ค่าที่ระบุเองใน `fx.screen` `fx.sound` `fx.hold` `fx.hit` `fx.kill` ชนะค่าของธีมเสมอ ตัวอย่าง: `templates/skin-spec.theme.example.json`
+When `fx.theme` is set and nothing else is specified, `new-skin.ps1` creates the design at `source\ptfx.design.json` (once; later runs reuse the file so hand edits are not overwritten), builds the `.ypt`, fills `Hold`/`Hit`/`Kill` in Lua and picks screen and sound presets per the table. Values you set yourself in `fx.screen` `fx.sound` `fx.hold` `fx.hit` `fx.kill` always win over theme values. Example: `templates/skin-spec.theme.example.json`
 
-| ธีม | หน้าตา | screen ตี / ฆ่า | sound ตี / ฆ่า |
+| Theme | Look | screen hit / kill | sound hit / kill |
 | --- | --- | --- | --- |
-| `inferno` | เปลวไฟเคลื่อนไหว, รอยฟันไฟ, วงไฟรอบศพ | dragon / dragon | blade / dragon_roar |
-| `frost` | หิมะ, ผลึกแตก, คลื่นเย็นบนพื้น | frost / shatter | chime / shatter_glass |
-| `storm` | สายฟ้าแลบที่อาวุธ, ฟ้าผ่าสองสาย, พื้นร้าว | bolt / bolt | thunder / thunder |
-| `holy` | ประกาย, รัศมี, วงรูน, ลำแสง, ปีก, วงแหวนเหนือหัว | gothic / holy_halo | bell / holy_choir |
-| `abyss` | เกลียวหมุน, รอยฟันม่วง, วังวนดูดศพ | nebula / nebula | cosmic / cosmic |
-| `toxic` | ฟองและไอพิษ, รอยสาด, หัวกะโหลกลอยจากแอ่ง | drip / drip | slime / slime |
-| `sakura` | กลีบร่วง, ฟันกากบาท, พายุกลีบ | sakura_slash / sakura_slash | blade / katana_sheathe |
-| `cosmos` | กาแล็กซีจิ๋ว, ฝนดาว, วังวนเนบิวลา | nebula / nebula | chime / cosmic |
-| `cyber` | บล็อกข้อมูลกะพริบ, โล่หกเหลี่ยม, ภาพแตกดิจิทัล | circuit / cyber_hud | glitch / cyber_blast |
-| `kawaii` | หัวใจลอย, ไอคอน 16 แบบ, คอนเฟตตี้ | hearts / hearts | toy / chime |
-| `casino` | ดอกไพ่ลอย, โยนไพ่, แจ็กพอตเหรียญ | pixel / holy_halo | coin / coin |
-| `blood` | สะเก็ดแดง, รอยฟันเปียก, กากบาทดาบกับพื้นร้าว | gothic / drip | blade / chain_whip |
-| `ocean` | ฟองและหยดน้ำ, วงน้ำ, น้ำพุ | bubbles / bubbles | splash / splash |
-| `gold` | ประกายทอง, แฟลร์, รัศมี, มงกุฎ, เหรียญ | holy_halo / holy_halo | coin / holy_choir |
-| `beast` | สะเก็ดร้อน, รอยกรงเล็บสามเส้น, ขย้ำสองครั้ง | dragon / dragon | blade / dragon_roar |
-| `arcane` | อักษรรูนลอย, วงเวทตั้ง, วงเวทสองชั้นหมุนสวนกัน | nebula / holy_halo | chime / cosmic |
-| `phantom` | ไอวิญญาณ, ผีตัวเล็กหลุดออก, วิญญาณลอยจากวังวน | gothic / nebula | chime / cosmic |
-| `nature` | ใบไม้ร่วง, ลมใบไม้, มันดาลาดอกบัว, สปอร์ | bubbles / sakura_slash | chime / bell |
-| `arcade` | บิตพิกเซล, รอยชนการ์ตูน, เหรียญกับคอนเฟตตี้ | pixel / pixel | toy / glitch |
-| `oni` | ไฟแดง, ตราโทโมเอะหมุน, ผนึกโทโมเอะกับวงไฟและหัวกะโหลก | oni / oni | oni / oni |
-| `lantern` | ดาวกะพริบ 3 จังหวะ, รอยฟันพัดกลีบ, ตราดอกบัวเด้งเปิด, โคมลอยไฟไหวในวงแหวน, กลีบดอกไม้พุ่งจังหวะสอง | holy_halo / sakura_slash | chime / bell |
-| `butterfly` | ริบบิ้นสองชั้น (แกนคม + ปลอกฟุ้ง) กับผีเสื้อ, เศษผลึกแตก, เสาแสงปริซึมและฝูงผีเสื้อลอยขึ้น | frost / shatter | chime / shatter_glass |
-| `velvet` | ริบบิ้นไหมบานเย็นกับสะเก็ดพิษ, รอยฟันสาดพิษ, ควันดำตัดพื้น + วงไฟเลือดนก + แสงส่องพื้น | gothic / drip | blade / chain_whip |
-| `pirate` | ไอหมอกเขียวมรกต, รอยฟันสมอเรือและน้ำเค็ม, วังวนทะเลต้องสาป + สมอ/กะโหลก/เหรียญทอง | bubbles / gothic | splash / thunder |
-| `spooky` | ไอม่วงและค้างคาว, ฟักทองและลูกกวาดแตกกระจาย, ตราฟักทองเด้งเปิดพร้อมฝูงค้างคาว | gothic / oni | toy / dragon_roar |
-| `sweet` | ลูกกวาด/หัวใจ/ตัว Z ลอยเอื่อย, เกล็ดน้ำตาลและครีมสาด, ตราดอกไม้ + คอนเฟตตี้ + ฟองสบู่ | hearts / hearts | toy / chime |
-| `brick` | ริบบิ้นปุ่มตัวต่อและสตั๊ดลอยช้า, ชิ้นตัวต่อกระจายแบบ normal blend, แป้นเฟือง + น้ำพุตัวต่อพาราโบลา | pixel / pixel | toy / glitch |
-| `arcade_clean` | ริบบิ้นคู่สีคลีน (`normal` + `add` เบา) กับดาวลอยไม่บังสายตา, รอยฟันสั้น + ดาว/สายฟ้าแตกตัว, ตราดาว `normal` blend + น้ำพุเหรียญ/ดาวพาราโบลา + คอนเฟตตี้ | pixel / pixel | toy / coin |
-| `motorsport` | ริบบิ้นมะนาวคู่ `silk_ribbon_pair` + ไอควันขาว + ดาว 8 แฉก, แฟลช + กระเบื้องหมากรุก `checker_scatter` + `sheet_racing`, เปลวไฟ `spectral_flames` + น้ำพุหมากรุกพาราโบลา (Compact Kill) | tactical (`motorsport`) | gunmetal / cyber_blast |
-| `mono_drip` | ริบบิ้นขาวสะบัดกว้าง + ไอคอน `sheet_mono_drip` + ดาว 8 แฉก `starburst_glints`, ควันถ่านดำ `shadow_smoke` ตัดรอยฟัน, `sheet_mono_drip` และดาว 8 แฉกสีขาวจ้า (คอนทราสต์สูงทั้งกลางวัน-กลางคืน) | tactical (`mono_editorial`) | gunmetal / blade |
-| `sky_thunder` | สายฟ้าแตกแขนง `sheet_thunder_arcs` วิ่งเลียบก้าน, ลูกบอลพลาสมาแกนขาว-ฟ้า + ไฟฟ้าแตกแขนงตอนตี, สายฟ้าหลายแฉก `sky_bolt_strike` ฟาดจากฟ้าลงศพ + `ground_arc_web` บนพื้น (ยอดนิยมสาย PvP) | bolt (PvP Zero-Screen) | thunder / thunder |
-| `singularity` | ริบบิ้นไซอัน-ขาวคู่ `silk_ribbon_pair` + ดาว 8 แฉก, รอยฟันพลังงาน, แกนหลุมดำ `shadow_smoke` + วงแหวนมวลสาร `accretion_vortex` + คลื่นพื้นหลายชั้น (จับคู่ `Kill.Prop` หลุมดำ 3D) | circuit (`mecha_hud`) | glitch / cyber_blast |
-| `spectral_cross` | ไอวิญญาณขาว + `sheet_mono_drip` ลอย + ดาว 8 แฉก, ควันถ่านดำตัดเปลวไฟขาว `spectral_flames` + กางเขนและดาบจิ๋วลอยขึ้น (จับคู่ `Kill.Prop` ดาบปักพื้น/กางเขนโครเมียม) | gothic (`gothic_filigree`) | blade / bell |
-| `plush_cloud` | ริบบิ้นไหมพาสเทลคู่ + ดาวลอยและ `starburst_glints` ตอนถือ, ก้อนเมฆขาว `normal` (`cloud_puff_burst`) หุ้มแกนชมพูตอนตี, เสาก้อนเมฆการ์ตูน `cloud_column` + โบว์/ผลไม้/ดาว `sheet_plush` ตอนฆ่า | hearts (`cloud_lace`) | toy / chime |
-| `orbit_beat` | ริบบิ้นนีออน + ไฟนีออน + การ์ดโฮโลแกรม `orbit_cards` / `sheet_ui_orbit` โคจรรอบอาวุธตอนถือ, ช็อกเบส + กลิตช์บาร์ตอนตี, เปลวไฟนีออน `spectral_flames` + การ์ดลอยและคลื่นจังหวะตอนฆ่า | circuit / cyber_hud | glitch / cyber_blast |
-| `cozy_pet` | ริบบิ้นครีมซาติน + กระดูกน่ารัก `bone_cute` / อุ้งเท้า / ดาว doodle ตอนถือ, เมฆครีมอุ่น `cloud_puff_burst` + กระดูกเด้งตอนตี, เสาก้อนเมฆครีม + ควันนุ่ม + น้ำพุกระดูกและดาว 8 แฉก doodle ตอนฆ่า | hearts (`starburst_clean` / `cloud_lace`) | toy / chime |
+| `inferno` | animated flames, fire slashes, fire ring around the corpse | dragon / dragon | blade / dragon_roar |
+| `frost` | snow, shattering crystals, cold wave on the ground | frost / shatter | chime / shatter_glass |
+| `storm` | lightning flickering on the weapon, double lightning strike, cracked ground | bolt / bolt | thunder / thunder |
+| `holy` | sparkles, halo, rune circle, light beam, wings, ring above the head | gothic / holy_halo | bell / holy_choir |
+| `abyss` | spinning spiral, purple slashes, corpse-sucking vortex | nebula / nebula | cosmic / cosmic |
+| `toxic` | poison bubbles and vapor, splashes, skull floating from a puddle | drip / drip | slime / slime |
+| `sakura` | falling petals, cross slash, petal storm | sakura_slash / sakura_slash | blade / katana_sheathe |
+| `cosmos` | mini galaxy, star rain, nebula vortex | nebula / nebula | chime / cosmic |
+| `cyber` | blinking data blocks, hex shield, digital glitch | circuit / cyber_hud | glitch / cyber_blast |
+| `kawaii` | floating hearts, 16 icons, confetti | hearts / hearts | toy / chime |
+| `casino` | floating card suits, card toss, coin jackpot | pixel / holy_halo | coin / coin |
+| `blood` | red flecks, wet slashes, crossed swords with cracked ground | gothic / drip | blade / chain_whip |
+| `ocean` | bubbles and droplets, water rings, fountain | bubbles / bubbles | splash / splash |
+| `gold` | gold sparkles, flare, halo, crown, coins | holy_halo / holy_halo | coin / holy_choir |
+| `beast` | hot flecks, triple claw marks, double maul | dragon / dragon | blade / dragon_roar |
+| `arcane` | floating runes, upright magic circle, two counter-rotating magic circles | nebula / holy_halo | chime / cosmic |
+| `phantom` | soul vapor, small ghosts breaking free, spirit rising from a vortex | gothic / nebula | chime / cosmic |
+| `nature` | falling leaves, leaf wind, lotus mandala, spores | bubbles / sakura_slash | chime / bell |
+| `arcade` | pixel bits, cartoon impact mark, coins and confetti | pixel / pixel | toy / glitch |
+| `oni` | red fire, spinning tomoe crest, tomoe seal with fire ring and skull | oni / oni | oni / oni |
+| `lantern` | 3-phase twinkling stars, petal-fan slash, lotus crest popping open, flickering sky lantern in a ring, second-beat petal burst | holy_halo / sakura_slash | chime / bell |
+| `butterfly` | two-layer ribbon (sharp core + soft sheath) with butterflies, crystal shards, prism light column and a rising butterfly swarm | frost / shatter | chime / shatter_glass |
+| `velvet` | magenta silk ribbon with poison flecks, poison splash slash, black smoke cutting the ground + crimson fire ring + ground light | gothic / drip | blade / chain_whip |
+| `pirate` | emerald mist, anchor and salt-water slash, cursed-sea vortex + anchor/skull/gold coin | bubbles / gothic | splash / thunder |
+| `spooky` | purple vapor and bats, bursting pumpkins and candy, pumpkin crest popping open with a bat swarm | gothic / oni | toy / dragon_roar |
+| `sweet` | candy/hearts/letter Z drifting lazily, sugar flakes and cream splash, flower crest + confetti + soap bubbles | hearts / hearts | toy / chime |
+| `brick` | toy-brick stud ribbon and slowly floating studs, brick pieces scattering in normal blend, gear plate + parabolic brick fountain | pixel / pixel | toy / glitch |
+| `arcade_clean` | clean-colored twin ribbon (`normal` + light `add`) with floating stars that do not block view, short slash + bursting stars/bolts, star crest `normal` blend + parabolic coin/star fountain + confetti | pixel / pixel | toy / coin |
+| `motorsport` | twin lime ribbon `silk_ribbon_pair` + white smoke + 8-point stars, flash + checkered tiles `checker_scatter` + `sheet_racing`, `spectral_flames` flames + parabolic checkered fountain (Compact Kill) | tactical (`motorsport`) | gunmetal / cyber_blast |
+| `mono_drip` | wide-flicking white ribbon + `sheet_mono_drip` icons + 8-point stars `starburst_glints`, charcoal smoke `shadow_smoke` cutting the slash, `sheet_mono_drip` and bright white 8-point stars (high contrast day and night) | tactical (`mono_editorial`) | gunmetal / blade |
+| `sky_thunder` | branching lightning `sheet_thunder_arcs` running along the shaft, white-blue core plasma ball + branching electricity on hit, multi-fork lightning `sky_bolt_strike` striking the corpse from the sky + `ground_arc_web` on the ground (PvP favorite) | bolt (PvP Zero-Screen) | thunder / thunder |
+| `singularity` | twin cyan-white ribbon `silk_ribbon_pair` + 8-point stars, energy slash, black hole core `shadow_smoke` + mass ring `accretion_vortex` + layered ground waves (pair with `Kill.Prop` 3D black hole) | circuit (`mecha_hud`) | glitch / cyber_blast |
+| `spectral_cross` | white soul vapor + floating `sheet_mono_drip` + 8-point stars, charcoal smoke cutting white flames `spectral_flames` + rising mini crosses and swords (pair with `Kill.Prop` sword stuck in the ground/chrome cross) | gothic (`gothic_filigree`) | blade / bell |
+| `plush_cloud` | twin pastel silk ribbon + floating stars and `starburst_glints` while held, white `normal` cloud puff (`cloud_puff_burst`) wrapping a pink core on hit, cartoon cloud column `cloud_column` + bows/fruit/stars `sheet_plush` on kill | hearts (`cloud_lace`) | toy / chime |
+| `orbit_beat` | neon ribbon + neon light + holographic cards `orbit_cards` / `sheet_ui_orbit` orbiting the weapon while held, bass shock + glitch bars on hit, neon flames `spectral_flames` + floating cards and beat waves on kill | circuit / cyber_hud | glitch / cyber_blast |
+| `cozy_pet` | satin cream ribbon + cute bone `bone_cute` / paw / doodle stars while held, warm cream cloud `cloud_puff_burst` + bouncing bones on hit, cream cloud column + soft smoke + bone and 8-point doodle star fountain on kill | hearts (`starburst_clean` / `cloud_lace`) | toy / chime |
 
-ทั้ง 36 ธีมอ้างอิง (ใช้เป็นจุดเริ่มต้นและแรงบันดาลใจ ไม่ใช่ข้อจำกัดพรีเซ็ต) build ผ่านและผ่าน lint โดยไม่มี error หรือ warning ดูสูตรเบื้องหลังคีย์เฟรมและ 4 พิมพ์เขียว 3D `Kill.Prop` ได้ที่ `references/vfx-weapon-field-study.md` และแนวทาง Compact No-Seal Kill / ก้อนเมฆขาว `normal` blend ได้ใน `references/clean-studio-craft.md`
+All 36 reference themes (starting points and inspiration, not a preset limit) build and lint with no error or warning. For the keyframe recipes and the 4 3D `Kill.Prop` blueprints see `references/vfx-weapon-field-study.md`; for the Compact No-Seal Kill / white `normal` blend cloud approach see `references/clean-studio-craft.md`
 
-## A2. ออกแบบเอง
+## A2. Design your own
 
-1. `scripts\ptfx\ptfx.ps1 recipes` ดูสูตร layer, รูปทรง sprite และ sheet ที่มี
-2. เขียน design ต่อจาก `templates/ptfx-design.example.json` หรือจากไฟล์ที่ `new` สร้าง ตั้ง `dict` เป็นชื่อใหม่ที่ยังไม่มีใน `server-catalog.md`
+1. `scripts\ptfx\ptfx.ps1 recipes` lists the layer recipes, sprite shapes and sheets available
+2. Write a design building on `templates/ptfx-design.example.json` or the file `new` created; set `dict` to a new name not yet in `server-catalog.md`
 3. `scripts\ptfx\ptfx.ps1 build -Spec <design.json> -Out <weapon_x\stream>`
-4. เปิด `<dict>.preview.png` และ `<dict>.sprites.png` **ทุกครั้ง** (อยู่ใน `source/` เมื่อปลายทางเป็น `stream/`) แก้ design จนจังหวะ สี และสัดส่วนลงตัว
-5. เติม `fx.hold` `fx.hit` `fx.kill` ให้ชี้ `dict` กับชื่อจากบรรทัด `callable effect`
-6. ให้ผู้ใช้ดูในเกม แล้วปรับจากสิ่งที่เห็นจริง
+4. Open `<dict>.preview.png` and `<dict>.sprites.png` **every time** (in `source/` when the target is `stream/`); edit the design until rhythm, color and proportion settle
+5. Fill `fx.hold` `fx.hit` `fx.kill` to point at `dict` and the names from the `callable effect` line
+6. Have the owner view it in game, then adjust from what they actually see
 
-### อ่านผล build
+### Reading the build output
 
-| บรรทัด | ความหมาย | ต้องทำอะไร |
+| Line | Meaning | What to do |
 | --- | --- | --- |
-| `RESULT ok` | ไฟล์อ่านกลับได้ครบ ไม่มี pointer หลุด และ lint ไม่มี error | ไปขั้นดูภาพ |
-| `RESULT FAILED-lint` | มี `ERROR` อย่างน้อยหนึ่งข้อ | แก้ก่อน ห้ามส่งไฟล์นี้ |
-| `ERROR ...` | สิ่งที่จะวาดไม่ออกหรือชนกับเกม: texture ไม่มีอยู่, ขนาดหรือ alpha เป็นศูนย์, ชื่อซ้ำกับ effect ของเกม, เกิน 7 layer, คีย์เฟรมเรียงผิด | แก้ตามข้อความ |
-| `WARN ...` | ค่าที่ไม่เคยพบในไฟล์จริงเลย หรือการตั้งค่าที่น่าจะผิด | อ่านทุกข้อ แก้หรืออธิบายได้ว่าตั้งใจ |
-| `NOTE ...` | ข้อสังเกตด้านงบและหน้าตา | พิจารณา |
-| `LINT fields=N` | จำนวนค่าตัวเลขของไฟล์ที่ถูกเทียบกับช่วงค่าจากไฟล์จริง 183 ไฟล์ | ไม่ต้องทำอะไร |
+| `RESULT ok` | File reads back complete, no dangling pointers, lint has no errors | Go on to view the images |
+| `RESULT FAILED-lint` | At least one `ERROR` | Fix first; never ship this file |
+| `ERROR ...` | Something that will not draw or clashes with the game: missing texture, zero size or alpha, name duplicating a game effect, more than 7 layers, keyframes out of order | Fix per the message |
+| `WARN ...` | A value never found in real files, or a likely wrong setting | Read every one; fix it or explain why it is intentional |
+| `NOTE ...` | Observation on budget and look | Consider |
+| `LINT fields=N` | Count of numeric values in the file compared against value ranges from 183 real files | Nothing |
 
-`RESULT ok` ไม่ได้แปลว่าหน้าตาในเกมถูกต้อง แปลว่าโครงสร้างถูกและทุกค่าอยู่ในช่วงที่ไฟล์จริงใช้
+`RESULT ok` does not mean it looks right in game. It means the structure is valid and every value is within ranges real files use
 
 ## Design JSON
 
@@ -109,67 +109,67 @@ scripts\ptfx\ptfx.ps1 build -Spec <โฟลเดอร์>\emberfang.ptfx.json
 }
 ```
 
-ระดับ effect: `name` (ชื่อที่ Lua เรียก), `loop` (true = looped สำหรับ `isLoop = true`), `duration` วินาที, `scale` คูณทุก layer, `cullDist` ระยะที่เลิกวาด (ค่าเริ่ม 60 m), `layers` **ไม่เกิน 7**
+Effect level: `name` (name Lua calls), `loop` (true = looped, for `isLoop = true`), `duration` seconds, `scale` multiplies every layer, `cullDist` distance at which drawing stops (default 60 m), `layers` **no more than 7**
 
-ระดับ layer: `use` เลือกสูตรแล้วเขียนทับเฉพาะค่าที่อยากเปลี่ยน หรือไม่ใส่ `use` แล้วกำหนดเองทั้งหมด `name` ตั้งชื่อ rule เมื่อใช้สูตรเดียวกันสองครั้งใน effect เดียว
+Layer level: `use` picks a recipe, then override only the values you want to change; or omit `use` and define everything yourself. `name` names the rule when the same recipe is used twice in one effect
 
-| กลุ่ม | คีย์ | ความหมาย |
+| Group | Keys | Meaning |
 | --- | --- | --- |
-| เวลา | `start`, `end` | สัดส่วนของ `duration` ที่ layer เริ่มและหยุดปล่อย |
-| จำนวน | `burst`, `rate`, `rateOverDist` | `burst` ปล่อยครั้งเดียวเป็นจำนวนชิ้น, `rate` ต่อเนื่องเป็นชิ้น/วินาที, `rateOverDist` ปล่อยตามระยะทางที่มือ/อาวุธขยับ (ชิ้น/เมตร สำหรับเส้น `ribbon_trail`) |
-| อายุ | `life` | วินาที `[min, max]` |
-| จุดเกิด | `shape`, `radius`, `inner`, `offset` | `sphere` `box` `cylinder` (แกนทรงกระบอกคือ Y), เมตร, `offset` นับจากจุดที่ Lua วาง effect |
-| ทิศ | `dir`, `spread`, `distance`, `speed` | `out` `in` `up` `down` `none` หรือเวกเตอร์, `speed` เป็น m/s |
-| ฟิสิกส์ | `gravity`, `accel`, `accelKeys`, `drag`, `noise` | `gravity` บวกคือตก ลบคือลอยขึ้น **ในแกนโลก**, `accelKeys` คีย์ความเร่งตามอายุ `[[t, x, y, z], ...]` สำหรับจังหวะลมยกตัวช่วงท้าย, `drag` ยิ่งมากยิ่งหยุดเร็ว |
-| การเกาะ | `attach` | 1 = ตามมือไปตลอด, 0 หรือไม่ใส่ = ทิ้งไว้ในโลก (เส้น `trail` ห้ามใส่ `attach` เพื่อให้ลอยค้างตามทางวิ่ง) |
-| เส้นริบบิ้น | `trail`, `tessU`, `tessV`, `smoothness`, `trailWrap` | `trail: true` ใช้ shader `ptfx_trail` เชื่อมอนุภาคของ emitter เดียวเป็นเส้นโค้งต่อเนื่อง 1 เส้น (`tessU: 2`, `tessV: 4`, `trailWrap: 1`) |
-| ภาพ | `texture`, `sprite`, `blend`, `technique`, `lit`, `frames`, `anim` | ดูหัวข้อ Texture |
-| สี | `color`, `color2`, `colorEnd`, `alpha`, `fadeIn`, `fadeOut`, `alphaKeys`, `emissive`, `emissiveKeys` | `color2` สุ่มสีต่อชิ้นระหว่างสองค่า, `colorEnd` สีตอนสิ้นอายุ, `emissiveKeys` สั่นความสว่างตามอายุ `[[t, val], ...]` (เช่น แสงเทียนโคมลอย) |
-| ขนาด | `size`, `aspect`, `grow`, `sizeKeys`, `stretch` | `size` กว้างเป็นเมตร, `aspect` = สูง÷กว้าง, `sizeKeys` ตัวคูณตามอายุ `[[t, x], ...]` |
-| หมุน | `rot`, `spin` | องศาเริ่มต้น (−180 ถึง 180) และองศาต่อวินาที |
-| จัดแนว | `align`, `axis` | `camera` หันหากล้อง, `velocity` ด้านสูงของภาพชี้ตามทิศวิ่ง, `ground` นอนราบในแกนโลก |
-| แสง | `light` | `{ "intensity": 2, "range": 2.5, "color": "primary" }` แสงส่องฉากจริง ไฟล์จริงใช้ intensity 0.2–3 กับของเล็ก 15–200 กับระเบิด |
+| Time | `start`, `end` | Fraction of `duration` at which the layer starts and stops emitting |
+| Count | `burst`, `rate`, `rateOverDist` | `burst` emits that many pieces once, `rate` continuous pieces/second, `rateOverDist` emits by distance the hand/weapon moves (pieces/metre, for `ribbon_trail` lines) |
+| Lifetime | `life` | seconds `[min, max]` |
+| Spawn point | `shape`, `radius`, `inner`, `offset` | `sphere` `box` `cylinder` (the cylinder axis is Y), metres; `offset` is measured from where Lua places the effect |
+| Direction | `dir`, `spread`, `distance`, `speed` | `out` `in` `up` `down` `none` or a vector; `speed` in m/s |
+| Physics | `gravity`, `accel`, `accelKeys`, `drag`, `noise` | Positive `gravity` falls, negative rises **in world axes**; `accelKeys` acceleration keys over age `[[t, x, y, z], ...]` for a late lifting-wind beat; higher `drag` stops sooner |
+| Attachment | `attach` | 1 = follows the hand always, 0 or omitted = left in the world (do not put `attach` on `trail` lines, so they hang along the travel path) |
+| Ribbon line | `trail`, `tessU`, `tessV`, `smoothness`, `trailWrap` | `trail: true` uses the `ptfx_trail` shader to join one emitter's particles into 1 continuous curve (`tessU: 2`, `tessV: 4`, `trailWrap: 1`) |
+| Image | `texture`, `sprite`, `blend`, `technique`, `lit`, `frames`, `anim` | See the Texture section |
+| Color | `color`, `color2`, `colorEnd`, `alpha`, `fadeIn`, `fadeOut`, `alphaKeys`, `emissive`, `emissiveKeys` | `color2` random color per piece between the two values, `colorEnd` color at end of life, `emissiveKeys` oscillates brightness over age `[[t, val], ...]` (e.g. sky lantern candlelight) |
+| Size | `size`, `aspect`, `grow`, `sizeKeys`, `stretch` | `size` width in metres, `aspect` = height÷width, `sizeKeys` multiplier over age `[[t, x], ...]` |
+| Rotation | `rot`, `spin` | Start angle in degrees (−180 to 180) and degrees per second |
+| Alignment | `align`, `axis` | `camera` faces the camera, `velocity` the image's height points along travel, `ground` lies flat in world axes |
+| Light | `light` | `{ "intensity": 2, "range": 2.5, "color": "primary" }` real light on the scene; real files use intensity 0.2–3 for small objects, 15–200 for explosions |
 
-สีใช้ชื่อใน `palette` หรือ `#rrggbb` ทั้งใน layer และใน `sprite`
+Colors use a name in `palette` or `#rrggbb`, both in layers and in `sprite`
 
 ### Texture
 
-| ค่าใน `texture` | ผล |
+| Value in `texture` | Effect |
 | --- | --- |
-| ชื่อรูปทรง เช่น `glow` `energy_slash` `magic_circle` | สร้าง sprite ใหม่ฝังในไฟล์ ชื่อ `<dict>_<shape>` ปรับด้วย `sprite: { ... }` |
-| ชื่อ sheet (`sheet_*` หรือชื่อใน `sheets` ของ design) | texture หลายเฟรม ดูหัวข้อ Sheet |
-| ชื่อ texture ของเกม เช่น `ptfx_smoke_wispy_anim` | อ้างจาก `core.ypt` ของเกม ไม่เพิ่มขนาดไฟล์ รายชื่อและตารางเฟรมอยู่ใน `ptfx-format.md` |
-| ชื่อที่ประกาศใน `textures` ของ design | ภาพของผู้ใช้: `{ "name": "x", "file": "art.png", "size": 256 }` |
+| Shape name such as `glow` `energy_slash` `magic_circle` | Generates a new sprite embedded in the file, named `<dict>_<shape>`; tune with `sprite: { ... }` |
+| Sheet name (`sheet_*` or a name in the design's `sheets`) | Multi-frame texture, see the Sheet section |
+| Game texture name such as `ptfx_smoke_wispy_anim` | Referenced from the game's `core.ypt`, adds no file size. Names and frame tables are in `ptfx-format.md` |
+| Name declared in the design's `textures` | The owner's image: `{ "name": "x", "file": "art.png", "size": 256 }` |
 
-Sprite ที่สร้างเป็นสีขาวบน alpha แล้วย้อมด้วย `color` ของ layer ถ้าอยากได้หลายสีในภาพเดียวให้อบสีด้วย `sprite.color` (ขอบ) `sprite.mid` (กลาง) `sprite.core` (แกน) แล้วปล่อย `color` ของ layer เป็นขาว
+Generated sprites are white on alpha, then tinted with the layer's `color`. For several colors in one image, bake them with `sprite.color` (edge) `sprite.mid` (middle) `sprite.core` (core), and leave the layer `color` white
 
-**รูปทรง 94 แบบ (95 รวม `image`)** รัน `ptfx.ps1 sprites -Out x.png` เพื่อดูทั้งหมด (ทุกสไปรต์ที่ไม่ใช่ริบบิ้นผ่าน `edgeFade=0.08` + radial bloom taper เพื่อให้ขอบเป็น `alpha = 0` สนิท ไร้กรอบสี่เหลี่ยมลอยในฉากกลางคืน)
+**94 shapes (95 including `image`)**: run `ptfx.ps1 sprites -Out x.png` to see all (every non-ribbon sprite passes `edgeFade=0.08` + radial bloom taper so edges are exactly `alpha = 0`, with no floating square frame in night scenes)
 
-| กลุ่ม | รูปทรง |
+| Group | Shapes |
 | --- | --- |
-| แสงและพลังงาน | `glow` `disc` `ring` `sparkle` `starburst8` `streak` `comet` `flare` `beam` `nova` `plasma` `fire` `wisp` `smoke` `swirl` `accretion_ring` `shockwave` `ripple` `impact` `energy_slash` `slash` `bolt` `arc_branch` `crack` `ribbon_line` |
-| เวทและสัญลักษณ์ | `magic_circle` `rune` `tomoe` `holy_cross` `eye` `sun` `crescent` `star` `burst` `glyph` `lantern` |
-| อาวุธและสัตว์ร้าย | `sword` `claw` `fang` `skull` `bone` `bat` `web` `chain` `shuriken` `wing` `wings` `feather` `anchor` `dragon_crest` |
-| ธรรมชาติ | `petal` `leaf` `flower` `sakura` `lotus` `clover` `butterfly` `snowflake` `drop` `bubble` `flame` `paw` `cloud_puff` `berry` |
-| น่ารักและเกม | `heart` `note` `cat` `ghost` `crown` `zap` `arrow` `coin` `dice` `card` `spade` `club` `diamond` `pumpkin` `candy` `bow` `bone_cute` |
-| เรขาคณิตและดิจิทัล | `hex` `hexgrid` `triangle` `square` `cross` `shard` `glass_shard` `splat` `gear` `glitch` `pixel` `checker_tile` `ui_card` |
+| Light and energy | `glow` `disc` `ring` `sparkle` `starburst8` `streak` `comet` `flare` `beam` `nova` `plasma` `fire` `wisp` `smoke` `swirl` `accretion_ring` `shockwave` `ripple` `impact` `energy_slash` `slash` `bolt` `arc_branch` `crack` `ribbon_line` |
+| Magic and symbols | `magic_circle` `rune` `tomoe` `holy_cross` `eye` `sun` `crescent` `star` `burst` `glyph` `lantern` |
+| Weapons and beasts | `sword` `claw` `fang` `skull` `bone` `bat` `web` `chain` `shuriken` `wing` `wings` `feather` `anchor` `dragon_crest` |
+| Nature | `petal` `leaf` `flower` `sakura` `lotus` `clover` `butterfly` `snowflake` `drop` `bubble` `flame` `paw` `cloud_puff` `berry` |
+| Cute and games | `heart` `note` `cat` `ghost` `crown` `zap` `arrow` `coin` `dice` `card` `spade` `club` `diamond` `pumpkin` `candy` `bow` `bone_cute` |
+| Geometric and digital | `hex` `hexgrid` `triangle` `square` `cross` `shard` `glass_shard` `splat` `gear` `glitch` `pixel` `checker_tile` `ui_card` |
 
-`glyph` รับตัวอักษรหรือสัญลักษณ์ใดก็ได้จากฟอนต์ในเครื่อง (`text`, `font`) ใช้ทำอักษรคันจิ ตัวเลข หรือโลโก้ตัวอักษรของชุด ฟอนต์เริ่มต้น `Segoe UI Symbol` มีสัญลักษณ์และอักษรรูน แต่ไม่มีอักษรเอเชีย ให้ระบุฟอนต์เอง: ญี่ปุ่น `MS Gothic` หรือ `Yu Gothic`, จีน `Microsoft YaHei`, ไทย `Leelawadee UI` (ทดสอบแล้วทั้งสี่บน Windows Server 2019) ถ้าฟอนต์ไม่มีอักขระนั้นจะได้กล่องสี่เหลี่ยม ให้ดู `.sprites.png` ทุกครั้ง
+`glyph` accepts any character or symbol from a local font (`text`, `font`); use it for kanji, numbers or the set's letter logo. The default font `Segoe UI Symbol` has symbols and runes but no Asian characters; specify the font yourself: Japanese `MS Gothic` or `Yu Gothic`, Chinese `Microsoft YaHei`, Thai `Leelawadee UI` (all four tested on Windows Server 2019). If the font lacks the character you get a square box; check `.sprites.png` every time
 
-คีย์ของ `sprite`
+`sprite` keys
 
-| กลุ่ม | คีย์ |
+| Group | Keys |
 | --- | --- |
-| พื้นฐาน | `size` (ยกกำลังสอง 16–2048), `seed`, `rotation`, `aspect`, `fit` |
-| รูปทรง | `points`, `inner`, `thickness`, `radius`, `sweep`, `jag`, `branches`, `twist`, `rings`, `detail`, `sharp`, `text`, `font`, `glyphs`, `face`, `slit` |
-| สี | `color`, `mid`, `core`, `corePower`, `glow`, `glowStrength`, `hollow`, `softness`, `edgeFade` |
-| ตัวแปลงภาพ (ใช้ได้กับทุกรูปทรง) | `erode` 0–1 กัดขอบด้วย noise ให้ดูเป็นพลังงาน, `warp` 0–0.3 บิดรูปให้ดูเป็นธรรมชาติ, `streaks` 0–1 เส้นริ้ว (`streakMode`: `linear` `radial` `ring`, `streakAngle`), `fade` (`top` `bottom` `left` `right` `out` `in`), `toon` 2–4 ระดับสีแบบการ์ตูน, `mirror` (`x` `y` `both`), `kaleido` N ทำสมมาตรหมุน N แฉกจากรูปใดก็ได้ |
+| Basics | `size` (power of two 16–2048), `seed`, `rotation`, `aspect`, `fit` |
+| Shape | `points`, `inner`, `thickness`, `radius`, `sweep`, `jag`, `branches`, `twist`, `rings`, `detail`, `sharp`, `text`, `font`, `glyphs`, `face`, `slit` |
+| Color | `color`, `mid`, `core`, `corePower`, `glow`, `glowStrength`, `hollow`, `softness`, `edgeFade` |
+| Image transforms (work with every shape) | `erode` 0–1 eats the edge with noise so it reads as energy, `warp` 0–0.3 distorts the shape to look natural, `streaks` 0–1 streak lines (`streakMode`: `linear` `radial` `ring`, `streakAngle`), `fade` (`top` `bottom` `left` `right` `out` `in`), `toon` 2–4 cartoon color levels, `mirror` (`x` `y` `both`), `kaleido` N makes N-fold rotational symmetry from any shape |
 
-ตัวอย่าง: หัวกะโหลกที่ขอบเป็นไฟ `{ "use": "flash", "texture": "skull", "sprite": { "erode": 0.5, "warp": 0.06, "color": "#ff2a00", "core": "#ffe9a8" } }` มันดาลาจากกลีบ `{ "texture": "petal", "sprite": { "kaleido": 8, "size": 256 } }`
+Examples: skull with a flaming edge `{ "use": "flash", "texture": "skull", "sprite": { "erode": 0.5, "warp": 0.06, "color": "#ff2a00", "core": "#ffe9a8" } }`; mandala from petals `{ "texture": "petal", "sprite": { "kaleido": 8, "size": 256 } }`
 
-### Sheet (texture หลายเฟรม)
+### Sheet (multi-frame texture)
 
-Texture ที่ตั้งชื่อใหม่ถูกเกมวาดเป็นเฟรมเดียวเสมอ ทางเดียวที่จะได้หลายเฟรมคือฝัง sheet ของเราไว้ใต้**ชื่อ texture ของเกมที่มีตารางเฟรมอยู่แล้ว** ตัวสร้างทำเรื่องนี้ให้: ประกาศ sheet แล้วใช้ชื่อมันใน `texture` ตัวสร้างจะเลือกชื่อเกมที่ตารางตรงกันและยังว่างให้เอง
+A texture with a new name is always drawn by the game as a single frame. The only way to get multiple frames is to embed our sheet under **a game texture name that already has a frame table**. The builder does this: declare a sheet and use its name in `texture`; the builder picks a free game name with a matching table
 
 ```json
 "sheets": {
@@ -180,183 +180,183 @@ Texture ที่ตั้งชื่อใหม่ถูกเกมวาด
 }
 ```
 
-| แบบ | เขียน | ผลกับ layer |
+| Type | Write | Effect on layer |
 | --- | --- | --- |
-| ไอคอนสุ่ม | `cells: [...]` | แต่ละชิ้นได้ภาพสุ่มหนึ่งช่อง ไม่เล่นภาพเคลื่อนไหว |
-| ภาพเคลื่อนไหว | `flipbook` + `animate` (+ `loop: 1`) | เล่นวนด้วย `anim` แบบ `loop` ถ้าไม่ใส่ `loop` จะเล่นครั้งเดียวจบพร้อมอายุ |
-| ชุดสุ่มจากรูปเดียว | `flipbook` + `animate: { "seed": 1 }` | แต่ละช่องคือรูปเดียวกันคนละ seed (สายฟ้า 4 แบบ, รอยร้าว 4 แบบ) |
+| Random icons | `cells: [...]` | Each piece gets one random cell, no animation |
+| Animation | `flipbook` + `animate` (+ `loop: 1`) | Loops with `anim` `loop`; without `loop` it plays once and ends with the lifetime |
+| Random set from one shape | `flipbook` + `animate: { "seed": 1 }` | Each cell is the same shape with a different seed (4 lightning variants, 4 crack variants) |
 
-ตารางที่ใช้ได้: `2x2` `3x3` `4x4` `5x5` `6x6` `7x7` Dictionary หนึ่งมีได้ 2–5 sheet ต่อตาราง `animate` ไล่ค่าคีย์ใดของ sprite ก็ได้จากเฟรมแรกถึงเฟรมสุดท้าย เช่น `{ "rotation": [0, 90], "erode": [0, 0.9] }` รูปทรง `fire` `plasma` `wisp` `swirl` `ripple` รับ `phase` 0–1 และวนรอบได้เนียน
+Usable grids: `2x2` `3x3` `4x4` `5x5` `6x6` `7x7`. One dictionary can have 2–5 sheets per grid. `animate` interpolates any sprite key from first to last frame, e.g. `{ "rotation": [0, 90], "erode": [0, 0.9] }`. Shapes `fire` `plasma` `wisp` `swirl` `ripple` take `phase` 0–1 and loop smoothly
 
-`anim` ของ layer: `"loop"` เล่นวนที่ 18–28 เฟรมต่อวินาที เริ่มเฟรมสุ่ม, `"once"` เล่นจบพอดีอายุแล้วค้างเฟรมสุดท้าย, `"random"` สุ่มเฟรมใหม่ 15 ครั้งต่อวินาที, `"smoke"` คลี่ช้าตามอายุ (ใช้กับ sheet ควันของเกม) หรือเขียนเป็น `{ "mode": "loop", "fps": [10, 14], "last": 24 }`
+Layer `anim`: `"loop"` loops at 18–28 frames per second from a random frame, `"once"` plays exactly over the lifetime then holds the last frame, `"random"` picks a new random frame 15 times per second, `"smoke"` unfolds slowly with age (for the game's smoke sheets), or write `{ "mode": "loop", "fps": [10, 14], "last": 24 }`
 
-**Sheet สำเร็จรูป 29 ชุด** ใช้ชื่อใน `texture` ได้เลย
+**29 ready-made sheets**, use the name in `texture` directly
 
-| ชื่อ | ตาราง | เนื้อหา |
+| Name | Grid | Content |
 | --- | --- | --- |
-| `sheet_fire` | 5x5 วน | เปลวไฟ 25 เฟรม ย้อมได้ทุกสี |
-| `sheet_energy` | 5x5 วน | ลูกพลาสมามีเส้นใยไหล |
-| `sheet_vortex` | 4x4 วน | เกลียวที่แขนไหลเข้าศูนย์กลาง |
-| `sheet_wisps` | 4x4 วน | เส้นควันส่ายไปมา |
-| `sheet_arcs` `sheet_cracks` `sheet_puffs` `sheet_splats` | 2x2 | สายฟ้า, รอยร้าว, ก้อนควัน, รอยสาด อย่างละ 4 แบบ |
-| `sheet_shards` `sheet_suits` `sheet_stars` `sheet_petals` | 2x2 | เศษผลึก, ดอกไพ่, ดาว, กลีบและใบ |
-| `sheet_clouds` `sheet_racing` `sheet_mono_drip` `sheet_thunder_arcs` `sheet_ui_orbit` | 2x2 | ก้อนเมฆพอง 4 แบบ, หมากรุก/ไฟ/สายฟ้าซิ่ง, โมโน/กางเขน/ดาว 8 แฉก, สายฟ้าแตกแขนง 4 แบบ, การ์ด UI โฮโลแกรมและโน้ตดนตรี |
-| `sheet_runes` | 4x4 | อักษรรูน 16 ตัว |
-| `sheet_kawaii` `sheet_gothic` `sheet_casino` `sheet_tech` `sheet_nature` | 4x4 | ไอคอน 16 แบบตามหมวด |
-| `sheet_festival` `sheet_spooky` `sheet_pirate` `sheet_sweet` `sheet_brick` `sheet_plush` | 4x4 | โคมลอยและดอกบัว, ฮาโลวีนและค้างคาว, สมอเรือและเหรียญต้องสาป, ลูกกวาดและตัว Z, ตัวต่อและเฟือง 16 ชิ้น, ก้อนเมฆ/โบว์/เชอร์รี่/กระดูก/ดาว 8 แฉกสายคาวาอี้-พลัช |
+| `sheet_fire` | 5x5 loop | 25 frames of flame, tintable to any color |
+| `sheet_energy` | 5x5 loop | plasma ball with flowing filaments |
+| `sheet_vortex` | 4x4 loop | spiral with arms flowing into the center |
+| `sheet_wisps` | 4x4 loop | swaying smoke strands |
+| `sheet_arcs` `sheet_cracks` `sheet_puffs` `sheet_splats` | 2x2 | lightning, cracks, smoke puffs, splashes, 4 variants each |
+| `sheet_shards` `sheet_suits` `sheet_stars` `sheet_petals` | 2x2 | crystal shards, card suits, stars, petals and leaves |
+| `sheet_clouds` `sheet_racing` `sheet_mono_drip` `sheet_thunder_arcs` `sheet_ui_orbit` | 2x2 | 4 puffy clouds, checker/fire/racing bolt, mono/cross/8-point star, 4 branching lightnings, holographic UI cards and music notes |
+| `sheet_runes` | 4x4 | 16 runes |
+| `sheet_kawaii` `sheet_gothic` `sheet_casino` `sheet_tech` `sheet_nature` | 4x4 | 16 icons per category |
+| `sheet_festival` `sheet_spooky` `sheet_pirate` `sheet_sweet` `sheet_brick` `sheet_plush` | 4x4 | sky lanterns and lotus, Halloween and bats, anchors and cursed coins, candy and letter Z, 16 bricks and gears, kawaii-plush clouds/bows/cherries/bones/8-point stars |
 
-### สูตร layer 79 แบบ
+### 79 layer recipes
 
-| กลุ่ม | สูตร |
+| Group | Recipes |
 | --- | --- |
-| วาบและแสง | `flash` `light_flash` `core_glint` `glints` `twinkle_glints` `starburst_glints` `lens_flare` `nova_rays` `star_flare` `impact_star` |
-| ออร่าตอนถือ | `glow_pulse` `aura_swirl` `motes` `ember_rise` `flames` `wisp_rise` `bubbles` `shape_float` `dream_float` `rune_glyphs` `arc_crackle` `snow` `petals` `orbit_cards` |
-| รอยตี | `slash_arc` `energy_slash` `claw_marks` `spark_burst` `speed_lines` `arc_bolts` `electric_arcs` `glitch_bits` `hex_shield` `ink_splats` `plasma_orb` `cloud_puff_burst` `checker_scatter` |
-| วงและคลื่น | `shock_ring` `shockwave` `ground_ring` `ground_shock` `ripples` `halo` |
-| บนพื้น | `rune_circle` `magic_circle` `pop_seal` `vortex` `accretion_vortex` `ground_crack` `ground_arc_web` `fire_ring` `mist` |
-| ตั้งตรงและลอยขึ้น | `pillar` `light_beam` `bolt_strike` `sky_bolt_strike` `wings` `magic_circle_air` `lantern_float` `cloud_column` `spectral_flames` |
-| เศษกระจาย | `shape_burst` `icon_burst` `card_throw` `star_shower` `petal_storm` `delayed_petal_burst` `crystal_break` `shards` `confetti` |
-| ควันและเกริ่น | `implode` `smoke_puff` `soft_smoke` `shadow_smoke` `energy_wisp` |
-| เส้นริบบิ้นเคลื่อนที่ | `ribbon` `ribbon_trail` `ribbon_halo` `silk_ribbon_pair` (คู่กับรูปทรง `ribbon_line` หรือภาพ PNG ขนาด `512x128`) |
+| Flash and light | `flash` `light_flash` `core_glint` `glints` `twinkle_glints` `starburst_glints` `lens_flare` `nova_rays` `star_flare` `impact_star` |
+| Hold aura | `glow_pulse` `aura_swirl` `motes` `ember_rise` `flames` `wisp_rise` `bubbles` `shape_float` `dream_float` `rune_glyphs` `arc_crackle` `snow` `petals` `orbit_cards` |
+| Hit marks | `slash_arc` `energy_slash` `claw_marks` `spark_burst` `speed_lines` `arc_bolts` `electric_arcs` `glitch_bits` `hex_shield` `ink_splats` `plasma_orb` `cloud_puff_burst` `checker_scatter` |
+| Rings and waves | `shock_ring` `shockwave` `ground_ring` `ground_shock` `ripples` `halo` |
+| On the ground | `rune_circle` `magic_circle` `pop_seal` `vortex` `accretion_vortex` `ground_crack` `ground_arc_web` `fire_ring` `mist` |
+| Upright and rising | `pillar` `light_beam` `bolt_strike` `sky_bolt_strike` `wings` `magic_circle_air` `lantern_float` `cloud_column` `spectral_flames` |
+| Scattering debris | `shape_burst` `icon_burst` `card_throw` `star_shower` `petal_storm` `delayed_petal_burst` `crystal_break` `shards` `confetti` |
+| Smoke and lead-in | `implode` `smoke_puff` `soft_smoke` `shadow_smoke` `energy_wisp` |
+| Moving ribbon lines | `ribbon` `ribbon_trail` `ribbon_halo` `silk_ribbon_pair` (pair with the `ribbon_line` shape or a `512x128` PNG) |
 
-คำอธิบายของแต่ละสูตรอยู่ในผลของ `ptfx.ps1 recipes` เพิ่มสูตรของชุดเองได้ใน `"archetypes": { ... }` ของ design
+Each recipe's description is in the output of `ptfx.ps1 recipes`. Add the set's own recipes in the design's `"archetypes": { ... }`
 
-## หลักออกแบบ
+## Design principles
 
-**โครงของแต่ละช่วง**
+**Structure of each phase**
 
-| ช่วง | layer | เวลา | องค์ประกอบ |
+| Phase | Layers | Time | Composition |
 | --- | --- | --- | --- |
-| Hold | 2–3 | loop 1–1.3 s | ออร่าหนึ่งชั้น + ของลอยหนึ่งชั้น ต้องไม่บังอาวุธและไม่รบกวนตอนเล็ง |
-| Hit | 3–5 | 0.5–0.7 s | วาบ → รูปทรงหลัก (รอยฟัน, รอยชน) → เศษกระจาย → วงคลื่น ต้องจบเร็วเพราะเกิดถี่ |
-| Kill | 6–7 ต่อ effect | 2–2.3 s | เกริ่น (ดูดเข้า) → วาบ → ของบนพื้น → ของตั้งตรง → เศษ → สิ่งที่ค้าง |
+| Hold | 2–3 | loop 1–1.3 s | One aura layer + one floating layer; must not hide the weapon or disturb aiming |
+| Hit | 3–5 | 0.5–0.7 s | Flash → main shape (slash, impact mark) → debris → wave ring. Must end fast because it happens often |
+| Kill | 6–7 per effect | 2–2.3 s | Lead-in (suck in) → flash → ground items → upright items → debris → lingering items |
 
-**7 layer คือเพดาน.** ไม่มี effect ใดในไฟล์จริง 2,021 ตัว รวมทั้ง `core.ypt` ของเกม ที่มีเกิน 7 ตัวสร้างจะไม่ยอม build ถ้าเกิน Kill ที่ต้องการมากกว่านั้นให้แยกเป็นสอง effect (`x_kill`, `x_kill_veil`) แล้วเรียกทั้งคู่ใน `fx.kill` ดูตัวอย่างใน `templates/ptfx-design.example.json`
+**7 layers is the ceiling.** No effect among 2,021 in real files, including the game's `core.ypt`, has more than 7, and the builder refuses to build beyond it. A Kill needing more: split into two effects (`x_kill`, `x_kill_veil`) and call both in `fx.kill`; see the example in `templates/ptfx-design.example.json`
 
-**แกนของแต่ละช่วงไม่เหมือนกัน.** นี่คือข้อที่ทำให้ effect ดูผิดบ่อยที่สุด
+**Each phase has a different axis.** This is the most common cause of an effect looking wrong
 
-| ช่วง | Lua วางที่ | ผลต่อการออกแบบ |
+| Phase | Lua places it at | Effect on design |
 | --- | --- | --- |
-| Hold | กระดูกมือ (`57005` หรือ `28422`) เกาะตลอด | แกนของ effect หมุนตามมือ **ห้ามใช้ `dir: "up"`/`"down"` และ `offset` เพื่อบอกทิศบน-ล่าง** ให้ของลอยขึ้นด้วย `gravity` ติดลบ ตกด้วย `gravity` บวก ซึ่งทำงานในแกนโลก สูตรกลุ่มออร่าตอนถือทำแบบนี้อยู่แล้ว |
-| Hit | กระดูกหัวของเหยื่อ (`31086`) | เหมือน Hold ใช้ของที่สมมาตรรอบจุด (วาบ, รอยฟัน, ประกายพุ่งออก, วงคลื่นหันกล้อง) |
-| Kill | ตัวเหยื่อ `bone = 0` ไม่เกาะ | แกน Z ชี้ขึ้นจริง ใช้ `offset` ได้: จุดกำเนิดอยู่ราวสะโพก พื้นอยู่ที่ z ≈ −0.95, หัวอยู่ที่ z ≈ +0.75 |
+| Hold | Hand bone (`57005` or `28422`), attached the whole time | The effect's axes rotate with the hand. **Do not use `dir: "up"`/`"down"` or `offset` to express up/down.** Make things rise with negative `gravity` and fall with positive `gravity`, which act in world axes. The hold-aura recipes already do this |
+| Hit | Victim's head bone (`31086`) | Same as Hold; use things symmetric around the point (flash, slash, outward sparks, camera-facing wave ring) |
+| Kill | Victim body `bone = 0`, not attached | The Z axis truly points up, `offset` is usable: the origin is around the hips, ground at z ≈ −0.95, head at z ≈ +0.75 |
 
-Sprite แบบ `camera` ตั้งตรงตามจอเสมอไม่ว่ากระดูกจะหมุนอย่างไร และ `ground` นอนราบตามแกนโลกเสมอ ทั้งสองจึงใช้ได้ทุกช่วง
+`camera` sprites always stay upright to the screen however the bone rotates, and `ground` always lies flat in world axes, so both work in every phase
 
-**ลำดับเวลา.** ให้ layer เริ่มเหลื่อมกัน 0.02–0.2 ของ `duration` ด้วย `start` ของที่สว่างที่สุดควรสั้นที่สุด (0.1–0.2 s) ของที่ค้างนานควรจางและช้า Kill ควรมี 0.15 ของเวลาเป็นช่วงเกริ่นก่อนวาบ
+**Timing order.** Stagger layer starts by 0.02–0.2 of `duration` with `start`. The brightest things should be shortest (0.1–0.2 s); long-lingering things should be faint and slow. Kill should spend 0.15 of its time on a lead-in before the flash
 
-**สี.** ใช้ไม่เกินสามสีต่อ effect: แกนสว่าง (เกือบขาว) สีหลัก และสีเงาสำหรับช่วงจาง `colorEnd` ไปทางสีเข้มทำให้ประกายดูเหมือนเย็นลง Layer แบบ `add` ซ้อนกันมากจะกลายเป็นขาวล้วน ให้ลด `alpha` หรือ `emissive` ของชั้นใหญ่ ไฟล์จริงใช้ `emissive` median 14, p90 120
+**Color.** No more than three colors per effect: a bright core (near white), the main color, and a shade color for the fade. `colorEnd` toward a dark color makes sparks look like they cool. Many stacked `add` layers turn pure white: reduce `alpha` or `emissive` of the large layer. Real files use `emissive` median 14, p90 120
 
-**ขนาดที่ `scale = 1.0`.** จุดลอยตอนถือ 3–7 cm, เปลวไฟที่มือ 15–28 cm, ออร่ามือ 25–40 cm, ประกายไฟกว้าง 1.2–2.4 cm ยาว 9 เท่า, รอยฟัน 1.1–1.3 m, วงคลื่นปลายทาง 1.2–1.5 m, วงเวทบนพื้น 1.6–2.2 m, Kill ทั้งชุดอยู่ในทรงกระบอกกว้าง 2–3 m สูง 2.5 m ออกแบบที่ขนาดจริงแล้วตั้ง `scale = 1.0` ใน Lua
+**Sizes at `scale = 1.0`.** Hold motes 3–7 cm, hand flame 15–28 cm, hand aura 25–40 cm, sparks 1.2–2.4 cm wide and 9 times as long, slash 1.1–1.3 m, final wave ring 1.2–1.5 m, ground magic circle 1.6–2.2 m, the whole Kill inside a cylinder 2–3 m wide and 2.5 m tall. Design at true size, then set `scale = 1.0` in Lua
 
-**งบ.** Hold ไม่เกิน 60 ชิ้นพร้อมกัน (แนะนำ 18–45), Hit 80 (แนะนำ 30–65), Kill 160 (แนะนำ 75–140; lint เตือนเมื่อเกินสองเท่า) ไฟล์ไม่เกิน 2 MB Sheet 7x7 ขนาด 1024 px หนัก 1.3 MB ให้ใช้ 512 px ถ้าไม่ใช่จุดเด่นของชุด
+**Budget.** Hold no more than 60 simultaneous pieces (recommended 18–45), Hit 80 (recommended 30–65), Kill 160 (recommended 75–140; lint warns beyond double). File no larger than 2 MB. A 7x7 sheet at 1024 px weighs 1.3 MB; use 512 px unless it is the set's highlight
 
-**เอกลักษณ์.** ชุดที่ดีต้องมีอย่างน้อยหนึ่งอย่างที่ชุดอื่นไม่มี: sheet ของชุดเองจาก `cells`, sprite จาก `glyph` หรือภาพของผู้ใช้, หรือรูปทรงที่ผ่าน `kaleido`/`erode`/`warp` จนเป็นลายเฉพาะ
+**Identity.** A good set has at least one thing no other set has: its own sheet from `cells`, a sprite from `glyph` or the owner's image, or a shape run through `kaleido`/`erode`/`warp` into a unique pattern
 
-### คู่มือความสวยงามและจัดจังหวะ VFX เชิงพาณิชย์ (Commercial VFX Choreography)
+### Commercial VFX look and choreography guide (Commercial VFX Choreography)
 
-สกัดจากงานโชว์เคส FiveM เชิงพาณิชย์จริงครบ **60 ชุด** (YouTube 23 + TikTok 16 + ภาพชุด 21) เพื่อให้ทุกเอฟเฟกต์อ่านทรงคมทั้งกลางคืนบนถนนมืดและกลางวันแดดจัด:
+Distilled from all **60 sets** of real commercial FiveM showcase work (YouTube 23 + TikTok 16 + image sets 21), so every effect reads sharply both on dark night roads and in harsh daylight:
 
-**1. สมดุล `normal` vs `add`, คอนทราสต์กลางวัน-กลางคืน และการกันกรอบสี่เหลี่ยม (`edgeFade`)**
-- **ห้ามใช้ `add` ล้วนทั้งเอฟเฟกต์:** กลางวันแดดจ้าอนุภาค `add` สีอ่อนจะจางหายไปกับพื้นถนน ส่วนกลางคืนถ้าชั้น `add` ซ้อนกันเกิน **`40 m²`** (ตัวตรวจ `YptLint` แจ้ง `additive layers cover about N m2`) จะกลืนกันเป็นก้อนขาวโพลนเสียสีแท้ของชุด
-- **สูตรแยกบทบาทชัดเจน:**
-  * ใช้ **`blend: "normal"`** (`SuperAlpha = 1.0`, `IsLit = 0`, `emissive: 2.2–3.4`) กับแกนเส้นริบบิ้น (`ribbon_trail`), ก้อนเมฆการ์ตูน (`cloud_puff_burst`, `cloud_column`), ตารางหมากรุก (`checker_scatter`), การ์ด UI (`orbit_cards`), ชิ้นส่วนพลาสติก/ของเล่น, ตราประทับสีสด (`pop_seal`) และควันถ่านตัดคอนทราสต์ (`shadow_smoke`)
-  * ใช้ **`blend: "add"`** เฉพาะแสงวาบ (`flash`, `light_flash`), แฟลร์ 8 แฉก (`starburst_glints`), สายฟ้า (`sky_bolt_strike`, `ground_arc_web`), สะเก็ดความเร็วสูง (`spark_burst`) และปลอกริบบิ้นฟุ้งเบา (`ribbon_halo` ที่ `alpha <= 0.24`)
-- **กำจัดขอบสี่เหลี่ยมของ Quad (`edgeFade`):** เมื่อเปิด `glow` บนสไปรต์ที่มี `emissive` สูง ให้คงค่า `edgeFade` / soft circular border falloff เพื่อให้ alpha ลดลงเป็น `0` ก่อนถึงขอบพิกเซล — ไม่มีเงาสี่เหลี่ยมจาง ๆ โผล่รอบอนุภาคในฉากกลางคืน
-- **จังหวะ 3 ช่วง (`Hold < Hit < Kill`):**
-  * **Hold (`1.0–1.3 s` loop):** `ribbon_trail` (`normal`) + `ribbon_halo` (`add`, `alpha <= 0.24`) + ของลอย `attach: 0`, `gravity: -0.22..-0.35`, `rate: 3–5` (หรือ `orbit_cards` สำหรับแนวไซเบอร์/ดนตรี)
-  * **Hit (`0.50–0.62 s`):** `t=0.00` แฟลชสั้น (`0.14 s`, `0.50–0.65 m`) → `t=0.00–0.02` รูปทรงหลัก (รอยฟัน, พลาสมา, เมฆพอง, หมากรุก) → `t=0.02–0.04` สะเก็ด/ไอคอน → `t=0.04` วงคลื่น `0.88–1.05 m`
-  * **Kill (`1.85–2.60 s`):** Beat 1 (`0.00–0.14`) เกริ่น/รองเงา (`implode` หรือ `shadow_smoke`) → Beat 2 (`0.12–0.20`) วาบ + จุดขายหลัก + dynamic `light` → Beat 3 (`0.18–0.85`) น้ำพุ `accelKeys` / คลื่นสอง / ประกายค้าง
+**1. `normal` vs `add` balance, day-night contrast and square-frame prevention (`edgeFade`)**
+- **Never use pure `add` for a whole effect:** in bright sun, light-colored `add` particles wash out into the road; at night, `add` layers overlapping beyond **`40 m²`** (the `YptLint` checker reports `additive layers cover about N m2`) merge into a white blob that loses the set's true color
+- **Clear role split:**
+  * Use **`blend: "normal"`** (`SuperAlpha = 1.0`, `IsLit = 0`, `emissive: 2.2–3.4`) for ribbon cores (`ribbon_trail`), cartoon clouds (`cloud_puff_burst`, `cloud_column`), checker grids (`checker_scatter`), UI cards (`orbit_cards`), plastic/toy pieces, bright stamped seals (`pop_seal`) and contrast-cutting charcoal smoke (`shadow_smoke`)
+  * Use **`blend: "add"`** only for flashes (`flash`, `light_flash`), 8-point flares (`starburst_glints`), lightning (`sky_bolt_strike`, `ground_arc_web`), high-speed sparks (`spark_burst`) and the faint soft ribbon sheath (`ribbon_halo` at `alpha <= 0.24`)
+- **Eliminate quad square edges (`edgeFade`):** with `glow` on a high-`emissive` sprite, keep the `edgeFade` / soft circular border falloff so alpha drops to `0` before the pixel edge: no faint square shadows around particles in night scenes
+- **3-phase rhythm (`Hold < Hit < Kill`):**
+  * **Hold (`1.0–1.3 s` loop):** `ribbon_trail` (`normal`) + `ribbon_halo` (`add`, `alpha <= 0.24`) + floaters `attach: 0`, `gravity: -0.22..-0.35`, `rate: 3–5` (or `orbit_cards` for cyber/music styles)
+  * **Hit (`0.50–0.62 s`):** `t=0.00` short flash (`0.14 s`, `0.50–0.65 m`) → `t=0.00–0.02` main shape (slash, plasma, puffy cloud, checker) → `t=0.02–0.04` sparks/icons → `t=0.04` wave ring `0.88–1.05 m`
+  * **Kill (`1.85–2.60 s`):** Beat 1 (`0.00–0.14`) lead-in/underlay shadow (`implode` or `shadow_smoke`) → Beat 2 (`0.12–0.20`) flash + main selling point + dynamic `light` → Beat 3 (`0.18–0.85`) fountain `accelKeys` / second wave / lingering sparks
 
-**2. เปรียบเทียบ 5 แม่แบบ Kill เชิงพาณิชย์ (เลือกให้ตรงบุคลิกชุด — ไม่ต้องใส่วงเวททุกชุด)**
+**2. Compare 5 commercial Kill templates (pick to fit the set's personality: not every set needs a magic circle)**
 
-| แม่แบบ Kill | สูตรองค์ประกอบหลัก | จุดเด่นทางภาพ | ตัวอย่างธีม / การจับคู่ |
+| Kill template | Core composition recipe | Visual strength | Example themes / pairing |
 | --- | --- | --- | --- |
-| **1. Grand Ground-Seal Ritual** | `pop_seal` / `magic_circle` + `light_beam` + `delayed_petal_burst` / `lantern_float` | พิธีกรรมเต็มพื้นที่ อลังการ 2 จังหวะ มีจุดพักสายตาบนพื้น | `lantern`, `holy`, `arcane`, `oni`, `arcade_clean` |
-| **2. Sky-Strike Lightning** | `sky_bolt_strike` (`z = +1.35`) + `ground_arc_web` (`z = -0.80`) + `plasma_orb` | สายฟ้าฟาดแนวดิ่งจากฟ้าลงศพ คมชัดกลางดึก ไม่บังพื้น | `sky_thunder`, `storm` |
-| **3. Singularity Void** | `shadow_smoke` (แกนมืด) + `accretion_vortex` + `ground_shock` + `ripples` | คอนทราสต์หลุมดำดูดกลางวงแหวนเรืองแสง ไซไฟล้ำยุค | `singularity`, `abyss`, `cosmos` |
-| **4. Compact High-Punch PvP Burst** | ไม่มีวงเวทใหญ่: `spectral_flames` + `checker_scatter`, ควันถ่าน + `starburst_glints` ขาวจ้า, หรือ `cloud_column` (`normal`) + ชาร์ม | กะทัดรัด คอนทราสต์สูงทั้งกลางวัน-กลางคืน ไม่รกจอในไฟต์หลายคน (**ค่าเริ่มต้นที่แนะนำสำหรับสกินสายคลีน!** กว่า 75% ของชุดขายจริง 39 คลิปไม่ใช้วงเวทพื้นยักษ์) | `motorsport`, `mono_drip`, `plush_cloud`, `cozy_pet`, `orbit_beat`, และชุดคลีนน้ำแข็ง/เทค |
-| **5. 3D `Kill.Prop` Finisher Pairing** | 3D Prop (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) + `.ypt` รองเงา/ล้อมวงกลวง | โมเดล 3D เป็นศูนย์กลาง `.ypt` ช่วยส่งแสงและมิติโดยไม่กลบทรง | `spectral_cross`, `singularity`, `plush_cloud` (ดูสูตรเต็มใน `vfx-weapon-field-study.md`) |
+| **1. Grand Ground-Seal Ritual** | `pop_seal` / `magic_circle` + `light_beam` + `delayed_petal_burst` / `lantern_float` | Full-area ritual, grand 2-beat, a resting point for the eye on the ground | `lantern`, `holy`, `arcane`, `oni`, `arcade_clean` |
+| **2. Sky-Strike Lightning** | `sky_bolt_strike` (`z = +1.35`) + `ground_arc_web` (`z = -0.80`) + `plasma_orb` | Vertical bolt from the sky to the corpse, sharp at night, does not cover the ground | `sky_thunder`, `storm` |
+| **3. Singularity Void** | `shadow_smoke` (dark core) + `accretion_vortex` + `ground_shock` + `ripples` | Contrast of a black hole sucking inside a glowing ring, futuristic sci-fi | `singularity`, `abyss`, `cosmos` |
+| **4. Compact High-Punch PvP Burst** | No large magic circle: `spectral_flames` + `checker_scatter`, charcoal smoke + bright white `starburst_glints`, or `cloud_column` (`normal`) + charms | Compact, high contrast day and night, no screen clutter in multiplayer fights (**recommended default for clean-style skins!** Over 75% of 39 clips of real sets on sale use no giant ground circle) | `motorsport`, `mono_drip`, `plush_cloud`, `cozy_pet`, `orbit_beat`, and clean ice/tech sets |
+| **5. 3D `Kill.Prop` Finisher Pairing** | 3D Prop (`sword_drop`, `black_hole`, `chrome_cross`, `winged_emblem`) + `.ypt` underlay shadow/hollow surround | 3D model is the centerpiece; `.ypt` adds light and depth without covering its shape | `spectral_cross`, `singularity`, `plush_cloud` (full recipe in `vfx-weapon-field-study.md`) |
 
-**3. สูตร Hold แบบหมุนโคจร (`orbit_cards` + Lua `orbit_turns`)**
-- ใน `.ypt` ใช้สูตร `orbit_cards` (ร่วมกับ `ui_card` หรือ `sheet_ui_orbit`, `blend: "normal"`, `emissive: 3.2`) เพื่อปล่อยการ์ดโฮโลแกรม/เครื่องเล่นเพลงลอยรอบกระบอกอาวุธอย่างคมชัดโดยใช้เพียง 1 handle
-- หากต้องการให้กลุ่มอนุภาคหมุนเป็นวงกลมรอบตัวละครจริง ให้กำหนดฟิลด์ `orbit_turns = 1.0..1.5` คู่กับ `isLoop = true`, `duration = 2000..2600` และ `offset = { x = 0.42, y = 0.0, z = 0.05 }` ในคอนฟิก Lua (ดูโค้ดตัวอย่างใน `vfx-weapon-field-study.md` หมวด 4.5.4)
+**3. Orbiting Hold recipe (`orbit_cards` + Lua `orbit_turns`)**
+- In the `.ypt`, use the `orbit_cards` recipe (with `ui_card` or `sheet_ui_orbit`, `blend: "normal"`, `emissive: 3.2`) to float holographic/music-player cards crisply around the weapon barrel using only 1 handle
+- For particle groups to truly circle the character, set `orbit_turns = 1.0..1.5` together with `isLoop = true`, `duration = 2000..2600` and `offset = { x = 0.42, y = 0.0, z = 0.05 }` in the Lua config (see the sample code in `vfx-weapon-field-study.md` section 4.5.4)
 
-## สิ่งที่พิสูจน์แล้วและยังไม่ได้พิสูจน์
+## Proven and not yet proven
 
-พิสูจน์จากไฟล์จริง (`254` `.ypt` dictionaries ที่เปิดอ่านได้จากหลายเซิร์ฟเวอร์ รวม `1,498` effects, `2,854` emitters, `2,923` particle rules และ `core.ypt` ของเกม)
+Proven from real files (`254` `.ypt` dictionaries readable from several servers, totaling `1,498` effects, `2,854` emitters, `2,923` particle rules, and the game's `core.ypt`)
 
-| เรื่อง | หลักฐาน |
+| Topic | Evidence |
 | --- | --- |
-| ตัวอ่านและตัวเขียนถูกต้อง | แตกไฟล์เป็นสเปกแล้วประกอบกลับได้เหมือนเดิมทุกไบต์ของทุก struct 158 จาก 163 ไฟล์ที่ไม่มีโมเดล 3D อีก 5 ไฟล์ต้นฉบับผิดปกติเอง |
-| ขนาดเป็นเมตร คูณ `SizeScalar`% ของ emitter และ `Zoom`% ของ effect | effect ของเกมคำนวณแล้วได้ขนาดจริง: น้ำกระเซ็นจากกระสุน 0.43 × 1.7 m, แมลงสาบ 4.5 × 6.7 cm, แสงปากกระบอกปืนพก 0.4 m (ตั้ง `ZoomScalar = 100` และ `SizeScalar = 100` เสมอเพื่อให้ `scale = 1.0` ใน Lua ตรงกับหน่วยเมตรจริง) |
-| `velocity`: ด้านสูงของภาพชี้ตามทิศวิ่ง | tracer ของเกมกว้าง 0.6 สูง 500, sheet `ptfx_sparks` กับ `ptfx_bullet_tracer` เป็นแท่งแนวตั้ง |
-| `ground` = โหมด 2 แกน (0,0,1) | ฟองน้ำ, แอ่งเลือด, แมลงสาบของเกมใช้ค่านี้ทั้งหมด |
-| อ้าง texture ของเกมด้วยชื่อได้ | ไฟล์ของผู้สร้างอื่น 80 จาก 182 ไฟล์ทำแบบนี้ 340 ครั้ง |
-| Texture ชื่อใหม่ = เฟรมเดียว (`ClipRegions` ผูกกับชื่อ) | เกมค้นตารางแบ่งเฟรม UV จากชื่อ hash มาตรฐาน (`ptfx_fishes` 2x2, `ptfx_casino_chips` 2x2, `ptfx_multi_sheet_002_debris` 4x4 ฯลฯ) หากตั้งชื่อใหม่เองอย่าง `electric_blue_hit_neon_splash` เกมจะวาดทั้งตารางซ้อนกันในรูปเดียวโดยไม่ตัดเฟรม |
-| Sheet ใต้ชื่อเกม | rule 758 ตัวในไฟล์จริงฝัง texture ใต้ชื่อเกม ทั้งขนาดต่างจากของเกม ตารางเฟรมอ่านจากชื่อช่องเกมโดยตรง (จำกัดอยู่เฉพาะใน `.ypt` ของสกินเรา ไม่กระทบของเกมหลัก) |
-| เพดาน 7 layer | จาก `1,498` effects จริง ค่าสูงสุดคือ `7` (`0` ไฟล์ที่เกิน 7) |
-| `gravity` และ `accelKeys` ทำงานในแกนโลกเสมอ | `93.8%` ของ particle rules ใช้ `Acceleration.ReferenceSpace = 0` จึงใช้บังคับให้บล็อกหรือสะเก็ดพุ่งขึ้นแล้วตกลงพื้นโลกจริงได้แม้เกาะกระดูกมือ `57005` ที่หมุนพลิกตลอดเวลา |
-| ค่าการเล่นภาพเคลื่อนไหว | ชุดค่าของ `loop` `once` `random` `smoke` คัดจาก rule ของเกมที่ใช้ชุดค่านั้น |
-| `SuperAlpha` บน unlit sprite ต้องเป็น `1.0` | พิสูจน์ในเกม FiveM จริงและใน `lego.ypt` รุ่นเก่า (`SuperAlpha = 20`, `IsLit = 1`, `LightingMode = 2`): ค่าสูงทำให้ขอบฟุ้งและสีพลาสติกกลายเป็นก้อนขาวโพลนตอนกลางวัน `YptDesign` จึงบังคับ `SuperAlpha = 1.0`, `IsLit = 0`, `LightingMode = 0` เสมอ |
-| พลาสติกสีสด / บล็อกของเล่น (`brick_modular`) และสกินโทนมืด ต้องใช้ `blend: "normal"` (`BlendSet = 0`) + `emissive: 1.8–3.0` | พิสูจน์ในเกม FiveM จริงตอนเที่ยง: การวาดสีพลาสติก ABS (แดง `#e3242b`, เหลือง `#ffd500`, น้ำเงิน `#006cb7`, เทา `#2f353d`) หรือคาร์บอนแดงเข้มลงในแผ่น sheet (`ptfx_fishes` / `ptfx_multi_sheet_*`) แล้วตั้ง `color: "#ffffff"`, `blend: "normal"`, `IsLit = 0`, `LightingMode = 0`, `emissive: 1.8–3.0` ทำให้ได้ก้อนพลาสติกหลายสีสดชัดใน layer เดียวโดยไม่ขาวซีดกลางแดด และไม่สว่างล้นตอนกลางคืน (ใช้ `blend: "add"` เฉพาะประกายดาวและเส้นแสงนีออน) |
-| Hold ต้องเป็นเส้นเดี่ยว (`ribbon_trail`) หรือปุ่ม/สะเก็ดจิ๋วที่หลุดลอยอิสระในโลก (`attach: 0.0`) | พิสูจน์ในเกม FiveM จริง: layer แบบพ่นขึ้นตามแกนกระดูก (`dir: "up"`) จะชี้เฉียงออกข้างสะโพกตอนยืนถือ ส่วน `ribbon_trail` (`rate = 30–36`, `rateOverDist = 20–26`, `attach = 0`) คู่กับชิ้นส่วนลอยช้า ๆ ด้วย `gravity: -0.25..-0.35` ให้มิติที่นิ่งสะอาดตอนยืนและคลี่เส้นสวยตอนฟัน |
-| ห้ามใช้ `shape_float` (`blend: "normal"`) บน Hold (`bone = 57005`) และห้ามใช้ `cloud_puff_burst` สีสว่างบนพื้น Kill | พิสูจน์ในเกม FiveM จริงตอนกลางวัน (`GLACIA v1 -> v2`): อนุภาค `shape_float` บนกระดูกข้อมือจะลอยเป็นจุดกลมขาว/ฟ้าทึบเกาะข้อมือดูเป็นก้อน ส่วน `cloud_puff_burst` (`blend: "normal"`) สีสว่างระดับพื้น (`z = -0.88`) จะรวมตัวเป็นแอ่งน้ำนมทึบขาวกลบตราประทับพื้นจนมิด ให้แทนที่ด้วยริบบิ้นบาง (`ribbon_trail` + `ribbon_halo`) + สะเก็ดเล็กโปร่งแสงตอน Hold |
-| **Additive sprite ทุกตัวต้องใช้ `ptfx_sprite/RGB_soft` (`DiffuseMode = 4`, `BlendSet = 1`) + เท็กซ์เจอร์พรีมัลติพลายบนพื้นดำสนิท `#000000` (`A = 255`)** | พิสูจน์จากไบนารีของ `.ypt` ขายจริงทั้งเซิร์ฟเวอร์ (`wm_elys.ypt`, `extreme_fx.ypt`, `eclipse_fx.ypt`, `starlight_rgb.ypt`) เทียบกับภาพถ่ายจริงในเกม (`GLACIA v3`): การใช้ `RGBA_soft` (`DiffuseMode = 0`) + `BlendSet = 1` + `Emissive = 5–9` กับเท็กซ์เจอร์ที่ไม่ได้พรีมัลติพลายบนพื้นดำ (`RGB` สว่างเต็มที่แม้ `alpha = 10/255`) ทำให้ GTA V ขยายขอบฟุ้งรอบดาว `starburst8` กลายเป็น **จุดวงกลมสีฟ้าทึบแข็ง (polka dots)** และขยาย `accretion_ring` เป็น **แผ่นจานร่อนสีฟ้าทึบบนพื้น** `YptDesign.cs` และ `YptTex.cs` จึงบังคับให้เลเยอร์ `blend: "add"` (ที่ไม่ใช่ `ptfx_trail`) ใช้ `RGB_soft` (`DiffuseMode = 4`) + `rgbBlack = true` (พรีมัลติพลายลง `#000000`, `A = 255`) โดยอัตโนมัติ และตัดวงกลม halo รอบ `starburst8` ออกจนเหลือแค่แฉกแสงคมกริบ |
-| **ห้ามใช้ป้าย 2D วัตถุแข็งขนาดใหญ่ (`>= 0.8 m`, `blend: "normal"`) แปะหน้าตัวละคร และห้ามใช้ชิ้น `shard`/`diamond` ขาวแบนแบบ `normal` blend** | พิสูจน์ในเกม FiveM จริง (`GLACIA v3`): บิลบอร์ด 2D หันหากล้องรูปหอกน้ำแข็ง (`1.48 m`, `blend: "normal"`) จะดูเหมือนป้ายกระดาษแข็งแบนๆ แปะทับหน้าผู้เล่นทันที และแผ่น `ptfx_fishes` ที่วาด `shard`/`diamond` แบนสีขาวใน `normal` blend จะดูเหมือนเศษกระดาษตัดสีเทาขาวปลิวกลางอากาศ หากต้องการวัตถุ 3D จริงตอน Kill ให้ใช้ **`Kill.Prop`** โมเดล `.ydr/.ytd` ในโลก 3D ส่วน `.ypt` ให้ใช้สายฟ้า/ลำแสง `RGB_soft` (`arc_branch`, `sheet_thunder_arcs`), สะเก็ดยืดตามความเร็ว (`align: "velocity"`, `streak`), แฉกแสงคม (`starburst8`/`sparkle`), วงแหวนพลังงานบนพื้นดำ (`shockwave`/`accretion_ring`) และควันเคลื่อนไหวของเกม (`ptfx_smoke_wispy_anim`, `RGBA_soft`) |
+| Reader and writer are correct | Unpacking a file to spec and reassembling it gives every byte of every struct identical for 158 of 163 files without 3D models; the other 5 source files are themselves abnormal |
+| Sizes are metres, multiplied by the emitter's `SizeScalar`% and the effect's `Zoom`% | Game effects compute to real sizes: bullet water splash 0.43 × 1.7 m, cockroach 4.5 × 6.7 cm, pistol muzzle flash 0.4 m (always set `ZoomScalar = 100` and `SizeScalar = 100` so that `scale = 1.0` in Lua matches real metres) |
+| `velocity`: the image's height points along travel | The game's tracer is 0.6 wide and 500 tall; sheets `ptfx_sparks` and `ptfx_bullet_tracer` are vertical bars |
+| `ground` = 2-axis mode (0,0,1) | The game's water bubbles, blood pools and cockroaches all use this value |
+| Game textures can be referenced by name | 80 of 182 files by other creators do this, 340 times |
+| A new-name texture = single frame (`ClipRegions` is bound to the name) | The game looks up UV frame tables from the standard hash name (`ptfx_fishes` 2x2, `ptfx_casino_chips` 2x2, `ptfx_multi_sheet_002_debris` 4x4, etc.). With your own new name such as `electric_blue_hit_neon_splash`, the game draws the whole grid stacked in one image without cutting frames |
+| Sheet under a game name | 758 rules in real files embed textures under game names, at sizes differing from the game's; the frame table is read directly from the game slot name (confined to our skin's `.ypt`, does not affect the base game) |
+| 7 layer ceiling | Across `1,498` real effects the maximum is `7` (`0` files over 7) |
+| `gravity` and `accelKeys` always act in world axes | `93.8%` of particle rules use `Acceleration.ReferenceSpace = 0`, so they can force blocks or sparks to shoot up then fall to the real world ground even when attached to hand bone `57005`, which flips constantly |
+| Animation playback values | The value sets for `loop` `once` `random` `smoke` are taken from game rules that use those sets |
+| `SuperAlpha` on an unlit sprite must be `1.0` | Proven in real FiveM and in the old `lego.ypt` (`SuperAlpha = 20`, `IsLit = 1`, `LightingMode = 2`): high values blur edges and turn plastic colors into white blobs in daytime. `YptDesign` therefore always forces `SuperAlpha = 1.0`, `IsLit = 0`, `LightingMode = 0` |
+| Bright plastic / toy bricks (`brick_modular`) and dark-tone skins must use `blend: "normal"` (`BlendSet = 0`) + `emissive: 1.8–3.0` | Proven in real FiveM at noon: painting ABS plastic colors (red `#e3242b`, yellow `#ffd500`, blue `#006cb7`, grey `#2f353d`) or dark red carbon into a sheet (`ptfx_fishes` / `ptfx_multi_sheet_*`), then setting `color: "#ffffff"`, `blend: "normal"`, `IsLit = 0`, `LightingMode = 0`, `emissive: 1.8–3.0` gives multi-color vivid plastic pieces in one layer, not washed out in sun nor blown out at night (use `blend: "add"` only for star sparkles and neon light lines) |
+| Hold must be a single line (`ribbon_trail`) or tiny studs/flecks drifting free in the world (`attach: 0.0`) | Proven in real FiveM: a layer spraying up along the bone axis (`dir: "up"`) points sideways out past the hip while standing holding; `ribbon_trail` (`rate = 30–36`, `rateOverDist = 20–26`, `attach = 0`) with slowly floating pieces at `gravity: -0.25..-0.35` gives calm, clean depth when standing and a nice unfurling line on a swing |
+| Never use `shape_float` (`blend: "normal"`) on Hold (`bone = 57005`), and never use bright `cloud_puff_burst` on the Kill ground | Proven in real FiveM in daytime (`GLACIA v1 -> v2`): `shape_float` particles on the wrist bone float as solid white/blue round dots clumping on the wrist, and bright ground-level `cloud_puff_burst` (`blend: "normal"`) (`z = -0.88`) merges into an opaque milk puddle that completely hides the ground seal. Replace with a thin ribbon (`ribbon_trail` + `ribbon_halo`) + small translucent flecks on Hold |
+| **Every additive sprite must use `ptfx_sprite/RGB_soft` (`DiffuseMode = 4`, `BlendSet = 1`) + a premultiplied texture on pure black `#000000` (`A = 255`)** | Proven from binaries of `.ypt` files actually sold, server-wide (`wm_elys.ypt`, `extreme_fx.ypt`, `eclipse_fx.ypt`, `starlight_rgb.ypt`) against real in-game photos (`GLACIA v3`): using `RGBA_soft` (`DiffuseMode = 0`) + `BlendSet = 1` + `Emissive = 5–9` with a texture not premultiplied on black (`RGB` at full brightness even at `alpha = 10/255`) makes GTA V expand the soft edge around `starburst8` stars into **hard solid blue dots (polka dots)** and expand `accretion_ring` into **a solid blue frisbee disc on the ground**. `YptDesign.cs` and `YptTex.cs` therefore automatically force `blend: "add"` layers (other than `ptfx_trail`) to use `RGB_soft` (`DiffuseMode = 4`) + `rgbBlack = true` (premultiply onto `#000000`, `A = 255`), and cut the halo circle around `starburst8` leaving only crisp light spikes |
+| **Never paste large rigid 2D billboards (`>= 0.8 m`, `blend: "normal"`) in front of the character, and never use flat white `shard`/`diamond` pieces in `normal` blend** | Proven in real FiveM (`GLACIA v3`): a camera-facing 2D ice-spear billboard (`1.48 m`, `blend: "normal"`) instantly looks like a flat cardboard sign stuck over the player's face, and a `ptfx_fishes` sheet drawing flat white `shard`/`diamond` in `normal` blend looks like grey-white paper cuttings blowing in mid-air. For a real 3D object on Kill use **`Kill.Prop`**, a `.ydr/.ytd` model in the 3D world; in the `.ypt` use `RGB_soft` lightning/beams (`arc_branch`, `sheet_thunder_arcs`), velocity-stretched sparks (`align: "velocity"`, `streak`), crisp light spikes (`starburst8`/`sparkle`), energy rings on a black base (`shockwave`/`accretion_ring`) and the game's moving smoke (`ptfx_smoke_wispy_anim`, `RGBA_soft`) |
 
-| **ห้ามสปไรต์รายละเอียดบางขนาดเล็ก (`< 0.15 m`) + emissive สูง, ห้ามควันทึบ `normal` เป็นกลุ่ม, ตั้ง `softness` 0.6–1.0** | พิสูจน์ในเกม FiveM จริง (`GLACIA v4`, เจ้าของ: "particle กากจุด เหมือนก้อนๆ"): `starburst8` ขนาด `0.03–0.15 m` + `emissive 7–22` พอ mipmap แขนดาวบางหายเหลือแกนสว่างที่ bloom เป็นจุดกลม และ `shadow_smoke` สีกรมท่า 9+5 ก้อนกลายเป็นก้อนทึบลอย ค่าเริ่มต้น `Softness = 5` ทำให้ขอบฟุ้งรอบตัวละคร แก้ใน `v5`: ตัด glint จิ๋วและควันทึบ, ใช้ texture เคลื่อนไหวของเกม (`ptfx_starbursts_rgb` 0.7–1.1 m, `ptfx_sparks_arcing_anim`, `ptfx_smoke_wispy_anim` แบบ `add` alpha `<= 0.26`), สะเก็ด streak `0.02–0.03 m` aspect 10, emissive ของ sprite ที่วาดเอง `5–8`, ใส่ `"softness": 0.8` ทุก layer |
-| **ระยะเวลา effect ที่ไม่วน (`isLoop = false`) มาจาก `duration` ของ effect ใน `.ypt` เท่านั้น ไม่ใช่ `duration`/`loop` ใน Lua, และ Hold ที่มีแต่ `ribbon_trail` จะมองไม่เห็นตอนยืนนิ่ง** | อ่านจาก `1nfx_weaponskin/core/cl_effects.lua` (non-looped ไม่เก็บ handle, `SetTimeout(duration)` ใช้กับ looped ที่ไม่ใช่ Hold เท่านั้น) และเจ้าของทดสอบ `GLACIA v5` ("effect อยู่แปบเดียว ที่มือแทบไม่เห็น", Hit 0.55 s, Kill 1.85 s, Hold เป็นริบบิ้น 0.075 m + ไอบาง) แก้ใน `v6` (ยังไม่ทดสอบในเกม): Hit 1.7 s, Kill 3.6 s + crown 3.4 s ด้วย layer แบบ `rate` + `start`/`end` (หิมะ `gravity 2.2` ให้ตกถึงพื้นจริง ถ้าใช้ `gravity < 1` จะลอยค้างระดับหัวเป็นจุด), Hold เพิ่มแสงนุ่ม `glow_pulse 0.4 m` + `aura_swirl 0.46 m` + ไอและหิมะรอบมือ (`shape: sphere/box` สมมาตร) ให้มองเห็นตอนยืนนิ่ง, ตั้ง `scale = 1.2` ใน Lua และปรับ `duration`/`loop` ใน Lua ให้ตรงกับ effect กันงง ตัวเลข `alive~` ใน build log สมมติมือขยับ 2 m/s ดังนั้น Hold ที่ขยับสูงสุด ~65 ชิ้นแต่ยืนนิ่ง ~40 |
-| **ห้าม effect ที่ประกอบจากไอคอนแบน (v6 "ดูเหมือน AI แข็งๆ") และห้ามขยาย texture ละอองน้ำ/โบเก้/ไอของเกมเป็นฉากหลัก (v7 "เป็นก้อน")** | เจ้าของทดสอบ `GLACIA v6` และ `v7` ในเกม (2026-11-27): v6 เป็นเกล็ดหิมะไอคอน วงแหวนซ้อน วงหมุน หมอกขาว; v7 ใช้ `ptfx_water_splashes_sheet` 0.6-1.2 m กลายเป็นรอยสาดสีและก้อนขาว, `water_splashes_sheet_c` กลายเป็นหกเหลี่ยมโปร่งแสง แก้ใน `v8`/`v9` (v8: "แปลกนิดนึง มีม่วง ขอละเอียดกว่านี้"; v9 ยังไม่ทดสอบในเกม) ด้วยคริสตัลและเศษน้ำแข็งที่เรนเดอร์ 3D เองด้วย `render_crystal_sprites.py` เป็น sheet blend ปกติ `align: velocity` ชุด `winterfrost` เดิมของเซิร์ฟเวอร์ก็ใช้ sprite คริสตัลมีเงา กฎเต็ม: `references/natural-fx.md` |
+| **No small thin-detail sprites (`< 0.15 m`) + high emissive, no clusters of solid `normal` smoke, set `softness` 0.6–1.0** | Proven in real FiveM (`GLACIA v4`, owner: "particle กากจุด เหมือนก้อนๆ"): `starburst8` at `0.03–0.15 m` + `emissive 7–22` loses its thin star arms to mipmapping, leaving a bright core that blooms into a round dot, and 9+5 navy `shadow_smoke` puffs became floating solid lumps. The default `Softness = 5` blurs edges around the character. Fixed in `v5`: removed tiny glints and solid smoke; used the game's moving textures (`ptfx_starbursts_rgb` 0.7–1.1 m, `ptfx_sparks_arcing_anim`, `ptfx_smoke_wispy_anim` in `add` alpha `<= 0.26`), streak flecks `0.02–0.03 m` aspect 10, self-drawn sprite emissive `5–8`, `"softness": 0.8` on every layer |
+| **The duration of a non-looped effect (`isLoop = false`) comes only from the effect's `duration` in the `.ypt`, not `duration`/`loop` in Lua; and a Hold made only of `ribbon_trail` is invisible while standing still** | Read from `1nfx_weaponskin/core/cl_effects.lua` (non-looped keeps no handle; `SetTimeout(duration)` is used only for looped non-Hold) and the owner's `GLACIA v5` test ("effect อยู่แปบเดียว ที่มือแทบไม่เห็น", Hit 0.55 s, Kill 1.85 s, Hold a 0.075 m ribbon + faint vapor). Fixed in `v6` (not yet tested in game): Hit 1.7 s, Kill 3.6 s + crown 3.4 s with `rate` + `start`/`end` layers (snow `gravity 2.2` so it really reaches the ground; with `gravity < 1` it hangs as dots at head height), Hold adds soft light `glow_pulse 0.4 m` + `aura_swirl 0.46 m` + vapor and snow around the hand (symmetric `shape: sphere/box`) to be visible while standing, `scale = 1.2` in Lua, and Lua `duration`/`loop` adjusted to match the effect to avoid confusion. The `alive~` figure in the build log assumes the hand moves 2 m/s, so a Hold peaking at ~65 pieces moving is ~40 standing still |
+| **No effects built from flat icons (v6 "ดูเหมือน AI แข็งๆ"), and never enlarge the game's water-droplet/bokeh/vapor textures into main visuals (v7 "เป็นก้อน")** | Owner tested `GLACIA v6` and `v7` in game (2026-11-27): v6 was icon snowflakes, stacked rings, spinning rings, white fog; v7 used `ptfx_water_splashes_sheet` 0.6-1.2 m, which became paint splashes and white blobs, and `water_splashes_sheet_c` became translucent hexagons. Fixed in `v8`/`v9` (v8: "แปลกนิดนึง มีม่วง ขอละเอียดกว่านี้"; v9 not yet tested in game) with crystals and ice shards rendered in 3D ourselves with `render_crystal_sprites.py` as a normal-blend sheet, `align: velocity`. The server's original `winterfrost` set also uses shaded crystal sprites. Full rules: `references/natural-fx.md` |
 
-อนุมาน (มีเหตุผลรองรับ แต่ไม่มีหลักฐานตรง)
+Inferred (has supporting reasons but no direct evidence)
 
-- `gravity` ทำงานในแกนโลก: 2,605 จาก 2,839 rule ใช้ `ReferenceSpace = 0` รวมถึงประกายไฟที่ต้องตกลงพื้นไม่ว่ารถจะหันทางใด
-- Sheet ที่เราวาดเองใต้ชื่อเกมจะถูกตัดเฟรมเหมือนของเกม: ตามหลักฐานสองข้อบนรวมกัน
+- `gravity` works in world axes: 2,605 of 2,839 rules use `ReferenceSpace = 0`, including sparks that must fall to the ground whichever way the car faces
+- A sheet we draw ourselves under a game name will be frame-cut like the game's: follows from the two evidence points above combined
 
-ยังไม่ได้พิสูจน์
+Not yet proven
 
-- **ไฟล์ที่ออกแบบใหม่ยังไม่เคยโหลดในเกมบนเครื่องนี้** ทุกค่าของทุก struct อยู่ในช่วงที่ไฟล์จริงใช้ แต่ผลบนจอต้องให้ผู้ใช้ยืนยัน ให้บอกผู้ใช้ตรง ๆ ทุกครั้งที่ส่งงาน
-- `light` และ `ribbon` สร้างตามโครงที่พบในไฟล์จริง แต่ยังไม่เคยเห็นผล
-- ภาพ preview เป็นการจำลอง: ไม่มีแสงของฉาก ไม่มี bloom ไม่มี soft particle ใช้ตัดสินจังหวะ สี รูปทรง และสัดส่วน ไม่ใช่ความสว่างจริง
+- **Newly designed files have never been loaded in game on this machine.** Every value of every struct is within ranges real files use, but the on-screen result must be confirmed by the owner. Say this to the owner plainly every time you deliver
+- `light` and `ribbon` are built per the structure found in real files, but the result has never been seen
+- The preview image is a simulation: no scene lighting, no bloom, no soft particles. Use it to judge timing, color, shape and proportion, not true brightness
 
-## ข้อจำกัด
+## Limitations
 
-1. การย้อมสีทำได้แค่คูณ Texture ของเกมที่มีสีอบมาแล้ว เช่นไฟสีส้ม ย้อมเป็นสีฟ้าไม่ได้ ให้ใช้ `sheet_fire` ซึ่งเป็นสีขาว
-2. `comet` มีหัวกับหาง ยังไม่รู้ว่าปลายไหนของภาพชี้ไปข้างหน้าเมื่อใช้ `velocity` ถ้าในเกมหางนำหน้าให้ใส่ `sprite.rotation` บวก 180
-3. Particle แบบโมเดล 3D (`ptfx_model`) อ่านและสรุปได้ แต่ยังสร้างใหม่ไม่ได้
-4. ชื่อไฟล์ต้องเท่ากับชื่อ dictionary ชื่อ effect ต้องไม่ซ้ำกับ effect ของเกม (lint ตรวจกับ 964 ชื่อใน `core.ypt`) และควรขึ้นต้นด้วย id ของชุด
-5. การดูภาพ preview ของ texture เกมต้องมี `core.ypt` ในเครื่อง ตัวสร้างหาเองในโฟลเดอร์งาน หรือระบุด้วย `-Core <path>` ถ้าไม่มีจะใช้ภาพแทนและบอกในรายงาน
+1. Tinting can only multiply. A game texture with baked color, such as orange fire, cannot be tinted blue; use `sheet_fire`, which is white
+2. `comet` has a head and tail; it is not yet known which end of the image points forward under `velocity`. If the tail leads in game, set `sprite.rotation` plus 180
+3. 3D-model particles (`ptfx_model`) can be read and summarized but cannot yet be created
+4. The file name must equal the dictionary name; effect names must not duplicate game effects (lint checks against 964 names in `core.ypt`) and should start with the set's id
+5. Previewing game textures requires `core.ypt` on the machine; the builder searches the work folder itself, or specify `-Core <path>`. Without it, a substitute image is used and the report says so
 
-## ศึกษา effect ที่มีอยู่ (ทาง C)
+## Study existing effects (route C)
 
 ```powershell
-scripts\ptfx\ptfx.ps1 inspect -Path <file.ypt>              # สรุปเป็นข้อความ: layer, texture, จังหวะ, ทุกคีย์เฟรม
-scripts\ptfx\ptfx.ps1 preview -Path <file.ypt>              # ภาพจำลองด้วย texture จริงของไฟล์นั้น
-scripts\ptfx\ptfx.ps1 textures -Path <file.ypt> -Out <โฟลเดอร์>   # ถอด texture ทุกตัวเป็น PNG
-scripts\ptfx\ptfx.ps1 lint -Path <file.ypt>                 # ตรวจไฟล์ใดก็ได้ด้วยเกณฑ์เดียวกับ build
+scripts\ptfx\ptfx.ps1 inspect -Path <file.ypt>              # text summary: layers, textures, timing, every keyframe
+scripts\ptfx\ptfx.ps1 preview -Path <file.ypt>              # simulated image using that file's real textures
+scripts\ptfx\ptfx.ps1 textures -Path <file.ypt> -Out <โฟลเดอร์>   # extract every texture as PNG
+scripts\ptfx\ptfx.ps1 lint -Path <file.ypt>                 # check any file with the same criteria as build
 scripts\ptfx\ptfx.ps1 decompile -Path <file.ypt> -Out x.json
 ```
 
-ใช้ได้กับไฟล์ที่เปิดอ่านได้เท่านั้น คำสั่งที่สแกนทั้งโฟลเดอร์และ `textures` ข้าม resource ที่มี `.fxap` สเปกที่ได้จาก `decompile` มี `_source` กำกับ และ `build` จะไม่ยอมประกอบกลับ เพราะนั่นคือการคัดลอกงานของคนอื่น ยกเว้นส่ง `-AllowDerived` เมื่อไฟล์ต้นทางเป็นงานของเราเอง ภาพที่ได้จาก `textures` ใช้ดูเพื่อเข้าใจเทคนิคเท่านั้น ห้ามนำไปใส่ในชุดของเรา
+Works only on files that can be opened and read. Folder-wide scan commands and `textures` skip resources containing `.fxap`. A spec from `decompile` carries `_source`, and `build` refuses to reassemble it, because that would be copying someone else's work, unless `-AllowDerived` is passed when the source file is our own work. Images from `textures` are only for understanding technique; never put them into our sets
 
-สิ่งที่ควรจดจากการศึกษา: จำนวน layer, ลำดับเวลา, อัตราส่วนขนาด, เส้นโค้ง alpha แล้วนำหลักนั้นไปเขียน design ใหม่ด้วยรูปทรงและสีของเราเอง
+What to note from a study: layer count, timing order, size ratios, alpha curves; then write a new design on those principles with our own shapes and colors
 
-## ฝั่ง Lua
+## Lua side
 
-### กฎการเล่นจริง
+### Actual playback rules
 
-ตรวจตรงจาก `core/sh_mixing.lua:304–352` (`DamagePlayback`) และ `core/cl_effects.lua`
+Checked directly from `core/sh_mixing.lua:304–352` (`DamagePlayback`) and `core/cl_effects.lua`
 
-| อาวุธ | ตี/ยิงโดนแต่ไม่ตาย (`not died`) | ฆ่าสำเร็จ (`died`) |
+| Weapon | Hit that does not kill (`not died`) | Kill (`died`) |
 | --- | --- | --- |
-| Poolcue, Bottle | เล่น `Hit.Effect` + `Hit.Screen` (แต่ไม่ fallback ไปดึง `Kill.Effect` และไม่เล่น `Kill.Prop`) | `Kill.Effect` (ถ้าไม่มีใช้ `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` |
-| Knuckle, Machete, อื่น ๆ | `Hit.Effect` + `Hit.Screen` | `Kill.Effect` (ถ้าไม่มีใช้ `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` |
-| Revolver | เข้า `phase = "hit"` เสมอ: เล่น `Hit.Effect` (ถ้าไม่มีใช้ `Kill.Effect`) + `Hit.Screen` | ใช้เส้นทางเดียวกับ `hit` เสมอ (ถ้ามี `Kill.Prop` ต้องใส่ `on_hit = true` ในรายการแรกของ `Revolver`) |
+| Poolcue, Bottle | Plays `Hit.Effect` + `Hit.Screen` (but no fallback to `Kill.Effect`, and no `Kill.Prop`) | `Kill.Effect` (else `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` |
+| Knuckle, Machete, others | `Hit.Effect` + `Hit.Screen` | `Kill.Effect` (else `Hit.Effect`) + `Kill.Prop` + `Kill.Screen` |
+| Revolver | Always enters `phase = "hit"`: plays `Hit.Effect` (else `Kill.Effect`) + `Hit.Screen` | Always the same path as `hit` (if there is a `Kill.Prop`, set `on_hit = true` on the first entry of `Revolver`) |
 
-ดังนั้นทุกสกินควรกำหนดทั้ง `Hold.Effect`, `Hit.Effect` และ `Kill.Effect` ให้ครบ โดยให้ `Hit` และ `Kill` เกิดในพิกัดโลก ณ ตัวเหยื่อ (`attach = false`, `bone = 0`) เพื่อไม่ให้ ragdoll ดึงตราประทับพื้นเอียง ส่วน `Hold` เกาะบนมือขวา `bone = 57005` (`SKEL_R_Hand`) ด้วย `isLoop = true`, `scale = 1.0` (ดูสัญญากระดูกและการปลดหน่วยความจำใน **`references/bone-and-memory-safety.md`**)
+So every skin should define all of `Hold.Effect`, `Hit.Effect` and `Kill.Effect`, with `Hit` and `Kill` spawned at world coordinates at the victim (`attach = false`, `bone = 0`) so the ragdoll does not tilt the ground stamp; `Hold` attaches to the right hand `bone = 57005` (`SKEL_R_Hand`) with `isLoop = true`, `scale = 1.0` (bone contract and memory release in **`references/bone-and-memory-safety.md`**)
 
-### โครง config
+### Config structure
 
 ```lua
 Config.General.weaponEffects["SkinType"] = {
@@ -366,43 +366,43 @@ Config.General.weaponEffects["SkinType"] = {
 }
 ```
 
-`Effect` เป็น list เดียวใช้ทุกอาวุธ หรือแยกเป็น `Effect = { Poolcue = {...}, Bottle = {...} }` `Screen` แยกต่ออาวุธได้เช่นกัน `Prop` ใช้ได้เฉพาะใต้ `Kill`
+`Effect` is one list used for all weapons, or split as `Effect = { Poolcue = {...}, Bottle = {...} }`. `Screen` can also be split per weapon. `Prop` is usable only under `Kill`
 
-| ฟิลด์ | ความหมาย | ขอบเขต |
+| Field | Meaning | Range |
 | --- | --- | --- |
-| `particleDictionary`, `particleName` | ชื่อ dictionary และ effect | ต้องมี |
-| `scale` | ขนาด | 0.01–4.0 ในไฟล์จริง median 0.5 (p10 0.1, p90 2.0) |
-| `offset`, `rot` | ตำแหน่ง/หมุน | offset ±5, rot ±360 |
-| `bone` | bone ของ ped | 0 = entity |
-| `attach` | ติดตามตัว | `false` = เกิด ณ จุดเดียว |
-| `ground` | ยิง raycast วางบนพื้นจริง | `true` เหมาะกับ `Kill.Effect` ที่ต้องการแปะพื้นเสมอ |
-| `delay` | หน่วงก่อนเริ่ม ms | 0–10000 |
-| `isLoop` | ต้องตรงกับชนิดของ effect | `true` ใช้กับ effect ที่ build ด้วย `"loop": true` เท่านั้น |
-| `loop`, `duration` | รอบเล่นซ้ำของแบบไม่ loop, เวลาเล่นของ looped | สูงสุด 10000 |
-| `restart` | เริ่มใหม่เป็นรอบตอนถือ | Hold |
-| `color`, `alpha` | ย้อมและความทึบ 0–1 | |
-| `orbit_turns`, `growScale`, `growSteps`, `growStepTime` | หมุนรอบตัว, ขยายขณะเล่น | looped เท่านั้น |
+| `particleDictionary`, `particleName` | Dictionary and effect names | Required |
+| `scale` | Size | 0.01–4.0; median in real files 0.5 (p10 0.1, p90 2.0) |
+| `offset`, `rot` | Position/rotation | offset ±5, rot ±360 |
+| `bone` | ped bone | 0 = entity |
+| `attach` | Follows the body | `false` = spawns at one point |
+| `ground` | Raycasts to place on the real ground | `true` suits `Kill.Effect` that must always lie on the ground |
+| `delay` | Delay before start, ms | 0–10000 |
+| `isLoop` | Must match the effect type | `true` only for effects built with `"loop": true` |
+| `loop`, `duration` | Replay period for non-looped, play time for looped | max 10000 |
+| `restart` | Restarts periodically while held | Hold |
+| `color`, `alpha` | Tint and opacity 0–1 | |
+| `orbit_turns`, `growScale`, `growSteps`, `growStepTime` | Orbit around the body, grow during playback | looped only |
 
-Hold ทำได้สองแบบ: effect แบบ looped กับ `isLoop = true` หรือ effect แบบ one-shot กับ `isLoop = false` แล้วให้ `loop = <ms>` ยิงซ้ำเป็นจังหวะ แบบหลังให้พัลส์คมและไม่ค้างเมื่อเปลี่ยนสกิน
+Hold can be done two ways: a looped effect with `isLoop = true`, or a one-shot effect with `isLoop = false` and `loop = <ms>` to refire rhythmically. The latter gives crisp pulses and does not linger when changing skins
 
-Bone ที่พบบ่อย: `57005` มือขวา, `28422` PH_R_Hand (ค่าเริ่มของ Hold), `24818` อก, `18905` มือซ้าย, `60309` PH_L_Hand, `31086` หัว, `12844` หัว IK, `24816` ท้อง, `0` entity
+Common bones: `57005` right hand, `28422` PH_R_Hand (Hold default), `24818` chest, `18905` left hand, `60309` PH_L_Hand, `31086` head, `12844` IK head, `24816` belly, `0` entity
 
-ค่าจำกัดใน `Config.General.setting`: `particle_max_handles = 20`, `particle_max_per_second = 60`, `hit_effect_distance = 60`, `hold_effect_distance = 30`, `hold_effect_max_peds = 10`
+Limits in `Config.General.setting`: `particle_max_handles = 20`, `particle_max_per_second = 60`, `hit_effect_distance = 60`, `hold_effect_distance = 30`, `hold_effect_max_peds = 10`
 
-ปรับรวมผู้เล่น: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (เฉพาะ dictionary `weapon_particle` ที่รวมทุกสกินไว้ในไฟล์เดียว ชื่อเอฟเฟกต์เป็น `<สกิน>_<บทบาท>`, ชิ้นภายในเป็น `<สกิน>_em_`, `_pt_`, `_tx_`, `_dr_`, `_sub_`; รวมใหม่ด้วย `_dev/tools/weapon-particle/merge.ps1` แล้วตรวจด้วย `verify.ps1`, `texcheck.ps1`; เปลี่ยนชื่อ texture ในพจนานุกรมได้ แต่ห้ามเปลี่ยน `TextureName` ใน shader var เพราะเกมใช้ชื่อนี้หาตารางเฟรม flipbook ถ้าเปลี่ยน ควัน/ไฟจะแตกเป็นหลายก้อนเล็ก) และ export `SetEffectScale`
+Player-wide tuning: convar `1nfx_weaponskin_particles`, `1nfx_weaponskin_custom_particles` (only the `weapon_particle` dictionary that merges every skin into one file; effect names are `<สกิน>_<บทบาท>`, internal pieces are `<สกิน>_em_`, `_pt_`, `_tx_`, `_dr_`, `_sub_`; re-merge with `_dev/tools/weapon-particle/merge.ps1` then verify with `verify.ps1`, `texcheck.ps1`; texture names in the dictionary may be renamed, but never change `TextureName` in shader vars because the game uses that name to find the flipbook frame table; if changed, smoke/fire break into many small blobs) and the export `SetEffectScale`
 
-### การซ้อนชั้นใน Lua
+### Layering in Lua
 
-รายการใน `Effect` เล่นพร้อมกันทั้งหมด ใช้ `delay` เหลื่อมเวลา Kill ที่แยกเป็นสอง effect ให้ใส่สองรายการ `delay` เท่ากัน จังหวะภายในอยู่ใน design แล้ว (`start`) ทุกรายการใช้ handle หนึ่งตัวจากเพดาน 20 จึงไม่ควรเกินสามรายการต่อช่วง
+All entries in `Effect` play at once; use `delay` to stagger. A Kill split into two effects goes in as two entries with equal `delay`; the internal timing is already in the design (`start`). Every entry uses one handle of the 20 ceiling, so no more than three entries per phase
 
-### ทาง B: effect ของเกม
+### Route B: game effects
 
-ที่ยืนยันแล้วว่าเซิร์ฟเวอร์นี้ใช้อยู่: `veh_xs_vehicle_mods / exp_xs_mine_emp`, `core / ent_ray_heli_aprtmnt_exp`, `core / exp_grd_molotov`, `core / ent_dst_gen_water_spray`
+Confirmed in use on this server: `veh_xs_vehicle_mods / exp_xs_mine_emp`, `core / ent_ray_heli_aprtmnt_exp`, `core / exp_grd_molotov`, `core / ent_dst_gen_water_spray`
 
-ที่เซิร์ฟเวอร์อื่นใช้บ่อย: `scr_rcbarry2 / scr_exp_clown`, `scr_rcbarry2 / scr_clown_bul`, `scr_rcbarry2 / scr_clown_death`, `scr_rcbarry1 / scr_alien_teleport`, `scr_indep_fireworks / scr_indep_firework_trailburst`, `scr_indep_fireworks / scr_indep_firework_starburst`, `scr_powerplay / sp_powerplay_beast_appear_trails`, `scr_xs_celebration / scr_xs_money_rain`, `scr_ba_club / scr_ba_club_champagne_spray`, `scr_agencyheistb / scr_agency3b_elec_box`, `scr_mp_controller / scr_mp_elec_dst`, `scr_bike_business / scr_bike_cfid_camera_flash`
+Commonly used on other servers: `scr_rcbarry2 / scr_exp_clown`, `scr_rcbarry2 / scr_clown_bul`, `scr_rcbarry2 / scr_clown_death`, `scr_rcbarry1 / scr_alien_teleport`, `scr_indep_fireworks / scr_indep_firework_trailburst`, `scr_indep_fireworks / scr_indep_firework_starburst`, `scr_powerplay / sp_powerplay_beast_appear_trails`, `scr_xs_celebration / scr_xs_money_rain`, `scr_ba_club / scr_ba_club_champagne_spray`, `scr_agencyheistb / scr_agency3b_elec_box`, `scr_mp_controller / scr_mp_elec_dst`, `scr_bike_business / scr_bike_cfid_camera_flash`
 
-ห้ามแก้หรือดึงจาก dictionary ของผู้สร้างภายนอกและไฟล์ใน resource ที่มี `.fxap`
+Never modify or pull from third-party creators' dictionaries or files in resources containing `.fxap`
 
-## Prop (ทางเลือก)
+## Prop (optional)
 
-ฟิลด์: `model`, `duration` (200–10000), `delay` (0–2000), `offset`, `rotation`, `relative_rotation`, `scale`, `attach`, `ground`, `billboard`, `distance`, `cooldown`, `animDict`, `animName`, `animLoop`, `animBlend`, `animSpeed`, `animHoldLastFrame`, `on_hit` (เฉพาะ Revolver) จำกัด 12 ชิ้น ระยะ 15 เมตร ตัวอย่างที่อ่านได้: `config/skins/lazy_thunderx.lua`
+Fields: `model`, `duration` (200–10000), `delay` (0–2000), `offset`, `rotation`, `relative_rotation`, `scale`, `attach`, `ground`, `billboard`, `distance`, `cooldown`, `animDict`, `animName`, `animLoop`, `animBlend`, `animSpeed`, `animHoldLastFrame`, `on_hit` (Revolver only). Limit 12 pieces, distance 15 metres. Readable example: `config/skins/lazy_thunderx.lua`

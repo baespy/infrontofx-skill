@@ -13,6 +13,7 @@ param(
   [double]$Radius = 1.2
 )
 $ErrorActionPreference = 'Stop'
+if ($env:INFRONTOFX_CACHE) { New-Item -ItemType Directory -Force -Path $env:INFRONTOFX_CACHE | Out-Null; $env:TEMP = $env:INFRONTOFX_CACHE; $env:TMP = $env:INFRONTOFX_CACHE }
 Add-Type -AssemblyName System.Drawing
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $tmp = Join-Path $env:TEMP ('hero-prep-' + [Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force -Path $tmp | Out-Null

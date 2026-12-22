@@ -9,6 +9,7 @@ param(
   [int]$WaitMs = 20000
 )
 $ErrorActionPreference = 'Stop'
+if ($env:INFRONTOFX_CACHE) { New-Item -ItemType Directory -Force -Path $env:INFRONTOFX_CACHE | Out-Null; $env:TEMP = $env:INFRONTOFX_CACHE; $env:TMP = $env:INFRONTOFX_CACHE }
 
 $chromeCandidates = @(
   "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",

@@ -4,6 +4,7 @@ class ShopMenu {
         this.title = document.getElementById("shop-title");
         this.money = document.getElementById("shop-money");
         this.list = document.getElementById("item-list");
+        this.empty = document.getElementById("item-empty");
         this.amountInput = document.getElementById("amount-input");
         this.buyButton = document.getElementById("buy-button");
         this.items = [];
@@ -12,7 +13,7 @@ class ShopMenu {
         this.busy = false;
 
         Nui.on("open", (data) => this.open(data));
-        Nui.on("close", () => this.hide());
+        Nui.on("close", () => this.leave());
 
         document.getElementById("shop-close").addEventListener("click", () => this.close());
         document.getElementById("amount-minus").addEventListener("click", () => this.setAmount(this.amount() - 1));
@@ -49,12 +50,19 @@ class ShopMenu {
         this.title.textContent = String(data.label || "SHOP");
         this.setMoney(data.money);
         this.setAmount(1);
+        this.empty.hidden = this.items.length > 0;
+        this.list.replaceChildren(...this.items.map((item) => this.row(item)));
+        clearTimeout(this.leaveTimer);
+        this.root.classList.remove("leaving");
         this.root.hidden = false;
         this.render();
     }
 
     render() {
-        this.list.replaceChildren(...this.items.map((item) => this.row(item)));
+        for (const [index, button] of [...this.list.children].entries()) {
+            button.disabled = this.busy;
+            button.classList.toggle("selected", this.items[index].name === this.selected);
+        }
         this.buyButton.disabled = this.selected === null || this.busy;
         if (this.busy) {
             this.buyButton.textContent = "PURCHASING...";
@@ -66,8 +74,7 @@ class ShopMenu {
     row(item) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "row" + (item.name === this.selected ? " selected" : "");
-        button.disabled = this.busy;
+        button.className = "row";
 
         const name = document.createElement("span");
         name.className = "row-name";
@@ -122,6 +129,14 @@ class ShopMenu {
         }
     }
 
+    leave() {
+        if (this.root.hidden || this.root.classList.contains("leaving")) {
+            return;
+        }
+        this.root.classList.add("leaving");
+        this.leaveTimer = setTimeout(() => this.hide(), 150);
+    }
+
     hide() {
         this.root.hidden = true;
         this.items = [];
@@ -130,11 +145,11 @@ class ShopMenu {
     }
 
     async close() {
-        if (this.busy || this.root.hidden) {
+        if (this.busy || this.root.hidden || this.root.classList.contains("leaving")) {
             return;
         }
+        this.leave();
         await Nui.post("close").catch(() => null);
-        this.hide();
     }
 }
 

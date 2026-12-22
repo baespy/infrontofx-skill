@@ -1,0 +1,46 @@
+:root {
+    --px: min(calc(100vw / 1920), calc(100vh / 1080));
+    --panel: rgba(18, 20, 24, 0.86);
+}
+
+body {
+    backdrop-filter: blur(8px);
+}
+
+.menu {
+    position: fixed;
+    top: 200px;
+    left: calc(600 * var(--px));
+    width: calc(400 * var(--px));
+    background: var(--panel);
+    border: 1px solid #ffffff;
+    transition: all 200ms ease;
+}
+
+.menu.closed {
+    opacity: 0.4;
+}
+
+.title {
+    background: linear-gradient(90deg, #7c3aed, #3b82f6);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.note {
+    width: calc(80 * var(--px));
+    white-space: nowrap;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.tiny {
+    font-size: calc(7 * var(--px));
+    color: #ffffff;
+}
+
+.far {
+    position: fixed;
+    left: calc(1900 * var(--px));
+    width: calc(120 * var(--px));
+}

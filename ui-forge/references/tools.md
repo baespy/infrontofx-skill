@@ -1,0 +1,38 @@
+# Tools
+
+Both run on Node 22+ with nothing to install. Neither starts FiveM: they check the page, not focus, `cb` or the server.
+
+## ui-scan.mjs
+
+`node ui-forge/scripts/ui-scan.mjs <html folder or files> [--json] [--strict]` reads HTML, CSS, JS, Vue and Svelte. Exit 1 on errors (`--strict`: also on warnings).
+
+| Level | Rules |
+| --- | --- |
+| error | `remote-asset`, `full-screen-blur` (black screen in CEF), `browser-dialog` (`alert`, `confirm`, `prompt`) |
+| warn | `large-blur`, `layout-motion`, `transition-all`, `slow-motion`, `border-line`, `side-stripe`, `colour-glow`, `purple-gradient`, `gradient-text`, `tiny-text`, `off-scale`, `raw-px`, `low-contrast`, `emoji-icon`, `fake-button`, `filler-copy`, `button-type`, `missing-state`, `jumping-numbers` |
+| info | `infinite-motion`, `cef-support` (newer than Chromium 103), `type-scale` |
+
+A warning can be right to ignore; say why in the report.
+
+## ui-shot.mjs
+
+`node ui-forge/scripts/ui-shot.mjs <html folder> --scenario <file> [--out <folder>] [--only <state>] [--chrome <path>]`
+
+Serves the folder, answers `fetch("https://<resource>/<callback>")` from the scenario, plays each state with a real mouse and keyboard, and writes one PNG per state and size, `sheet.png` (all of them, cropped to the interface) and `report.json`. Every state runs at 1080p on a bright and a dark background; the first state also at 720p, 1440p, 4K and 3440x1440. Without `--out` it writes to `ui-shots` in the cache folder (`INFRONTOFX_CACHE`, else the system temp folder). About 1-2 seconds per picture.
+
+| Scenario field | Meaning |
+| --- | --- |
+| `page` | file inside the folder, default `index.html` |
+| `open` | message (or list of messages) posted after `uiReady` |
+| `callbacks` | reply per NUI callback: `body`, `delay` in ms, `status`, `fail: true` |
+| `sizes` | sizes for the first state, from `720p`, `1440p`, `4k`, `ultrawide` |
+| `states[]` | `name`, and optionally `message` (replaces `open`), `callbacks`, `steps`, `posts` (callbacks that must have been called), `closed: true` (nothing may stay visible) |
+| `steps[]` | `click`, `hover`, `press` (held down), `type` with `into`, `key`, `wait`, `send` (another message); values are CSS selectors |
+
+| Level | Checks |
+| --- | --- |
+| error | `page-error`, `missing-file`, `remote-request`, `missing-selector`, `off-screen`, `blank`, `still-painting`, `missing-post` |
+| warn | `console-error`, `no-ui-ready`, `covered`, `small-target`, `small-text`, `clipped-text`, `low-contrast` |
+| info | `soft-contrast`, `infinite-motion`, `clipped-text` with an ellipsis |
+
+Contrast is measured against a plain sky or night colour and skips text over images and gradients: check those on the sheet. A React or Vite project is built first and the `dist` folder is given.

@@ -1,0 +1,9 @@
+{
+    "open": { "action": "open", "data": {} },
+    "sizes": [],
+    "states": [
+        { "name": "open", "steps": [{ "click": "#nothing" }], "posts": ["buy"] },
+        { "name": "clicked", "steps": [{ "click": "#buy" }] },
+        { "name": "closed", "closed": true, "steps": [{ "key": "Escape" }] }
+    ]
+}

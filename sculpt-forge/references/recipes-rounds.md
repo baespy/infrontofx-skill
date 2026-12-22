@@ -1,82 +1,82 @@
-# Recipes: ของกลม (ถ้วย ฐาน puck โคม ไห marker)
+# Recipes: round things (cup, base, puck, lamp, jar, marker)
 
-`scripts/blender/recipes/rounds.py` คือ builder ของทรงหมุนรอบแกน z: ฐาน puck ซ้อนชั้นมีห่วงคาด, ถ้วยรางวัลบนฐานเลข, เหรียญ, ห่วงชูชีพ, กลองบุนวม, โคมไฟ, ไหน้ำผึ้งมีน้ำเชื่อมไหลและฝา, วงแหวน marker ที่พื้น ทุกชิ้นเป็น `lathe`/`round_cyl`/`torus` ใน SDF ที่ fillet เข้าหากัน งานนูน (โล่ ใบลอเรล ป้าย) เดินตามผิวโค้งของ lathe ไม่ใช่แผ่นแบนแปะ ตัวเลขทรงทั่วไปอยู่ใน `references/smooth-craft.md` ไฟล์นี้บอกค่าที่ recipe ใช้และผลที่วัดได้
+`scripts/blender/recipes/rounds.py` is the builder for shapes revolved around z: stacked puck bases with trim rings, trophy cup on a numbered base, coins, lifebuoy, padded drum, lantern, honey jar with flowing syrup and lid, ground marker ring. Every piece is `lathe`/`round_cyl`/`torus` in SDF filleted together. Raised work (shield, laurel leaves, plaque) follows the curved lathe surface rather than a flat sheet stuck on. General shape numbers are in `references/smooth-craft.md`; this file gives the values the recipes use and the measured results.
 
-## 1. ใช้เมื่อไร
+## 1. When to use
 
-| โจทย์ | builder |
+| Need | builder |
 | --- | --- |
-| แท่นกลม ฐานรางวัล ฐานวางของ หลายชั้นมีห่วงคาด | `pedestal` (หรือ `puck`, `torus_trim`) |
-| ถ้วยรางวัลบนฐานมีเลข โล่ ใบลอเรล | `trophy` (หรือ `trophy_cup`, `numbered_plinth`, `shield_relief`, `laurel`) |
-| เหรียญหนาขอบมน มีห่วงขอบและลายนูนสองหน้า | `coin` |
-| ห่วงชูชีพลายสลับ | `lifebuoy` |
-| กลองหรือถังบุนวมเป็นลอนตั้ง มีเบาะบนและห่วงคาด | `padded_drum` (หรือ `fluted_drum`, `cushion`) |
-| โคมไฟตั้งพื้นหรือแขวน แก้วเรืองแสง | `lantern` |
-| ไห โถ แจกัน น้ำเชื่อมไหลรอบปาก ฝามีปุ่ม | `vase` + `pour_glaze` + `lid` |
-| วงแหวน marker ที่พื้น ไม่มีกล่องชน | `ring_marker` |
+| round dais, award base, display base, several tiers with trim rings | `pedestal` (or `puck`, `torus_trim`) |
+| trophy cup on a numbered base, shield, laurel leaves | `trophy` (or `trophy_cup`, `numbered_plinth`, `shield_relief`, `laurel`) |
+| thick rounded coin with edge ring and raised emblem on both faces | `coin` |
+| alternating-pattern lifebuoy | `lifebuoy` |
+| padded drum or barrel with vertical scallops, top cushion and trim rings | `padded_drum` (or `fluted_drum`, `cushion`) |
+| floor or hanging lamp, glowing glass | `lantern` |
+| jar, urn, vase, syrup flowing around the rim, lid with knob | `vase` + `pour_glaze` + `lid` |
+| ground marker ring, no collision box | `ring_marker` |
 
-ไม่ใช้ตระกูลนี้เมื่อ:
+Do not use this family when:
 
-- วงกลมใหญ่ระดับแมพ (ลานกลม บันไดวง ขอบทาง) ใช้ `SweepBuilder` (`references/map-pieces.md`) หรือ `references/recipes-mapkit.md`
-- ภาชนะทรงกล่อง ใช้ `references/recipes-containers.md`
-- ของกลมเล็กเป็นชิ้นส่วนของ prop อื่น เรียก `puck`/`coin` ใน builder เดียวกับชิ้นนั้นได้เลย
+- map-scale circles (round plaza, spiral stairs, curb): use `SweepBuilder` (`references/map-pieces.md`) or `references/recipes-mapkit.md`
+- box-shaped vessels: use `references/recipes-containers.md`
+- small round parts of another prop: call `puck`/`coin` in that piece's own builder
 
-recipe เรียกได้จาก Python เท่านั้น สเปก JSON ของ `forge_sculpt.py` เรียก recipe ไม่ได้
+Recipes are callable only from Python; the `forge_sculpt.py` JSON spec cannot call a recipe
 
-## 2. โครงร่วมของตระกูล
+## 2. Shared family structure
 
-| ส่วน | ทำงานอย่างไร |
+| Part | How it works |
 | --- | --- |
-| `RoundsRecipes(engine=None, engine_dir=None)` | โหลด `sculpt_forge` เอง (`self.sf`) ทุก method รับ builder `b` เป็นอาร์กิวเมนต์แรก |
-| `RoundsPalette.roles()` | 10 role: 9 role บ้าน (`honey` และ `gold` เป็น gloss) + `glow` (`#FFE9B8` emissive) |
+| `RoundsRecipes(engine=None, engine_dir=None)` | loads `sculpt_forge` itself (`self.sf`); every method takes builder `b` as first argument |
+| `RoundsPalette.roles()` | 10 roles: 9 house roles (`honey` and `gold` are gloss) + `glow` (`#FFE9B8` emissive) |
 | `RoundsPalette.scheme("house" / "pastel")` | slot `body`, `accent`, `dark`, `metal`, `warm`, `glow`, `stripe`, `drum`, `band`, `soft`, `roof` → role |
-| `rim` ของ puck | สัดส่วนของความสูงที่เป็นรัศมีขอบ: 0.5 = โค้งเต็ม (กฎ puck 50%), 0.25-0.35 = ท็อปแบนกว่า |
-| lathe + Chaikin | `dome`, `bulge`, `recess` ทำให้ puck เปลี่ยนจาก `round_cyl` เป็น `lathe` ที่ profile ผ่าน Chaikin `smooth` รอบ (ค่าเริ่ม 2) |
-| งานนูนบนผิวโค้ง | `lathe_relief`/`laurel`/`pour_glaze` สร้างเปลือกที่ offset จาก profile ของ lathe แล้ว intersect กับ outline ที่ยื่นตาม `azimuth` (-90 = ด้านหน้า -Y) งานนูนจึงหนาเท่ากันทั้งแผ่นและโค้งตามผิว |
-| ลายสีบนทรงเดิม | `paint_band` (แถบสีเรียบเสมอผิว), `raised_band` (แถบนูน 3 mm), `paint_sectors` (ลายสลับเป็นเสี้ยว) ทำจากสำเนาที่ขยาย 0.05-2 mm แล้วตัดด้วย `cut` |
-| ค่าที่คืน | dict ที่มี `node`, `top`, `radius`, `profile`/`outer` (เส้น profile สำหรับวางงานนูน) ใช้ต่อชิ้นถัดไปได้ |
+| puck `rim` | fraction of height used as edge radius: 0.5 = fully rounded (puck rule 50%), 0.25-0.35 = flatter top |
+| lathe + Chaikin | `dome`, `bulge`, `recess` turn the puck from `round_cyl` into a `lathe` whose profile goes through `smooth` rounds of Chaikin (default 2) |
+| relief on curved surfaces | `lathe_relief`/`laurel`/`pour_glaze` build a shell offset from the lathe profile then intersect with the outline extruded along `azimuth` (-90 = front, -Y), so relief is evenly thick and curves with the surface |
+| color patterns on existing shapes | `paint_band` (flat color band flush with the surface), `raised_band` (band raised 3 mm), `paint_sectors` (alternating sector pattern) are made from a copy grown 0.05-2 mm then cut with `cut` |
+| return value | dict with `node`, `top`, `radius`, `profile`/`outer` (profile line for placing relief), usable for the next piece |
 
-demo สร้าง builder ด้วย `SculptBuilder("<set>_<key>", budget, lod_dist, colliders, set_name, archetype, voxel, palette, default_role)` งบเฉพาะชิ้น
+The demo creates builders with `SculptBuilder("<set>_<key>", budget, lod_dist, colliders, set_name, archetype, voxel, palette, default_role)`, budget per piece
 
-## 3. builder และค่าที่ใช้
+## 3. Builders and their values
 
-| method | ทำอะไร | พารามิเตอร์หลัก (ค่าเริ่ม) | ทำไมค่านี้ |
+| method | What it does | Main parameters (defaults) | Why these values |
 | --- | --- | --- | --- |
-| `puck(b, radius, height, rim=0.5, z=0, xy=(0, 0), dome=0, bulge=0, recess=0, role, fillet, op, collide, detail, smooth=2)` | แผ่นกลมขอบมน | | ขอบ `rim` × ความสูง, `dome` โป่งบน, `bulge` ข้างป่อง, `recess` ก้นเว้า |
-| `torus_trim(b, host_radius, z, minor=0.025, sink=0.3, ...)` | ห่วงคาดรอบ host | | ฝัง 30% ของ minor (กฎปลอก 30-50%), minor 2.5 cm (กฎห่วง torus 1.5-3 cm) |
-| `pedestal(b, tiers, z=0, trim_role=None, trim_minor=0.025, trim_sink=0.3, joint_fillet=0.02, trim_fillet=0.01, collide=True)` | puck ซ้อนตาม `tiers` แต่ละชั้นเริ่มที่ไหล่ชั้นล่างลบขอบของตัวเอง ห่วงคาดทุกรอยต่อ | `tiers` = list ของ dict (`radius`, `height`, `rim`, `dome`, `bulge`, `recess` เฉพาะชั้นแรก, `role`, `detail`) | demo: ชั้นล่าง r 0.60 สูง 0.24 rim 0.35 ชั้นบน r 0.49 สูง 0.30 rim 0.25, ห่วง minor 2.6 cm, เหรียญบนแท่น `double_sided=False` (ดาวด้านหน้าด้านเดียว คืนงบให้ผนังแท่น) `detail` ของชั้นทำให้ fail (วัดแล้ว) |
-| `numbered_plinth(b, digit="1", radius=0.31, height=0.32, base_radius=0.36, base_height=0.13, rim=0.25, base_rim=0.5, ...)` | ฐานสองชั้น + ป้ายนูนตามผิว + เลขพอง | `plaque_size` (0.2, 0.135), `plaque_relief` 0.014, `digit_height` 0.1, `digit_relief` 0.016, `digit_depth` 0.035 | ป้ายนูน 1.4 cm (กฎ relief 1-2 cm), เลขยื่นจากป้าย 1.6 cm |
-| `trophy(b, cup_height=1.15, digit="1", z=0, ..., plinth=True, handles=True, shield=True, laurel=True, font=None, leaves=6)` | ฐานเลข + ถ้วย lathe มีขอบปาก torus + หูสองข้าง + โล่นูนสามชั้น + กิ่งลอเรลสองข้าง | ทุกขนาดคูณจาก `cup_height` (h) | ฐาน r 0.35h ชั้นล่าง r 0.40h, หู r 0.032h (3.7 cm) fillet 0.022, ขอบปาก minor 0.026h, โล่ 0.27h × 0.30h นูน 0.014h, ใบลอเรล 0.085h × 0.034h นูน 0.012h |
-| `coin(b, radius, thickness, center, rot=(90, 0, 0), edge=0.3, dome=None, rim=True, emblem="star", emblem_size=0.48, double_sided=True, ...)` | เหรียญ lathe โป่งสองหน้า ห่วงขอบ ลายดาว หัวใจ หรือข้อความ | | ขอบ 30% ของความหนา, โป่ง 3% ของ r, ห่วง minor 0.075r ห่างขอบ 0.15r, ลายนูน 0.16 × หนา + 0.85 × โป่ง |
-| `lifebuoy(b, major=0.2, minor=0.062, center, rot=(90, 0, 0), segments=8, role, stripe_role, fillet=0.012)` | ห่วง torus + ลายสลับ `segments` เสี้ยว | | ลายใช้ `paint_sectors` (ขยาย 2 mm ขอบ 1.5 mm) |
-| `padded_drum(b, radius=0.52, height=0.62, base_radius=0.78, base_height=0.14, staves=16, bulge=0.045, buoy=True, buoy_azimuth=-128, ..., base_dome=0.0, cushion_dome=0.06)` | ฐาน puck + กลองลอนตั้ง + ห่วงคาดล่างบน + เบาะ + ห่วงชูชีพพิงข้างเอียง 9° | | ลอน 16 ลอนป่อง 4.5% ของ R (กฎ 14-18 ลอน, 4-5%), กลองหลอมฐาน 0.025, ห่วงคาด minor 3-3.4 cm ฝัง 42%, เบาะโป่ง 6 cm และหน้าฐานแบน (เดิม 3.5 cm / 1.2 cm: โดมเตี้ยกว้างทำ wobble 2.5°) |
-| `fluted_drum(b, radius=0.5, height=0.6, staves=16, bulge=0.045, sharpness=0.55, edge=None, ...)` | ทรงกระบอกลอนตั้งจาก outline ยืด | | ขอบ min(0.1R, 0.12 × ความสูง) |
-| `lantern(b, height=1.12, z=0, bars=6, frame_role, glass_role, roof_role, metal_role, foot_role, hanger=True, collide=True, bar_radius=0.024, hanger_minor=0.021, band_edge=0.024)` | ฐาน puck, ฐานโคม lathe, แก้วเรืองแสง, แถบรัดบนล่าง, ซี่ 6 ซี่, หลังคา lathe, ลูกยอด, ห่วงแขวน | ทุกขนาดคูณ `height` / 1.12 | ซี่ r 2.4 cm, แก้ว rim 0.06 (ขอบเกือบคม) ป่อง 2.2 cm, emissive เฉพาะแก้ว, ซี่ 3 cm / ห่วง 2.8 cm / แถบมน 2.8 cm ทำ roughness แย่ลง (วัดแล้ว) |
-| `vase(b, height=0.78, belly_radius=0.42, foot_radius=None, neck_radius=None, lip_radius=None, belly_at=0.44, shoulder_at=0.86, lip=True, ...)` | ไห lathe ท้องป่อง ไหล่ คอ ปาก | ค่าเริ่มตีน 0.58, คอ 0.72, ปาก 0.80 × รัศมีท้อง | คืน `outer` (เส้นผิวนอก) ให้ `pour_glaze` และ `lathe_relief` |
-| `pour_glaze(b, curve, z_top, z_edge, thickness=0.018, depth_in=0.025, drips=7, drip_length=(0.08, 0.17), drip_width=(0.05, 0.075), seed=3, ..., drip_fillet=0.022)` | เปลือกน้ำเชื่อมหนา 1.8 cm คลุมบน `z_edge` มีหยดย้อย | | หยดกว้าง 5-7.5 cm (กฎ 5-8 cm) ยาว 8-17 cm, หยดหลอมขอบเปลือก 0.022 |
-| `lid(b, radius, z, dome=0.11, knob_radius=0.06, role, knob_role, fillet=0.012)` | ฝาโดม + คอปุ่ม + ปุ่มกลม | | ปุ่มหลอมฝา 0.022 |
-| `ring_marker(b, radius=0.72, tube=0.05, disc=0.036, inner=0.62, dome=0.014, recess=0.018, pad=0.02, icon="star", icon_size=0.24, arrow=True, ...)` | แผ่นกลม + แผ่นในสีอ่อน + ห่วง torus + ไอคอนนูน + แท็บลูกศร | | ห่วง R 0.72 minor 5 cm (กฎห่วงพื้น R 0.6-0.8 m minor 4-5 cm), demo ตั้ง `ring_role` และ `arrow_role` เป็น `glow` |
+| `puck(b, radius, height, rim=0.5, z=0, xy=(0, 0), dome=0, bulge=0, recess=0, role, fillet, op, collide, detail, smooth=2)` | rounded disc | | edge `rim` × height, `dome` top bulge, `bulge` side bulge, `recess` bottom recess |
+| `torus_trim(b, host_radius, z, minor=0.025, sink=0.3, ...)` | trim ring around a host | | sunk 30% of minor (sleeve rule 30-50%), minor 2.5 cm (torus ring rule 1.5-3 cm) |
+| `pedestal(b, tiers, z=0, trim_role=None, trim_minor=0.025, trim_sink=0.3, joint_fillet=0.02, trim_fillet=0.01, collide=True)` | stacked pucks per `tiers`; each tier starts at the lower tier's shoulder minus its own edge; trim ring at every joint | `tiers` = list of dict (`radius`, `height`, `rim`, `dome`, `bulge`, `recess` first tier only, `role`, `detail`) | demo: lower tier r 0.60 height 0.24 rim 0.35, upper r 0.49 height 0.30 rim 0.25, ring minor 2.6 cm, coin on the pedestal `double_sided=False` (star on the front face only, returns budget to the pedestal wall); tier `detail` causes a fail (measured) |
+| `numbered_plinth(b, digit="1", radius=0.31, height=0.32, base_radius=0.36, base_height=0.13, rim=0.25, base_rim=0.5, ...)` | two-tier base + surface-following raised plaque + puffy digit | `plaque_size` (0.2, 0.135), `plaque_relief` 0.014, `digit_height` 0.1, `digit_relief` 0.016, `digit_depth` 0.035 | plaque raised 1.4 cm (relief rule 1-2 cm), digit protrudes 1.6 cm from plaque |
+| `trophy(b, cup_height=1.15, digit="1", z=0, ..., plinth=True, handles=True, shield=True, laurel=True, font=None, leaves=6)` | numbered base + lathe cup with torus rim + two handles + three-layer raised shield + two laurel branches | all sizes scale from `cup_height` (h) | base r 0.35h lower tier r 0.40h, handle r 0.032h (3.7 cm) fillet 0.022, rim minor 0.026h, shield 0.27h × 0.30h raised 0.014h, laurel leaf 0.085h × 0.034h raised 0.012h |
+| `coin(b, radius, thickness, center, rot=(90, 0, 0), edge=0.3, dome=None, rim=True, emblem="star", emblem_size=0.48, double_sided=True, ...)` | lathe coin bulged both faces, edge ring, star, heart or text emblem | | edge 30% of thickness, bulge 3% of r, ring minor 0.075r at 0.15r from edge, emblem relief 0.16 × thickness + 0.85 × bulge |
+| `lifebuoy(b, major=0.2, minor=0.062, center, rot=(90, 0, 0), segments=8, role, stripe_role, fillet=0.012)` | torus ring + `segments` alternating sectors | | pattern uses `paint_sectors` (grown 2 mm, edge 1.5 mm) |
+| `padded_drum(b, radius=0.52, height=0.62, base_radius=0.78, base_height=0.14, staves=16, bulge=0.045, buoy=True, buoy_azimuth=-128, ..., base_dome=0.0, cushion_dome=0.06)` | puck base + vertically scalloped drum + bottom and top trim rings + cushion + lifebuoy leaning on the side tilted 9° | | 16 scallops bulging 4.5% of R (rule 14-18 scallops, 4-5%), drum fused to base 0.025, trim ring minor 3-3.4 cm sunk 42%, cushion bulge 6 cm and flat base face (formerly 3.5 cm / 1.2 cm: low wide domes caused wobble 2.5°) |
+| `fluted_drum(b, radius=0.5, height=0.6, staves=16, bulge=0.045, sharpness=0.55, edge=None, ...)` | vertically scalloped cylinder from an extruded outline | | edge min(0.1R, 0.12 × height) |
+| `lantern(b, height=1.12, z=0, bars=6, frame_role, glass_role, roof_role, metal_role, foot_role, hanger=True, collide=True, bar_radius=0.024, hanger_minor=0.021, band_edge=0.024)` | puck base, lathe lamp base, glowing glass, bottom and top bands, 6 bars, lathe roof, finial, hanging loop | all sizes × `height` / 1.12 | bar r 2.4 cm, glass rim 0.06 (almost sharp edge) bulging 2.2 cm, emissive only on glass; bar 3 cm / loop 2.8 cm / rounded band 2.8 cm made roughness worse (measured) |
+| `vase(b, height=0.78, belly_radius=0.42, foot_radius=None, neck_radius=None, lip_radius=None, belly_at=0.44, shoulder_at=0.86, lip=True, ...)` | lathe jar with full belly, shoulder, neck, mouth | defaults foot 0.58, neck 0.72, mouth 0.80 × belly radius | returns `outer` (outer surface line) for `pour_glaze` and `lathe_relief` |
+| `pour_glaze(b, curve, z_top, z_edge, thickness=0.018, depth_in=0.025, drips=7, drip_length=(0.08, 0.17), drip_width=(0.05, 0.075), seed=3, ..., drip_fillet=0.022)` | 1.8 cm syrup shell covering the top of `z_edge` with drips | | drips 5-7.5 cm wide (rule 5-8 cm) 8-17 cm long, drips fuse into shell edge 0.022 |
+| `lid(b, radius, z, dome=0.11, knob_radius=0.06, role, knob_role, fillet=0.012)` | dome lid + knob neck + round knob | | knob fuses into lid 0.022 |
+| `ring_marker(b, radius=0.72, tube=0.05, disc=0.036, inner=0.62, dome=0.014, recess=0.018, pad=0.02, icon="star", icon_size=0.24, arrow=True, ...)` | round disc + light inner disc + torus ring + raised icon + arrow tab | | ring R 0.72 minor 5 cm (ground ring rule R 0.6-0.8 m minor 4-5 cm); the demo sets `ring_role` and `arrow_role` to `glow` |
 
-ส่วนช่วยอื่น: `smooth_profile(profile, iterations=2)`, `raised_band`, `paint_band`, `paint_sectors`, `lathe_relief`, `shield_relief`, `laurel`, `trophy_cup`, `cushion` และ `RoundsMath` (`puck_profile`, `coin_profile`, `cup_profile`, `vase_profile`, `lid_profile`, `shield_outline`, `drip_outline`, `fluted_outline`)
+Other helpers: `smooth_profile(profile, iterations=2)`, `raised_band`, `paint_band`, `paint_sectors`, `lathe_relief`, `shield_relief`, `laurel`, `trophy_cup`, `cushion` and `RoundsMath` (`puck_profile`, `coin_profile`, `cup_profile`, `vase_profile`, `lid_profile`, `shield_outline`, `drip_outline`, `fluted_outline`)
 
-## 4. fillet ต่อรอยต่อที่ recipe ใช้
+## 4. Fillet per joint used by the recipes
 
-| รอยต่อ | k |
+| Joint | k |
 | --- | --- |
-| ชั้น pedestal / ห่วงคาด | 0.02 / 0.01 |
-| เหรียญบนแท่น (group demo) / ห่วงขอบเหรียญ / ลายเหรียญ | 0.03 / 0.008 / 0.006 |
-| ถ้วยกับฐาน (group `cup`) / ขอบปาก / หู | 0.02 / 0.012 / 0.022 |
-| โล่ / พื้นในโล่ / ดาวในโล่ / ลอเรล | 0.008 / 0.005 / 0.004 / 0.008 |
-| ป้ายบนฐาน / เลข | 0.007 / 0.005 |
-| กลองกับฐาน / ห่วงคาด / เบาะ / ห่วงชูชีพ | 0.025 / 0.012 / 0.02 / 0.014 |
-| ฐานโคม / แก้ว / แถบ / ซี่ / หลังคา / ยอด / ห่วงแขวน | 0.02 / 0.01 / 0.014 / 0.014 / 0.016 / 0.02 / 0.014 |
-| น้ำเชื่อม (group) / หยด / ขอบ mask | 0.012 / 0.022 / 0.008 |
-| ฝา / คอปุ่ม / ปุ่ม | 0.012 / 0.02 / 0.022 |
-| แผ่นใน marker / ห่วง / ไอคอน / ลูกศร | 0.006 / 0.018 / 0.01 / 0.016 |
+| pedestal tiers / trim ring | 0.02 / 0.01 |
+| coin on pedestal (demo group) / coin edge ring / coin emblem | 0.03 / 0.008 / 0.006 |
+| cup with base (group `cup`) / rim / handles | 0.02 / 0.012 / 0.022 |
+| shield / shield inner field / shield star / laurel | 0.008 / 0.005 / 0.004 / 0.008 |
+| plaque on base / digit | 0.007 / 0.005 |
+| drum with base / trim ring / cushion / lifebuoy | 0.025 / 0.012 / 0.02 / 0.014 |
+| lamp base / glass / band / bars / roof / finial / hanging loop | 0.02 / 0.01 / 0.014 / 0.014 / 0.016 / 0.02 / 0.014 |
+| syrup (group) / drips / mask edge | 0.012 / 0.022 / 0.008 |
+| lid / knob neck / knob | 0.012 / 0.02 / 0.022 |
+| marker inner disc / ring / icon / arrow | 0.006 / 0.018 / 0.01 / 0.016 |
 
-## 5. เรียกจาก Python
+## 5. Calling from Python
 
-ตัวอย่างนี้รันจริงแล้ว (Blender 4.2.3): 2,548 tris, `SCULPT_QA fail=0 warn=3`, `validate_prop` fail=0 warn=0
+This example has been run (Blender 4.2.3): 2,548 tris, `SCULPT_QA fail=0 warn=3`, `validate_prop` fail=0 warn=0
 
 ```python
 import importlib
@@ -122,11 +122,11 @@ if __name__ == "__main__":
 & $blender -b --factory-startup -t 6 -P '<project>\work\cafe\honey_jar.py' -- '<skill>' '<project>\work\cafe\build'
 ```
 
-- `SculptBuilder` ไม่มี `finish()` จบด้วย `b.build(out_dir)` (ผลตาม `references/pipeline.md` หัวข้อ 8)
-- `RoundsRecipes(engine_dir=None)` หา `sculpt_forge.py` จากอาร์กิวเมนต์, env `SCULPT_FORGE_DIR` หรือโฟลเดอร์รอบไฟล์ recipe ใต้ MCP ส่ง `engine_dir=r"<skill>\sculpt-forge\scripts\blender"` หรือส่งโมดูล engine ที่โหลดแล้วเป็น `engine=`
-- งานนูนต้องใช้เส้น `outer`/`profile` จากชิ้นที่สร้างจริง (ค่าที่ method คืน) ถ้าคำนวณ profile เองแล้วไม่ตรง งานนูนจะลอยหรือจม
-- marker ที่ไม่ต้องชนให้ส่ง `colliders=0` ที่ builder `validate_prop` จะขึ้น `no collision (marker / decoration)` เป็น OK
-- หลายชิ้นในชุดเดียวใช้ `SetPalette` ชุดเดียวกัน ไม่งั้น engine เขียน `<set>_pal_<sha8>.png` เพิ่ม
+- `SculptBuilder` has no `finish()`; finish with `b.build(out_dir)` (result per `references/pipeline.md` section 8)
+- `RoundsRecipes(engine_dir=None)` finds `sculpt_forge.py` from the argument, env `SCULPT_FORGE_DIR` or folders around the recipe file. Under MCP pass `engine_dir=r"<skill>\sculpt-forge\scripts\blender"` or pass the loaded engine module as `engine=`
+- Relief must use the `outer`/`profile` line of the actually built piece (value the method returns). A self-computed profile that does not match makes relief float or sink
+- For markers that need no collision pass `colliders=0` to the builder; `validate_prop` then reports `no collision (marker / decoration)` as OK
+- Several pieces in one set use the same `SetPalette`, otherwise the engine writes an extra `<set>_pal_<sha8>.png`
 
 ## 6. demo CLI
 
@@ -141,72 +141,72 @@ $work    = '<project>\work\rounds'
 & $blender -b --factory-startup -t 6 -P "$sf\recipes\rounds.py" -- --out "$work\pastel" --variant pastel --set 1nfx_roundp
 ```
 
-จำกัดเธรดเสมอ: `ToolRunner.call` ส่ง `-t <bpy.context.scene.render.threads>` ให้ Blender ลูก (`validate_sculpt`, `validate_prop`, `render_sculpt`) ลูกจึงใช้เธรดเท่าตัวแม่ที่รันด้วย `-t 6` และรันทีละตัวผ่าน `subprocess.run` ห้ามรันหลายตระกูลพร้อมกัน `RoundsDemo.builder(key, budget, voxel, default_role, archetype, colliders="auto", lod_dist=120.0, **extra)` ส่ง kwarg อื่นของ `SculptBuilder` ต่อได้ (เช่น `stage_ratio`, `detail_share`)
+Always cap threads: `ToolRunner.call` passes `-t <bpy.context.scene.render.threads>` to the child Blender (`validate_sculpt`, `validate_prop`, `render_sculpt`), so children use as many threads as a parent run with `-t 6`, and run one at a time via `subprocess.run`. Never run several families at once. `RoundsDemo.builder(key, budget, voxel, default_role, archetype, colliders="auto", lod_dist=120.0, **extra)` forwards other `SculptBuilder` kwargs (e.g. `stage_ratio`, `detail_share`)
 
-| ตัวเลือก | ค่าเริ่ม | ความหมาย |
+| Option | Default | Meaning |
 | --- | --- | --- |
-| `--out <dir>` | ต้องใส่ | โฟลเดอร์ผล |
-| `--only a,b` | ทุกชิ้น | key: `trophy`, `pedestal`, `drum`, `lantern`, `honeypot`, `marker` |
-| `--engine-dir <dir>` | หาเอง | โฟลเดอร์ที่มี `sculpt_forge.py` |
-| `--set` | `1nfx_round` | ชื่อชุด (id เป็น `<set>_<key>`) |
-| `--variant` | `house` | `house` หรือ `pastel` |
-| `--voxel V` | ค่าของแต่ละชิ้น | ทับทุกชิ้น |
-| `--budget-scale` | 1.0 | คูณงบทุกชิ้น (ขั้นต่ำ 500) |
-| `--no-qa` | | ข้าม `validate_sculpt` และ `validate_prop` |
-| `--no-render` | | ข้าม `render_sculpt.py` |
-| `--views`, `--res` | 4, 900 | turntable และขนาดภาพ |
+| `--out <dir>` | required | output folder |
+| `--only a,b` | all pieces | key: `trophy`, `pedestal`, `drum`, `lantern`, `honeypot`, `marker` |
+| `--engine-dir <dir>` | auto | folder containing `sculpt_forge.py` |
+| `--set` | `1nfx_round` | set name (id is `<set>_<key>`) |
+| `--variant` | `house` | `house` or `pastel` |
+| `--voxel V` | each piece's value | override every piece |
+| `--budget-scale` | 1.0 | multiply every piece's budget (minimum 500) |
+| `--no-qa` | | skip `validate_sculpt` and `validate_prop` |
+| `--no-render` | | skip `render_sculpt.py` |
+| `--views`, `--res` | 4, 900 | turntable and image size |
 
-ผล: `<set>_<key>.blend`, `_high/`, `<set>_pal.png`, `qa/<id>.json`, `qa/qa_all.json`, `renders/`, `rounds_report.json` (ต่อชิ้น: `sculpt_qa.lines`, `contract`, `dihedral_deg`, `surface_dev_mm`, `shells` และ `summary`) บรรทัดที่พิมพ์: `ROUNDS_PROP`, `ROUNDS_QA <id> SCULPT_QA fail=N warn=M` ตามด้วยบรรทัด WARN/FAIL, `ROUNDS_CONTRACT <id> RESULT fail=N warn=M`, `SCULPT_RENDER`, `ROUNDS_RESULT`, `ROUNDS_FAIL` (build พัง) headless คืน exit code 1 เมื่อ build พัง หรือ `SCULPT_QA`/`validate_prop` fail
+Output: `<set>_<key>.blend`, `_high/`, `<set>_pal.png`, `qa/<id>.json`, `qa/qa_all.json`, `renders/`, `rounds_report.json` (per piece: `sculpt_qa.lines`, `contract`, `dihedral_deg`, `surface_dev_mm`, `shells` and `summary`). Printed lines: `ROUNDS_PROP`, `ROUNDS_QA <id> SCULPT_QA fail=N warn=M` followed by WARN/FAIL lines, `ROUNDS_CONTRACT <id> RESULT fail=N warn=M`, `SCULPT_RENDER`, `ROUNDS_RESULT`, `ROUNDS_FAIL` (build crashed). Headless returns exit code 1 when a build crashes, or `SCULPT_QA`/`validate_prop` fails
 
-## 7. demo ที่วัดแล้ว
+## 7. Measured demo
 
-Blender 4.2.3, 2026-11-24, variant `house`, `SculptBuilder` ธรรมดา, set `1nfx_round`, engine ที่มี `SurfaceRefiner` รันตระกูลเดียว `-t 6` ด้วย `run_seq.ps1`
+Blender 4.2.3, 2026-11-24, variant `house`, plain `SculptBuilder`, set `1nfx_round`, engine with `SurfaceRefiner`, one family run `-t 6` via `run_seq.ps1`
 
-| id | builder | voxel | ขนาด (m) | tris / งบ | tris/m² | วินาที | `SCULPT_QA` | `validate_prop` |
+| id | builder | voxel | Size (m) | tris / budget | tris/m² | s | `SCULPT_QA` | `validate_prop` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `1nfx_round_trophy` | `trophy` ถ้วย 1.15 m เลข 1 | 0.005 | 1.44 × 0.97 × 1.58 | 3,920 / 4,000 | 599 | 14.5 | fail=0 warn=5 | 0 / 0 |
-| `1nfx_round_pedestal` | `pedestal` 2 ชั้น + `paint_band` + `coin` ดาวหน้าเดียว | 0.005 | 1.20 × 1.20 × 1.01 | 2,548 / 2,600 | 630 | 3.8 | fail=0 warn=3 | 0 / 0 |
+| `1nfx_round_trophy` | `trophy` 1.15 m cup digit 1 | 0.005 | 1.44 × 0.97 × 1.58 | 3,920 / 4,000 | 599 | 14.5 | fail=0 warn=5 | 0 / 0 |
+| `1nfx_round_pedestal` | `pedestal` 2 tiers + `paint_band` + single-face star `coin` | 0.005 | 1.20 × 1.20 × 1.01 | 2,548 / 2,600 | 630 | 3.8 | fail=0 warn=3 | 0 / 0 |
 | `1nfx_round_drum` | `padded_drum` | 0.005 | 1.56 × 1.56 × 0.88 | 3,528 / 3,600 | 510 | 11.1 | fail=0 warn=6 | 0 / 0 |
 | `1nfx_round_lantern` | `lantern` | 0.004 | 0.61 × 0.62 × 1.15 | 2,156 / 2,200 | 1,033 | 8.1 | fail=1 warn=5: `lumpiness` roughness 3.82° | 0 / 0 |
 | `1nfx_round_honeypot` | `vase` + `pour_glaze` + `lid` | 0.004 | 0.84 × 0.84 × 1.01 | 2,548 / 2,600 | 954 | 7.1 | fail=0 warn=4 | 0 / 0 |
 | `1nfx_round_marker` | `ring_marker` (`colliders=0`) | 0.005 | 1.44 × 1.44 × 0.22 | 1,468 / 1,500 | 394 | 2.7 | fail=0 warn=3 | 0 / 0 |
 
-ทั้งชุด `qa_fail=1 qa_warn=26` (ก่อนแก้ fail=3: แท่น, กลอง, โคม), `validate_prop` fail=0 warn=0 ทุกไฟล์, render 6/6 ทุกชิ้นเป็น 1 shell
+Whole set `qa_fail=1 qa_warn=26` (before fixes fail=3: pedestal, drum, lantern), `validate_prop` fail=0 warn=0 on every file, render 6/6, every piece is 1 shell
 
-การแก้ที่ลองแล้ว:
+Fixes tried:
 
-| เปลี่ยน | ผล |
+| Change | Result |
 | --- | --- |
-| pedestal เหรียญ `double_sided=False` งบเดิม 2,600 | fail 1 → 0: `deviation` p95 5.17 → 1.40 mm (ลายดาวสองหน้ากินงบจนผนังแท่นได้ด้านไม่พอ) |
-| pedestal งบ 2,830 (เหรียญสองหน้า) | fail=0 `deviation` 1.59 mm แต่หนาแน่นกว่า (684 tris/m²) |
-| pedestal ชั้นเป็น `detail` + `stage_ratio` 1.5 | fail=2 (`deviation` 5.05 mm, fold 0.24%) |
-| drum `cushion_dome` 0.06 + `base_dome` 0 | fail 1 → 0: wobble 2.50 → 1.16° (WARN), เบาะดูพองขึ้น |
-| drum งบ 4,400 / 4,800, voxel 0.004 / 0.0035 | ยัง FAIL wobble 2.3-3.2° (wobble อยู่บนโดมเตี้ยกว้างของเบาะ ไม่ใช่เรื่องความหนาแน่น) |
-| lantern `bar_radius` 0.03 + `hanger_minor` 0.028 (+ `band_edge` 0.028 / `bars` 4) | แย่ลง roughness 4.35-4.57° งบเพิ่มไม่ได้ (1,033 tris/m²) |
-| pedestal งบ × 1.4 (engine เก่า) | 3,566 tris (880 tris/m²), `fail=0 warn=4` |
+| pedestal coin `double_sided=False` at the original budget 2,600 | fail 1 → 0: `deviation` p95 5.17 → 1.40 mm (a two-face star emblem ate budget until the pedestal wall lacked sides) |
+| pedestal budget 2,830 (two-face coin) | fail=0 `deviation` 1.59 mm but denser (684 tris/m²) |
+| pedestal tiers as `detail` + `stage_ratio` 1.5 | fail=2 (`deviation` 5.05 mm, fold 0.24%) |
+| drum `cushion_dome` 0.06 + `base_dome` 0 | fail 1 → 0: wobble 2.50 → 1.16° (WARN), cushion looks puffier |
+| drum budget 4,400 / 4,800, voxel 0.004 / 0.0035 | still FAIL wobble 2.3-3.2° (the wobble is on the cushion's low wide dome; not a density issue) |
+| lantern `bar_radius` 0.03 + `hanger_minor` 0.028 (+ `band_edge` 0.028 / `bars` 4) | worse roughness 4.35-4.57°; budget cannot be raised (1,033 tris/m²) |
+| pedestal budget × 1.4 (old engine) | 3,566 tris (880 tris/m²), `fail=0 warn=4` |
 
-## 8. ข้อผิดพลาดที่พบบ่อย
+## 8. Common errors
 
-| เห็นอะไร | key ที่ขึ้น | สาเหตุ | แก้ |
+| What you see | Key shown | Cause | Fix |
 | --- | --- | --- | --- |
-| clay: ขอบแท่นกว้างเป็นเหลี่ยม ชั้นล่างเป็นคลื่น zebra: แถบหักเป็นขั้น | `deviation` FAIL p95 5-7 mm, `sagitta` WARN | ของกลม Ø 1.2 m ได้ด้านไม่พอเพราะงานนูนเล็ก (ลายดาวสองหน้าของเหรียญ) กินงบ ผนังกระบอกใหญ่ครองพื้นที่ใน p95 | ลดงานนูนที่ไม่เห็นก่อน (เหรียญ `double_sided=False` ผ่านที่งบเดิม วัดแล้ว) แล้วค่อยเพิ่มงบ |
-| zebra: แถบซิกแซกบนเบาะและหน้าฐาน จุดแตกที่ห่วงคาดล่างกับฐาน และที่ห่วงชูชีพแตะกลอง | `lumpiness` FAIL wobble 2.4-2.5°, `folds` WARN | wobble อยู่บนโดมเตี้ยกว้าง (เบาะโป่ง 3.5 cm บน R 0.5 m, หน้าฐานโป่ง 1.2 cm) ไม่ใช่ลอนกลอง | ค่าเริ่มใหม่ `cushion_dome` 0.06, `base_dome` 0 ผ่าน (วัดแล้ว) งบหรือ voxel ไม่ช่วย |
-| clay: ซี่โคมเป็นปล้อง ผิวหลังคามีก้อน | `lumpiness` FAIL roughness 3.82°, `folds` WARN | ซี่ r 2.4 cm 6 ซี่ ฐานโคมและหลังคากรวยบนชิ้นเล็ก 2.1 m² ที่ 1,033 tris/m² | ขยายซี่/ห่วง หรือลดซี่ แย่ลง (วัดแล้ว) ต้องการงบเกินเพดานความหนาแน่น ยังไม่มีค่าที่ผ่าน |
-| clay: ใบลอเรลและดาวในโล่เป็นเศษยับบนถ้วย | `dihedral` WARN p90 36.3°, `flat_panels` WARN | งานนูนบาง (1.4-2.5 cm) บนถ้วย 1.58 m ที่ 599 tris/m² | ผ่านเกณฑ์ตัวเลข แต่ดูภาพก่อนส่ง ถ้ายับให้ลด `leaves` หรือตัด `laurel=False` |
-| colour: แถบสีบนแท่นเป็นฟันเลื่อย | | `paint_band` เรียบเสมอผิว เส้นแบ่งสีขึ้นกับ voxel | คง `smooth_roles`/`crisp_roles` ของ engine ไว้ หรือใช้ `raised_band` ที่นูน 3 mm ให้เส้นแบ่งเป็นขั้นจริง |
-| งานนูนลอยจากผิวหรือหายเข้าไปในเนื้อ | `deviation` | ส่ง `curve` ที่ไม่ใช่ profile ของชิ้นจริง หรือ `azimuth` ผิดด้าน | ใช้ `outer`/`profile` ที่ method คืน และ `azimuth=-90` สำหรับด้านหน้า |
-| ส่วนที่ high มีแต่ low ไม่มี | `deviation` high → low max สูง (โคม 205 mm, ไห 57 mm) | speck หรือโพรงที่ repair ทิ้ง | เปิด clay และ turntable ดูว่าหายส่วนที่มองเห็นไหม (ห่วงแขวน ปุ่มฝา) |
-| palette หลายแผ่นในโฟลเดอร์เดียว | | หลายสคริปต์ใช้ `set_name` เดียวกันแต่ role ต่างกัน | ใช้ `RoundsPalette.roles()` ชุดเดียวทุกชิ้น |
+| clay: wide pedestal rim is faceted, lower tier wavy; zebra: stepped broken bands | `deviation` FAIL p95 5-7 mm, `sagitta` WARN | the Ø 1.2 m round piece gets too few sides because small relief (two-face star on the coin) eats budget; the large cylinder wall dominates area in p95 | first cut relief that is not visible (coin `double_sided=False` passes at the original budget, measured), then raise budget |
+| zebra: zigzag bands on the cushion and base face, broken spots at the lower trim ring and base, and where the lifebuoy touches the drum | `lumpiness` FAIL wobble 2.4-2.5°, `folds` WARN | wobble sits on low wide domes (cushion bulged 3.5 cm on R 0.5 m, base face bulged 1.2 cm), not on the drum scallops | the new defaults `cushion_dome` 0.06, `base_dome` 0 pass (measured); budget or voxel do not help |
+| clay: lamp bars segmented, roof surface lumpy | `lumpiness` FAIL roughness 3.82°, `folds` WARN | 6 bars r 2.4 cm, lamp base and cone roof on a small 2.1 m² piece at 1,033 tris/m² | enlarging bars/loop or fewer bars was worse (measured); needs budget beyond the density ceiling; no passing value yet |
+| clay: laurel leaves and shield star are wrinkled scraps on the cup | `dihedral` WARN p90 36.3°, `flat_panels` WARN | thin relief (1.4-2.5 cm) on a 1.58 m cup at 599 tris/m² | passes numerically but look at images before shipping; if wrinkled reduce `leaves` or remove `laurel=False` |
+| colour: color bands on the pedestal are sawtoothed | | `paint_band` is flush with the surface; the color boundary depends on voxel | keep the engine's `smooth_roles`/`crisp_roles`, or use `raised_band` raised 3 mm so the boundary is a real step |
+| relief floats off the surface or vanishes into the body | `deviation` | passed a `curve` that is not the real piece's profile, or `azimuth` on the wrong side | use the `outer`/`profile` returned by the method and `azimuth=-90` for the front |
+| parts present in high but missing in low | `deviation` high → low max high (lamp 205 mm, jar 57 mm) | specks or cavities dropped by repair | open clay and turntable to check for missing visible parts (hanging loop, lid knob) |
+| several palette sheets in one folder | | several scripts use the same `set_name` with different roles | use one `RoundsPalette.roles()` for every piece |
 
-อ่านภาพตาม `references/qa.md` หัวข้อ 5: แถบที่วนเป็นวงรอบของกลมเป็นเรื่องปกติ แถบที่หักเป็นขั้นตามแนวตั้งคือด้านไม่พอ แถบซิกแซกบนลอนคือ wobble
+Read images per `references/qa.md` section 5: bands circling round objects are normal; bands broken into vertical steps mean too few sides; zigzag bands on scallops are wobble
 
-## 9. ประตู QA
+## 9. QA gate
 
-1. build แล้วอ่าน `SCULPT_PROP` (หรือ `ROUNDS_PROP`) tris ต้องไม่เกินงบ
-2. `validate_sculpt.py --blend <out>\<id>.blend --high <out>\_high\<id>_high.blend` ต้องได้ `SCULPT_QA fail=0` และอธิบาย WARN ได้ทุกตัว ของกลมให้ดู `sagitta` เป็นพิเศษ
-3. `render_sculpt.py` แล้วเปิด clay, zebra, colour และ turntable ทุกชิ้น ดู silhouette ของขอบกลมจากด้านข้าง
-4. prop-forge `validate_prop.py --blend <out>` ต้องได้ `RESULT fail=0 warn=0` ทุกไฟล์
-5. export ด้วย `export_prop.py --format native --max-res 512 --shared-ytd <set>_tex` (ไม่ใส่ `--factory-startup`) ตาม `references/pipeline.md` หัวข้อ 13
-6. รายงานว่ายังไม่ได้ทดสอบในเกม marker ที่หมุนหรือลอยทำด้วยสคริปต์ spawn ตาม `prop-forge/references/integration.md`
+1. Build and read `SCULPT_PROP` (or `ROUNDS_PROP`); tris must not exceed budget
+2. `validate_sculpt.py --blend <out>\<id>.blend --high <out>\_high\<id>_high.blend` must give `SCULPT_QA fail=0`, and every WARN must be explainable; for round objects check `sagitta` especially
+3. `render_sculpt.py`, then open clay, zebra, colour and turntable for every piece; check the silhouette of round edges from the side
+4. prop-forge `validate_prop.py --blend <out>` must give `RESULT fail=0 warn=0` on every file
+5. Export with `export_prop.py --format native --max-res 512 --shared-ytd <set>_tex` (without `--factory-startup`) per `references/pipeline.md` section 13
+6. Report that it is not tested in game. Spinning or floating markers are done with a spawn script per `prop-forge/references/integration.md`
 
-ชิ้น demo ที่ยัง fail (`1nfx_round_lantern`) ห้ามส่งตามสภาพนั้น
+Do not ship a demo piece that still fails (`1nfx_round_lantern`) in that state
