@@ -14,6 +14,10 @@ Both run on Node 22+ with nothing to install. Neither starts FiveM: they check t
 
 A warning can be right to ignore; say why in the report.
 
+## ui-search.mjs
+
+`node ui-forge/scripts/ui-search.mjs "<page and mood>" [--domain style|color|type|ux|product|reasoning|chart] [-n 3]` searches the ui-ux-pro-max data in `assets/ui-ux-pro-max/`. Without `--domain` it prints matching products, their reasoning, styles, palettes and font pairs together. `fivem-pages.csv` there maps FiveM pages and Thai words to the nearest product types; add a row when a page is missing.
+
 ## get-font.mjs
 
 `node ui-forge/scripts/get-font.mjs <name> [--weights 400,600] [--subsets thai,latin] [--out <folder>]` downloads one open font from the npm registry (Fontsource) and writes the `woff2` files, `<name>.css` and the licence. Names with Thai: `references/direction.md`.

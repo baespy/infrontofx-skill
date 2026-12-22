@@ -17,19 +17,7 @@ Refine an existing screen without redesigning it: its own look stays. Work throu
 | 9 | Motion | `references/motion.md`; remove motion that explains nothing |
 | 10 | Proof | scan, sheet, before and after |
 
-## One-word requests
-
-| Word | Passes | Meaning here |
-| --- | --- | --- |
-| quieter, เบาลง | 1, 3, 5, 9 | fewer marks, less motion, lower contrast between secondary parts |
-| bolder, เด่นขึ้น | 3, 4 | make the lead element bigger and heavier; do not add effects |
-| distill, ลดของ | 1, 3 | cut until removing one more thing would lose information |
-| typeset | 4 | sizes, weights, line heights |
-| layout | 2, 3 | position and grouping only |
-| colorize | 5 | colour with meaning: state, category, rarity |
-| clarify | 6 | wording only |
-| harden | 7, 8 | long text, zero, huge numbers, slow and failed replies |
-| unslop, ดูเป็น AI | 1-10 | everything, starting from the signs below |
+One word from the owner (quieter, bolder, distill, typeset, harden, ...) has its own playbook: `references/playbooks.md`.
 
 ## Signs of generic design
 

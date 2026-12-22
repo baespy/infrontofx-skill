@@ -1,30 +1,19 @@
 # Skill map
 
-The owner may use the name of an outside skill or one of its commands. Do the work with the skill on the right. The outside skill is not installed and not needed.
+The owner may use the name of an outside skill or one of its commands. Its content is in this pack, edited for FiveM: open the file on the right. The outside skill does not need to be installed.
 
-| Outside skill | Name or command | Use here | Left out |
-| --- | --- | --- | --- |
-| ui-ux-pro-max | design system, UI patterns, UX rules | `ui-forge` direction and build | its database of ready styles and palettes, web stacks: the look is derived from each page |
-| impeccable | shape, craft, build | `ui-forge` build | brand interviews and its own files |
-| impeccable | critique, audit, heuristics | `ui-forge` review | |
-| impeccable | polish, distill, quieter, bolder, typeset, layout, colorize, clarify, harden | `ui-forge` polish, same words | live overlay editor |
-| impeccable | animate; optimize | `ui-forge` motion; `perf-forge` | |
-| unslop | unslop, "looks like AI" | `ui-forge` polish and `ui-forge/scripts/ui-scan.mjs` | web page and marketing checks |
-| ui-craft | craft, review, states, tokens | `ui-forge` build and review | its token file |
-| transitions.dev | polish, transitions | `ui-forge` motion | its snippets and library (own licence, not copied) |
-| superpowers | brainstorming | `dev-flow` think-first | a question per message |
-| superpowers | writing-plans, executing-plans | `dev-flow` plan | git worktrees, branches |
-| superpowers | systematic-debugging | `dev-flow` debug | |
-| superpowers | verification-before-completion | `dev-flow` verify | |
-| superpowers | requesting and receiving code review | `dev-flow` review-audit | chains of reviewer agents |
-| superpowers | test-driven-development | lint, contract diff and the in-game list in `dev-flow` verify | unit tests first: FiveM natives do not run outside the game |
-| superpowers | writing-skills | `skill-creator` plugin and `scripts/test-pack.mjs` | |
-| ponytail | lazy senior, review, audit | `dev-flow` level lean, lean audit | marker comments in code: the house has no comments |
-| caveman | lite, full, ultra | `terse` สั้น, สั้นโหด | caveman grammar, proxy, telemetry |
-| caveman | commit, review, compress | `terse/references/extras.md` | |
-| rust-blender-mcp | live Blender | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
-| blender-skills (EL4CTEO, arjun988), cc-blender-skill | modular kit, scatter, hard surface, review shots | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
-| smidity-mcp | asset inspection | optional, see `TOOLING.md` | not bundled: uploads files |
-| frontend-design | visual direction | `ui-forge` direction | |
+| Outside skill | Here | Not taken |
+| --- | --- | --- |
+| ui-ux-pro-max | data in `ui-forge/assets/ui-ux-pro-max/`, search with `ui-forge/scripts/ui-search.mjs` (styles, palettes, font pairs, reasoning, UX rules, charts) | code stacks, landing pages, mobile and platform styles, icon and Google Fonts lists |
+| impeccable | `ui-forge/references/impeccable/`, one file per command | landing pages, iOS and Android, live browser editor, its CLI |
+| unslop | `ui-forge/references/unslop/` | marketing pages, right-to-left and CJK text, its picture generator |
+| ui-craft | `ui-forge/references/ui-craft/` | landing, login and AI chat recipes, framework stack |
+| transitions.dev polish | timing scale and rules in `ui-forge/references/motion.md` | the ready transitions: its licence forbids passing the library on; free to install yourself |
+| superpowers | `dev-flow/references/superpowers/` | git worktrees and branches, unit tests first, chains of agents: no git and no FiveM natives outside the game |
+| ponytail | `dev-flow/references/ponytail/` | comments in code (the house has none), pull-request flow |
+| caveman | `terse/references/caveman/` | proxy, statistics, telemetry, setup |
+| rust-blender-mcp | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
+| blender-skills (EL4CTEO, arjun988), cc-blender-skill | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
+| smidity-mcp | optional, see `TOOLING.md` | not bundled: uploads files |
 
-Licences and copyright lines: `references/credits.md`.
+By command: `ui-forge/references/playbooks.md` for UI words, `dev-flow/SKILL.md` for working method, `terse/SKILL.md` for short replies. Licences and copyright lines: `references/credits.md`.

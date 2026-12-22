@@ -51,6 +51,14 @@ One line per choice: "because this is a <object>, the colour is ..., the edges a
 
 Light panels are allowed: the game behind is dark at night and bright at noon, so test both.
 
+Ideas from the ui-ux-pro-max database (styles, palettes, font pairs, reasoning for 194 kinds of product, with FiveM pages mapped to them, Thai words work):
+
+```bash
+node ui-forge/scripts/ui-search.mjs "ตลาดมืด" -n 2
+```
+
+`--domain style|color|type|ux|product|chart` looks in one table. It was made for websites: take a style, a palette or a rule, never the page layout. For a visual world with more ambition read `references/impeccable/new-work-world.md`.
+
 ## 4. Build it so it holds together
 
 - **Colour**: one background family, one main action, one mark, plus good, warn and bad. Take them from the borrowed object, not from the last page. Check text at 4.5:1, large text and controls at 3:1.

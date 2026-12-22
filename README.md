@@ -53,7 +53,7 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | `poster-forge` | support, welfare and giveaway posters |
 | `help-inf-skills` | `/help-inf-skills` lists all of it |
 
-Skills from other projects that this pack replaces for FiveM work (ui-ux-pro-max, impeccable, unslop, ui-craft, transitions.dev, superpowers, ponytail, caveman): their names still work, and `references/skill-map.md` shows what each became and what was left out. Do not install the originals next to this pack; they load on the same words and give opposite orders.
+The content of ui-ux-pro-max, impeccable, unslop, ui-craft, superpowers, ponytail and caveman is inside this pack, edited for FiveM; their names and commands still work, and `references/skill-map.md` shows where each one is. Do not install the originals next to this pack: they load on the same words and give opposite orders.
 
 ## Cache folder
 

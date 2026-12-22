@@ -33,6 +33,24 @@ Calm defaults. The direction may change the character (snap for a terminal, boun
 - Moving more than about 50 nodes at once drops frames in CEF: animate the container.
 - Shared movement between two positions (item to cart, card to detail): measure both boxes, set the inverse `transform`, then transition to none.
 
+## Tuning motion that already exists
+
+Judge a value by what the motion does, not by the nearest number. Leave a value alone when its use is not in this list.
+
+| Dimension | Scale |
+| --- | --- |
+| Duration | 40 per stagger step; 80 for a tooltip wait; 150 close, text swap; 250 open, icon or tab change; 350 panel close; 400 panel open; 500 a moment worth noticing |
+| Easing | `cubic-bezier(0.22, 1, 0.36, 1)` for anything that opens, closes, slides or resizes; `ease-in-out` for swaps; `ease-out` for tooltips; linear for progress; overshoot only on entrances of small badges |
+| Distance | 4 text swap, 8 page or tab, 12 text reveal, 30 a one-time badge; more than 40 only for a whole drawer |
+| Start scale | .96 dialog, .97 dropdown, .98 tooltip, .99 when closing; below .9 reads as a zoom |
+
+- Opening may take 250, closing 150. Tabs, accordions and icon swaps are one reversible motion: the same both ways.
+- Stagger adds up: steps times items stays under 300.
+- If motion feels late, shorten the duration before touching the delay.
+- To review: list `file:line, what moves, now, better, why`; change nothing until asked.
+
+The scale follows the ideas of transitions.dev. Its library may not be redistributed, so its 54 ready transitions are not in this pack; anyone may install them free with `npx skills add Jakubantalik/transitions.dev`.
+
 ## Exit without a delay
 
 `hidden` stops the exit from being seen, so the class goes first and `hidden` follows.

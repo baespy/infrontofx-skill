@@ -28,6 +28,8 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 | รีวิว UI, ตรวจหน้า, ให้คะแนน; critique, audit, heuristic | review | screenshots first, score, findings P0-P3, change nothing until asked | `references/review.md` |
 | หน้าจอหน่วง, FPS ตกตอนเปิด UI; optimize | perf | `perf-forge` measures, then fix here | `perf-forge/SKILL.md` |
 
+- A single command word (bolder, quieter, distill, typeset, colorize, delight, overdrive, harden, onboard, ...), or work the short file does not cover: `references/playbooks.md` names the full guide.
+- New look and no idea yet: `node ui-forge/scripts/ui-search.mjs "<page and mood, Thai works>"` gives styles, palettes and font pairs.
 - "Redesign" (เปลี่ยนใหม่หมด) starts from a new direction. Every other word means refine: the page keeps its own look, layout and features and gets a better finish.
 - Changing one label or one colour: edit, scan, one screenshot (`--only <state>`), done.
 
@@ -60,6 +62,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 | Need | Open |
 | --- | --- |
 | Vibe, colours, fonts, shapes, layout for this page | `references/direction.md` |
+| Full guides of impeccable, unslop, ui-craft, ui-ux-pro-max by word | `references/playbooks.md` |
 | Layout and required states per screen type | `references/screens.md` |
 | Polish passes, signs of generic AI design, Thai copy | `references/polish.md` |
 | Durations, easing, enter and exit code | `references/motion.md` |

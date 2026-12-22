@@ -158,6 +158,11 @@ async function testUi() {
     }
     const clean = run("ui-scan.mjs", [page, "--strict"]);
     check("ui-scan passes the template", clean.status === 0, clean.stdout);
+    for (const [query, expected] of want.search) {
+        const [words, domain] = query.split(" --domain ");
+        const found = run("ui-search.mjs", domain ? [words, "--domain", domain] : [words]);
+        check(`ui-search "${query}"`, found.stdout.includes(expected), found.stdout.slice(0, 400));
+    }
     const out = mkdtempSync(join(tmpdir(), "infrontofx-ui-"));
     const [planted, good] = await Promise.all([
         runLater("ui-shot.mjs", [join(dir, "bad"), "--scenario", join(dir, "bad.scenario.json"), "--out", join(out, "bad")]),
