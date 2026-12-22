@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,8 +8,9 @@ class UiSearch {
         this.args = argv;
         this.folder = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "ui-ux-pro-max");
         this.domain = this.option("--domain", "");
+        this.stack = this.option("--stack", "");
         this.count = Math.max(1, Number(this.option("-n", "3")) || 3);
-        this.query = argv.filter((arg, index) => !arg.startsWith("-") && !["--domain", "-n"].includes(argv[index - 1])).join(" ");
+        this.query = argv.filter((arg, index) => !arg.startsWith("-") && !["--domain", "--stack", "-n"].includes(argv[index - 1])).join(" ");
         this.domains = {
             style: { file: "styles", title: "Style Category", search: ["Style Category", "Keywords", "Best For", "Aliases"], hide: ["Style ID", "Aliases", "Keywords"] },
             color: { file: "colors", title: "Product Type", search: ["Product Type", "Notes"], hide: [] },
@@ -17,6 +18,14 @@ class UiSearch {
             ux: { file: "ux-guidelines", title: "Issue", search: ["Category", "Issue", "Description", "Do", "Don't"], hide: [] },
             product: { file: "products", title: "Product Type", search: ["Product Type", "Keywords"], hide: ["Keywords"] },
             reasoning: { file: "ui-reasoning", title: "UI_Category", search: ["UI_Category"], hide: [] },
+            landing: { file: "landing", title: "Pattern Name", search: ["Pattern Name", "Keywords", "Aliases"], hide: ["No", "Keywords", "Pattern ID", "Aliases"] },
+            icon: { file: "icons", title: "Icon Name", search: ["Icon Name", "Category", "Keywords", "Best For"], hide: ["No", "Keywords"] },
+            gsap: { file: "motion", title: "Category", search: ["Category", "Keywords", "Trigger"], hide: ["No", "Keywords"] },
+            app: { file: "app-interface", title: "Issue", search: ["Issue", "Category", "Keywords", "Description"], hide: ["No", "Keywords"] },
+            react: { file: "react-performance", title: "Issue", search: ["Issue", "Category", "Keywords", "Description"], hide: ["No", "Keywords"] },
+            font: { file: "fonts", title: "Family", search: ["Family", "Category", "Keywords", "Subsets"], hide: [] },
+            platform: { file: "styles-platform", title: "Style Category", search: ["Style Category", "Keywords", "Best For", "Aliases"], hide: ["Style ID", "Aliases", "Keywords"] },
+            "ux-platform": { file: "ux-platform", title: "Issue", search: ["Issue", "Category", "Platform", "Description"], hide: [] },
             chart: { file: "charts", title: "Data Type", search: ["Data Type", "Keywords", "When to Use"], hide: ["Keywords"] },
         };
     }
@@ -117,9 +126,18 @@ class UiSearch {
         return this.rank(this.table(domain.file), domain.search, query);
     }
 
+    stacks() {
+        return readdirSync(join(this.folder, "stacks")).filter((file) => file.endsWith(".csv")).map((file) => file.slice(0, -4));
+    }
+
     run() {
-        if (!this.query || (this.domain && !this.domains[this.domain])) {
-            console.log(`usage: node ui-search.mjs "<page and mood>" [--domain ${Object.keys(this.domains).join("|")}] [-n 3]`);
+        if (this.stack && this.query && this.stacks().includes(this.stack)) {
+            this.domains.stack = { file: `stacks/${this.stack}`, title: "Guideline", search: ["Guideline", "Category", "Description"], hide: ["No", "Status", "Verified At"] };
+            this.print("stack", this.search("stack", this.query), this.count);
+            return;
+        }
+        if (!this.query || this.stack || (this.domain && !this.domains[this.domain])) {
+            console.log(`usage: node ui-search.mjs "<page and mood>" [--domain ${Object.keys(this.domains).join("|")}] [--stack ${this.stacks().join("|")}] [-n 3]`);
             process.exitCode = 2;
             return;
         }

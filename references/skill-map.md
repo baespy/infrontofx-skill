@@ -4,7 +4,7 @@ The owner may use the name of an outside skill or one of its commands. Its conte
 
 | Outside skill | Here | Not taken |
 | --- | --- | --- |
-| ui-ux-pro-max | data in `ui-forge/assets/ui-ux-pro-max/`, search with `ui-forge/scripts/ui-search.mjs` (styles, palettes, font pairs, reasoning, UX rules, charts) | code stacks, landing pages, mobile and platform styles, icon and Google Fonts lists |
+| ui-ux-pro-max | data in `ui-forge/assets/ui-ux-pro-max/`, search with `ui-forge/scripts/ui-search.mjs` (styles, palettes, fonts, reasoning, UX rules, charts, icons, landing pages, mobile, 23 code stacks) | its extra skills for banners, brand, slides and shadcn |
 | impeccable | `ui-forge/references/impeccable/`, one file per command | landing pages, iOS and Android, live browser editor, its CLI |
 | unslop | `ui-forge/references/unslop/` | marketing pages, right-to-left and CJK text, its picture generator |
 | ui-craft | `ui-forge/references/ui-craft/` | landing, login and AI chat recipes, framework stack |
