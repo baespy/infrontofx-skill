@@ -15,7 +15,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 4. Build or change it. Contracts stay: `action` names, `data` shape, callback names.
 5. Copy `templates/scenario.example.json`, fill it with the real `open` payload and one entry per state.
 6. `node ui-forge/scripts/ui-scan.mjs <html folder>`: `error=0`; each `warn` fixed or explained.
-7. `node ui-forge/scripts/ui-shot.mjs <html folder> --scenario <file> --out <folder>` (Node 22+, Chrome or Edge): `error=0`, then open every `sheet*.png` for the overview, and at full size the PNGs of the main state, the densest state and 720p. Fix, run again, at most 3 rounds before showing the owner.
+7. `node ui-forge/scripts/ui-shot.mjs <html folder> --scenario <file> --out <folder>` (Node 22+, Chrome or Edge): `error=0`, then open every `sheet*.png` for the overview, and at full size the PNGs of the main state, the densest state and 720p. Fix, run again, at most 4 rounds before showing the owner.
 8. Finish with `dev-flow` verify. In-game test stays with the owner.
 
 ## Choose

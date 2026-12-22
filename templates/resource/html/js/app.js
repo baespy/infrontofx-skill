@@ -22,7 +22,7 @@ class ShopMenu {
         this.buyButton.addEventListener("click", () => this.buy());
 
         window.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !this.root.hidden && !this.busy) {
+            if (event.key === "Escape" && !this.root.hidden) {
                 event.preventDefault();
                 this.close();
             }
@@ -145,7 +145,7 @@ class ShopMenu {
     }
 
     async close() {
-        if (this.busy || this.root.hidden || this.root.classList.contains("leaving")) {
+        if (this.root.hidden || this.root.classList.contains("leaving")) {
             return;
         }
         this.leave();

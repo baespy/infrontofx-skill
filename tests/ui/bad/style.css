@@ -44,3 +44,13 @@ body {
     left: calc(1900 * var(--px));
     width: calc(120 * var(--px));
 }
+
+.box {
+    width: calc(60 * var(--px));
+    background: #20242c;
+}
+
+.total {
+    white-space: nowrap;
+    color: #ffffff;
+}

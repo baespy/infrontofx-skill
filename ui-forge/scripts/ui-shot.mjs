@@ -168,6 +168,16 @@ class UiShot {
             await this.send("Fetch.continueRequest", { requestId: data.requestId });
             return;
         }
+        if (url.hostname.startsWith("cfx-nui-") && url.hostname !== `cfx-nui-${this.resource}`) {
+            this.add("info", "other-resource", `page uses ${url.hostname}${url.pathname}; shown here as a grey square, check it in game`);
+            await this.send("Fetch.fulfillRequest", {
+                requestId: data.requestId,
+                responseCode: 200,
+                responseHeaders: [{ name: "Content-Type", value: "image/svg+xml" }, { name: "Access-Control-Allow-Origin", value: "*" }],
+                body: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="16" fill="#8a8f98"/></svg>').toString("base64"),
+            });
+            return;
+        }
         if (url.hostname !== this.resource && url.hostname !== `cfx-nui-${this.resource}`) {
             this.add("error", "remote-request", `page loads ${url.protocol}//${url.hostname}${url.pathname}; ship the file with the resource`);
             await this.send("Fetch.failRequest", { requestId: data.requestId, errorReason: "BlockedByClient" });
@@ -357,7 +367,18 @@ class UiShot {
                     push(style.textOverflow === "ellipsis" ? "info" : "warn", "clipped-text", `${name(node)} cuts "${text.slice(0, 40)}"`);
                 }
                 if (/hidden|clip/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 3) {
-                    push("warn", "clipped-text", `${name(node)} cuts the height of "${text.slice(0, 40)}"`);
+                    push(style.webkitLineClamp !== "none" ? "info" : "warn", "clipped-text", `${name(node)} cuts the height of "${text.slice(0, 40)}"`);
+                }
+                const painter = chain.findIndex(([, itemStyle]) => (parse(itemStyle.backgroundColor)?.a || 0) > 0.02 || itemStyle.backgroundImage !== "none");
+                if (painter >= 0 && !chain.slice(0, painter).some(([, itemStyle]) => /absolute|fixed/.test(itemStyle.position))) {
+                    const range = document.createRange();
+                    range.selectNodeContents(node);
+                    const words = range.getBoundingClientRect();
+                    const frame = chain[painter][0].getBoundingClientRect();
+                    const visible = !/hidden|clip|auto|scroll/.test(style.overflowX);
+                    if (visible && (words.right > frame.right + 2 || words.left < frame.left - 2)) {
+                        push("warn", "text-overflow", `${name(node)} "${text.slice(0, 40)}" runs out of ${name(chain[painter][0])}`);
+                    }
                 }
                 for (const [item, itemStyle] of chain.slice(1)) {
                     if (/auto|scroll/.test(itemStyle.overflowY + itemStyle.overflowX)) {
@@ -372,7 +393,13 @@ class UiShot {
                         break;
                     }
                 }
-                if (node.closest(":disabled, [aria-disabled=true]") || chain.some(([, item]) => item.backgroundImage !== "none" && !item.backgroundImage.startsWith("radial-gradient(circle at"))) {
+                if (node.closest(":disabled, [aria-disabled=true]")) {
+                    continue;
+                }
+                if (chain.some(([, item]) => item.backgroundImage !== "none" && !item.backgroundImage.startsWith("radial-gradient(circle at"))) {
+                    if (!list.some((item) => item.rule === "contrast-by-eye")) {
+                        push("info", "contrast-by-eye", "some text sits on an image or gradient and was not measured; check it by eye");
+                    }
                     continue;
                 }
                 const back = chain.reverse().reduce((under, [, item]) => {
@@ -488,6 +515,8 @@ class UiShot {
 
     async sheet(shots, file) {
         const html = `<!DOCTYPE html><style>body{margin:0;background:#333;color:#fff;font:15px sans-serif;display:grid;grid-template-columns:repeat(3,650px);gap:8px;padding:8px;width:1966px;align-items:end}figure{margin:0}figure div{position:relative;overflow:hidden}img{position:absolute;display:block}figcaption{height:22px}</style>${shots.map((shot) => this.cell(shot)).join("")}`;
+        await this.send("Page.navigate", { url: "about:blank" });
+        await this.sleep(150);
         const tree = await this.send("Page.getFrameTree");
         await this.send("Emulation.setDeviceMetricsOverride", { width: 1982, height: 100, deviceScaleFactor: 1, mobile: false });
         await this.send("Page.setDocumentContent", { frameId: tree.frameTree.frame.id, html });

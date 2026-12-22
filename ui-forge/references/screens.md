@@ -55,7 +55,7 @@ Give every state a row in the scenario file.
 - At most 4 actions of equal weight at once; group the rest. Tabs and categories may go to about 7, then a side list.
 - A list with a hidden scrollbar shows that it scrolls: the last row is cut by the edge or fades out with `mask-image`.
 - A grid keeps its row height when it is full (`grid-auto-rows`, `align-content: start`) and scrolls; test it with 50 or more items.
-- Item art is the server's own: use the image path the inventory already uses, `object-fit: contain` in a square box, and the first letter of the name when the file is missing. Look at dark items on the dark card.
+- Item art is the server's own: use the image path the inventory already uses (`https://cfx-nui-<resource>/...`; the harness draws a grey square for it), `object-fit: contain` in a square box, and the first letter of the name when the file is missing. Look at dark items on the dark card.
 - Numbers align right, names left. Icons share one stroke width and one optical size.
 - Squint at the screenshot: the first thing still visible must be the thing named in the brief line.
 - Swap test: put another server's name on it. If nothing feels wrong, the screen says nothing about this feature; use its real content (item art, map, vehicle) instead of decoration.
