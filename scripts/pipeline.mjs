@@ -69,7 +69,7 @@ class Pipeline {
         const base = this.windows ? join(process.env.APPDATA || "", "Blender Foundation", "Blender") : join(homedir(), ".config", "blender");
         const hits = this.newest(this.folders(base)).flatMap((version) => [
             ...this.folders(join(version, "scripts", "addons")),
-            ...this.folders(join(version, "extensions")).flatMap((repo) => this.folders(repo)),
+            ...this.folders(join(version, "extensions")).filter((repo) => !basename(repo).startsWith(".")).flatMap((repo) => this.folders(repo)),
         ]);
         return hits.find((path) => /sollumz/i.test(basename(path))) || "";
     }
@@ -95,6 +95,10 @@ class Pipeline {
     bash() {
         const git = [process.env.ProgramFiles, process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs")].filter(Boolean);
         return this.windows ? this.first(git.map((base) => join(base, "Git", "bin", "bash.exe"))) || "bash" : "bash";
+    }
+
+    shell() {
+        return ["powershell", "pwsh"].map((name) => this.onPath(name)).find(Boolean) || "";
     }
 
     compiler() {
@@ -153,7 +157,7 @@ class Pipeline {
         }
         const has = (...keys) => keys.every((key) => (key === "modules" ? found.python && !found.missing.length : found[key]));
         const jobs = {
-            "build a prop": this.windows && has("modules", "codewalker", "blender", "sollumz"),
+            "build a prop": Boolean(this.shell()) && has("modules", "codewalker", "blender", "sollumz"),
             "place and check a map": has("modules", "codewalker", "compiler", "game"),
             "render or build a map": this.windows && has("modules", "codewalker", "compiler", "game", "blender", "sollumz"),
             "check UI, make boards": this.modulesReady(),
@@ -250,6 +254,67 @@ class Pipeline {
         return failed ? 1 : 0;
     }
 
+    servers() {
+        return ["infrontofx-blender", "infrontofx-nui"].map((plugin) => {
+            const folder = join(this.root, "plugins", plugin);
+            const [name, server] = Object.entries(JSON.parse(readFileSync(join(folder, ".claude-plugin", "plugin.json"), "utf8")).mcpServers)[0];
+            return { plugin, name, args: server.args.map((item) => item.replace("${CLAUDE_PLUGIN_ROOT}", folder)) };
+        });
+    }
+
+    talk(server) {
+        return new Promise((done) => {
+            const started = Date.now();
+            const child = spawn(process.execPath, server.args, { env: this.environment(), stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+            let text = "";
+            let noise = "";
+            const finish = (result) => {
+                clearTimeout(timer);
+                child.kill();
+                done({ ...server, ms: Date.now() - started, ...result });
+            };
+            const timer = setTimeout(() => finish({ error: `no answer in 90 s ${noise.trim().split("\n")[0]}` }), 90000);
+            const send = (message) => child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+            child.stdin.on("error", () => {});
+            child.stderr.on("data", (chunk) => { noise += chunk; });
+            child.on("error", (error) => finish({ error: error.message }));
+            child.on("exit", (code) => finish({ error: `stopped with code ${code}: ${noise.trim().split("\n")[0]}` }));
+            child.stdout.on("data", (chunk) => {
+                text += chunk;
+                const lines = text.split("\n");
+                text = lines.pop();
+                for (const line of lines.filter((item) => item.trim())) {
+                    const message = JSON.parse(line);
+                    if (message.id === 1) {
+                        server.version = message.result.serverInfo.version;
+                        send({ method: "notifications/initialized" });
+                        send({ id: 2, method: "tools/list" });
+                    } else if (message.id === 2) {
+                        finish({ tools: message.result.tools.length, size: JSON.stringify(message.result.tools).length });
+                    }
+                }
+            });
+            send({ id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "infrontofx-check", version: "1" } } });
+        });
+    }
+
+    async mcp(action) {
+        const servers = this.servers();
+        const blender = servers[0];
+        if (["bridge", "launch"].includes(action)) {
+            const verb = action === "bridge" ? "install" : "launch";
+            return spawnSync(process.execPath, [...blender.args, verb], { stdio: "inherit", env: this.environment(), windowsHide: true }).status ?? 1;
+        }
+        const results = await Promise.all(servers.map((server) => this.talk(server)));
+        for (const item of results) {
+            console.log(item.error ? `MISSING ${item.name.padEnd(20)} ${item.error}` : `READY   ${item.name.padEnd(20)} ${item.version}, ${item.tools} tools, ${Math.round(item.size / 1024)} KB of descriptions, answered in ${item.ms} ms`);
+        }
+        const bridge = spawnSync(process.execPath, [...blender.args, "doctor"], { encoding: "utf8", env: this.environment(), windowsHide: true });
+        console.log(`\nBlender side:\n${`${bridge.stdout}${bridge.stderr}`.trim()}`);
+        console.log(bridge.status === 0 ? "" : "\nlive Blender: node scripts/pipeline.mjs mcp bridge (once), or mcp launch (opens Blender with the bridge, installs nothing)");
+        return results.some((item) => item.error) ? 1 : 0;
+    }
+
     list(suite) {
         const names = readdirSync(join(this.root, this.suites[suite])).filter((name) => /\.(py|ps1|sh)$/.test(name));
         console.log(`${suite}: ${names.join(" ")}`);
@@ -270,9 +335,9 @@ class Pipeline {
         const code = script.endsWith(".py") ? readFileSync(script, "utf8") : "";
         const inBlender = /^(import bpy|from bpy)\b/m.test(code) && !code.slice(0, 6000).includes(`python -I ${basename(script)}`);
         const commands = {
-            py: inBlender ? [found.blender, ["-b", "--factory-startup", "-P", slash, "--", ...args]] : [found.python, ["-I", "-X", "utf8", slash, ...args]],
+            py: inBlender ? [found.blender, ["-b", "--factory-startup", "--python-exit-code", "1", "-P", slash, "--", ...args]] : [found.python, ["-I", "-X", "utf8", slash, ...args]],
             sh: [this.bash(), [slash, ...args]],
-            ps1: ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args]],
+            ps1: [this.shell() || "powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args]],
         };
         const [command, rest] = commands[script.split(".").pop()];
         if (!command) {
@@ -286,7 +351,10 @@ class Pipeline {
         return result.status ?? 1;
     }
 
-    async test() {
+    async test(name) {
+        if (name === "prop") {
+            return this.start("prop", "selftest", []);
+        }
         const work = join(this.cache, "pipeline-test");
         mkdirSync(work, { recursive: true });
         const python = this.find().python;
@@ -311,14 +379,14 @@ class Pipeline {
 
     async main() {
         const [first, name, ...args] = this.argv;
-        const commands = { doctor: () => this.doctor(), setup: () => this.setup(), test: () => this.test() };
+        const commands = { doctor: () => this.doctor(), setup: () => this.setup(), test: () => this.test(name), mcp: () => this.mcp(name) };
         if (commands[first]) {
             return commands[first]();
         }
         if (this.suites[first]) {
             return name ? this.start(first, name, args) : this.list(first);
         }
-        console.log("node scripts/pipeline.mjs doctor | setup | test\nnode scripts/pipeline.mjs <prop|map|car|livery|tools> [script] [arguments]");
+        console.log("node scripts/pipeline.mjs doctor | setup | test [prop] | mcp [bridge|launch]\nnode scripts/pipeline.mjs <prop|map|car|livery|tools> [script] [arguments]");
         return first ? 2 : 0;
     }
 }

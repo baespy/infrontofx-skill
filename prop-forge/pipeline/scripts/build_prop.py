@@ -31,7 +31,7 @@ def main():
     relief = bool(spec['source'].get('relief'))
     start = a[a.index('--from') + 1] if '--from' in a else ('turnaround' if sheet else ('relief' if relief else 'prep'))
     py = [sys.executable, '-I']
-    bl = [BLENDER, '-b', '--factory-startup', '-P']
+    bl = [BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P']
     cmds = {
         'turnaround': py + [os.path.join(HERE, 'turnaround.py'), sheet or '', spec['source'].get('dir', '')] + list(spec.get('turnaround_args', [])),
         'relief': py + [os.path.join(HERE, 'relief.py'), spec_path],

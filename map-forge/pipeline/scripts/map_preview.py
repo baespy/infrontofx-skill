@@ -424,7 +424,7 @@ def start_blender(jobs, tmp, tag='blender'):
             os.remove(j['out'])
     log = os.path.join(tmp, tag + '.log')
     lf = open(log, 'w', encoding='utf-8')
-    p = subprocess.Popen([BLENDER, '-b', '--factory-startup', '--python', py, '--', man], stdout=lf, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', py, '--', man], stdout=lf, stderr=subprocess.STDOUT, text=True)
     return p, log, lf
 
 

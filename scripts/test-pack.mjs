@@ -197,6 +197,8 @@ function testTools() {
         const listed = run("scripts/pipeline.mjs", [suite]);
         check(`pipeline lists ${suite}`, listed.stdout.includes(script), listed.stdout + listed.stderr);
     }
+    const launchers = ["infrontofx-blender", "infrontofx-nui"].map((name) => readFileSync(join(ROOT, "plugins", name, "launch.mjs"), "utf8"));
+    check("both MCP plugins ship the same launcher", launchers[0] === launchers[1]);
     const dir = mkdtempSync(join(tmpdir(), "infrontofx-board-"));
     writeFileSync(join(dir, "spec.json"), readFileSync(join(ROOT, "concept-forge", "kit", "example-prop.json")));
     const prompts = run("concept-forge/kit/prompts.mjs", [join(dir, "spec.json")]);

@@ -2,6 +2,8 @@
 
 One command from a turnaround picture, a model file or kit code to a checked `.ydr` + `.ytyp` with textures, LODs and collision. Start scripts as `node scripts/pipeline.mjs prop <script> <arguments>` from the pack root (`doctor` first): it sets Blender, CodeWalker and Python. A path such as `pipeline/scripts/build_prop.py` names that same script. Nothing here installs anything on a server; a prop goes live only after the owner has seen the sheet.
 
+Sollumz may be installed as an extension or as an old-style add-on. PyMateria is optional: without it the binary files are written by CodeWalker from the XML and read back the same way. No graphics card: set `INFRONTOFX_CPU=1` and the check pictures are rendered on the processor. `node scripts/pipeline.mjs test prop` builds three props from nothing to a passed gate.
+
 One question about a rule: `node scripts/lookup.mjs <words> --area prop`.
 
 ## 1. Pick the route before modelling (decide it in the plan)

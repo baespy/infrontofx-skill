@@ -15,8 +15,9 @@ import math
 import os
 import sys
 
-import addon_utils
 import bpy
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 from mathutils import Vector
 
 SHOTS = {
@@ -42,7 +43,7 @@ GOLD_ROUGH = 0.2   # --gold-rough: the render-only roughness of reflective gold 
 
 
 def enable():
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
 
 
 def engine(sc):
@@ -90,7 +91,7 @@ def world_sky(sc):
 def import_piece(kit_out, piece, name):
     stream = os.path.join(kit_out, piece, 'stream')
     before = set(bpy.data.objects)
-    bpy.ops.sollumz.import_assets(directory=stream + os.sep, files=[{'name': name + '.ydr'}])
+    SollumzBridge.load(stream, name + '.ydr')
     bpy.context.view_layer.update()
     new = [o for o in bpy.data.objects if o not in before]
     return new

@@ -1,17 +1,17 @@
 {
     "name": "infrontofx-blender",
-    "version": "1.0.0",
-    "description": "Live Blender 4.2+ for the forge skills: rust-blender-mcp 0.6.0 with typed, undoable tools. Needs Node 18+ and its bridge installed in Blender once.",
+    "version": "1.1.0",
+    "description": "Live Blender 4.2+ for the forge skills: rust-blender-mcp 0.7.0 with typed, undoable tools. Needs Node 18+ and its bridge installed in Blender once.",
     "author": {
         "name": "baespy"
     },
     "license": "MIT",
     "mcpServers": {
         "infrontofx-blender": {
-            "command": "npx",
+            "command": "node",
             "args": [
-                "-y",
-                "@el4cteo/rust-blender-mcp@0.6.0"
+                "${CLAUDE_PLUGIN_ROOT}/launch.mjs",
+                "@el4cteo/rust-blender-mcp@0.7.0"
             ]
         }
     }

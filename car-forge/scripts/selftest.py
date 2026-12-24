@@ -43,7 +43,7 @@ def run(cmd, **kw):
 
 
 def blender(script, *args):
-    return run([BL, "-b", "--factory-startup", "-P", os.path.join(HERE, script), "--"] + list(args), timeout=900)
+    return run([BL, "-b", "--factory-startup", "--python-exit-code", "1", "-P", os.path.join(HERE, script), "--"] + list(args), timeout=900)
 
 
 def cw(mode, src, dst):

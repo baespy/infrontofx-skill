@@ -219,7 +219,7 @@ def run_blender(manifest, tmp):
         json.dump(manifest, f)
     log = os.path.join(tmp, 'blender.log')
     with open(log, 'w', encoding='utf-8') as lf:
-        p = subprocess.run([BLENDER, '-b', '--factory-startup', '--python', py, '--', man], stdout=lf, stderr=subprocess.STDOUT,
+        p = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', py, '--', man], stdout=lf, stderr=subprocess.STDOUT,
                            timeout=1800)
     with open(log, encoding='utf-8', errors='replace') as f:
         text = f.read()

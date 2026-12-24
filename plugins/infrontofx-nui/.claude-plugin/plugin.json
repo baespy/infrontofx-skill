@@ -1,6 +1,6 @@
 {
     "name": "infrontofx-nui",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Real browser for NUI pages: chrome-devtools-mcp 1.17.0 for clicks, console, network and performance traces. Usage statistics off. Needs Node 22+ and Chrome.",
     "author": {
         "name": "baespy"
@@ -8,9 +8,9 @@
     "license": "MIT",
     "mcpServers": {
         "infrontofx-chrome": {
-            "command": "npx",
+            "command": "node",
             "args": [
-                "-y",
+                "${CLAUDE_PLUGIN_ROOT}/launch.mjs",
                 "chrome-devtools-mcp@1.17.0",
                 "--isolated",
                 "--no-usage-statistics",

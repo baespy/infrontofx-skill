@@ -120,7 +120,7 @@ def render(spec_path, out, model_dirs=None):
     json.dump(job, open(jp, 'w'), indent=1)
     log = os.path.join(out, 'blender_render.log')
     with open(log, 'w', encoding='utf-8', errors='replace') as lf:
-        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
+        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1',  '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
     imgs = [os.path.join(out, v['name'] + '.png') for v in job['views']]
     if r.returncode != 0 or not all(os.path.exists(i) for i in imgs):
         raise RuntimeError('render failed (exit %s), see %s' % (r.returncode, log))
@@ -170,12 +170,13 @@ def make_sheet(spec, job, imgs, gate, path):
 # ---------------------------------------------------------------- Blender side
 
 def _blender_main(jp):
-    import addon_utils
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+    from sollumz_bridge import SollumzBridge  # noqa: E402
     import bpy
     from mathutils import Matrix, Quaternion, Vector
     job = json.load(open(jp))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    addon_utils.enable('Sollumz', default_set=True, persistent=True)
+    SollumzBridge.enable()
     sc = bpy.context.scene
     for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
         try:
@@ -233,7 +234,7 @@ def _blender_main(jp):
     for p in job['parts']:
         before = set(bpy.data.objects)
         d, f = os.path.split(p['ydr'])
-        bpy.ops.sollumz.import_assets(directory=d + os.sep, files=[{'name': f}])
+        SollumzBridge.load(d, f)
         new = [o for o in bpy.data.objects if o not in before]
         tops = [o for o in new if o.parent is None]
         for o in tops:
@@ -288,7 +289,7 @@ def _blender_main(jp):
             if e['name'] not in templates:
                 before = set(bpy.data.objects)
                 d, f = os.path.split(e['ydr'])
-                bpy.ops.sollumz.import_assets(directory=d + os.sep, files=[{'name': f}])
+                SollumzBridge.load(d, f)
                 tpl = [o for o in bpy.data.objects if o not in before]
                 for o in tpl:
                     o.hide_render = True

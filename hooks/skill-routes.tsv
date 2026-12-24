@@ -13,6 +13,7 @@ dev-flow	debug	บั๊ก|บัค|เออเร่อ|ไม่ทำง�
 dev-flow	review or audit	รีวิว|ตรวจงาน|ตรวจโค้ด|ออดิต	review|audit
 dev-flow	design or plan	ออกแบบระบบ|ระบบใหม่|วางแผน|สเปก	plan|spec
 dev-flow	handoff	สรุปส่งต่อ|ส่งต่องาน	handoff
+infrontofx	MCP setup: TOOLING.md	ต่อ mcp|เชื่อม mcp|ติดตั้ง mcp|เช็ค mcp|เช็ก mcp	mcp setup|setup mcp|mcp servers?
 weapon-forge	Blender MCP setup		blender mcp|blender-mcp|rust-blender-mcp
 dev-flow	way of working	คิดก่อนทำ|โค้ดน้อยที่สุด	superpowers|ponytail|brainstorm|brainstorming
 infrontofx	outside FiveM: originals/README.md	เว็บไซต์|หน้าเว็บ|แลนดิ้ง|แอปมือถือ|บอทดิส|บอท discord	landing page|websites?|web app|mobile app|discord bot|react native|swiftui|flutter|worktree|tdd

@@ -130,7 +130,7 @@ def run(ctx, rm, plan, chunks):
             job['lights_obj'] = lp.replace(os.sep, '/')
     jp = os.path.join(out, 'job.json')
     json.dump(job, open(jp, 'w'), indent=1)
-    r = subprocess.run([BLENDER, '-b', '--factory-startup', '-P', os.path.join(HERE, 'road_render.py'), '--', jp], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'road_render.py'), '--', jp], capture_output=True, text=True, encoding='utf-8', errors='replace')
     got = [k for k in cams if os.path.exists(os.path.join(out, k + '.png'))]
     open(os.path.join(out, 'blender.log'), 'w', encoding='utf-8').write(r.stdout[-20000:] + r.stderr[-5000:])
     return {'ok': len(got) == len(cams), 'detail': '%d of %d views rendered (%s) in %s; base surroundings = %d collision triangles (render, not in game)' % (

@@ -47,16 +47,18 @@ import shutil
 import struct
 import sys
 
-import addon_utils
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 
 TRAP_REF = 'headless Sollumz prop build traps (see the prop-pipeline SKILL.md)'
 
 
 def enable_sollumz():
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
 
 
 def load_spec(path):
@@ -1097,10 +1099,7 @@ def export(spec_path):
     bpy.ops.object.select_all(action='DESELECT')
     drawable.select_set(True)
     bpy.context.view_layer.objects.active = drawable
-    for fmt, d in (('NATIVE', stream), ('CWXML', cw)):
-        r = bpy.ops.sollumz.export_assets(directory=d + os.sep, direct_export=True, use_custom_settings=True,
-                                          target_formats={fmt}, target_versions={'GEN8'}, limit_to_selected=True)
-        print('EXPORT_YDR', fmt, r)
+    SollumzBridge.save(spec['name'], '.ydr', stream, cw, direct_export=True, limit_to_selected=True)
     sc = bpy.context.scene
     bpy.ops.sollumz.createytyp()
     yt = sc.ytyps[sc.ytyp_index]
@@ -1115,9 +1114,7 @@ def export(spec_path):
     ar.lod_dist = float(spec['lod_dist'])
     ar.hd_texture_dist = float(spec['lod_dist'])
     ar.flags.total = str(int(spec['flags']))
-    for fmt, d in (('NATIVE', stream), ('CWXML', cw)):
-        r = bpy.ops.sollumz.export_ytyp_io(directory=d + os.sep, use_custom_settings=True, target_formats={fmt}, target_versions={'GEN8'})
-        print('EXPORT_YTYP', fmt, r)
+    SollumzBridge.save(spec['name'], '.ytyp', stream, cw)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'export.blend'))
     if spec.get('txd'):   # ref: read-back copies (Sollumz looks for <stream>/<name>/<texture>.dds); not shipped
         rb_dir = os.path.join(stream, spec['name'])
