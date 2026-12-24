@@ -43,3 +43,12 @@ scatter bushes on the afk zone	map-forge
 build a landing page for the server	infrontofx,dev-flow
 สร้างบอท discord แจ้งเตือน	infrontofx,dev-flow
 ทำพาร์ติเคิลแนวแมงป่องให้หน่อย	weapon-forge
+ปั้นรถใหม่ให้หน่อย	car-forge
+ช่วยทำลายรถตำรวจ livery	car-forge
+ขอแบบให้เลือก 4 แบบก่อนทำป้าย	concept-forge
+ทำ concept art แมพลอยฟ้า	concept-forge,map-forge
+ใช้ ui-craft ตรวจหน้านี้	infrontofx,dev-flow,ui-forge
+เช็ค ui หน้านี้ให้หน่อย	infrontofx,dev-flow,ui-forge
+ใช้ verify-ui ดูหน้านี้	infrontofx,dev-flow,ui-forge
+ใช้ map-pipeline วางของในแมพ	map-forge
+ใช้ prop-pipeline ทำตู้	prop-forge

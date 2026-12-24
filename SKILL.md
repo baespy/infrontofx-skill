@@ -1,40 +1,42 @@
 ---
 name: infrontofx
-description: FiveM 1nfx_* coding standard and pack router. Use for any edit to resources/**.lua, fxmanifest.lua, config/, NUI html/ or DUI (เขียนใหม่, รีไรต์, optimize, แยกสคริป, สร้าง resource, ทำ UI), always with dev-flow. Not for props, maps, posters or weapon skins (use the forge skills).
+description: FiveM 1nfx_* coding standard and pack router. Use for any edit to resources/**.lua, fxmanifest.lua, config/, NUI html/ or DUI (เขียนใหม่, รีไรต์, optimize, แยกสคริป, สร้าง resource, ทำ UI), always with dev-flow. Not for props, maps, cars, posters or weapon skins (use the forge skills).
 ---
 
 # infrontofx
 
-FiveM `1nfx_*` house standard (Lua 5.4, `1nfx_lib`, `1nfx_core`, NUI/DUI) and pack router. Goal: same behaviour, less and faster code, no duplicates.
+FiveM `1nfx_*` house standard and pack router. Goal: same behaviour, less and faster code, no duplicates.
 
 ## Auto-route
 
-Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
+Pick skills yourself, else read `<name>/SKILL.md` here. Load matching rows only.
 
 | Task signal | Load |
 | --- | --- |
 | Edit `resources/**` Lua, `fxmanifest.lua`, NUI `html/`, DUI, forge Lua (เขียนใหม่, รีไรต์, optimize, แยกสคริป) | this file, then `dev-flow/SKILL.md` verify |
-| New system or unclear task (ออกแบบระบบใหม่, วางแผน) | `dev-flow` think-first + plan, then this file |
-| Bug, error, F8 or server log (บั๊ก, ไม่ทำงาน) | `dev-flow` debug, then this file to fix |
+| New system, unclear task (วางแผน) | `dev-flow` think-first + plan, then this file |
+| Bug, error, F8, log (บั๊ก, ไม่ทำงาน) | `dev-flow` debug, then this file |
 | Review, audit, session end (รีวิว, ตรวจงาน, สรุปส่งต่อ) | `dev-flow` review-audit (+ `checklists/review.md`) or handoff |
-| Any NUI screen: design, polish, motion, UI review (ทำ UI, ขัด UI) | this file + `ui-forge/SKILL.md` |
-| Smooth or organic prop, puffy letters, drips (ปั้นเนียน) | `sculpt-forge/SKILL.md`, then `prop-forge` to export and wire in |
-| Boxy archetype prop, sign, ATM, ytyp, stream, spawn code (ปั้น prop) | `prop-forge/SKILL.md` |
-| Map, ymap, ybn, MLO, map lights (ปั้นแมพ) | `map-forge/SKILL.md`; curved hero pieces from `sculpt-forge` |
-| Weapon skin, `.ypt` ptfx, hit/kill screen or sound (สกินอาวุธ) | `weapon-forge/SKILL.md` |
+| NUI screen: design, polish, motion, review (ทำ UI, ขัด UI) | this file + `ui-forge/SKILL.md` |
+| Smooth or organic shape, puffy letters (ปั้นเนียน) | `sculpt-forge/SKILL.md`, then `prop-forge` to export |
+| Prop, sign, ATM, ytyp, stream, spawn code (ปั้น prop) | `prop-forge/SKILL.md` |
+| Map, ymap, ybn, MLO, road, lights (ปั้นแมพ) | `map-forge/SKILL.md` |
+| Weapon skin, ptfx, hit/kill screen, sound (สกินอาวุธ) | `weapon-forge/SKILL.md` |
+| Car model, livery (ปั้นรถ, ลายรถ) | `car-forge/SKILL.md` |
+| Looks to pick from before a build (ขอแบบให้เลือก) | `concept-forge/SKILL.md` |
 | Support or welfare poster (โปสเตอร์) | `poster-forge/SKILL.md` |
 | Lag, FPS, stutter (แลค); outside-the-box design (คิดนอกกรอบ) | `perf-forge/SKILL.md`; `perf-architect/SKILL.md` |
-| Which skills exist, or an outside skill's name (มี skill อะไรบ้าง) | `help-inf-skills/SKILL.md` |
+| Which skills exist, outside skill name (มี skill อะไรบ้าง) | `help-inf-skills/SKILL.md` |
 | Not FiveM: website, app, bot (เว็บไซต์) | `originals/README.md` |
-| Owner asks for short replies (ตอบสั้น) | `terse/SKILL.md` (stays on) |
+| Short replies (ตอบสั้น) | `terse/SKILL.md` (stays on) |
 
 ## Quick path
 
-1. One resource at a time. Read every file of the resource; grep the whole project (html builds, tests) for its name, exports, events, NUI callbacks.
+1. One resource at a time. Read all its files; grep the whole project (html builds, tests) for its name, exports, events, NUI callbacks.
 2. Back up to `_backup/<YYYY-MM-DD>/<resource>` in the project before the first edit (no git).
 3. Rewrite to Hard rules. Keep every contract: export names and parameter order, event names, `lib.callback` names, commands, `Config` keys, NUI `action` and `data` shape, DB tables and columns, state bag keys, JS exports Lua calls.
 4. Optimize; delete dead code (unloaded files, uncalled callbacks, preview or mock modes) only after grep proves no caller.
-5. `node scripts/lint-resource.mjs <resource>` (node not on PATH: `<project>\.tools\node\node.exe`). Pass = `0 error(s)`, exit 0, warnings handled.
+5. `node scripts/lint-resource.mjs <resource>`. Pass = `0 error(s)`, exit 0, warnings handled.
 6. Diff contracts against the backup with `dev-flow/references/verify.md`: no unexplained `<=`, every called method defined.
 7. Report in Thai with that file's template (ตรวจแล้ว, ต้องลองในเกม included), append to `PROGRESS.md`, go on if told.
 
@@ -44,7 +46,7 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
 | --- | --- |
 | core files under ~30 KB total | rewrite them whole |
 | big resource in standard layout | keep logic, move it into methods, cut dead code, fix real slow or wrong spots, report what stayed |
-| obfuscated or `.fxap` resource | touch neither files nor manifest |
+| obfuscated or `.fxap` | touch nothing |
 | `FC` or `config/function` present | `references/house-standard.md` -> FC migration |
 | pure logic both sides need (zones, time, codec) | `core/sh_<domain>.lua` in `shared_scripts` as `<Module>Shared = {}` + `setmetatable(Module, { __index = <Module>Shared })` both sides |
 | UI: no mouse / focus (`SetNuiFocus`) | host in the HUD hub fed by export / own `ui_page` (`NUI_DUI.md`) |
@@ -72,7 +74,7 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
 
 **Config**: `Config = {}` once in `config/config.lua`, then direct sub-tables (`Config.General`, `Config.Text`). Never `Config.X = Config.X or {}`, `if not Config.X`, merge loops, dead keys or files, tuning or mock config files, global state or `scriptname` in config.
 
-**Server and cleanup**: the server decides every value (items, money, prices, rewards, cooldowns, distance, routing bucket), validates payloads, throttles client events, blocks duplicates; clean all in `onResourceStop` and `playerDropped`.
+**Server and cleanup**: the server decides every value (items, money, prices, rewards, cooldowns, distance, bucket), validates payloads (`math.type(x) == "integer"`), throttles, blocks duplicates; clean all in `onResourceStop` and `playerDropped`.
 
 **Optimize** (measure first, same scenario before/after; lag or FPS: `perf-forge`)
 - Client: `lib.zones`/`points`/`grid`, `lib.spawn`, no distance loops; `Wait(0)` only while needed, else the longest equal wait; interval-gate heavy work; `cache` not repeated natives; invariants out of loops; release models, anim dicts, entities on leave and stop. NUI: send on change only, from one loop.
@@ -86,7 +88,7 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
 
 **Files**: work files, renders, builds, screenshots and temp go to `INFRONTOFX_CACHE` when set (`work/` there), else `<project>/work`; backups and finished files stay in the project.
 
-**Tools**: `-LiteralPath` for PowerShell paths with `[ ]`; UTF-8 without BOM; more in `references/house-standard.md` -> Field lessons.
+**Tools**: `-LiteralPath` for paths with `[ ]`; UTF-8 without BOM; more in `references/house-standard.md` -> Field lessons.
 
 ## Done when
 
@@ -103,6 +105,7 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load only matching rows.
 | --- | --- |
 | Full rule text, OOP examples, FC migration, field lessons | `references/house-standard.md` |
 | New resource; review | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs`; `checklists/review.md`, `rules/contracts.md` |
-| Topics: architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, server-hardening, debugging, style | `skills/common/<topic>.md` |
+| One fact fast; one native | `node scripts/lookup.mjs <words>`; `node scripts/natives.mjs <Name>` |
+| Topics: architecture, config, events, networking, core-api, database, performance, natives, server-facts, client-facts, runtime, 1nfx-lib, security, server-hardening, debugging, style | `skills/common/<topic>.md` |
 | Core API, notify; gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
 | UI: foundation, nui-bridge, dui, vanilla-ui, react-vite, vue-svelte; plugins, MCP | `NUI_DUI.md`, then `skills/ui/<name>.md`; `TOOLING.md` |

@@ -14,6 +14,28 @@ const REQUIRED = [
     "README.md",
     "LICENSE",
     "references/skill-map.md",
+    "scripts/pipeline.mjs",
+    "scripts/lookup.mjs",
+    "scripts/natives.mjs",
+    "scripts/browser.mjs",
+    "skills/common/server-facts.md",
+    "skills/common/client-facts.md",
+    "prop-forge/pipeline/GUIDE.md",
+    "prop-forge/pipeline/LICENSE",
+    "map-forge/pipeline/GUIDE.md",
+    "map-forge/pipeline/LICENSE",
+    "tools/LICENSE",
+    "car-forge/SKILL.md",
+    "car-forge/LICENSE",
+    "car-forge/references/technique.md",
+    "concept-forge/SKILL.md",
+    "concept-forge/LICENSE",
+    "concept-forge/kit/board.mjs",
+    "ui-forge/references/craft-floor.md",
+    "ui-forge/scripts/measure/LICENSE",
+    "ui-forge/scripts/measure/craft-check.js",
+    "ui-forge/scripts/measure/density-check.js",
+    "originals/b3sty/LICENSE",
     "weapon-forge/references/shop-grade-sets.md",
     "weapon-forge/references/shop-style-lanes.md",
     "weapon-forge/scripts/blender/hardware_kit.py",
@@ -146,7 +168,7 @@ const FORBIDDEN = [
     "templates/resource/config/function",
 ];
 const LINK_PREFIXES = ["skills/", "memory/", "references/", "rules/", "checklists/", "templates/", "scripts/"];
-const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
+const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "car-forge", "concept-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
 const SKIP_MARKDOWN_DIRS = new Set(["node_modules", ".git", "templates", "originals", ...SUB_SKILLS]);
 const failures = [];
 

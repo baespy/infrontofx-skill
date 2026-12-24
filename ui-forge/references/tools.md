@@ -42,7 +42,7 @@ Serves the folder, answers `fetch("https://<resource>/<callback>")` from the sce
 | Level | Checks |
 | --- | --- |
 | error | `page-error`, `missing-file`, `remote-request`, `missing-selector`, `off-screen`, `blank`, `still-painting`, `missing-post` |
-| warn | `console-error`, `no-ui-ready`, `covered`, `small-target`, `small-text`, `clipped-text`, `text-overflow`, `low-contrast` |
-| info | `soft-contrast`, `infinite-motion`, `clipped-text` with an ellipsis, `contrast-by-eye` (text over an image or gradient), `other-resource` (an image from another resource, drawn as a grey square) |
+| warn | `one-action`, `font-families`, `table-numbers`, `selected-item`, `clutter` (limits in `references/craft-floor.md`), `console-error`, `no-ui-ready`, `covered`, `small-target`, `small-text`, `clipped-text`, `text-overflow`, `low-contrast` |
+| info | `hit-area`, `pure-black`, `soft-contrast`, `infinite-motion`, `clipped-text` with an ellipsis, `contrast-by-eye` (text over an image or gradient), `other-resource` (an image from another resource, drawn as a grey square) |
 
 Contrast is measured against a plain sky or night colour and skips text over images and gradients, and lines and shapes drawn in SVG: check those by eye. `ui-scan` compares text with `--panel` only, so text on a light card inside a dark panel can be reported wrongly. Three zeros do not mean finished: overlapping marks, seams and buttons that only look clickable are found by looking. A sheet shows composition; small text and icon alignment only show in the full-size PNG. A React or Vite project is built first and the `dist` folder is given.

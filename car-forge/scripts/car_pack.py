@@ -70,12 +70,9 @@ open(os.path.join(a.out, "data", "handling.meta"), "w", encoding="utf-8").write(
 open(os.path.join(a.out, "data", "carvariations.meta"), "w", encoding="utf-8").write(
     X + "<CVehicleModelInfoVariation>\n  <variationData>\n   " + ci.strip() + "\n  </variationData>\n</CVehicleModelInfoVariation>\n")
 open(os.path.join(a.out, "fxmanifest.lua"), "w", encoding="utf-8").write(
-    "-- %s: new car built by car-pipeline (body, wheels, glass, lights, interior, bounds all new;\n"
-    "-- skeleton conventions and metas from the game car %s).\n"
     "fx_version 'cerulean'\ngame 'gta5'\n\nfiles {\n    'data/vehicles.meta',\n    'data/handling.meta',\n"
     "    'data/carvariations.meta',\n}\n\ndata_file 'HANDLING_FILE' 'data/handling.meta'\n"
-    "data_file 'VEHICLE_METADATA_FILE' 'data/vehicles.meta'\ndata_file 'VEHICLE_VARIATION_FILE' 'data/carvariations.meta'\n"
-    % (N, a.donor_model))
+    "data_file 'VEHICLE_METADATA_FILE' 'data/vehicles.meta'\ndata_file 'VEHICLE_VARIATION_FILE' 'data/carvariations.meta'\n")
 for f in (N + ".yft", N + "_hi.yft"):
     shutil.copy2(os.path.join(a.yft_dir or os.path.join(a.build, "native"), f), os.path.join(a.out, "stream", f))
 shutil.copy2(a.ytd, os.path.join(a.out, "stream", N + ".ytd"))

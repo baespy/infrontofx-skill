@@ -5,7 +5,7 @@ description: Designs, builds, checks and exports 144-200 FPS FiveM maps (Sky AFK
 
 # Map Forge
 
-Studio-grade FiveM maps: realistic, sharp, 144-200 FPS, minimal disk and VRAM. Formula: clean hero shell + world-scale tiled PBR + RAGE day/night vertex colour + embedded lights + real GTA V props. Budgets come from binary analysis of 12 production maps in 6 types; no mesh, texture or logo of another map is in this skill. Paths are relative to this folder.
+Studio-grade FiveM maps: realistic, sharp, 144-200 FPS, minimal disk and VRAM. Formula: clean hero shell + world-scale tiled PBR + RAGE day/night vertex colour + embedded lights + real GTA V props. Budgets come from 12 production maps in 6 types. Paths are relative to this folder.
 
 ## Quick path
 
@@ -40,11 +40,12 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | free textures and HDRI | `scripts/blender/fetch_polyhaven.py` (`--dry-run` first) per `references/polyhaven-cc0.md` |
 | curved hero pieces (round rims, arc stairs, sweeping rails, arches, planters, islands) | `sculpt-forge`, then `export_map.py` here |
 | repeating walls, floors, roofs; many trees, bushes, clutter | `scripts/blender/kit_check.py`; `scripts/blender/scatter_props.py`, both in `references/kit-and-scatter.md` |
-| single props | `prop-forge` |
+| place props in the live world, road, building with rooms, lamps, LOD chain, find a free spot, check a map before it goes live | `node scripts/pipeline.mjs map <script>`, routes in `pipeline/GUIDE.md` |
+| single props; looks to pick from | `prop-forge`; `concept-forge` |
 
 ## Hard rules
 
-- **Golden rules**: the model/place split, tiled PBR, texture tiers, `G = 0` outdoors, night lights and sky-map dual collision in Choose are the studio standard (full text in `references/details.md`).
+- **Golden rules**: the model/place split, tiled PBR, texture tiers, `G = 0` outdoors, night lights and sky-map dual collision in Choose are the studio standard.
 - **100% original**: never copy meshes, textures, `.ydr`, `.ytd`, logos or layouts from other studios' maps; use only engineering principles and standard proportions.
 - **Never touch `.fxap`**: never edit, delete or try to open a resource with `.fxap`; if the map overlaps one, ask the owner to move or disable it in `server.cfg`.
 - **Blender**: build and export with the 4.2.3 CLI; Windows paths with `[ ]` use `-LiteralPath` (`references/blender-live.md`).

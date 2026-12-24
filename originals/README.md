@@ -1,6 +1,6 @@
 # Originals
 
-Unchanged copies of the skills this pack grew from. They are **not** registered as skills, so they never load by themselves and cost nothing until opened.
+Copies of the skills this pack grew from, unchanged except where a row below says so. They are **not** registered as skills, so they never load by themselves and cost nothing until opened.
 
 ## When to open one
 
@@ -22,6 +22,7 @@ The owner's words come first, then `CLAUDE.md`, then the original. In a FiveM re
 | `originals/ponytail/` | `originals/ponytail/ponytail/SKILL.md` | task to pull request, shortcut comments, help, gain |
 | `originals/superpowers/` | `originals/superpowers/using-superpowers/SKILL.md` | git worktrees, test-driven development, sub-agent development, finishing a branch, writing skills, visual companion |
 | `originals/ui-craft/` | `originals/ui-craft/ui-craft/SKILL.md` | landing, login and AI chat recipes, stack, modern CSS, accessibility; three fixed styles; 25 command files in `originals/ui-craft/commands/` |
+| `originals/b3sty/` | `originals/b3sty/SKILL.md` | RedM, ox_lib, ox_inventory, ox_target, QBCore, Qbox; the long version of every engine fact, with sources. `node scripts/lookup.mjs <words>` finds the section |
 | `originals/caveman/` | `originals/caveman/caveman/SKILL.md` | megacave, cavecrew, lean-build, safe-refactor, surgical-patch, migration, investigate-first, verify-and-stop |
 
 transitions.dev is not here: its licence forbids publishing the library again, and this repository is public. The owner installs it for themselves with its own installer, `npx skills add Jakubantalik/transitions.dev`; when its skills are installed, use them for motion and keep `ui-forge/references/motion.md` for the limits of the game.
@@ -47,5 +48,6 @@ transitions.dev is not here: its licence forbids publishing the library again, a
 | obra/superpowers | `522986d` | MIT |
 | educlopez/ui-craft | `7899ade` | MIT |
 | JuliusBrussee/caveman | `c5fea1e` | Apache-2.0, parts MIT |
+| b3sty191/b3sty-skill | `c3e8338` | MIT; the two native reference dumps are left out (`scripts/natives.mjs` fetches natives from their source) |
 
 Left out of the copies: test folders and files made for other agents. Each folder holds its licence. Do not edit files here; change the adapted guides instead.

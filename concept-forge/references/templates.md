@@ -1,6 +1,6 @@
 # Templates by kind of job
 
-For a board the kit writes these frames itself (`kit/blocks.mjs`, kinds map, site, room, prop, thing). Read your section here for what a `form` has to say, the sizes and what the kind fails on; write a whole prompt by hand only for the views after the pick. `<slot>` = new for each picture. Sizes: `reference/gta-look.md` C.
+For a board the kit writes these frames itself (`kit/blocks.mjs`, kinds map, site, room, prop, thing). Read your section here for what a `form` has to say, the sizes and what the kind fails on; write a whole prompt by hand only for the views after the pick. `<slot>` = new for each picture. Sizes: `references/gta-look.md` C.
 Rulers: person 1.8 m, door 2.1 m, storey 3.3 m, car 4.7 x 1.9 m, bench 2.4 m, vending machine 1.9 m, street lamp 9 m, traffic lane 3.2 m, parking bay 2.6 x 5.5 m.
 
 ## 1. Floating map

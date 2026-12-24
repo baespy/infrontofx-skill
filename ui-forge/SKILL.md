@@ -25,10 +25,11 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 | ทำ UI ใหม่, ออกแบบหน้า; build, shape, craft, ui-ux-pro-max | build | brief line, direction, states, layout, then steps 4-7 | `references/direction.md`, `references/screens.md` |
 | ขัด UI, UI สวยขึ้น, ดูเป็น AI, เรียบร้อยขึ้น; polish, unslop, distill, quieter, bolder, layout, typeset, colorize, clarify, harden | polish | keep the design and behaviour, run the passes in order | `references/polish.md` |
 | แอนิเมชัน, เปิดปิดให้ลื่น; animate, transitions | motion | open, close, list, value and press motion | `references/motion.md` |
-| รีวิว UI, ตรวจหน้า, ให้คะแนน; critique, audit, heuristic | review | screenshots first, score, findings P0-P3, change nothing until asked | `references/review.md` |
+| รีวิว UI, ตรวจหน้า, เช็ค UI, ให้คะแนน; critique, audit, verify-ui | review | screenshots first, score, findings P0-P3, change nothing until asked | `references/review.md` |
 | หน้าจอหน่วง, FPS ตกตอนเปิด UI; optimize | perf | `perf-forge` measures, then fix here | `perf-forge/SKILL.md` |
 
 - A single command word (bolder, quieter, distill, typeset, colorize, delight, overdrive, harden, onboard, ...), or work the short file does not cover: `references/playbooks.md` names the full guide.
+- A new look the owner has to choose: 3 or 4 layouts on one board, `concept-forge/SKILL.md`.
 - New look and no idea yet: `node ui-forge/scripts/ui-search.mjs "<page and mood, Thai works>"` gives styles, palettes and font pairs.
 - "Redesign" (เปลี่ยนใหม่หมด) starts from a new direction. Every other word means refine: the page keeps its own look, layout and features and gets a better finish.
 - Changing one label or one colour: edit, scan, one screenshot (`--only <state>`), done.
@@ -38,6 +39,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 - **Own look per page**: colours, fonts, shapes, layout and motion follow the page's vibe. Never carry over the template's or the last page's look by habit. An owner's reference wins; an existing page keeps its look unless a redesign is asked for.
 - **One lead** per screen: one main action, one mark colour. If everything shouts, nothing leads.
 - **Hierarchy before decoration**: size, weight and space first, colour last. Remove an element before styling it.
+- **Craft floor**: the eight bans and numbers of `references/craft-floor.md`; `ui-shot` measures them in the same run (`one-action`, `clutter`, `selected-item`, ...).
 - **Every state is designed**, not only the full happy one. A disabled button says why (`เงินสดไม่พอ`), an empty list says what to do next.
 - **Numbers never jump**: `font-variant-numeric: tabular-nums` on money, timers, counts.
 - **Thai text**: line height 1.35 or more on every line that can hold Thai (tone marks collide below that), 11+ for information, no letter-spacing on Thai, test the longest real name.
@@ -64,6 +66,7 @@ One skill for the whole life of a NUI screen: direction, build, polish, motion, 
 | Vibe, colours, fonts, shapes, layout for this page | `references/direction.md` |
 | Full guides of impeccable, unslop, ui-craft, ui-ux-pro-max by word | `references/playbooks.md` |
 | Layout and required states per screen type | `references/screens.md` |
+| Eight bans, measured numbers, match a picture or an old page, second reviewer | `references/craft-floor.md` |
 | Polish passes, signs of generic AI design, Thai copy | `references/polish.md` |
 | Durations, easing, enter and exit code | `references/motion.md` |
 | Scoring, severity, report shape | `references/review.md` |

@@ -3,7 +3,8 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { extname, join, resolve, sep } from "node:path";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 class UiShot {
     constructor(argv) {
@@ -17,6 +18,16 @@ class UiShot {
         this.sizes = { "1080p": [1920, 1080], "720p": [1280, 720], "1440p": [2560, 1440], "4k": [3840, 2160], "ultrawide": [3440, 1440] };
         this.scenes = { bright: { r: 214, g: 230, b: 242, a: 1 }, dark: { r: 14, g: 17, b: 24, a: 1 } };
         this.types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
+        this.craft = {
+            R1: ["warn", "one-action", "more than one filled action in one group; fill the main one, make the rest quiet"],
+            R2: ["info", "hit-area", "control is smaller than 32x32 (a compact icon may be 24x24)"],
+            R4: ["info", "pure-black", "pure black fill or text, or pure white body text on a dark panel"],
+            R5: ["warn", "font-families", "more than two font families"],
+            R6: ["warn", "table-numbers", "number column or list row is not aligned (right-aligned tabular numbers, one line, ellipsis)"],
+            R9: ["warn", "selected-item", "the selected item differs by fewer than two cues, or the nav uses more than two hues"],
+        };
+        this.density = { D1: "loud filled actions", D2: "tabs in one row", D3: "chips and badges", D4: "surfaces nested three deep", D5: "font sizes", D6: "muted sub-lines" };
+        this.metrics = [];
         this.pending = new Map();
         this.sequence = 0;
         this.findings = [];
@@ -425,6 +436,30 @@ class UiShot {
         }, this.scenes[this.scene]);
     }
 
+    async audit(state) {
+        const folder = join(dirname(fileURLToPath(import.meta.url)), "measure");
+        const run = async (file) => {
+            const result = await this.send("Runtime.evaluate", { expression: readFileSync(join(folder, file), "utf8"), awaitPromise: true, returnByValue: true });
+            return result.exceptionDetails ? null : JSON.parse(result.result.value);
+        };
+        const craft = await run("craft-check.js");
+        const density = await run("density-check.js");
+        if (!craft || !density) {
+            this.add("info", "audit-failed", "the craft and clutter measurement did not run on this page");
+            return;
+        }
+        for (const [key, [severity, rule, message]] of Object.entries(this.craft)) {
+            for (const item of (craft[key] || []).slice(0, 4)) {
+                this.add(severity, rule, `${message}: ${typeof item === "string" ? item : JSON.stringify(item)}`.slice(0, 260));
+            }
+        }
+        for (const key of density.fail) {
+            const names = (density.items[key] || density.sizes || []).slice(0, 4).join(", ");
+            this.add("warn", "clutter", `${this.density[key]}: ${density.counts[key]}, limit ${density.limits[key]}${names ? ` (${names})` : ""}`.slice(0, 260));
+        }
+        this.metrics.push({ state: state.name, craft: craft.counts, density: density.counts, over: density.fail });
+    }
+
     async capture({ state, sizeName, scene, order }) {
         const [width, height] = this.sizes[sizeName];
         this.label = `${state.name}@${sizeName}/${scene}`;
@@ -457,6 +492,9 @@ class UiShot {
         const measured = await this.measure();
         for (const item of measured.list) {
             this.add(item.severity, item.rule, item.message);
+        }
+        if (!state.closed && sizeName === "1080p" && scene === "bright") {
+            await this.audit(state);
         }
         if (state.closed && measured.painted > 0) {
             this.add("error", "still-painting", `${measured.painted} elements stay visible after closing; hide the root with display none`);
@@ -579,7 +617,7 @@ class UiShot {
     report() {
         const order = ["error", "warn", "info"];
         const findings = this.findings.map(({ key, ...item }) => item).sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
-        writeFileSync(join(this.out, "report.json"), JSON.stringify({ shots: this.shots, findings }, null, 4));
+        writeFileSync(join(this.out, "report.json"), JSON.stringify({ shots: this.shots, findings, metrics: this.metrics }, null, 4));
         for (const item of findings) {
             const more = item.where.length > 1 ? ` (+${item.where.length - 1} more)` : "";
             console.log(`[${item.severity}] ${item.rule} ${item.message} - ${item.where[0]}${more}`);

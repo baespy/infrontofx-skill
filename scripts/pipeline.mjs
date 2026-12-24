@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -25,6 +25,7 @@ class Pipeline {
             { id: "sharpdx", version: "4.2.0", sha256: "117126040200faaa118f1312ad5a5b1e7d067c90abf6e726f18b6d1635216fc3", entry: "lib/net45/SharpDX.dll" },
             { id: "sharpdx.mathematics", version: "4.2.0", sha256: "cb107f2b73c7982a31a7f9dd2e74c1c262f7b79e8b40344053a22f2ad8f1d594", entry: "lib/net45/SharpDX.Mathematics.dll" },
         ];
+        this.versions = { playwright: "1.66.1", axe: "4.14.1" };
         this.dlls = this.packages.map((item) => basename(item.entry));
     }
 
@@ -82,13 +83,18 @@ class Pipeline {
         if (!python) {
             return [];
         }
-        const code = "import importlib.util as u; print(','.join(m for m in ('numpy','PIL','scipy') if not u.find_spec(m)))";
+        const code = "import importlib.util as u; print(','.join(m for m in ('numpy','PIL','scipy','cv2','shapely') if not u.find_spec(m)))";
         return this.run(python, ["-I", "-c", code]).stdout.trim().split(",").filter(Boolean);
     }
 
     codewalker() {
         const good = (path) => path && this.dlls.every((name) => existsSync(join(path, name)));
         return [process.env.EZ_CW_DIR, join(this.root, "tools", "cw"), join(this.cache, "codewalker")].find(good) || "";
+    }
+
+    bash() {
+        const git = [process.env.ProgramFiles, process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs")].filter(Boolean);
+        return this.windows ? this.first(git.map((base) => join(base, "Git", "bin", "bash.exe"))) || "bash" : "bash";
     }
 
     compiler() {
@@ -134,11 +140,12 @@ class Pipeline {
         const found = this.find();
         const rows = [
             ["Python 3.9+", found.python, "install Python 3 from python.org"],
-            ["numpy, Pillow, scipy", found.python && !found.missing.length ? "ok" : "", `${found.python || "python"} -m pip install numpy pillow scipy`],
+            ["Python packages", found.python && !found.missing.length ? "ok" : "", `${found.python || "python"} -m pip install numpy pillow scipy opencv-python shapely`],
             ["CodeWalker DLLs", found.codewalker, "node scripts/pipeline.mjs setup"],
             [".NET csc", found.compiler, "Windows only: turn on .NET Framework 4.8"],
             ["Blender", found.blender, "install Blender, or set BLENDER"],
             ["Sollumz", found.sollumz, "install the Sollumz add-on in that Blender"],
+            ["browser modules", this.modulesReady() ? join(this.cache, "node") : "", "node scripts/pipeline.mjs setup"],
             ["GTA V folder", found.game, "set EZ_GTA_DIR"],
         ];
         for (const [name, value, fix] of rows) {
@@ -146,10 +153,11 @@ class Pipeline {
         }
         const has = (...keys) => keys.every((key) => (key === "modules" ? found.python && !found.missing.length : found[key]));
         const jobs = {
-            "build a prop": has("modules", "codewalker", "blender", "sollumz"),
+            "build a prop": this.windows && has("modules", "codewalker", "blender", "sollumz"),
             "place and check a map": has("modules", "codewalker", "compiler", "game"),
-            "render or build a map": has("modules", "codewalker", "compiler", "game", "blender", "sollumz"),
-            "build a car": has("modules", "codewalker", "blender", "sollumz") && Boolean(process.env.CAR_VANILLA),
+            "render or build a map": this.windows && has("modules", "codewalker", "compiler", "game", "blender", "sollumz"),
+            "check UI, make boards": this.modulesReady(),
+            "build a car": this.windows && has("modules", "codewalker", "blender", "sollumz") && Boolean(process.env.CAR_VANILLA),
         };
         console.log(Object.entries(jobs).map(([name, ok]) => `${ok ? "CAN   " : "CANNOT"} ${name}`).join("\n"));
         if (!process.env.CAR_VANILLA) {
@@ -174,7 +182,29 @@ class Pipeline {
         throw new Error(`${wanted} not in the package`);
     }
 
+    modulesReady() {
+        return ["playwright-core", "axe-core"].every((name) => existsSync(join(this.cache, "node", "node_modules", name, "package.json")));
+    }
+
+    node() {
+        if (this.modulesReady()) {
+            return 0;
+        }
+        const target = join(this.cache, "node");
+        mkdirSync(target, { recursive: true });
+        writeFileSync(join(target, "package.json"), JSON.stringify({ private: true, dependencies: { "playwright-core": this.versions.playwright, "axe-core": this.versions.axe } }));
+        const result = spawnSync("npm install --ignore-scripts --no-audit --no-fund", { cwd: target, encoding: "utf8", windowsHide: true, shell: true });
+        console.log(result.status === 0 ? `browser modules are in ${target}` : `npm install failed: ${(result.stderr || "").trim().split("\n")[0]}`);
+        return result.status === 0 ? 0 : 1;
+    }
+
     async setup() {
+        const modules = this.node();
+        const dlls = await this.codewalkerSetup();
+        return modules || dlls;
+    }
+
+    async codewalkerSetup() {
         const ready = this.codewalker();
         if (ready) {
             console.log(`CodeWalker DLLs are already in ${ready}`);
@@ -241,7 +271,7 @@ class Pipeline {
         const inBlender = /^(import bpy|from bpy)\b/m.test(code) && !code.slice(0, 6000).includes(`python -I ${basename(script)}`);
         const commands = {
             py: inBlender ? [found.blender, ["-b", "--factory-startup", "-P", slash, "--", ...args]] : [found.python, ["-I", "-X", "utf8", slash, ...args]],
-            sh: ["bash", [slash, ...args]],
+            sh: [this.bash(), [slash, ...args]],
             ps1: ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args]],
         };
         const [command, rest] = commands[script.split(".").pop()];
@@ -256,13 +286,27 @@ class Pipeline {
         return result.status ?? 1;
     }
 
-    test() {
+    async test() {
         const work = join(this.cache, "pipeline-test");
         mkdirSync(work, { recursive: true });
-        const jobs = [["map", "region_selftest"], ["map", "lodlights_selftest", join(work, "lodlights")], ["map", "game_check_selftest", "--fast"], ["map", "selftest", join(work, "map")]];
-        const failed = jobs.filter(([suite, name, ...args]) => this.start(suite, name, args) !== 0).map((job) => job[1]);
-        console.log(failed.length ? `PIPELINE_TEST failed: ${failed.join(", ")}` : `PIPELINE_TEST ok (${jobs.length})`);
-        return failed.length ? 1 : 0;
+        const python = this.find().python;
+        const folder = join(this.root, this.suites.map);
+        const jobs = [["region_selftest"], ["lodlights_selftest", join(work, "lodlights")], ["game_check_selftest", "--fast"], ["selftest", join(work, "map")]];
+        const results = await Promise.all(jobs.map(([name, ...args]) => new Promise((done) => {
+            const child = spawn(python, ["-I", "-X", "utf8", join(folder, `${name}.py`), ...args], { env: this.environment(), windowsHide: true });
+            let text = "";
+            child.stdout.on("data", (chunk) => { text += chunk; });
+            child.stderr.on("data", (chunk) => { text += chunk; });
+            child.on("error", (error) => done({ name, ok: false, text: error.message }));
+            child.on("close", (code) => done({ name, ok: code === 0, text }));
+        })));
+        for (const { name, ok, text } of results) {
+            const lines = text.trim().split("\n");
+            console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${(ok ? lines.slice(-1) : lines.slice(-15)).join("\n").slice(0, ok ? 200 : 3000)}`);
+        }
+        const failed = results.filter((item) => !item.ok).length;
+        console.log(`PIPELINE_TEST ${failed ? `${failed} failed` : "ok"} (${results.length})`);
+        return failed ? 1 : 0;
     }
 
     async main() {

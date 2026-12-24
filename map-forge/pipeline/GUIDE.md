@@ -5,13 +5,13 @@ Scripts are in `pipeline/scripts/` beside this file; run them with `python -I` a
 anything on a server: a map change goes live only after a person grades the sheet. Every result is a render of
 map files, not an in-game capture; say so, and say what was not checked (in-game look, LOD at distance, streaming).
 
-## 0. Kit setup (read once)
+## 0. Setup
 
-Paths are kit-relative; the rest comes from environment variables (see the kit README):
-`EZ_CW_DIR` (default `tools/cw`: put CodeWalker.Core.dll + SharpDX*.dll there), `EZ_GTA_DIR` (GTA V folder),
-`BLENDER` (blender.exe, Sollumz installed), `EZ_SNAPSHOT_ROOT` (default `~/map-kit-data/map-snapshot`), and for the
-snapshot `EZ_SERVER_SSH`, `EZ_SERVER_KEY`, `EZ_SERVER_ROOT`. Paths written `work/...` below are examples from our own
-projects (not shipped): read them as "your project folder". `ref` marks a lesson from an earlier job.
+`node scripts/pipeline.mjs doctor` (pack root) says what this machine can do, `node scripts/pipeline.mjs setup` fetches what is free to fetch. Start every script below as `node scripts/pipeline.mjs map <script> <arguments>`: it sets Blender, CodeWalker, csc, the game folder and the snapshot folder, so no path has to be typed. A path such as `pipeline/scripts/map_build.py` in this guide names that same script.
+
+Set by hand only what cannot be found: `EZ_GTA_DIR` (GTA V folder), `BLENDER`, and for a snapshot of a live server `EZ_SERVER_SSH`, `EZ_SERVER_KEY`, `EZ_SERVER_ROOT`. A server on this same machine needs none of the three: point `world` at its files. `work/...` below means the project's work folder. `ref` marks a lesson from an earlier job.
+
+One question about a rule: `node scripts/lookup.mjs <words> --area map` prints only that section.
 
 ## 1. The live map snapshot (what "the real map" means)
 

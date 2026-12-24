@@ -47,13 +47,15 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | `terse` | short Thai replies that keep every fact exact |
 | `perf-forge`, `perf-architect` | find and fix lag; design cheaper systems |
 | `sculpt-forge` | smooth, organic shapes from signed distance fields |
-| `prop-forge` | branded props: signs, ATM, safe, crates, markers |
-| `map-forge` | maps for 144-200 FPS, modular kit check, rule-based scatter |
+| `prop-forge` | branded props: signs, ATM, safe, crates, markers; realistic props from a turnaround picture with LODs and a pass/fail gate |
+| `map-forge` | maps for 144-200 FPS, modular kit, scatter; placement, roads, buildings with rooms, lamps and LOD checked against the live world |
+| `car-forge` | new cars, edits of game cars, liveries on the UV template, drive harness |
+| `concept-forge` | one board of 3 or 4 different looks to pick from before a build |
 | `weapon-forge` | weapon skins, particles, hit and kill screens, sounds |
 | `poster-forge` | support, welfare and giveaway posters |
 | `help-inf-skills` | `/help-inf-skills` lists all of it |
 
-The content of ui-ux-pro-max, impeccable, unslop, ui-craft, superpowers, ponytail and caveman is inside this pack, edited for FiveM; their names and commands still work, and `references/skill-map.md` shows where each one is. Unchanged copies of the originals are in `originals/` for websites, apps, bots and other work outside FiveM; they never load by themselves. Do not install the originals next to this pack: they load on the same words and give opposite orders.
+The content of ui-ux-pro-max, impeccable, unslop, ui-craft, superpowers, ponytail, caveman, b3sty-skill and six SakEasy skills is inside this pack: installing it installs them, edited for FiveM; their names and commands still work, and `references/skill-map.md` shows where each one is. Unchanged copies of the originals are in `originals/` for websites, apps, bots and other work outside FiveM; they never load by themselves. Do not install the originals next to this pack: they load on the same words and give opposite orders.
 
 ## Cache folder
 
@@ -91,6 +93,26 @@ node ui-forge/scripts/ui-scan.mjs <resource-folder>
 
 ```bash
 node perf-forge/scripts/stream-audit.mjs resources --top=25
+```
+
+Props, maps and cars start through one launcher. It finds Blender, Sollumz, CodeWalker, csc, Python and the GTA V folder, says what is missing, and downloads the free parts (checked by SHA-256) into the cache:
+
+```bash
+node scripts/pipeline.mjs doctor
+```
+
+```bash
+node scripts/pipeline.mjs setup
+```
+
+Look up one engine fact, or one native from its official source, without reading whole files:
+
+```bash
+node scripts/lookup.mjs latent event source
+```
+
+```bash
+node scripts/natives.mjs CreateVehicleServerSetter
 ```
 
 | Tool | Checks |

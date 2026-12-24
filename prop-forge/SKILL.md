@@ -39,6 +39,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 | animation preview; `.ycd` without CodeWalker | `scripts/blender/render_anim_preview.py`; `scripts/blender/ycd_rsc7.py` |
 | z-fighting, floating parts, flipped normals, UV overlap check and a 6-angle review sheet on any hard-surface prop; live Blender 5.3 protocol | `weapon-forge/scripts/blender/qa_weapon.py` (no `--slot`, use `--max-tris`), `review_shots.py`, `weapon-forge/references/live-blender-mcp.md` |
 | ornate fantasy or creature prop (claws, plates, crystals, gems) | `weapon-forge/scripts/blender/ornate_kit.py`, rules in `weapon-forge/references/shop-grade-sets.md`; join at the origin, then `validate_prop.py` |
+| one realistic prop from a turnaround picture, a CC0 or own model, with LODs, relief, normal map, collision and a pass/fail gate | `node scripts/pipeline.mjs prop build_prop spec.json`, read `pipeline/GUIDE.md` |
 | a whole map or map pieces | `map-forge` |
 
 ## Hard rules
@@ -47,7 +48,7 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 - **Coordinate contract**: one mesh named like the file (`[a-z0-9_]`), transforms applied, lowest point at z = 0 centred on X/Y, front -Y, metres, colliders `<id>_col_N` (markers have none). Never rename or move the origin once it is wired into the server.
 - **Budget**: tris within `references/archetypes.md`; at most 4 materials (diffuse, emissive, decal); power-of-two textures up to 2048; one shared palette per set; details under 2 cm are decals, not geometry.
 - **System files**: never touch `.fxap` resources. Editing `fxmanifest.lua`, another resource's config, or restarting the server needs a backup and the owner's OK.
-- **Tools**: Blender 4.2.3 only to build and check, no add-ons or separate Python; Sollumz only at export, run without `--factory-startup`. PyMateria has a licence with Take-Two/Rockstar: never install it for the owner.
+- **Tools**: the toy-brand builders use Blender 4.2.3 without add-ons; Sollumz only at export, run without `--factory-startup`. PyMateria has a licence with Take-Two/Rockstar: never install it for the owner.
 - **Collaboration**: one set per agent; never two agents driving one live Blender.
 - **Honest report**: `RESULT fail=0` means the `.blend` meets the contract; previews are Eevee renders. Until the owner exports and sees it in game, say it is untested in game; record the owner's in-game results under "What has been proven" in `references/integration.md`.
 - **Lua** (spawn, interaction): root `SKILL.md` rules, OOP module table, no comments, no file-level `local function`, 4 spaces, double quotes, trailing commas, `lib.spawn.pointProp` from `1nfx_lib`.
@@ -76,3 +77,4 @@ $pf = '<project>\.claude\skills\infrontofx\prop-forge\scripts\blender'
 | fxmanifest, stream names, spawn code, marker spin and float, in-game QA, proven facts | `references/integration.md` |
 | Every script and option, kawaii engine details, original Thai steps and rules | `references/tools.md` |
 | Sample set targets | `references/targets/` |
+| 3 or 4 looks to pick from first | `concept-forge/SKILL.md` |

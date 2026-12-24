@@ -1,8 +1,8 @@
-
 # Prop pipeline
 
-Scripts are in `pipeline/scripts/` beside this file; run them with forward-slash paths. Nothing here installs anything on a
-server: a prop goes live only after a human reviewer grades the sheet, through an installer of your own.
+One command from a turnaround picture, a model file or kit code to a checked `.ydr` + `.ytyp` with textures, LODs and collision. Start scripts as `node scripts/pipeline.mjs prop <script> <arguments>` from the pack root (`doctor` first): it sets Blender, CodeWalker and Python. A path such as `pipeline/scripts/build_prop.py` names that same script. Nothing here installs anything on a server; a prop goes live only after the owner has seen the sheet.
+
+One question about a rule: `node scripts/lookup.mjs <words> --area prop`.
 
 ## 1. Pick the route before modelling (decide it in the plan)
 

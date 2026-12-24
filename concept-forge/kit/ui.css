@@ -1,4 +1,3 @@
-/* Base for UI designs: flat solid plates and one accent colour. Override the variables in the spec's css. */
 *{box-sizing:border-box;margin:0;letter-spacing:0}
 html,body{width:1904px;height:1042px;overflow:hidden}
 body{font-family:Board;font-synthesis:none;font-weight:500;color:var(--t1);background:#000 center/1904px 1042px no-repeat}

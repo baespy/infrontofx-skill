@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)][string]$Dir,
     [string]$Out = 'ymapcheck.tsv',
     [string]$Gta = '',
-    [string]$Cw = '<YOUR_PATH>'
+    [string]$Cw = $env:EZ_CW_DIR
 )
 $ErrorActionPreference = 'Stop'
 trap { Write-Host "ERR line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message) $($_.ScriptStackTrace)"; break }

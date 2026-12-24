@@ -9,7 +9,7 @@ offline check:
   6. the arch guard refuses a profile whose bonnet sits inside the wheel-arch cutter
   7. detail set 2 (data/spec-detail2.json): 27 parts / 17 bounds, trim really dark, steer overlap no worse than comet2's
 
-    python -I selftest.py [work dir]          prints one "car-pipeline selftest ok ..." line, exit 0, when all pass
+    python -I selftest.py [work dir]          prints one "car-forge selftest ok ..." line, exit 0, when all pass
 Needs CAR_VANILLA with your own extracts: comet2.yft(.xml), comet2_hi, meta/handling.meta (reference.md, Sources),
 EZ_CW_DIR (CodeWalker DLLs), BLENDER (or blender on PATH) and the prop-pipeline skill beside this one.
 """
@@ -31,7 +31,7 @@ BL = os.environ.get("BLENDER") or shutil.which("blender")
 VAN = os.environ.get("CAR_VANILLA")
 CW = os.path.join(os.environ.get("PROP_SCRIPTS") or os.path.join(HERE, "..", "..", "prop-forge", "pipeline", "scripts"), "cw.ps1")
 if not BL or not VAN or not os.path.isfile(CW):
-    sys.exit("car-pipeline selftest: set CAR_VANILLA and BLENDER, and install the prop-pipeline skill (or PROP_SCRIPTS)")
+    sys.exit("car-forge selftest: set CAR_VANILLA, then run it with node scripts/pipeline.mjs car selftest")
 t0 = time.time()
 work = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="carpipe-")
 os.makedirs(work, exist_ok=True)
@@ -54,7 +54,7 @@ def cw(mode, src, dst):
 
 donor = os.path.join(VAN, "comet2.yft.xml")
 if not os.path.isfile(donor):
-    print("car-pipeline selftest FAIL: no donor %s (extract it, reference.md Sources)" % donor)
+    print("car-forge selftest FAIL: no donor %s (extract it, reference.md Sources)" % donor)
     sys.exit(1)
 sys.path.insert(0, HERE)
 src = open(os.path.join(HERE, "carshape.py"), encoding="utf-8").read()
@@ -151,8 +151,8 @@ else:
         if not res or res.group(1) != "PASS" or (int(worst.group(1)) if worst else 0) > donor_worst:
             fails.append("detail set 2 harness: %s" % notes[-1])
 if fails:
-    print("car-pipeline selftest FAIL: " + " | ".join(fails))
+    print("car-forge selftest FAIL: " + " | ".join(fails))
     sys.exit(1)
 if len(sys.argv) <= 1:
     shutil.rmtree(work, ignore_errors=True)
-print("car-pipeline selftest ok (%s; %.0f s)" % (", ".join(notes), time.time() - t0))
+print("car-forge selftest ok (%s; %.0f s)" % (", ".join(notes), time.time() - t0))
