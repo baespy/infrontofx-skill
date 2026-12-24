@@ -90,6 +90,31 @@ class OrnateKit:
             tones.append(tone)
         self.grid(material, rows, tones)
 
+    def feather(self, points, width, material, stops, thick=0.0016, steps=16, notch=0.16, barbs=7, up=(0, 1, 0), quill=None, quill_stops=None, tip=0.62):
+        rows, tones, line = [], [], []
+        for n, (point, _, side, normal) in enumerate(self.frames(self.spline(points, steps), up)):
+            t = n / steps
+            shape = min(1.0, (t / 0.16) ** 0.6) if t < 0.16 else 1.0 if t < tip else max(1 - ((t - tip) / (1 - tip)) ** 2, 0.0) ** 0.5
+            shape = max(shape * (0.72 + 0.28 * t), 0.02)
+            cut = 1 - notch * (((t * barbs) % 1.0) ** 3 if 0.2 < t < 0.95 else 0)
+            lead, trail = width * 0.42 * shape, width * 0.58 * shape * cut
+            dome = thick * (1.6 - t)
+            rows.append([point + normal * lead, point + normal * lead * 0.45 + side * dome, point + side * dome * 1.5, point - normal * trail * 0.5 + side * dome * 0.9, point - normal * trail, point - normal * trail * 0.5 - side * dome * 0.9, point - side * dome * 1.5, point + normal * lead * 0.45 - side * dome])
+            tones.append([self.mix(stops, min(1.0, 0.08 + 0.72 * t ** 1.3 + extra)) for extra in (0.2, 0.05, 0.0, 0.05, 0.2, 0.05, 0.0, 0.05)])
+            line.append((point, side * dome * 1.7))
+        self.grid(material, rows, tones)
+        if quill:
+            for sign in (1, -1):
+                self.cord([point + lift * sign for point, lift in line[:-2]], thick * 0.42, quill, quill_stops, seg=5)
+
+    def orb(self, centre, size, material, stops, seg=16, rings=10, bias=0.0):
+        rows, tones = [], []
+        for i in range(rings + 1):
+            a = (i / rings - 0.5) * math.pi * 0.995
+            rows.append([(centre[0] + size[0] * math.cos(a) * math.cos(j / seg * math.tau), centre[1] + size[1] * math.cos(a) * math.sin(j / seg * math.tau), centre[2] + size[2] * math.sin(a)) for j in range(seg)])
+            tones.append([self.mix(stops, i / rings + bias)] * seg)
+        self.grid(material, rows, tones)
+
     def segments(self, points, radius_fn, count, material, stops, overlap=1.22, flare=0.24, seg=14, flat=1.0, up=(0, 1, 0)):
         path = self.frames(self.spline(points, count * 6), up)
         for s in range(count):
@@ -130,7 +155,7 @@ class OrnateKit:
             tones.append(tone)
         self.grid(material, rows, tones)
 
-    def crystal_blade(self, z0, z1, back_fn, edge_fn, thick, material, stops, rows_=13, cols=4, seed=3, bevel=0.30, lean=0.02, move=(0, 0, 0), yaw=0.0):
+    def crystal_blade(self, z0, z1, back_fn, edge_fn, thick, material, stops, rows_=13, cols=4, seed=3, bevel=0.30, lean=0.02, move=(0, 0, 0), yaw=0.0, jitter=0.34, rim_stops=None):
         def noise(i, j):
             value = math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453
             return value - math.floor(value)
@@ -161,9 +186,13 @@ class OrnateKit:
                     for n, tri in enumerate(((a, b, c), (a, c, d)) if (i + j) % 2 else ((a, b, d), (b, c, d))):
                         face = bm.faces.new(tri)
                         rim = j == len(marks) - 2
-                        shade = 0.12 + 0.36 * i / rows_ + 0.34 * noise(i * 2 + n, j + 17) if not rim else 0.62 + 0.38 * noise(i, n)
+                        along = (i + 0.5) / rows_
+                        if rim_stops:
+                            shade = along * (1 - jitter) + jitter * noise(i * 2 + n, j + 17)
+                        else:
+                            shade = 0.12 + 0.36 * along + jitter * noise(i * 2 + n, j + 17) if not rim else 0.62 + 0.38 * noise(i, n)
                         for loop in face.loops:
-                            loop[layer] = (*self.mix(stops, shade), 1.0)
+                            loop[layer] = (*self.mix(rim_stops if rim and rim_stops else stops, shade), 1.0)
                         faces.append(face)
         front, rear = shells
         for line in ([row[0] for row in front], [row[0] for row in rear]), ([row[-1] for row in front], [row[-1] for row in rear]), (front[0], rear[0]), (front[-1], rear[-1]):
@@ -423,11 +452,12 @@ class OrnateKit:
             bpy.context.scene.collection.objects.link(light)
         return centre, right, up, xs, ys, reach, turn
 
-    def studio(self, path, items, size=(1600, 1000), samples=40, view=(0.35, -1, 0.12), key="#fff1dc", rim="#7fb4ff", back="#14161c", zoom=1.08):
+    def studio(self, path, items, size=(1600, 1000), samples=40, view=(0.35, -1, 0.12), key="#fff1dc", rim="#7fb4ff", back="#14161c", zoom=1.08, transparent=False):
         scene = bpy.context.scene
         scene.render.engine = "CYCLES"
         scene.cycles.samples = samples
         scene.cycles.use_denoising = True
+        scene.render.film_transparent = transparent or scene.render.film_transparent
         scene.render.resolution_x, scene.render.resolution_y = size
         scene.view_settings.view_transform = "Standard"
         scene.view_settings.look = "Medium High Contrast"
