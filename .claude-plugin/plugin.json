@@ -1,7 +1,7 @@
 {
     "name": "infrontofx-skill",
-    "version": "5.1.0",
-    "description": "infrontofx FiveM toolkit for Claude Code with automatic skill routing: Lua and NUI/DUI standard, dev-flow, ui-forge, terse, poster-forge, weapon-forge, prop-forge, sculpt-forge, map-forge, perf-forge, perf-architect and help-inf-skills.",
+    "version": "6.0.0",
+    "description": "infrontofx FiveM toolkit for Claude Code with automatic skill routing: Lua and NUI/DUI standard, dev-flow, ui-forge, terse, concept-forge, poster-forge, weapon-forge, prop-forge, sculpt-forge, map-forge, car-forge, perf-forge, perf-architect and help-inf-skills.",
     "author": {
         "name": "baespy"
     },
@@ -13,6 +13,8 @@
         "./weapon-forge",
         "./prop-forge",
         "./map-forge",
+        "./car-forge",
+        "./concept-forge",
         "./sculpt-forge",
         "./perf-forge",
         "./perf-architect",

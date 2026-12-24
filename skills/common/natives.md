@@ -11,7 +11,8 @@
 
 ## Return Values
 
-- `Citizen.InvokeNative` BOOL returns `1` / `0`. `0` is truthy in Lua: compare `== 1`.
+- BOOL from named natives and bare `Citizen.InvokeNative` is `1` or `false` (a real boolean in a resource with `use_experimental_fxv2_oal`): test with `if` and `not`, never `== true` or `== 1`.
+- Integer, hash and handle parameters need integer-subtype numbers: a float arrives as its bit pattern, so `5.0` becomes `1084227584`.
 - Some natives return `false` or `0` for missing entities; always check `entity ~= 0 and DoesEntityExist(entity)`.
 - An integer return through `InvokeNative` needs `Citizen.ResultAsInteger()` so a real `0` is not read as `false`; with it a BOOL is `1` or `0`, and `0` is truthy. Named natives were reported to return `1` or `false` for BOOL in one source and `true` or `false` in another (`memory/native-gotchas.md` -> Named native BOOL returns: conflicting evidence), so test with plain truthiness (`if native(x) then`), never `== true` or `== 1`, until the call is checked on the running build.
 
@@ -46,7 +47,7 @@ lib.requestNamedPtfxAsset(asset, 5000)
 
 ## Server-side Natives
 
-Server Lua has a reduced native set (OneSync server natives): `GetEntityCoords`, `GetPlayerPed`, `GetEntityRoutingBucket`, `SetEntityRoutingBucket`, `CreateObjectNoOffset`, `DeleteEntity`, `GetPlayerIdentifierByType`, `IsPlayerAceAllowed`. Do not call client-only natives on the server.
+Server Lua has a reduced native set (OneSync server natives): `GetEntityCoords`, `GetPlayerPed`, `GetEntityRoutingBucket`, `SetEntityRoutingBucket`, `CreateObjectNoOffset`, `DeleteEntity`, `GetPlayerIdentifierByType`, `IsPlayerAceAllowed`. Do not call client-only natives on the server. Many setters are only a request to a client: `skills/common/server-facts.md`.
 
 ## Verify Before Use
 

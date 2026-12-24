@@ -1,0 +1,16 @@
+{
+  "kind": "ui",
+  "title": "ป้ายตอนเดินเข้าโซน เลือก 1 แบบ",
+  "note": "ชื่อทีมเป็นตัวอย่าง",
+  "shots": [
+    { "frame": "day.jpg" },
+    { "frame": "night.jpg", "label": "ตอนกลางคืน", "class": "night" },
+    { "frame": "bright.jpg", "label": "โซนยังว่าง", "class": "free" }
+  ],
+  "designs": [
+    { "name": "ROAD SIGN", "line": "ป้ายสีทีม อ่านชัดที่สุดทุกฉาก", "html": "example-ui-1.html" },
+    { "name": "PLAIN TYPE", "line": "ตัวหนังสือล้วน ไม่มีแผ่นรอง", "html": "example-ui-1.html" }
+  ],
+  "pick": 1,
+  "say": "ป้ายเข้าโซน 2 แบบ ผมแนะนำ 1 อ่านชัดทั้งกลางวันกลางคืน เอาเลขไหน"
+}

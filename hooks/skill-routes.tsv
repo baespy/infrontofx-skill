@@ -1,8 +1,10 @@
 sculpt-forge	smooth sculpt	ปั้นเนียน|เนียน|ทรงพอง|ตัวอักษรพอง|ป้ายพอง|หยดสไลม์|สไลม์|ออร์แกนิก|มาสคอต|ฟิกเกอร์|ราวโค้ง|บันไดโค้ง|ซุ้มโค้ง	sculpt|sdf|fillet|smooth|puffy|organic|mascot|designer toy
-prop-forge	prop build and export	ปั้น prop|พร็อพ|ตู้เซฟ|ตู้ atm|โต๊ะคราฟ|หีบ	props?|ytyp|ydr|atm|marker
-map-forge	map	แมพ|แผนที่|ลานจอด|ไฟถนน|โรยต้นไม้|วางต้นไม้	maps?|scatter|modular kit|ymap|ybn|ytd|mlo|afk zone|lobby|warzone|plaza
-weapon-forge	weapon skin or ptfx	สกินอาวุธ|อาวุธ|ปืน|เอฟเฟกต์|พาร์ทิเคิล	weapons?|ptfx|ypt|particles?
-ui-forge	UI look and motion	ขัด ui|ui สวย|ui ให้สวย|ui ไม่สวย|สวยขึ้น|ดูเป็น ai|ทำ ui|ทำเมนู|ออกแบบ ui|ดีไซน์|รีวิว ui|แต่ง ui|แอนิเมชั่น ui|อนิเมชั่น ui	polish|redesign|ui review|ui design|transitions?|transitions\.dev|impeccable|unslop|ui-craft|ui-ux-pro-max|frontend-design
+prop-forge	prop build and export	ปั้น prop|พร็อพ|ตู้เซฟ|ตู้ atm|โต๊ะคราฟ|หีบ	props?|ytyp|ydr|atm|marker|turnaround|prop-pipeline
+map-forge	map	แมพ|แผนที่|ลานจอด|ไฟถนน|โรยต้นไม้|วางต้นไม้	maps?|scatter|modular kit|ymap|ybn|ytd|mlo|afk zone|lobby|warzone|plaza|map-pipeline|lodlights?
+car-forge	car model or livery	ปั้นรถ|ทำโมเดลรถ|โมเดลรถ|แก้รถ|ลายรถ|สติกเกอร์รถ|สติ๊กเกอร์รถ|ทำรถ	liver(y|ies)|yft|car model|vehicle model|carvariations|car-pipeline
+concept-forge	board of looks to pick	ขอแบบ|ให้เลือกแบบ|แบบให้เลือก|เอาหลายแบบ|หลายๆแบบ|ออกแบบให้ดูก่อน|คอนเซ็ปต์|คอนเซ็ป|คอนเซป|บอร์ดเลือก	concept art|concept-art|concepts?|moodboard|mood board|options board
+weapon-forge	weapon skin or ptfx	สกินอาวุธ|อาวุธ|ปืน|เอฟเฟกต์|เอฟเฟค|พาร์ทิเคิล|พาร์ติเคิล|พาติเคิล	weapons?|ptfx|ypt|particles?
+ui-forge	UI look and motion	ขัด ui|ui สวย|ui ให้สวย|ui ไม่สวย|สวยขึ้น|ดูเป็น ai|ทำ ui|ทำเมนู|ออกแบบ ui|ดีไซน์|รีวิว ui|เช็ค ui|เช็ก ui|ตรวจ ui|ตรวจหน้านี้|แต่ง ui|แอนิเมชั่น ui|อนิเมชั่น ui	polish|redesign|ui review|ui design|transitions?|transitions\.dev|impeccable|unslop|ui-craft|verify-ui|ui-ux-pro-max|frontend-design
 perf-forge	lag fps stutter	คิดนอกกรอบ|นอกกรอบ|สถาปัตยกรรม|แลค|แล็ก|ลื่น|กระตุก|เฟรมดรอป|เฟรมตก|ปิงสูง|โหลดนาน|เข้าเกมนาน|เท็กซ์เจอร์หาย|ภาพเบลอ|เพิ่มประสิทธิภาพ|ประสิทธิภาพ|เกมหน่วง|หน่วงมาก	lag|laggy|fps|stutter|stuttering|hitch|hitches|performance|perf|resmon|profiler|texture loss|architect|perf-architect
 perf-architect	architect command		perf-architect
 help-inf-skills	list skills	มี skill อะไรบ้าง|มีสกิลอะไร|skill ทั้งหมด|สกิลทั้งหมด|ใช้ skill ยังไง|ใช้สกิลยังไง	help-inf-skills|help skills|list skills|which skills

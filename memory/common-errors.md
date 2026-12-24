@@ -13,7 +13,7 @@ Recurring mistakes with the exact symptom and the fix. Every entry has `Date:` a
 ### Comparing tables with <= after the 5.3 compatibility option was dropped
 
 - Date: 2026-11-27
-- Game build: server artifact 37850 and later (b3sty)
+- Game build: server artifact 37346 or a little later, and newer (b3sty, corrected 2026-12-16)
 - Symptom: `attempt to compare two table values` from `a <= b` on objects that compared fine on an older artifact.
 - Cause: the metatable defines `__lt` only; the server no longer emulates `a <= b` as `not (b < a)`.
 - Fix: define `__le` next to `__lt` on every metatable that sorts or compares objects.

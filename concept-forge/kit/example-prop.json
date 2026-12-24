@@ -1,0 +1,22 @@
+{
+  "kind": "prop",
+  "what": "one machine that stands in car parks like a high-end fast charging pillar, where players call up their car",
+  "title": "เครื่องเบิกรถ เลือก 1 แบบ",
+  "note": "เครื่องเดียวใช้ได้ทั้งสองอย่าง",
+  "place": "spot.jpg",
+  "same": "In front of the glass stands a console with one simple dark slanted touch pad at the person's hip. The upper screen is for the own car and is blue, the panel below it is for an impounded car and is orange.",
+  "scale": "The machine is 3 m high, 1.65 times a person, 1 m wide and 0.8 m deep.",
+  "matter": "a thick light grey satin outer shell with generous rounded corners, a dark graphite inner frame, black glass; blue and orange only as solid lit parts, about a fifth of the object.",
+  "words": ["GARAGE", "POUND"],
+  "second": "use",
+  "does": "presses the touch pad with one hand",
+  "parts": ["GARAGE", "POUND"],
+  "designs": [
+    { "name": "LIGHT SPINE", "line": "สันไฟด้านหลังไล่จากฟ้าลงส้ม", "form": "one pillar that leans forward slightly; an open lattice spine runs down its back in one long curve, lit blue from inside and turning orange in the lowest quarter." },
+    { "name": "TWIN PILLARS", "line": "ต้นสูงคือการาจ ต้นเตี้ยคือพาวน์", "form": "two slim pillars grown together back to shoulder, one blue and high, the other orange, a third lower and clearly turned outwards by 35 degrees; one continuous shell flows over both like a jacket." },
+    { "name": "LIGHT ROOF", "line": "หลังคาไฟส่องตรงที่ยืนกด", "form": "a pillar whose shell bends forward at the top into a short thick roof over the player's place, 0.9 m long, with an even white light underneath that lights the paving in front." },
+    { "name": "KEY BAY", "line": "เห็นกุญแจรถแขวนอยู่ในช่อง", "form": "one upright pillar with a deep bay cut right through the body at hand height, where three car keys hang in metal holders behind a clear flap." }
+  ],
+  "pick": 1,
+  "say": "เครื่องเบิกรถ 4 แบบ แนะนำ 1 เอาเลขไหน"
+}

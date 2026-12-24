@@ -544,6 +544,8 @@ class QaWeapon:
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--" not in sys.argv and "--blend" in sys.argv:
+        raise SystemExit("qa_weapon: put -- before the options, or the default scene is judged instead of the model")
     p = argparse.ArgumentParser(description="weapon-forge numeric QA gate")
     p.add_argument("--blend", default=None)
     p.add_argument("--slot", default="", choices=[""] + sorted(QaWeapon.SLOTS))

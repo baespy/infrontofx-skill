@@ -52,10 +52,10 @@ Numbers and behaviors of FXServer and the client that explain "it sometimes does
 
 - Date: 2026-11-27
 - Game build: fivem-docs table checked 2026-09 (b3sty)
-- Facts: `sv_enforceGameBuild` accepts `1` (base game) and `1604, 2060, 2189, 2372, 2545, 2612, 2699, 2802, 2944, 3095, 3258, 3407, 3570, 3751, 3889`, each including all earlier content; it is startup-only. Re-check against the live artifact, new builds are added over time. This server uses 3095 in its notes. Server `GetGameBuildNumber()` returns 0; read `GetConvarInt("sv_enforceGameBuild", 0)`.
+- Facts: `sv_enforceGameBuild` accepts `1` (base game) and `1604, 2060, 2189, 2372, 2545, 2612, 2699, 2802, 2944, 3095, 3258, 3407, 3570, 3751, 3889`, each including all earlier content; it is startup-only. Re-check against the live artifact, new builds are added over time. Current artifacts default to 3889 when nothing is set (b3sty, 2026-12-16). This server uses 3095 in its notes. Server `GetGameBuildNumber()` returns 0; read `GetConvarInt("sv_enforceGameBuild", 0)`.
 
 ### Lua 5.3 removed
 
 - Date: 2026-11-27
 - Game build: June 2025 onward (fivem-docs via b3sty)
-- Facts: Cfx removed Lua 5.3, so every script runs Lua 5.4 and `lua54 "yes"` is deprecated (house manifests keep it for older artifacts). An old resource that never set it now gets `print` through `__tostring`, a different `math.random` sequence for a fixed seed, and, from server artifact 37850, no `<=` emulation for tables (`memory/common-errors.md`).
+- Facts: Cfx removed Lua 5.3, so every script runs Lua 5.4 and `lua54 "yes"` is deprecated (house manifests keep it for older artifacts). An old resource that never set it now gets `print` through `__tostring`, a different `math.random` sequence for a fixed seed, and, from about server artifact 37346, no `<=` emulation for tables (`memory/common-errors.md`).

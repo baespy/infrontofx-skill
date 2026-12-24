@@ -83,12 +83,8 @@ function TemplateServer:Buy(src, payload)
     if type(payload) ~= "table" or type(payload.shopId) ~= "string" or type(payload.item) ~= "string" then
         return false, { message = Config.Text.invalid_item }
     end
-    local amount = tonumber(payload.amount)
-    if not amount or amount ~= amount then
-        return false, { message = Config.Text.invalid_amount }
-    end
-    amount = math.floor(amount)
-    if amount <= 0 or amount > Config.General.max_amount then
+    local amount = payload.amount
+    if math.type(amount) ~= "integer" or amount <= 0 or amount > Config.General.max_amount then
         return false, { message = Config.Text.invalid_amount }
     end
     local shop = Config.Shops[payload.shopId]

@@ -32,13 +32,14 @@ Server hardening (`server.cfg` convars, operator access, HTTP handlers, restarts
 | state bag writes from clients | identifiers from `GetPlayerIdentifierByType(src, "license")` |
 
 - Recipient of any value is `src`. Never accept a target id from the client unless the action is admin and ACE-gated.
-- A server-side `TriggerEvent` reaches a `RegisterNetEvent` handler with `source == ""` (a string; the scheduler sets it from the event origin), a client-sent event carries the numeric player id, and a client handler sees `65535` for server-sent events. Where only a real client may trigger the handler, test `type(src) == "number" and src > 0`; `src <= 0` alone throws on the empty string.
+- A server-side `TriggerEvent` reaches a `RegisterNetEvent` handler with `source == ""` (a string; the scheduler sets it from the event origin), a client-sent event carries the numeric player id, and a client handler sees `65535` for a normal server-sent event and `0` for a latent one (a guard that accepts only `65535` throws every latent event away). Where only a real client may trigger the handler, test `type(src) == "number" and src > 0`; `src <= 0` alone throws on the empty string.
 - Server checks position, items carried, and cooldown itself and throttles every event a client can fire.
 
 ## Event Exposure
 
 - `RegisterNetEvent` makes the name callable by every client with any arguments (`RegisterServerEvent` is its deprecated alias). Register a net event only for a deliberate public endpoint.
-- Events raised by the server or the framework use `AddEventHandler` (local only): `playerDropped`, `playerConnecting`, `onResourceStart`, `onResourceStop`, `1nfx_core:playerLoaded`, `1nfx_core:playerDropped`, `txAdmin:events:*`. Registering one of them with `RegisterNetEvent` lets a client fake "character loaded" or "restart warning" (lint rule `net-event-lifecycle`).
+- Exposure is per resource and per event name, not per handler: once any script of the resource calls `RegisterNetEvent(name)`, every `AddEventHandler(name, ...)` in that resource is client-callable too. Server-only logic is a method or a name the resource never net-registers.
+- Events raised by the server or the framework use `AddEventHandler` (local as long as nobody net-registers the name): `playerDropped`, `playerConnecting`, `onResourceStart`, `onResourceStop`, `1nfx_core:playerLoaded`, `1nfx_core:playerDropped`, `txAdmin:events:*`. Registering one of them with `RegisterNetEvent` lets a client fake "character loaded" or "restart warning" (lint rule `net-event-lifecycle`).
 - A net-origin event whose name the resource did not register with `RegisterNetEvent` is dropped with `event <name> was not safe for net` in the console; the fix is the registration on the receiving side, never a wider trust.
 - No dispatcher that runs an export, event, function or `Config` key named by a client string; the client sends an id the server looks up in its own registry.
 - `GetInvokingResource()` names the calling resource for local events and exports; it is never the gate for an event a client can also fire.
@@ -69,8 +70,8 @@ function TemplateServer:Buy(src, payload)
     if type(payload) ~= "table" or type(payload.shopId) ~= "string" or type(payload.item) ~= "string" then
         return false
     end
-    local amount = math.floor(tonumber(payload.amount) or 0)
-    if amount <= 0 or amount > Config.General.max_amount then
+    local amount = payload.amount
+    if math.type(amount) ~= "integer" or amount <= 0 or amount > Config.General.max_amount then
         return false
     end
     local shop = Config.Shops[payload.shopId]
@@ -119,10 +120,11 @@ end
 ## Payload Bounds
 
 - Strings: `type(s) == "string" and #s > 0 and #s <= 64` (or the documented max).
-- Numbers: `tonumber`, then `value == value` (NaN check), range check, `math.floor` for counts.
+- Counts, ids and money: `math.type(value) == "integer"` plus a minimum and a maximum. `tonumber` with `% 1` lets `"0x10"`, `" 10 "` and `5.0` through. Real numbers: `type(value) == "number"`, `value == value` (NaN), finite bounds.
+- Money is an integer in the smallest unit from end to end: `/` always gives a float and `math.floor(19.99 * 100)` is `1998`. A percentage is `price * pct // 100`; the second share of a split is `total - share`.
 - Tables: check `type`, cap list length (`#list <= 50`), never iterate an unbounded client table. msgpack allows huge and deeply nested payloads, so cap key count and nesting depth before iterating, `json.encode`-ing, forwarding or storing one; reject an oversized payload, never truncate it silently.
-- A wrong type is rejected, not coerced: a table where a string was expected ends the handler instead of becoming `tostring(value)`. A count that the UI only ever sends as an integer is rejected when `value % 1 ~= 0` instead of being floored.
-- `pcall(json.decode, text)` for any client string; a decode failure is hostile input.
+- A wrong type is rejected, not coerced: a table where a string was expected ends the handler instead of becoming `tostring(value)`. A client table with a metatable is a function reference that throws on index: reject `getmetatable(value) ~= nil` before reading it. An array with a hole arrives as a map, so read `t[i]` up to a bounded count, never `#t` or `ipairs`.
+- `json.decode` does not throw on bad input, it returns `nil`, so `pcall` alone lets `nil` through: check `type(text) == "string"` and a length cap, decode, then reject `nil`.
 - Reject unknown enum values: `if not Config.Shops[shopId] then return false end`.
 
 ## Entity, Coords, And Buckets

@@ -179,6 +179,31 @@ async function testUi() {
     rmSync(out, { recursive: true, force: true });
 }
 
+function testTools() {
+    const run = (script, args) => spawnSync(process.execPath, [join(ROOT, script), ...args], { encoding: "utf8" });
+    const cases = [
+        [["CreateVehicle", "server", "returns", "0"], "skills/common/server-facts.md"],
+        [["latent", "event", "source", "0"], "Latent"],
+        [["steering", "lock", "donor", "--area", "car"], "car-forge/references/technique.md"],
+        [["visible", "ground", "--area", "map"], "map-forge/pipeline/"],
+    ];
+    for (const [args, expected] of cases) {
+        const found = run("scripts/lookup.mjs", args);
+        check(`lookup "${args.join(" ")}"`, found.status === 0 && found.stdout.includes(expected), found.stdout.slice(0, 400));
+    }
+    const doctor = run("scripts/pipeline.mjs", ["doctor"]);
+    check("pipeline doctor lists every tool", doctor.status === 0 && doctor.stdout.includes("build a car") && doctor.stdout.includes("Sollumz"), doctor.stdout + doctor.stderr);
+    for (const [suite, script] of [["prop", "build_prop.py"], ["map", "map_build.py"], ["car", "car_build.py"], ["livery", "uvraster.py"]]) {
+        const listed = run("scripts/pipeline.mjs", [suite]);
+        check(`pipeline lists ${suite}`, listed.stdout.includes(script), listed.stdout + listed.stderr);
+    }
+    const dir = mkdtempSync(join(tmpdir(), "infrontofx-board-"));
+    writeFileSync(join(dir, "spec.json"), readFileSync(join(ROOT, "concept-forge", "kit", "example-prop.json")));
+    const prompts = run("concept-forge/kit/prompts.mjs", [join(dir, "spec.json")]);
+    check("board kit writes prompts", prompts.status === 0 && existsSync(join(dir, "prompts", "1a.txt")), prompts.stdout + prompts.stderr);
+    rmSync(dir, { recursive: true, force: true });
+}
+
 function docFiles(dir, list = []) {
     for (const entry of readdirSync(dir)) {
         const full = join(dir, entry);
@@ -218,6 +243,7 @@ function testDocExamples() {
     rmSync(tmp, { recursive: true, force: true });
 }
 
+testTools();
 const ui = testUi();
 testHooks();
 testLint();
