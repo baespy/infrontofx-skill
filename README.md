@@ -157,7 +157,6 @@ The first checks structure, links and size budgets (root `SKILL.md` 10 KB, sub-s
 - The prop pipeline builds a cube and a prop from a three-view picture to a passed gate on Linux with Blender 4.2.3, Sollumz 2.9.1 as an extension and no PyMateria.
 - `infrontofx-blender` drove a live Blender 4.2.3 window and `infrontofx-nui` answered with its tools, both on Linux. Cars, and every map job that needs the GTA V files, are not tested here.
 - Maps: exported packages pass `inspect_map.py`; FPS has to be measured on a running server.
-- `infrontofx-blender`: the server starts and lists its tools; not yet tried against a live Blender by this project.
 
 ## Notes
 
