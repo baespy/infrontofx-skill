@@ -38,6 +38,7 @@ A set is cute or it is luxurious or it is street. Mixing lanes is what makes it 
 | raven blade: teal to violet to pink crystal, wide feather fan, beak | "not beautiful", "looks like AI made it" | rainbow gradient, three ideas at once, no seams, nothing a workshop could build |
 | baseball bat for "ไม้" | wrong weapon | "ไม้" in a weapon set is the pool cue |
 | orange cat holding a mackerel (knife), cat head and fish print (cue) | "still not beautiful" | the idea read well, the craft did not: plain tubes, one light level everywhere, pale empty floor. `templates/mascot_set.example.py` shows the method, not the bar |
+| moon knife: gold over blue enamel, night-sky blade, dark scene | "not beautiful at all" | better craft did not fix a guessed taste. After one rejection show numbered references and let the owner point; offer the AI-model route (`references/blender-mcp.md`, `split_ai_set.py`) for sculpted fantasy pieces |
 | clean tech knife and cue | approved | `templates/hardware_set.example.py`: the bar for clean tech only |
 
 Signs of a generated look, reject on sight: gradient through three or more hues, ornament without a job, feathers, crystals or wings nobody asked for, the same detail density everywhere, glow on everything, symmetrical flare around the cue head.
