@@ -27,9 +27,11 @@ Bespoke FiveM weapon skin and VFX forge for `1nfx_weaponskin`: any style from fi
 
 | Situation | Use |
 | --- | --- |
-| themed fantasy, creature, luxury, shop-grade set (งานแนวร้าน, ก้าม, มังกร) | `references/shop-grade-sets.md`, `scripts/blender/ornate_kit.py`, `templates/ornate_set.example.py` |
-| clean, street or tech skin, `Kill.Prop` | `build_<id>.py` on `lib_weapon_craft.py` + `references/universal-sculpt-craft.md` |
-| organic mascots, puffed text, drips, chibi heads | `WeaponForge.put_sdf_smooth()` or a `sculpt-forge` mesh via `forge.put_object()` |
+| **any new set, first** (แนวร้าน, น่ารัก, หรู) | `references/shop-style-lanes.md` |
+| clean or mascot set | `hardware_kit.py`, `templates/{hardware,mascot}_set.example.py` |
+| fantasy, creature, luxury (ก้าม, มังกร) | `references/shop-grade-sets.md`, `ornate_kit.py` |
+| `Kill.Prop`, other | `lib_weapon_craft.py`, `universal-sculpt-craft.md` |
+| puffed text, drips, chibi | `WeaponForge.put_sdf_smooth()` or a `sculpt-forge` mesh via `forge.put_object()` |
 | 1920x1080 screen overlay (`center60=0`) | `ScreenCanvas`, `render_clean_screens.py`, `render_fx_assets.py` |
 | AI set or bought model | `split_ai_set.py` + `templates/ai-set.example.json`, `import_ai_model.py` |
 | interactive modeling | `references/blender-mcp.md`; owner's live Blender 5.3: `references/live-blender-mcp.md` |

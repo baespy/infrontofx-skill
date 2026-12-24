@@ -2,6 +2,8 @@
 
 What makes the sets that sell look finished, and how to reach it with our own designs. Studied on 2026-12-24 from the public product pictures of a FiveM weapon shop the owner named (24 sets), then tried on an original set. Principles only: never copy a shop's models, textures, logo, set names or mascots.
 
+Pick the lane in `shop-style-lanes.md` first; this file covers the ornate ones.
+
 Use this route when the owner wants a fantasy, creature, luxury, seasonal or mascot set. The clean route (`clean-studio-craft.md`) stays for clean, street and tech briefs: sleek cue, small guard.
 
 ## What the sets have in common

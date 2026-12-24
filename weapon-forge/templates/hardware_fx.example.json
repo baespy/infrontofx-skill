@@ -1,0 +1,22 @@
+{"dict":"zeronine_fx","palette":{"core":"#ffffff","primary":"#ff6a1c","steel":"#cfd6e2"},
+"textures":[{"name":"dial","file":"hardware_fx/dial.png","size":512},{"name":"cut","file":"hardware_fx/slash.png","size":512},{"name":"num","file":"hardware_fx/num.png","size":256},{"name":"band","file":"hardware_fx/ribbon.png","width":512,"height":128}],
+"sheets":{"parts":{"grid":"4x4","size":1024,"cells":[{"shape":"image","file":"hardware_fx/part_0.png"},{"shape":"image","file":"hardware_fx/part_1.png"},{"shape":"image","file":"hardware_fx/part_2.png"},{"shape":"image","file":"hardware_fx/part_3.png"},{"shape":"image","file":"hardware_fx/part_4.png"},{"shape":"image","file":"hardware_fx/part_5.png"},{"shape":"image","file":"hardware_fx/part_6.png"},{"shape":"image","file":"hardware_fx/part_7.png"},{"shape":"image","file":"hardware_fx/part_8.png"},{"shape":"image","file":"hardware_fx/part_9.png"},{"shape":"image","file":"hardware_fx/part_10.png"},{"shape":"image","file":"hardware_fx/part_11.png"},{"shape":"image","file":"hardware_fx/part_12.png"},{"shape":"image","file":"hardware_fx/part_13.png"},{"shape":"image","file":"hardware_fx/part_14.png"},{"shape":"image","file":"hardware_fx/part_15.png"}]}},
+"effects":[
+{"name":"zeronine_hold","loop":true,"duration":1.2,"layers":[
+ {"name":"trail","use":"ribbon_trail","texture":"band","color":"core","size":0.10},
+ {"name":"bits","use":"shape_float","texture":"parts","frames":[10,15],"blend":"normal","color":"core","rate":4,"size":[0.05,0.09],"life":[0.6,1.0],"emissive":1.5},
+ {"use":"motes","color":"primary","color2":"core","rate":9}]},
+{"name":"zeronine_hit","duration":0.7,"layers":[
+ {"use":"flash","color":"core","size":0.6},
+ {"name":"cut","use":"flash","texture":"cut","color":"core","size":1.5,"life":[0.20,0.24],"rot":[-35,35],"emissive":16,"sizeKeys":[[0,0.7],[0.3,1],[1,1.08]],"alphaKeys":[[0,1],[0.45,1],[1,0]]},
+ {"name":"tags","use":"shape_burst","texture":"parts","frames":[0,8],"blend":"normal","color":"core","burst":7,"size":[0.20,0.34],"speed":[1.8,3.6],"life":[0.5,0.8],"emissive":1.4},
+ {"name":"shards","use":"crystal_break","texture":"parts","frames":[10,15],"blend":"normal","color":"core","burst":14,"size":[0.12,0.26],"align":"velocity","emissive":1.6},
+ {"use":"spark_burst","color":"primary","colorEnd":"primary","burst":26}]},
+{"name":"zeronine_kill","duration":2.2,"layers":[
+ {"use":"flash","color":"core","size":1.6,"start":0.04},
+ {"name":"dial","use":"magic_circle","texture":"dial","color":"core","size":2.6,"start":0.05,"life":[1.8,1.8],"emissive":34},
+ {"name":"beam","use":"light_beam","color":"primary","start":0.06,"size":0.8},
+ {"name":"num","use":"flash","texture":"num","color":"core","size":1.25,"offset":[0,0,0.95],"rot":[0,0],"start":0.10,"life":[1.5,1.5],"emissive":14,"sizeKeys":[[0,1.7],[0.09,0.94],[0.14,1],[1,1.04]],"alphaKeys":[[0,0],[0.06,1],[0.78,1],[1,0]]},
+ {"name":"tags","use":"shape_burst","texture":"parts","frames":[0,8],"blend":"normal","color":"core","burst":22,"size":[0.26,0.50],"speed":[1.8,4.4],"gravity":1.6,"life":[1.0,1.7],"radius":0.3,"start":0.08,"emissive":1.4},
+ {"name":"shards","use":"shape_burst","texture":"parts","frames":[10,15],"blend":"normal","color":"core","burst":26,"size":[0.16,0.34],"speed":[2.4,5.4],"gravity":1.2,"life":[0.7,1.4],"radius":0.2,"start":0.08,"emissive":1.6},
+ {"use":"spark_burst","color":"primary","colorEnd":"primary","burst":44,"start":0.08}]}]}
