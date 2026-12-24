@@ -1,0 +1,20 @@
+{
+  "kind": "map",
+  "what": "a huge open battle ground for a hundred players",
+  "title": "แมพวอร์โซนลอยฟ้า เลือก 1 แบบ",
+  "note": "ภาพใหญ่คือมุมที่คนเล่นเห็น",
+  "same": "One single solid island. Cover on the ground, waist to head high, in small groups far apart. One squad opens a supply crate. Underneath, two or three overlapping shells, a quarter of the width deep.",
+  "scale": "Forty adults in modern streetwear, mere specks, run in squads across the field and take cover; one hundred and fifty side by side would just span the floor.",
+  "second": "eye",
+  "does": "runs in the middle of the fight while a squad shoots from behind cover on the left",
+  "designs": [
+    { "name": "ICE ARCH", "line": "ลานน้ำแข็งใต้ซุ้มยักษ์", "ground": "polished ice with a deep blue ice river", "colours": "ice blue, white", "shape": "giant ice arch with a frozen waterfall",
+      "form": "a slice of glacier with one colossal arch: smooth white and blue ice sweeps up from the left rim, soars over the back of the field as high as a ten-storey house and comes down at the right rim, thick as a house at its feet, slim at the top. A frozen waterfall hangs from the arch. The floor is one wide flat field of pale blue ice with a frozen river of deeper blue winding through it, soft snow dunes along the rim." },
+    { "name": "ENDLESS TILES", "line": "กระเบื้องยาวถึงขอบฟ้า", "ground": "endless square tiles running to the horizon", "colours": "white turning to violet", "shape": "cliff of giant cubes with blossom trees",
+      "form": "a floor of tiles that rises into a hill of giant steps: the whole front and middle are perfectly flat and wide open, very large square tiles in pearl white turning tile by tile to deep violet towards the far edge; only at the left side the tiles climb in big cubes, irregular like a skyline, up to the height of an eight-storey house, blossom trees and a narrow waterfall on them; the right side runs straight out to the horizon." },
+    { "name": "FOOTBALL RING", "line": "สนามบอลใต้วงแหวนดอกไม้", "ground": "green football pitch", "colours": "green, white, violet", "shape": "ring roof on slanting pillars with wisteria",
+      "form": "a football pitch inside a ring: over the rim floats one continuous pearl-white ring roof, ten metres wide, high as a six-storey house, carried by nine slim legs that grow out of the ground like stems and lean outward; its underside is deep violet with a thin light line. The pitch is bright green grass with a bold two-tone wave pattern and white lines, two giant white goals at the ends. Wisteria hangs from the ring in long curtains on both sides." }
+  ],
+  "pick": 1,
+  "say": "แมพลอยฟ้า 3 แบบ แนะนำ 1 เอาเลขไหน"
+}

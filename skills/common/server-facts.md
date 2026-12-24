@@ -1,0 +1,66 @@
+# Server Facts
+
+What FXServer really does, for code that already follows the house rules. Read from the FXServer source by b3sty (citizenfx/fivem `7ed0acb0`, Legacy server) and reworded for this pack. Details and examples: `node scripts/lookup.mjs <words>`.
+
+## Natives That Only Ask A Client
+
+- Really on the server: `DeleteEntity`, routing buckets, `SetEntityOrphanMode`, culling radius, state bag writes, `CreateVehicleServerSetter`, `CreatePed`, `CreateObjectNoOffset`.
+- Forwarded to the client that owns the entity: `SetEntityCoords`, `SetEntityHeading`, `FreezeEntityPosition`, `SetPedArmour`, `GiveWeaponToPed`, `RemoveAllPedWeapons`, every `Task...`, `SetVehicleNumberPlateText`, `SetVehicleDoorsLocked`, `CreateVehicle`, `CreateObject`. The server does not read the new value back and a modified client can ignore it, so the true value stays in `ServerState`.
+- An entity nobody owns queues the request. Do not move an unowned vehicle: delete it and create it at the new place. Never loop a setter on one.
+- `CreateVehicle` needs a client nearby and returns `0` without one. Use `CreateVehicleServerSetter`; its handle works on the next line, with nobody online.
+- Do not use `CreatePedInsideVehicle`: `CreatePed`, then `TaskWarpPedIntoVehicle`. Create map blips on clients.
+- A resource with `server_only "yes"` must not call forwarded natives: clients drop the packet silently.
+
+## Getters That Mislead
+
+- `GetEntitySpeed` and `GetEntityVelocity` are 0 for peds and players. Read the vehicle, or compare positions over time.
+- `GetEntityCoords` never raises: for a dead handle it returns old or random coordinates. `DoesEntityExist` first, always.
+- A server-created vehicle no client has synced yet reads health 0. A cleanup loop deletes for low health only after it once saw health above 0.
+- `GetPlayerMaxHealth(src)` is 100 but `GetEntityHealth(ped)` counts to 200: compare with `GetPedMaxHealth(ped)`.
+- `GetVehicleNeonEnabled` is always `false` and headlight colour always 0: read vehicle mods on the owning client.
+- `GetAllVehicles`, `GetAllPeds`, `GetGamePool` and `GetEntitiesInRadius` return every routing bucket: filter by bucket. The model filter takes signed hashes (backticks) only; names are ignored silently and everything comes back.
+
+## Events
+
+- A net event can run after `playerDropped` of the same player, and state made there is never cleaned. Keep a roster (`playerJoining` in, `playerDropped` out) and stop when the player is not in it.
+- What the server sends from start code or `onResourceStart` is lost on players already online: the client asks with `:SV:ready` when it loads. Events to a player still in `playerConnecting` are lost too.
+- Two normal events from one client keep their order. Nothing else does: a state bag write and an event of the same tick arrive in any order, and a small latent event overtakes a large one. Dependent steps go into one event.
+- Limits: client to server 384 KiB per event and 128 KiB per second refill (kick); a state bag write above 128 KiB never reaches a client, silently; client commands 7 per second.
+- Latent uploads: keep the sum of `bps` under 250000 per player, always set a timeout, and version each snapshot, because an old transfer can arrive after a restart.
+- An event sent just before `DropPlayer` may not arrive: put the text in the drop reason.
+
+## Restart, Refresh, Manifest
+
+- `restart` runs stop and start in one command. After it the **new** instance receives `onServerResourceStop` with its own name: never clean up there.
+- `ensure [category]` can leave a dependent resource stopped: run `start [category]` after it. `restart [category]` does not exist.
+- After an edit of `fxmanifest.lua` run `refresh`. A syntax error prints nothing: the next `ensure` says started and runs no script. Check `GetResourceMetadata(name, "fx_version", 0)`.
+- `server_scripts "a.lua"` with a plural key and a plain string is stored under a name nobody reads. Plural keys take a table.
+- One `*` in a folder part matches nothing (`modules/*/sv.lua`): use `**`.
+- Two folders with one resource name: the one higher up wins, often the old copy. Two `stream/` files with one base name become one.
+- `provide` redirects `GetResourceState` and `ensure`, not exports.
+
+## Convars And Commands
+
+- All convars of the `server.cfg` tree are read before the first resource starts. A wrong value is a wrong name or path, not the order.
+- A name once written with `setr` or `sets` stays public until the server restarts, even after `set`: never reuse it for a secret.
+- Read engine booleans with `GetConvarInt(name, 0) == 1`.
+- When a command name is taken, `RegisterCommand` swaps the handler but keeps the old `restricted` value, so an admin command can inherit open access. Prefix names and check the ACE inside. A command and a convar never share a name.
+
+## What Things Cost
+
+Timed by b3sty on FXServer 38435 (Linux). Another CPU moves the numbers, hardly the ratios.
+
+| Operation | Time |
+| --- | --- |
+| local function call | 0.02 us |
+| new two-value table | 0.12 us |
+| native such as `GetGameTimer` | 0.1-0.4 us |
+| `TriggerClientEvent`, four values, before recipients | 2 us |
+| `CreateThread` | 4 us |
+| `TriggerEvent` with one handler | 14 us |
+| export call | 29 us |
+| `json.encode` of 40 rows with four fields | 21 us |
+
+- One export call costs a thousand function calls: inside a resource call methods, across resources ask once for a list. 200 export calls in one tick are 6 of its 50 ms.
+- A thread is for something that waits long; short work for many goes in one loop, sliced by time (`os.nanotime()`, about 8 ms, then `Wait(0)`), not by count.
+- Tables never shrink: replace one that spiked. `table.create` takes both numbers. `s = s .. x` in a loop is quadratic: `table.concat`.

@@ -106,7 +106,7 @@ function Template:OnBuy(data, cb)
     local ok, result = lib.callback.await(scriptname .. ":SV:buy", false, {
         shopId = self.PlayerState.shopId,
         item = data.item,
-        amount = tonumber(data.amount) or 0,
+        amount = math.tointeger(data.amount) or 0,
     })
     cb({ ok = ok == true, result = result })
 end

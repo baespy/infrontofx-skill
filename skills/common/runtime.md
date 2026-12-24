@@ -5,7 +5,9 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 ## Threads And Waits
 
 - Every long-running loop must yield. A loop without `Wait` stalls its Lua runtime.
-- `Wait(0)` resumes next frame and is reserved for active drawing or control reads. Idle work sleeps or stops.
+- Client: `Wait(0)` resumes on the next frame and is reserved for active drawing or control reads; `Wait(1)` to about `Wait(15)` cost the same at 60 FPS. Server: the main thread ticks every 50 ms, so `Wait(0)` is 20 times a second and `Wait(50)` can take about 100 ms. Idle work sleeps or stops.
+- `ClearTimeout(id)` works only inside the handler run or thread step that called `SetTimeout`; later the callback still fires. Cancel with a generation counter the callback checks.
+- Client Lua has no `os` and no `io`: check this first when code moves into `core/sh_*.lua`.
 - Start loops only when needed and give them an explicit state-based exit path.
 - Do not create one thread per event, entity, player, delayed message, or retry. Use one bounded scheduler or queue when work shares a lifecycle.
 - Threads and event handlers only call methods; the logic lives in the module.
@@ -22,13 +24,15 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 - Identity comes from runtime `source` and server-side framework state (`Core.GetPlayerFromId(src)`), never from the client payload.
 - Resolve `xPlayer` once per job and nil-check it before use; do not keep it across a yield.
 - The scheduler sets `source` before it runs the handler and puts the previous value back as soon as the handler first yields (checked in `fxserver/citizen/scripting/lua/scheduler.lua`, 2026-11-27), so a bare `source` after a `Wait` or await is stale or nil. Lint rule `source-after-yield`.
-- Server ids come from a 16-bit counter that wraps, so reuse needs about 65k more joins; the real risk is a per-`src` table that `playerDropped` never clears. In `playerConnecting` the id is temporary (65536 and up) and is replaced when the player joins, so never key state by it past the handshake.
+- Server ids come from a 16-bit counter that wraps, so on FiveM Legacy reuse needs about 65k more joins; Cfx documents that GTAV Enhanced can give a freed id to the very next player, so always compare the identifier after a yield. The other risk is a per-`src` table that `playerDropped` never clears. In `playerConnecting` the id is temporary (65536 and up) and is replaced when the player joins, so never key state by it past the handshake.
 - `GetPlayerIdentifiers(src)` is not an existence check (it returns a table for an invalid id): use `DoesPlayerExist(src)` or `GetPlayerName(src)` and confirm `src > 0`.
 
 ## Dependencies And Exports
 
 - Declare mandatory providers in `fxmanifest.lua`; do not hide load-order races with arbitrary waits.
 - An object returned by an export can become stale when its provider restarts. Re-acquire restart-sensitive objects or handle the provider start/stop events.
+- Reconnect to a provider from `onServerResourceStart` (client: `onClientResourceStart`), never from `onResourceStart`: there an export used before the restart still points into the dead instance and throws. Save and clean up only in `onResourceStop`.
+- Client start code goes in `onClientResourceStart` or a thread, never in `onResourceStart`: that event has already fired for a joining player, and it passes every `ensure` test.
 - Call an export through its runtime proxy at use time (`exports["1nfx_processbar"]:...`). Cache immutable data, not opaque provider state.
 - Use `GetResourceState` only for optional integrations. Mandatory dependencies should fail clearly.
 - `exports["name"]` is never nil, so `if exports["name"] then` guards nothing: indexing a method on a provider that has not started throws `No such export <method> in resource <name>`. Check `GetResourceState(name) == "started"`, `pcall` the call, or call from that resource's start event.
@@ -54,7 +58,7 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 ## Game Builds And Lua Version
 
 - The running build decides which natives exist and how some behave. Client: compare `GetGameBuildNumber()` with the native's minimum build. Server: `GetGameBuildNumber()` returns 0, so read `GetConvarInt("sv_enforceGameBuild", 0)`, which returns the artifact default when nothing is set. Guard a newer-build native with a build check and an explicit fallback, and record the build in `memory/` when behavior differs by build.
-- Cfx removed Lua 5.3 in June 2025, so every script runs Lua 5.4 and `lua54 "yes"` is deprecated; house manifests keep the line for older artifacts. From server artifact 37850 a metatable that defines `__lt` also needs `__le`, because `<=` on tables is no longer emulated (`memory/common-errors.md`).
+- Cfx removed Lua 5.3 in June 2025, so every script runs Lua 5.4 and `lua54 "yes"` is deprecated; house manifests keep the line for older artifacts. From about server artifact 37346 a metatable that defines `__lt` also needs `__le`, because `<=` on tables is no longer emulated (`memory/common-errors.md`).
 
 ## Review
 

@@ -156,7 +156,7 @@ function Template:OnBuy(data, cb)
         cb({ ok = false })
         return
     end
-    local ok, money = self:Buy(data.item, math.floor(tonumber(data.amount) or 0))
+    local ok, money = self:Buy(data.item, math.tointeger(data.amount) or 0)
     cb({ ok = ok, money = money })
 end
 
