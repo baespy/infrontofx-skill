@@ -13,8 +13,7 @@ Bespoke FiveM weapon skin and VFX forge for `1nfx_weaponskin`: any style from fi
 2. Brief: break the concept into silhouette and slot contract, form language, hardware, graphics, material and night contrast, Hold/Hit/Kill VFX (`references/universal-sculpt-craft.md`; style families are benchmarks, never presets).
 3. Copy `templates/skin-spec.example.json` to `weapon_<id>/source/spec.json`; check originality (Hard rules).
 4. Model: write `weapon_<id>/source/build_<id>.py` on `scripts/blender/lib_weapon_craft.py` (`WeaponForge`, `sculpt_sleek_cue`, `sculpt_tactical_knife`, `sculpt_sleek_bat`, `sculpt_bottle_vessel`, `sculpt_pistol_chassis`, `blade_loft`, `render_vector_decal`, `setup_clean_studio`, `pbr_*` shaders, `bake(..., pbr=True)`, `finish_weapon`; organic or kawaii only: `put_sdf_smooth`, `sculpt-forge`).
-   - Poolcue stays sleek and straight (`max_r <= 0.021 m`, tip `<= 0.020 m`): no petals, wings or crystal bouquets (the "lotus" mistake) unless the owner asks for a wand.
-   - Bottle and Knife read as a real ergonomic knife (`sculpt_tactical_knife`, `bolster <= 0.036 m`): no medieval crossguards, no cone spikes.
+   - Clean brief: Poolcue sleek and straight (`max_r <= 0.021 m`), knives ergonomic (`bolster <= 0.036 m`), no guards or spikes. Themed brief: ornate, one-sided cue head. Never the all-round "lotus" flare.
    - Surfaces split 70 / 20 / 10: matte base, CNC detail and graphics, 5-10% bold accent. No Voronoi crack noise, no pale white-on-silver with hair-thin inlays (midday sun turns them into white PVC): pair light panels with dark blocks (`#0c1018`) and saturated accents. Emissive shows the bake directly: keep bake lighting low.
    - Preview: `& $blender -t 10 -b --factory-startup --python-exit-code 1 -P build_<id>.py -- --preview`; open front, 3/4, close-up; iterate; bake 1024, icons, `.ydr`/`.ytd`; `validate_model.py` `RESULT fail=0`.
    - **Gate before bake and export:** `scripts/blender/qa_weapon.py --slot <slot> --final` must print `"pass":true`, and the `scripts/blender/review_shots.py` sheet (solid, then `--mode silhouette --tile 160`) must be opened and judged. Numbers alone never pass.
@@ -28,7 +27,8 @@ Bespoke FiveM weapon skin and VFX forge for `1nfx_weaponskin`: any style from fi
 
 | Situation | Use |
 | --- | --- |
-| any custom weapon skin or `Kill.Prop` (primary) | `build_<id>.py` on `lib_weapon_craft.py` + `references/universal-sculpt-craft.md` |
+| themed fantasy, creature, luxury, shop-grade set (งานแนวร้าน, ก้าม, มังกร) | `references/shop-grade-sets.md`, `scripts/blender/ornate_kit.py`, `templates/ornate_set.example.py` |
+| clean, street or tech skin, `Kill.Prop` | `build_<id>.py` on `lib_weapon_craft.py` + `references/universal-sculpt-craft.md` |
 | organic mascots, puffed text, drips, chibi heads | `WeaponForge.put_sdf_smooth()` or a `sculpt-forge` mesh via `forge.put_object()` |
 | 1920x1080 screen overlay (`center60=0`) | `ScreenCanvas`, `render_clean_screens.py`, `render_fx_assets.py` |
 | AI set or bought model | `split_ai_set.py` + `templates/ai-set.example.json`, `import_ai_model.py` |

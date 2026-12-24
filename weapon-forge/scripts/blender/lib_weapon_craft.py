@@ -4314,14 +4314,18 @@ def render_dual_icons(slot, ob, comp_path, card_path, accent_hex="#ff3a98", glow
 
 
 def finish_weapon(forge, mats, sid, slot, out_dir, ydr_dir="", bake=0, icons=False,
-                  samples=32, accent_hex="#ff3a98", glow_hex="#29e8ff", sharp_deg=42.0, pbr=False):
+                  samples=32, accent_hex="#ff3a98", glow_hex="#29e8ff", sharp_deg=42.0, pbr=False, prepared=None):
     """One-call universal finalizer for ANY custom weapon across all 7 slots."""
     import export_ydr
 
     os.makedirs(out_dir, exist_ok=True)
     m_prefix = "w_pi" if slot == "revolver" else "w_me"
     mname = f"{m_prefix}_{sid}_{slot}"
-    ob, tris = finalize_mesh(forge, mname, mats, sharp_deg=sharp_deg)
+    if prepared is None:
+        ob, tris = finalize_mesh(forge, mname, mats, sharp_deg=sharp_deg)
+    else:
+        ob, tris = prepared, sum(len(p.vertices) - 2 for p in prepared.data.polygons)
+        ob.name = ob.data.name = mname
     lo, hi = compute_bounds(ob)
     info = {
         "model": mname, "slot": slot, "tris": tris,
@@ -4363,12 +4367,16 @@ def finish_weapon(forge, mats, sid, slot, out_dir, ydr_dir="", bake=0, icons=Fal
     return ob, info
 
 
-def finish_kill_prop(forge, mats, prop_name, out_dir, ydr_dir="", bake=512, samples=28, pbr=False):
+def finish_kill_prop(forge, mats, prop_name, out_dir, ydr_dir="", bake=512, samples=28, pbr=False, prepared=None):
     """Build, bake and export a standalone low-poly 3D Kill.Prop finisher (sword_drop, black_hole, chrome_cross, winged_emblem)."""
     import export_ydr
 
     os.makedirs(out_dir, exist_ok=True)
-    ob, tris = finalize_mesh(forge, prop_name, mats, sharp_deg=42.0)
+    if prepared is None:
+        ob, tris = finalize_mesh(forge, prop_name, mats, sharp_deg=42.0)
+    else:
+        ob, tris = prepared, sum(len(p.vertices) - 2 for p in prepared.data.polygons)
+        ob.name = ob.data.name = prop_name
     png_p, dds_p = bake_texture(ob, int(bake), out_dir, samples=samples, pbr=pbr)
     rig = add_skeleton(ob, prop_name, "bottle")
     sc = bpy.data.scenes.new(prop_name)
