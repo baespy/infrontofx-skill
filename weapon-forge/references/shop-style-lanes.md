@@ -39,6 +39,7 @@ A set is cute or it is luxurious or it is street. Mixing lanes is what makes it 
 | baseball bat for "ไม้" | wrong weapon | "ไม้" in a weapon set is the pool cue |
 | orange cat holding a mackerel (knife), cat head and fish print (cue) | "still not beautiful" | the idea read well, the craft did not: plain tubes, one light level everywhere, pale empty floor. `templates/mascot_set.example.py` shows the method, not the bar |
 | moon knife: gold over blue enamel, night-sky blade, dark scene | "not beautiful at all" | better craft did not fix a guessed taste. After one rejection show numbered references and let the owner point; offer the AI-model route (`references/blender-mcp.md`, `split_ai_set.py`) for sculpted fantasy pieces |
+| board of four printed knives (chili stickers, waves, circuit lines, damascus) | "do not like any of them, do it again" | all four had the same grip, guard and blade build: four prints on one form are one idea. The next board changes the silhouette and the way it is built |
 | clean tech knife and cue | approved | `templates/hardware_set.example.py`: the bar for clean tech only |
 
 Signs of a generated look, reject on sight: gradient through three or more hues, ornament without a job, feathers, crystals or wings nobody asked for, the same detail density everywhere, glow on everything, symmetrical flare around the cue head.
@@ -98,6 +99,15 @@ Seen in the clips: a weapon is about a tenth of the screen, so silhouette, brigh
 One guess at a time failed five times. New set or new lane: read the verdict table, look at references, draw **four really different knives** (shape, material and print all differ) under the same light, put them on one board numbered 1-4 with a two-word name, and grade them yourself first. Only the picked number gets the cue, the detail pass, then effects.
 
 What code does best is a real hard-surface knife with flat graphic print: `templates/print_art.example.py` draws the prints as SVG pages (sticker bomb with die-cut borders, waves, circuit lines; screenshot each at 3600x900 and save a mirrored `_back.png`), and `templates/printed_knives.example.py` builds four knives from them. Prints need `contrast=False` and a coat of 0.15 or less, or they look washed out. Carved fantasy is the weakest thing to make this way.
+
+**Silhouette first.** Before any material, the four must be told apart as black shapes: hook with a ring, long blade with a round guard, fat bar on a stick, open V. Then give each its own construction (ring tang and scales, cord wrap over ray skin with gold fittings, glaze over ice with a bite, two pierced handles on pivots) and its own floor colour. A new print never counts as a new design.
+
+`scripts/blender/picture_kit.py` makes that kind of picture, `templates/silhouette_board/` holds four worked examples (`claw`, `samurai`, `ice`, `fly`), run as `blender -b -P <example> -- out.png 40 1200` (needs scipy; `ice` also scikit-image). In centimetres, the knife lies in XY and Z looks at the camera:
+
+- `blade(spine, edge, half, grind, mats, swedge)` grinds any curve, hooked or straight; `plate` cuts scales and tangs with holes; `lathe`, `tube`, `bolt`; `sdf_mesh` for soft or melted shapes; `Mat` with `brushed`, `noise`, `bmp`, `ramp`.
+- What made metal look real: a studio HDRI, three strip lights and one very large card above the camera, seen only in reflections, that goes from bright to dark. Without the card flat steel is black. Set `card` per knife.
+- Preview at 12 samples and 700 px takes about 30 s; fix the shape there, never in the full render.
+- For pictures only. The game mesh of the picked knife is built again within its triangle budget.
 
 Order: picture first. Do not build particles, sounds or game files until the owner approves the picture.
 
