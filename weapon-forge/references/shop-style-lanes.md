@@ -37,8 +37,8 @@ A set is cute or it is luxurious or it is street. Mixing lanes is what makes it 
 | dark collage of four small weapons | "very hard to look at" | one weapon, large, bright plain floor |
 | raven blade: teal to violet to pink crystal, wide feather fan, beak | "not beautiful", "looks like AI made it" | rainbow gradient, three ideas at once, no seams, nothing a workshop could build |
 | baseball bat for "ไม้" | wrong weapon | "ไม้" in a weapon set is the pool cue |
-| orange cat holding a mackerel (knife), cat head and fish print (cue) | not judged yet | first try of the mascot lane: `templates/mascot_set.example.py` |
-| clean tech knife and cue | approved | `templates/hardware_set.example.py` is the quality bar |
+| orange cat holding a mackerel (knife), cat head and fish print (cue) | "still not beautiful" | the idea read well, the craft did not: plain tubes, one light level everywhere, pale empty floor. `templates/mascot_set.example.py` shows the method, not the bar |
+| clean tech knife and cue | approved | `templates/hardware_set.example.py`: the bar for clean tech only |
 
 Signs of a generated look, reject on sight: gradient through three or more hues, ornament without a job, feathers, crystals or wings nobody asked for, the same detail density everywhere, glow on everything, symmetrical flare around the cue head.
 
@@ -70,6 +70,29 @@ Signs of a generated look, reject on sight: gradient through three or more hues,
 | `join(name)`, `game(...)`, `shop(path, items)` | one mesh; bake and export; shop picture on a bright floor. Pastel sets: `contrast=False, power=0.7` |
 
 Layers of a handle need at least 1.1 mm between parallel faces or stand exactly on each other, or `qa_weapon.py` reports `zfight`. A small part must stand at least 1.1 mm proud of a round one, or lie well inside it. Do not bevel the cutting edge: bevel by weight, or it comes out ragged.
+
+## Craft: what separates a shop piece from a plain model
+
+Found by putting our renders beside the shop pictures at the same size, then watching 11 clips frame by frame.
+
+| Shop piece | Plain model |
+| --- | --- |
+| raised ornament over a second material (gold over gem or lacquer) on every large face | smooth primitives |
+| light lives inside the piece: dark core to near-white edge, one hue | same brightness everywhere |
+| curved blade and grip, wide guard that wraps the blade | straight tube, small guard |
+| dark themed scene, warm key, cold rim, slight angle that shows thickness | flat view on a pale floor |
+
+Seen in the clips: a weapon is about a tenth of the screen, so silhouette, bright outline and 2-3 clear colours matter more than tiny detail; at night the whole texture glows. A kill is at full size within 0.3 s, its ground ring reaches about 3 m across, something stands taller than the victim, and it stays 1 s or longer.
+
+`scripts/blender/relief_kit.py`, `ReliefKit(x0, x1, z0, z1, step)`, sculpts a flat weapon as a height field in millimetres and paints colour, metal, roughness and glow per point:
+
+- `polygon`, `ellipse`, `stroke` return a distance field, negative inside; combine with `minimum` and `maximum`.
+- `solid` adds a body, `raise_` lays ornament on top, `carve` cuts in, `paint` colours, `age` darkens hollows and brightens ridges, `mesh` builds both sides.
+- Enamel in metal: solid, carve an inset 1.3 mm from the edge, paint a dark-to-bright gradient along the length, raise a rib and barbs.
+- Fade body height to zero at the outline, or tips look like cut board. Use 60 or more samples in a tapered `stroke`, or its surface shows grain.
+- Step 0.2 gives about half a million points: for pictures and baking only, never for the game mesh.
+
+Order: picture first. Do not build particles, sounds or game files until the owner approves the picture.
 
 ## Before the owner sees it
 

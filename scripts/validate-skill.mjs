@@ -17,6 +17,7 @@ const REQUIRED = [
     "weapon-forge/references/shop-grade-sets.md",
     "weapon-forge/references/shop-style-lanes.md",
     "weapon-forge/scripts/blender/hardware_kit.py",
+    "weapon-forge/scripts/blender/relief_kit.py",
     "weapon-forge/templates/hardware_set.example.py",
     "weapon-forge/templates/hardware_fx.example.json",
     "weapon-forge/templates/mascot_set.example.py",
