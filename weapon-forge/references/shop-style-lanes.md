@@ -93,6 +93,12 @@ Seen in the clips: a weapon is about a tenth of the screen, so silhouette, brigh
 - Fade body height to zero at the outline, or tips look like cut board. Use 60 or more samples in a tapered `stroke`, or its surface shows grain.
 - Step 0.2 gives about half a million points: for pictures and baking only, never for the game mesh.
 
+### Four at once, the owner picks
+
+One guess at a time failed five times. New set or new lane: read the verdict table, look at references, draw **four really different knives** (shape, material and print all differ) under the same light, put them on one board numbered 1-4 with a two-word name, and grade them yourself first. Only the picked number gets the cue, the detail pass, then effects.
+
+What code does best is a real hard-surface knife with flat graphic print: `templates/print_art.example.py` draws the prints as SVG pages (sticker bomb with die-cut borders, waves, circuit lines; screenshot each at 3600x900 and save a mirrored `_back.png`), and `templates/printed_knives.example.py` builds four knives from them. Prints need `contrast=False` and a coat of 0.15 or less, or they look washed out. Carved fantasy is the weakest thing to make this way.
+
 Order: picture first. Do not build particles, sounds or game files until the owner approves the picture.
 
 ## Before the owner sees it

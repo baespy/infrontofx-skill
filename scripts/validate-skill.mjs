@@ -21,6 +21,8 @@ const REQUIRED = [
     "weapon-forge/templates/hardware_set.example.py",
     "weapon-forge/templates/hardware_fx.example.json",
     "weapon-forge/templates/mascot_set.example.py",
+    "weapon-forge/templates/print_art.example.py",
+    "weapon-forge/templates/printed_knives.example.py",
     "weapon-forge/scripts/blender/ornate_kit.py",
     "weapon-forge/templates/ornate_set.example.py",
     "weapon-forge/templates/ornate_fx.example.json",
