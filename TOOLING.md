@@ -55,7 +55,15 @@ Worth adding by hand, not included:
 
 Do not install the original superpowers, ponytail, caveman, impeccable, unslop or ui-craft next to this pack: they load on the same words and give opposite orders (git worktrees, tests first, their own look). What each became here: `references/skill-map.md`.
 
-If an MCP server does not start on Windows, Node is not on PATH, or `npx` must be called through `cmd`: `claude mcp add <name> -- cmd /c npx -y <package>`.
+The plugins start their server through `launch.mjs`: it installs the pinned version once into `<cache>/mcp/` and then runs it directly with Node, so there is no `npx` on every start and no `cmd /c` problem on Windows.
+
+Check all of them in one go, with versions, tool count and start time:
+
+```bash
+node scripts/pipeline.mjs mcp
+```
+
+`MISSING` names the reason. The usual one is Node not on PATH. `node scripts/pipeline.mjs mcp bridge` puts the bridge into Blender once.
 
 ## Other MCP servers
 

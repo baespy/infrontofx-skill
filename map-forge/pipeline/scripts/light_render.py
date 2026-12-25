@@ -27,8 +27,9 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import lodlights  # noqa: E402
 
-import addon_utils
 import bpy
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector
 
 K_WATT = 4 * math.pi ** 2
@@ -359,15 +360,15 @@ def main():
     site = spec['site']
     origin = (site['x'], site['y'])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
     lit = os.path.join(out, 'lit') + os.sep
     sollumz = {}
     placed = []
     for e in plc['entities']:
         m = e['archetype']
         before = set(bpy.data.objects)
-        bpy.ops.sollumz.import_ytyp_io(directory=lit, files=[{'name': m + '.ytyp'}])
-        bpy.ops.sollumz.import_assets(directory=lit, files=[{'name': m + '.ydr'}])
+        SollumzBridge.load(lit, m + '.ytyp')
+        SollumzBridge.load(lit, m + '.ydr')
         new = [o for o in bpy.data.objects if o not in before]
         root = next(o for o in new if o.parent is None and o.type == 'EMPTY')
         q = e['q']
@@ -388,8 +389,8 @@ def main():
             continue
         before = set(bpy.data.objects)
         if os.path.isfile(os.path.join(lit, m + '.ytyp')):
-            bpy.ops.sollumz.import_ytyp_io(directory=lit, files=[{'name': m + '.ytyp'}])
-        bpy.ops.sollumz.import_assets(directory=lit, files=[{'name': m + '.ydr'}])
+            SollumzBridge.load(lit, m + '.ytyp')
+        SollumzBridge.load(lit, m + '.ydr')
         new = [o for o in bpy.data.objects if o not in before]
         sollumz[m] = sollumz_lights_from(new)
         for o in new:

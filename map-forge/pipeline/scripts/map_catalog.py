@@ -267,7 +267,7 @@ def thumbs(names, size=(512, 512), samples=16):
             import subprocess
             log = os.path.join(tmp, 'blender.log')
             with open(log, 'w', encoding='utf-8') as lf:
-                subprocess.run([BLENDER, '-b', '--factory-startup', '--python', os.path.join(HERE, 'render_blender.py'), '--', man],
+                subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', os.path.join(HERE, 'render_blender.py'), '--', man],
                                stdout=lf, stderr=subprocess.STDOUT, timeout=600 + 30 * len(todo))
             with open(log, encoding='utf-8', errors='replace') as f:
                 text = f.read()

@@ -23,6 +23,9 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prop_verify import enable, world  # noqa: E402
 
@@ -39,7 +42,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     enable()
     sc = bpy.context.scene
-    bpy.ops.sollumz.import_assets(directory=stream + os.sep, files=[{'name': name + '.ydr'}])
+    SollumzBridge.load(stream, name + '.ydr')
     for o in sc.objects:
         if o.sollum_type and o.sollum_type.startswith('sollumz_bound'):
             o.hide_render = True

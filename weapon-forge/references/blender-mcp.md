@@ -28,11 +28,11 @@ Start the live window with its server (the owner runs this):
 
 | | `blender` (Blender Foundation) | `rust-blender-mcp` (EL4CTEO, optional) |
 | --- | --- | --- |
-| Status | installed, 26 tools, works with 5.3 | in the `infrontofx-blender` plugin, 21 tools, v0.6.0, Apache-2.0, young project |
+| Status | installed, 26 tools, works with 5.3 | in the `infrontofx-blender` plugin, 21 tools, v0.7.0, Apache-2.0, young project |
 | Blender | 5.x live window, plus `*_for_cli` tools on a file | 4.2 or newer, so it drives **4.2.3 live** and the `BLENDER17` problem disappears |
 | Style | Python code in `execute_blender_code` | typed tools (`object`, `modifier`, `mesh_edit`, `uv`, `bake`, `look`, `measure`), each change one undo step that rolls back on failure |
-| Best at | offline API and manual search, reading `.blend` files without a window | shaping step by step, looking from many angles in one call, mesh check for games (`measure`, profile `game`) |
-| Checked here | used by the owner | the server starts and lists its tools; not yet tried on the owner's PC |
+| Best at | offline API and manual search, reading `.blend` files without a window | shaping step by step, looking from many angles in one call, mesh check for games (`measure`, profile `game`), real UV overlaps (`uv`, method `audit`) |
+| Checked here | used by the owner | drove a Blender 4.2.3 window on Linux on 2026-12-24 (`session`, `measure` profile `game`, `uv` audit, `look`); not yet tried on the owner's PC |
 
 Use one of them per Blender window. Add the first by hand:
 
@@ -43,12 +43,14 @@ claude mcp add --scope user blender -- "<home>\blender-mcp\uv.exe" run --project
 The second needs its bridge inside Blender once, with the version that should be driven:
 
 ```powershell
-npx -y @el4cteo/rust-blender-mcp@0.6.0 --blender "C:\Tools\blender-4.2.3-windows-x64\blender.exe" install
+node scripts/pipeline.mjs mcp
 ```
 
 ```powershell
-npx -y @el4cteo/rust-blender-mcp@0.6.0 doctor
+node scripts/pipeline.mjs mcp bridge
 ```
+
+The first starts every MCP server of the pack, asks for its tools and checks the Blender side; the second installs the bridge. `mcp launch` opens a Blender that already has the bridge and installs nothing. All three use the newest Blender they find; set `BLENDER` to choose another.
 
 Leave its script mode on `guarded` (the default). Neither server may listen outside `localhost`; close the bridge when the shaping is done.
 

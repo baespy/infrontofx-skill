@@ -15,17 +15,23 @@ import os
 import struct
 import sys
 
-import addon_utils
 import bmesh
 import bpy
 from mathutils import Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 
 
 def enable():
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
 
 
 def engine(sc):
+    if os.environ.get('INFRONTOFX_CPU'):
+        sc.render.engine = 'CYCLES'
+        sc.cycles.samples = 12
+        sc.cycles.use_denoising = True
+        return
     for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
         try:
             sc.render.engine = eng
@@ -116,7 +122,7 @@ def main():
         magic, ver, vf, pf = struct.unpack('<4sIII', open(os.path.join(stream, f), 'rb').read(16))
         facts['headers'][f] = {'magic': magic.decode('ascii', 'replace'), 'version': ver, 'bytes': os.path.getsize(os.path.join(stream, f))}
     # ytyp first: with the drawable already in the scene, Sollumz links it and fills physicsDictionary in what it shows
-    bpy.ops.sollumz.import_ytyp_io(directory=stream + os.sep, files=[{'name': name + '.ytyp'}])
+    SollumzBridge.load(stream, name + '.ytyp')
     sc = bpy.context.scene
     for yt in sc.ytyps:
         for ar in yt.archetypes:
@@ -124,7 +130,7 @@ def main():
                                         'hdTextureDist': round(ar.hd_texture_dist, 2), 'txd': ar.texture_dictionary,
                                         'phys': ar.physics_dictionary, 'bbMin': [round(v, 3) for v in ar.bb_min],
                                         'bbMax': [round(v, 3) for v in ar.bb_max], 'bsRadius': round(ar.bs_radius, 3)})
-    bpy.ops.sollumz.import_assets(directory=stream + os.sep, files=[{'name': name + '.ydr'}])
+    SollumzBridge.load(stream, name + '.ydr')
     bpy.context.view_layer.update()
     model_objs = []
     for o in sc.objects:

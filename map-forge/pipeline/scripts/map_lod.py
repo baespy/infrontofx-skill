@@ -221,7 +221,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         cfg = {'out': fw(d), 'pieces': mesh_pieces, 'entities': mesh_ents, 'models': models}
         json.dump(cfg, open(os.path.join(d, 'cfg.json'), 'w'), indent=1)
-        code, txt = sh([BLENDER, '-b', '--factory-startup', '-P', os.path.join(HERE, 'lod_mesh.py'), '--', os.path.join(d, 'cfg.json')])
+        code, txt = sh([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'lod_mesh.py'), '--', os.path.join(d, 'cfg.json')])
         open(os.path.join(d, 'blender.log'), 'w', encoding='utf-8').write(txt)
         if code != 0 or not os.path.exists(os.path.join(d, 'lod_mesh.json')):
             raise SystemExit('lod_mesh.py failed, see %s/blender.log' % d + '\n' + txt[-800:])
@@ -418,7 +418,7 @@ def preview(spec, state, out, P):
              {'name': 'far_ref_lod', 'mode': 'lod', 'cam': far, 'target': tgt, 'fov': fov(df, diag * 1.15), 'size': [1280, 720]}]
     cfg = {'out': fw(pdir), 'stream': fw(os.path.join(out, 'stream')), 'levels': levels, 'hd': hd, 'lod': lod, 'ground': fw(os.path.join(pdir, 'ground.npy')), 'shots': shots}
     json.dump(cfg, open(os.path.join(pdir, 'cfg.json'), 'w'), indent=1, default=str)
-    code, txt = sh([BLENDER, '-b', '--factory-startup', '-P', os.path.join(HERE, 'lod_preview.py'), '--', os.path.join(pdir, 'cfg.json')])
+    code, txt = sh([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'lod_preview.py'), '--', os.path.join(pdir, 'cfg.json')])
     open(os.path.join(pdir, 'blender.log'), 'w', encoding='utf-8').write(txt)
     if code != 0 or not os.path.exists(os.path.join(pdir, 'preview.json')):
         raise SystemExit('lod_preview.py failed, see %s/blender.log\n%s' % (pdir, txt[-800:]))

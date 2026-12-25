@@ -28,8 +28,8 @@ done
 python -I "$T/carsurvey.py" "$OUT/survey.json" "$OUT/rb/$NAME.yft.xml" "$OUT/rb/${NAME}_hi.yft.xml"
 rm -rf "$OUT/pack"
 python -I "$T/car_pack.py" "$BUILD" "$YTD" "$OUT/pack/$NAME" --name "$NAME" --donor-model "$DONOR" --donor-handling "$DHAND" --yft-dir "$OUT/yft" "$@" | cut -c1-200
-"$BL" -b --factory-startup -P "$T/car_harness.py" -- "$OUT/pack/$NAME/stream/$NAME.yft" "$OUT/pack/$NAME/data/handling.meta" "$OUT/harness.json" --ref "$REF" 2>&1 | grep -E "^HARNESS" | cut -c1-220
-"$BL" -b --factory-startup -P "$T/carrender.py" -- "$OUT/pack/$NAME/stream/$NAME.yft" "$OUT/render" --paint "$PAINT" > "$OUT/render.log" 2>&1
+"$BL" -b --factory-startup --python-exit-code 1 -P "$T/car_harness.py" -- "$OUT/pack/$NAME/stream/$NAME.yft" "$OUT/pack/$NAME/data/handling.meta" "$OUT/harness.json" --ref "$REF" 2>&1 | grep -E "^HARNESS" | cut -c1-220
+"$BL" -b --factory-startup --python-exit-code 1 -P "$T/carrender.py" -- "$OUT/pack/$NAME/stream/$NAME.yft" "$OUT/render" --paint "$PAINT" > "$OUT/render.log" 2>&1
 grep -E "READBACK" "$OUT/render.log"
 python -I -c "import json,sys; c=json.load(open(sys.argv[1]))['checks']; sys.exit(any(x['result']=='FAIL' for x in c))" "$OUT/harness.json" \
   && { echo "FINISH PASS $OUT"; exit 0; } || { echo "FINISH FAIL $OUT"; exit 1; }

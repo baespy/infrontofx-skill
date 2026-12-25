@@ -13,10 +13,13 @@ Import this inside `blender -b --factory-startup -P <script>` (sys.path must hol
 """
 import inspect
 import os
+import sys
 import textwrap
 
-import addon_utils
 import bpy
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 
 _PATCHED = False
 
@@ -28,7 +31,7 @@ def patch_link_cg():
     import importlib
     mod = None
     # Sollumz 2.9 moved the function into yft.yftexport (same bug, checked 13 Dec 2026)
-    for name in ("Sollumz.yft.yftexport_io", "bl_ext.user_default.sollumz.yft.yftexport_io", "Sollumz.yft.yftexport"):
+    for name in ("Sollumz.yft.yftexport_io", "Sollumz.yft.yftexport"):
         try:
             mod = importlib.import_module(name)
             break
@@ -55,7 +58,7 @@ def patch_link_cg():
 
 
 def enable():
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
     print("CARKIT link-cg patch:", patch_link_cg())
 
 
@@ -67,8 +70,8 @@ def clear_scene():
 
 def import_car(path):
     path = os.path.abspath(path)
-    r = bpy.ops.sollumz.import_assets(directory=os.path.dirname(path) + os.sep,
-                                      files=[{"name": os.path.basename(path)}])
+    r = SollumzBridge.load(os.path.dirname(path), os.path.basename(path)) if not path.endswith('.xml') else bpy.ops.sollumz.import_assets(
+        directory=os.path.dirname(path) + os.sep, files=[{"name": os.path.basename(path)}])
     frags = [o for o in bpy.data.objects if getattr(o, "sollum_type", "") == "sollumz_fragment"]
     if r != {"FINISHED"} or not frags:
         raise RuntimeError("carkit: import failed %s %s" % (path, r))
@@ -80,6 +83,13 @@ def export_car(frag, outdir, formats=("NATIVE", "CWXML")):
     bpy.ops.object.select_all(action="DESELECT")
     frag.select_set(True)
     bpy.context.view_layer.objects.active = frag
+    if 'NATIVE' in formats and not SollumzBridge.native():
+        folders = {f: os.path.join(outdir, f.lower()) for f in ('NATIVE', 'CWXML')}
+        [os.makedirs(d, exist_ok=True) for d in folders.values()]
+        SollumzBridge.save(frag.name, '.yft', folders['NATIVE'], folders['CWXML'], direct_export=True, limit_to_selected=True, apply_transforms=False)
+        for name in [n[:-8] for n in os.listdir(folders['CWXML']) if n.endswith('_hi.yft.xml')]:
+            SollumzBridge.finish(name, '.yft', folders['NATIVE'], folders['CWXML'])
+        return {f.lower(): sorted(os.listdir(d)) for f, d in folders.items()}
     for fmt in formats:
         d = os.path.join(outdir, fmt.lower())
         os.makedirs(d, exist_ok=True)

@@ -15,8 +15,9 @@ import math
 import os
 import sys
 
-import addon_utils
 import bpy
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from sollumz_bridge import SollumzBridge  # noqa: E402
 import numpy as np
 from mathutils import Quaternion, Vector
 
@@ -44,7 +45,7 @@ def main():
     out = cfg['out']
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    addon_utils.enable("Sollumz", default_set=True, persistent=True)
+    SollumzBridge.enable()
     from Sollumz.sollumz_properties import LODLevel
     stream = cfg['stream'].rstrip('/') + '/'
     LV = [LODLevel.HIGH, LODLevel.MEDIUM, LODLevel.LOW, LODLevel.VERYLOW]
@@ -52,7 +53,7 @@ def main():
     names = sorted({e['archetype'] for e in cfg['hd']} | {e['archetype'] for e in cfg['lod']})
     for n in names:
         before = set(bpy.data.objects)
-        bpy.ops.sollumz.import_assets(directory=stream, files=[{'name': n + '.ydr'}])
+        SollumzBridge.load(stream, n + '.ydr')
         new = [o for o in bpy.data.objects if o not in before]
         for o in new:
             o.hide_render = True

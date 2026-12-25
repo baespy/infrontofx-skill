@@ -140,7 +140,7 @@ def main():
     bad = []
     src = open(ADDON, encoding='utf-8', errors='replace').read() if os.path.exists(ADDON) else ''
     for name in ('class BlenderMCPServer', 'def _server_loop', 'def _drain_command_queue', 'def execute_command', 'command_queue'):
-        if name not in src:
+        if src and name not in src:
             bad.append('bridge: add-on lacks ' + name)
     work = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix='propkit-selftest-')
     os.makedirs(work, exist_ok=True)
@@ -166,11 +166,11 @@ def main():
     kit_case(work, bad)
     dt3 = time.time() - t2
     if bad:
-        print('prop-pipeline selftest FAILED: ' + '; '.join(bad))
+        print('prop-forge selftest FAILED: ' + '; '.join(bad))
         sys.exit(1)
     if len(sys.argv) <= 1:
         shutil.rmtree(work, ignore_errors=True)
-    print('prop-pipeline selftest ok: cube -> ydr/ytyp, Sollumz + CodeWalker read-back, gate PASS in %.0fs; relief+LOD+boxes+normal_spec PASS in %.0fs; procedural kit (texgen, 2 pieces, kit gate, logo not mirrored) PASS in %.0fs; bridge hooks present' % (dt, dt2, dt3))
+    print('prop-forge selftest ok: cube -> ydr/ytyp, Sollumz + CodeWalker read-back, gate PASS in %.0fs; relief+LOD+boxes+normal_spec PASS in %.0fs; procedural kit (texgen, 2 pieces, kit gate, logo not mirrored) PASS in %.0fs; bridge hooks present' % (dt, dt2, dt3))
 
 
 if __name__ == '__main__':

@@ -65,7 +65,7 @@ def build(shell, out, max_side=1024):
     if os.path.exists(os.path.join(out, 'shell_result.json')):
         os.remove(os.path.join(out, 'shell_result.json'))
     with open(log, 'w', encoding='utf-8', errors='replace') as lf:
-        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
+        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1',  '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
     res = json.load(open(os.path.join(out, 'shell_result.json'))) if os.path.exists(os.path.join(out, 'shell_result.json')) else None
     if r.returncode != 0 or not res or not res.get('ok'):
         raise RuntimeError('Blender shell export failed (exit %s): see %s' % (r.returncode, log))
@@ -75,13 +75,14 @@ def build(shell, out, max_side=1024):
 # ---------------------------------------------------------------- Blender side
 
 def _blender_main(jp):
-    import addon_utils
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+    from sollumz_bridge import SollumzBridge  # noqa: E402
     import bpy
     from mathutils import Matrix
     job = json.load(open(jp))
     out = job['out']
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    addon_utils.enable('Sollumz', default_set=True, persistent=True)
+    SollumzBridge.enable()
     from Sollumz.ydr.shader_materials import create_shader
     from Sollumz.tools.drawablehelper import convert_obj_to_drawable
     imgs = {}
@@ -160,10 +161,7 @@ def _blender_main(jp):
         for ch in drawable.children_recursive:
             ch.select_set(True)
         bpy.context.view_layer.objects.active = drawable
-        for fmt, d in (('NATIVE', stream), ('CWXML', cw)):
-            r = bpy.ops.sollumz.export_assets(directory=d + os.sep, direct_export=True, use_custom_settings=True,
-                                              target_formats={fmt}, target_versions={'GEN8'}, limit_to_selected=True)
-            print('EXPORT', p['name'], fmt, r)
+        SollumzBridge.save(p['name'], '.ydr', stream, cw, direct_export=True, limit_to_selected=True)
         ydr = os.path.join(stream, p['name'] + '.ydr')
         if not os.path.exists(ydr):
             raise SystemExit('export did not write ' + ydr)

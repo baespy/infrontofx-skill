@@ -192,7 +192,7 @@ def step_models(spec, out, log):
     sign_texture(tex, spec.get('sign_text', 'PALETO MOTORS'))
     need = [m for m, M in spec['models'].items() if not M.get('source')]
     if need:
-        txt = run([BLENDER, '-b', '--factory-startup', '-P', os.path.join(HERE, 'light_models.py'), '--', md, tex], log)
+        txt = run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'light_models.py'), '--', md, tex], log)
         for ln in txt.splitlines():
             if ln.startswith('MODEL'):
                 print('   ', ln)
@@ -609,7 +609,7 @@ def sheet(spec, out):
 def step_render(spec, out, log):
     os.makedirs(os.path.join(out, 'render'), exist_ok=True)
     print('    ground triangles', write_ground(spec, out))
-    txt = run([BLENDER, '-b', '--factory-startup', '-P', os.path.join(HERE, 'light_render.py'), '--', os.path.abspath(SPEC_PATH)], log)
+    txt = run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'light_render.py'), '--', os.path.abspath(SPEC_PATH)], log)
     for ln in txt.splitlines():
         if ln.startswith(('RENDER', 'SOLLUMZ', 'CAL', 'CAMERAS', 'LODLIGHTS')):
             print('    ' + ln[:220])

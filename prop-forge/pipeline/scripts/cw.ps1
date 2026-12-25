@@ -42,6 +42,8 @@ $xmlName = [IO.Path]::GetFileName($In)
 if ($xmlName -notmatch '\.(ydr|yft|ycd|ytd|ytyp)\.xml$') { throw "name the xml <name>.<ydr|yft|ycd|ytd|ytyp>.xml: $xmlName" }
 $type = $Matches[1].ToLowerInvariant()
 $folder = [IO.Path]::GetDirectoryName($In)
+$own = Join-Path $folder ($xmlName -replace '\.(ydr|yft|ycd|ytd|ytyp)\.xml$', '')
+if ((Test-Path -LiteralPath $own -PathType Container) -and @(Get-ChildItem -LiteralPath $own -Filter *.dds).Count) { $folder = $own }
 $text = [IO.File]::ReadAllText($In)
 switch ($type) {
     'ydr' { $data = [CodeWalker.GameFiles.XmlYdr]::GetYdr($text, $folder).Save() }
