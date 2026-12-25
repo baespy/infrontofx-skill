@@ -70,6 +70,21 @@ class SollumzBridge:
         return bool(importlib.import_module(cls.package + '.dependencies').IS_SZIO_NATIVE_AVAILABLE)
 
     @staticmethod
+    def engine(scene, samples=12):
+        """Eevee, or Cycles on the processor when INFRONTOFX_CPU is set (no graphics card)"""
+        if os.environ.get('INFRONTOFX_CPU'):
+            scene.render.engine = 'CYCLES'
+            scene.cycles.samples = samples
+            scene.cycles.use_denoising = True
+            return
+        for name in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
+            try:
+                scene.render.engine = name
+                return
+            except TypeError:
+                continue
+
+    @staticmethod
     def codewalker(mode, source, target):
         shell = shutil.which('powershell') or shutil.which('pwsh')
         if not shell:

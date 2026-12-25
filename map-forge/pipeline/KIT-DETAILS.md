@@ -52,6 +52,7 @@ Before a map is switched off or deleted: `map_borrow <resources root> <resource>
 | `YdrDump.exe <in.ydr>` | shaders, embedded and referenced textures. Its `GEOMETRIES` and `VERTICES` lines are not reliable: 0 does not mean empty |
 | `ListYtyp.exe <in.ytyp>` | archetype names |
 | `tools cw/merge-ytyp -Props <resource>` | all `.ytyp` in `_ytyp_source` into one file; the first of two equal names stays; writes nothing when the read-back count differs |
+| `tools cw/build-ytyps <resources folder> --out <resource>/stream/<name>.ytyp` | one `.ytyp` for the whole server: takes `_ytyp_source/` of every resource and the streamed files of those that register them; `--dry-run` lists first |
 | `YdrXmlTool.exe <cwDir> toxml` | `.ydr` to XML and back |
 | `RpfGet.exe` | game files by area or name, read only |
 | `flagscan.exe <cwDir> <root>` | collision flags inside `.ydr` files |

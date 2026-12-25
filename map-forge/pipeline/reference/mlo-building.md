@@ -21,5 +21,4 @@ building use `python -I scripts/map_mlo.py spec.json --mutations` with `shell.pa
   2.3 m too high until then). A collision floor coplanar with the plinth top takes the wrong room id: build one walkable
   surface per spot. Ground on the Paleto beach plateau is 0.8 to 2.6 m, not the -1.6 m further toward the sea.
 - **Only the game proves:** occlusion through portals, timecycle look, light bake, door physics, LOD.
-- Proof: `<WORK_DIR>/job-mapkit/mlo_building/` (`renders/sheet.jpg`, `build/gate.json`, `report.json`).
   Full run 745 s on a loaded PC (archetype lookup 631 s; 13-27 s when idle).

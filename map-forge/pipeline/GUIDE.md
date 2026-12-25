@@ -199,9 +199,8 @@ Read one `sheet.jpg` per cluster (before, after top view, oblique Blender render
   kiosk; the 30-point regression (verdicts must be identical) caught it.
 - `World.ground` reads strictly first and accepts a point up to 2 mm outside a triangle's edge only when nothing is
   found: collision chunks read back from .ybn do not share bit-equal vertices, so a point on their seam fell through.
-- After any change to mapkit/map_gate, re-run the 30-point regression (`work/job-mapkit/run30/spec.json`
-  with a new `out`, `--no-preview`) and diff verdicts and hit owners against its `build/gate.json`; only v6 may
-  differ when it was moved.
+- After any change to mapkit or map_gate run `node scripts/pipeline.mjs test`, then build one real spec of your own again with a new `out`
+  and `--no-preview`, and compare the verdicts and hit owners in the two `gate.json` files.
 - MLO entity origins are not always at the model's base (`prop_table_03` origin is 0.4 m above its bottom): use the
   `on_floor` field in map_mlo specs.
 - An MLO ships with map_mlo's `stream/_manifest_<name>.ymf` (imap and ytyp `INTERIOR_DATA`, Interiors → bounds), and
@@ -241,8 +240,8 @@ Read one `sheet.jpg` per cluster (before, after top view, oblique Blender render
   are wound upside down (34 of 8,262 points at a casino, in a jail frame and a garage collision): never filter
   ground by upward normals alone.
 - `map_road`: give the drawable-ground CSVs in `visible_world`, never in `world`: their terrain meshes then count as
-  obstacles and the spur picks another junction (Paleto). Real-data proof in `work/job-mapkit/road-real/`:
-  the test road passes unchanged, the same road with its end at z 2.42 FAILS (`b_low`, 7 points of beach sand over it) and
+  obstacles and the spur picks another junction (Paleto). Seen on real data:
+  a road passed unchanged, the same road with its end at z 2.42 FAILS (`b_low`, 7 points of beach sand over it) and
   passes with `snap: "visible"` (`f_low_lift`, lifted to 2.51).
 - A plaza layout planned with the existing decor removed can clash with that decor once it is kept (its fountain and path stood in the centre of the plaza): make a new layout on the live snapshot first.
 - Render fixes: `map_render`/`render_assets.Loose` now use the

@@ -3,7 +3,7 @@
     python -I build_kit.py kit.json [--only a,b] [--jobs 3] [--no-build]
 
 kit.json ("txd": "inf_wp_shared" builds one shared .ytd for the kit, see kit_txd.py; "ao": true bakes corner AO):
-  {"prefix": "inf_wp_", "out": "<WORK_DIR>/<issue>-kit/kit", "script": "<path>/builder.py",
+  {"prefix": "inf_wp_", "out": "work/<job>/kit", "script": "<path>/builder.py",
    "defaults": {"texture_max": 512, "collision": "kit", "pbr": {"normal": "file"}, "lod_dist": 100, ...},
    "pieces": {"wall_4m": {"category": "wall", "max_tris": 3500, "kit": {"size": [4, 0.76], "connect": ["+x", "-x"],
                           "profile": "wall"}}, "fountain": {"category": "fountain", "lod_dist": 90}, ...}}

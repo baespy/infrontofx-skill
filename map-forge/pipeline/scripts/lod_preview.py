@@ -23,12 +23,7 @@ from mathutils import Quaternion, Vector
 
 
 def eevee(sc):
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            return
-        except TypeError:
-            pass
+    SollumzBridge.engine(sc)
 
 
 def level_for(lv, d):

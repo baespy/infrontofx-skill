@@ -318,14 +318,14 @@ class Pipeline {
     }
 
     list(suite) {
-        const names = readdirSync(join(this.root, this.suites[suite])).filter((name) => /\.(py|ps1|sh)$/.test(name));
+        const names = readdirSync(join(this.root, this.suites[suite])).filter((name) => /\.(py|ps1|sh|mjs)$/.test(name));
         console.log(`${suite}: ${names.join(" ")}`);
         return 0;
     }
 
     start(suite, name, args) {
         const folder = join(this.root, this.suites[suite]);
-        const script = this.first(["", ".py", ".sh", ".ps1"].map((tail) => join(folder, name + tail)).filter((path) => existsSync(path) && statSync(path).isFile()));
+        const script = this.first(["", ".py", ".sh", ".ps1", ".mjs"].map((tail) => join(folder, name + tail)).filter((path) => existsSync(path) && statSync(path).isFile()));
         if (!script) {
             console.error(`no script "${name}" in ${suite}`);
             this.list(suite);
@@ -338,6 +338,7 @@ class Pipeline {
         const inBlender = /^(import bpy|from bpy)\b/m.test(code) && !code.slice(0, 6000).includes(`python -I ${basename(script)}`);
         const commands = {
             py: inBlender ? [found.blender, ["-b", "--factory-startup", "--python-exit-code", "1", "-P", slash, "--", ...args]] : [found.python, ["-I", "-X", "utf8", slash, ...args]],
+            mjs: [process.execPath, [script, ...args]],
             sh: [this.bash(), [slash, ...args]],
             ps1: [this.shell() || "powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args]],
         };
@@ -361,7 +362,7 @@ class Pipeline {
         mkdirSync(work, { recursive: true });
         const python = this.find().python;
         const folder = join(this.root, this.suites.map);
-        const jobs = [["region_selftest"], ["lodlights_selftest", join(work, "lodlights")], ["game_check_selftest", "--fast"], ["selftest", join(work, "map")]];
+        const jobs = [["region_selftest"], ["lodlights_selftest", join(work, "lodlights")], ["game_check_selftest"], ["selftest", join(work, "map")]];
         const results = await Promise.all(jobs.map(([name, ...args]) => new Promise((done) => {
             const child = spawn(python, ["-I", "-X", "utf8", join(folder, `${name}.py`), ...args], { env: this.environment(), windowsHide: true });
             let text = "";

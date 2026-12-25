@@ -47,12 +47,7 @@ def enable():
 
 
 def engine(sc):
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            return
-        except TypeError:
-            pass
+    SollumzBridge.engine(sc)
 
 
 def world_sky(sc):

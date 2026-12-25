@@ -20,11 +20,10 @@ Added in an earlier job:
 - `--snow`: white on upward faces, for a snow theme. It is a picture effect only; in game the snow depends on the weather.
 - A build's own models and textures are dropped from the cache when the `.ydr`/`.ytd` is newer, so a rebuilt kit shows at once.
 - What-if world: `INF_MAP_SNAPSHOT_PTR=<latest.json>` makes the renderer read a copy of the snapshot instead of the live one (an old map
-  left out, a file swapped). Give the copy its own folder name and use the same files as the spec's `world`. Example:
-  `<WORK_DIR>/job-white/clean_snap.py`, `render5.sh`.
+  left out, a file swapped). Give the copy its own folder name and use the same files as the spec's `world`.
 - `<build>/hide.json` `[{"model", "pos"}]` takes base-game props out of the picture. Their trunks and posts may be baked into the area's
   `.ybn` as capsules and boxes (`#prim` in the gate): hiding only the model leaves invisible walls in game: 536 of them in
-  `hei_ch3_12_17.ybn`; `clear17.py` writes a copy without them.
+  `hei_ch3_12_17.ybn`. Write a copy of the `.ybn` without them.
 - A closed base: `seal.py` there walks a 0.6 m person from outside to the middle with the gates shut. Run it once with a gate leaf removed; it must then say OPEN.
 - `missing_models` not empty: the render leaves a hole there. Look up the row's scale and the archetype's box first (one
   row was scaled 19.8 times, a 10 x 6 x 10 m box on the new building). Then check whether any live file name hashes to it, with

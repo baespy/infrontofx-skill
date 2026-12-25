@@ -79,12 +79,11 @@ for outlines and proportions. The `turnaround` route paints the sheet onto inter
 the body steps in depth. One prop failed three automated image-grade gates on it after every texture fix; the parts build passed its first.
 Keep `turnaround` for flat-sided objects seen from a distance, or as a fast draft.
 
-- Reference builders: `work/job-kiosk/` (kiosk: shells, light strips, drawn screens) and
-  `work/job-xmasbox/` (crate, ribbon wraps and bow, plates cut from the picture).
+- The shortest working builder is `KIT_BUILDER` in `pipeline/scripts/selftest.py`: copy it and grow it part by part.
 - `pipeline/scripts/kitparts.py`: `rrect`, `mirror_x`, `band` (light strip along a polyline), `prism`, `loft`, `ring_prism` (frame
   with a hole), `shell` (one outline from the front, another from the side), `ribbon` (cloth along any path, own UVs),
   `plaque` (picture with alpha as a raised plate), `dome` (the same, puffed: use it for emblems), `chaikin`.
-- Read outlines off the sheet in pixels and convert once (`f(px, py)` in kiosk.py). Set `concept_dir` to the split views,
+- Read outlines off the sheet in pixels and convert once (one `f(px, py)` in the builder). Set `concept_dir` to the split views,
   so the gate measures silhouette IoU: here it is a real number, not near 1 by construction.
 - Draw screens, icons and stripes at 4x and shift them with `centred(im, z, tile)`: kitlib UVs are world metres / tile.
 - Cutting a plate out of a generated sheet: upscale it first (`upscale.py`, Real-ESRGAN x4), erode the drawn black
@@ -101,8 +100,7 @@ no 4x4 staircase on colour edges); turnaround `--upscale auto|0|4` and a 2048 at
 
 ## 2b. Procedural kits for maps
 
-For pieces that make up a map.
-Reference kit: `work/job-kit/` (`white_plaza.py` builder, `kit.json`, 13 pieces, plaza layout in `plaza/`).
+For pieces that make up a map. A complete small kit (builder, `kit.json`, two pieces that join) is written by `node scripts/pipeline.mjs test prop`.
 
 - Builder: `build(piece, args, kit)` in a `.py` file; `kitlib` API is in `pipeline/scripts/kitlib.py` docstring: `box` (bevel),
   `prism`, `lathe`, `sweep` (closed rings), `instance`, `array`, `radial`, `cut` (boolean EXACT, keeps materials),
@@ -122,7 +120,7 @@ Reference kit: `work/job-kit/` (`white_plaza.py` builder, `kit.json`, 13 pieces,
   finding new polish and also claimed missing parts that were there, so check each redline against the files.
 - Then place the kit with map pipeline; pieces built to touch at seams pass its overlap check.
 
-Round 4 (kit `work/job-kit/`, the image gate failed three times, then passed in round 5):
+What took a 13-piece kit from a failed to a passed look review:
 
 - Shared textures: spec/kit key `txd` names one `.ytd` for the whole kit; `kit_txd.py` builds it and reads it back with
   CodeWalker. 13 pieces went from 33.7 MiB (embedded copies) to 9.5 MiB. The `.ytd` must ship in the same resource.

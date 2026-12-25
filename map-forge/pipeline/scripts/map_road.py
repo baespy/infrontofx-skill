@@ -6,7 +6,7 @@ road.json (defaults in DEFAULTS below):
   name        inf_ prefix; chunks <name>_c<k> (.ydr/.ytyp), collision <name>_col<k>.ybn, ymap <name>_map
   out         output folder
   target      {"x", "y", "z" (optional; default the real ground + clearance)}: where the spur ends
-  world       live-map snapshot CSVs (<WORK_DIR>/map-snapshot/latest.json world_csv)
+  world       live-map snapshot CSVs (`world_csv` of the snapshot latest.json)
   visible_world  CSVs with the drawable ground, used ONLY for the visible-ground lift and check. Never put them in
               `world`: their terrain meshes then count as obstacles and the spur picks another junction (Paleto)
   textures    {"asphalt", "kerb", "walk", "skirt_sand", "skirt_grass"}: folders/prefixes of CC0 diff + nor_gl JPGs

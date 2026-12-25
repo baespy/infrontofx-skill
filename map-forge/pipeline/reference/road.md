@@ -4,7 +4,6 @@
 
 road.json: `name`, `out`, `target` {x, y[, z]}, `world` (snapshot CSV), `textures` (CC0 diff + nor_gl prefixes for
 asphalt, kerb, walk, skirt_sand, skirt_grass) and `cfg` (`hide_ok` patterns for small props that may be hidden, limits).
-Example: `<WORK_DIR>/job-mapkit/road/road.json`.
 
 - **Join:** found from the game's own vehicle path nodes, measured on base-game collision with materials (`road_kit.cs`).
   Sealed roads come before tracks; off-road and boat routes are never used. Candidates are tried shortest first until one
@@ -25,4 +24,4 @@ Example: `<WORK_DIR>/job-mapkit/road/road.json`.
 - **Traps:** never `Save()` a cache-loaded YndFile (it drops the links), go through the XML. Street lights are fragment
   models: use their archetype box, not their mesh. An almost flat normal map fails prop pipeline's DirectX check (the
   kerb ships without one). Every chunk embeds its own textures (21 MB); a shared .ytd would cut that about 4x.
-- Proof: `<WORK_DIR>/job-mapkit/road/build/` (gate.json, mutations.json, render/*.png). 181 s with mutations.
+- A run took 181 s with mutations.

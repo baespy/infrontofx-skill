@@ -27,17 +27,7 @@ def enable():
 
 
 def engine(sc):
-    if os.environ.get('INFRONTOFX_CPU'):
-        sc.render.engine = 'CYCLES'
-        sc.cycles.samples = 12
-        sc.cycles.use_denoising = True
-        return
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            return
-        except TypeError:
-            pass
+    SollumzBridge.engine(sc)
 
 
 def world(sc, color, strength):

@@ -1,6 +1,6 @@
 # Lights in a map piece
 
-`python -I scripts/map_lights.py lights.json` (keys in its docstring; example `<WORK_DIR>/job-mapkit/lights/lights.json`).
+`python -I scripts/map_lights.py lights.json` (keys in its docstring).
 Per model: `kind` (street|sign|interior), `emissive` {material: {shader, multiplier}} and `lights` [{type
 point|spot|capsule, pos, dir, color|kelvin, intensity, range, falloff_exp, cone_inner/outer (HALF angles), hours
 night|all|[h], flicker, corona, shadows}].
@@ -44,4 +44,4 @@ Measured across all 525 vanilla GTA V LODLight ymap pairs (259,658 lights; `both
 
 Look at the night render: an earlier first sign had mirrored text (its UV ran from x0 on a +Y face) and a black face by day.
 Game-only: real tone mapping and falloff (CodeWalker's shader ignores Intensity), volumetrics, corona sprite, shadows,
-in-game LODLight streaming/fading, flicker animation. Proof: `<WORK_DIR>/job-mapkit/lights/build/` (211 s).
+in-game LODLight streaming/fading, flicker animation.

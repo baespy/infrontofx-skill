@@ -87,7 +87,7 @@ def demo(folder):
             'placements': [{'id': 'h%d' % i, 'archetype': 'inf_lodt_block' if i % 2 == 0 else 'inf_lodt_shop', 'x': x, 'y': y, 'heading': 0, 'z_hint': 20.5} for i, (x, y) in enumerate(spots)],
             'lod': {'cluster_m': 16.0}}
     json.dump(spec, open(folder + '/spec.json', 'w'), indent=1)
-    if subprocess.run([sys.executable, '-I', os.path.join(HERE, 'map_lod.py'), folder + '/spec.json']).returncode:
+    if subprocess.run([sys.executable, '-I', os.path.join(HERE, 'map_lod.py'), folder + '/spec.json', '--no-preview']).returncode:
         raise SystemExit('FAIL lod_selftest: the demo street did not pass map_lod')
     return folder + '/build'
 
@@ -194,7 +194,7 @@ def main():
         ('HD entity moved 30 m out of its LOD parent', 'extents', lambda: ymaps(hd=re.sub(r'(<position x=")([^"]+)', lambda m: m.group(1) + str(float(m.group(2)) + 30), hd_xml, count=1))),
         ('LOD archetype flags 32', 'archetypes', lambda: ytyp_edit(lods[0], lambda t: re.sub(r'<flags value="536870912"', '<flags value="32"', t), 'arch')),
         ('LOD model as heavy as the HD pieces', 'tri-budget', lambda: swap_ydr(lods[-1], big_hd)),
-        ('LOD model of another shape', 'silhouette', lambda: swap_ydr(lods[-1], next(n for n in names if n.endswith('crate')))),
+        ('LOD model of another shape', 'silhouette', lambda: swap_ydr(lods[-1], next(n for n in names if n not in lods and n != big_hd))),
         ('Med switch before the High switch', 'drawable-levels', lambda: edited_ydr(big_hd, lambda t: re.sub(r'<LodDistMed value="[^"]+"', '<LodDistMed value="20"', t), 'dist')),
         ('Low level torn', 'drawable-level-shape', lambda: edited_ydr(big_hd, torn_low, 'torn')),
         ('big building without a LOD parent', 'coverage', lambda: ymaps(hd=set_field(set_field(hd_xml, block, 'parentIndex', -1), block, 'lodLevel', 'LODTYPES_DEPTH_ORPHANHD'))),

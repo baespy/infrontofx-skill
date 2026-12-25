@@ -178,12 +178,7 @@ def _blender_main(jp):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     SollumzBridge.enable()
     sc = bpy.context.scene
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            break
-        except TypeError:
-            continue
+    SollumzBridge.engine(sc)
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
     try:
         sc.eevee.taa_render_samples = 48

@@ -13,7 +13,7 @@ is rendered. Per cluster in <out>/<cluster>/ (default <build>/render/<cluster>/)
 oblique_night.png, top_day.png, sheet.jpg (all views, labelled), render.json, plus <out>/report.json (seconds per step).
 
 What is drawn: base-game HD and orphan-HD entities whose box touches the site +- radius (render_assets.exe over the
-Steam GTA V files, read-only), the live-server entities of the snapshot in `<WORK_DIR>/map-snapshot/latest.json`
+Steam GTA V files, read-only), the live-server entities of the snapshot in `latest.json`
 (server ymaps that replace base-game ones hide the base-game copy; a server .ydr/.yft of the same name replaces the
 game's model), and the build's new entities. Models and textures are cached per name (render_assets.py CACHE), the
 base-game entity list per region: the second render of an area runs no CodeWalker at all.
