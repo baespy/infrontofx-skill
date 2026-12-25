@@ -1,11 +1,11 @@
-"""Renders of a built MLO a person can judge (ref): exterior day view, interior through the main door, an inside
+"""Renders of a built MLO a person can judge: exterior day view, interior through the main door, an inside
 view, and a top cut-away. Blender -b (Eevee) imports the built shell .ydrs back through Sollumz (textures come from
 the files), places the base-game props as their real meshes (MapVanilla model rows, untextured, coloured by type),
 the real terrain (base-game collision around the site) and a sea plane at z 0.
 
     python -I mlo_render.py <spec.json> <out dir> [--models DIR]...      (after map_mlo.run built <spec.out>)
 
-<out dir> may be relative: it is resolved against the caller's working directory (ref). Our own interior entities (the
+<out dir> may be relative: it is resolved against the caller's working directory. Our own interior entities (the
 MLO's own archetypes that the base game does not have, e.g. ceiling lights) are drawn from their .ydr, imported through
 Sollumz: looked up in --models DIR (repeatable), spec "model_dirs", <spec.out>/stream and the spec's folder; the newest
 file of a name wins.
@@ -38,7 +38,7 @@ def color_of(name):
 
 
 def render(spec_path, out, model_dirs=None):
-    # resolve against the caller's cwd now: Blender and the job file must never see a relative path (ref)
+    # resolve against the caller's cwd now: Blender and the job file must never see a relative path
     out = os.path.abspath(out).replace('\\', '/')
     spec_path = os.path.abspath(spec_path).replace('\\', '/')
     spec = json.load(open(spec_path, encoding='utf-8'))
@@ -120,7 +120,7 @@ def render(spec_path, out, model_dirs=None):
     json.dump(job, open(jp, 'w'), indent=1)
     log = os.path.join(out, 'blender_render.log')
     with open(log, 'w', encoding='utf-8', errors='replace') as lf:
-        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1',  '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
+        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
     imgs = [os.path.join(out, v['name'] + '.png') for v in job['views']]
     if r.returncode != 0 or not all(os.path.exists(i) for i in imgs):
         raise RuntimeError('render failed (exit %s), see %s' % (r.returncode, log))
@@ -285,7 +285,7 @@ def _blender_main(jp):
         q = e['rot']  # MLO entity rotation as stored (x, y, z, w), interior space
         mw = Matrix.Translation(Vector(e['pos'])) @ Quaternion((q[3], q[0], q[1], q[2])).to_matrix().to_4x4()
         if e.get('ydr') and os.path.exists(e['ydr']):
-            # our own archetype (ref): the real .ydr at the entity's room position
+            # our own archetype: the real .ydr at the entity's room position
             if e['name'] not in templates:
                 before = set(bpy.data.objects)
                 d, f = os.path.split(e['ydr'])

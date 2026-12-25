@@ -1,4 +1,4 @@
-"""Self-test for LODLights ymap writer/reader, gate, mutations and far-night render wiring (ref item 2).
+"""Self-test for LODLights ymap writer/reader, gate, mutations and far-night render wiring.
 
     python -I lodlights_selftest.py [work dir]
 
@@ -25,10 +25,10 @@ def make_synthetic_fixture(work):
     out = os.path.join(work, 'synth_out')
     os.makedirs(os.path.join(out, 'place', 'stream'), exist_ok=True)
     spec = {
-        'name': 'ez_lltest',
+        'name': 'inf_lltest',
         'out': out.replace('\\', '/'),
         'models': {
-            'ez_lltest_lamp': {
+            'inf_lltest_lamp': {
                 'kind': 'street',
                 'emissive': {'lamp_lens': {'shader': 'emissivenight.sps', 'multiplier': 10}},
                 'lights': [
@@ -40,7 +40,7 @@ def make_synthetic_fixture(work):
                      'cone_inner': 20.0, 'cone_outer': 60.0, 'hours': 'night', 'corona': [2.0, 1.0], 'shadows': True},
                 ],
             },
-            'ez_lltest_sign': {
+            'inf_lltest_sign': {
                 'kind': 'sign',
                 'emissive': {'sign_face': {'shader': 'emissivenight.sps', 'multiplier': 6}},
                 'lights': [
@@ -50,7 +50,7 @@ def make_synthetic_fixture(work):
                      'color': [120, 220, 255], 'intensity': 10.0, 'range': 6.0, 'falloff_exp': 16.0, 'hours': 'all'},
                 ],
             },
-            'ez_lltest_int': {
+            'inf_lltest_int': {
                 'kind': 'interior',
                 'lights': [
                     {'type': 'spot', 'pos': [0.0, 0.0, 2.5], 'dir': [0.0, 0.0, -1.0],
@@ -62,10 +62,10 @@ def make_synthetic_fixture(work):
         'site': {
             'x': -440.0, 'y': 6478.0, 'z': 2.5, 'heading': 0, 'world': [],
             'placements': [
-                {'model': 'ez_lltest_lamp', 'dx': 0.0, 'dy': 0.0, 'heading': 45.0},
-                {'model': 'ez_lltest_lamp', 'dx': 12.0, 'dy': 8.0, 'heading': 315.0},
-                {'model': 'ez_lltest_sign', 'dx': 5.0, 'dy': -4.0, 'heading': 180.0},
-                {'model': 'ez_lltest_int', 'dx': 2.0, 'dy': 2.0, 'heading': 0.0},
+                {'model': 'inf_lltest_lamp', 'dx': 0.0, 'dy': 0.0, 'heading': 45.0},
+                {'model': 'inf_lltest_lamp', 'dx': 12.0, 'dy': 8.0, 'heading': 315.0},
+                {'model': 'inf_lltest_sign', 'dx': 5.0, 'dy': -4.0, 'heading': 180.0},
+                {'model': 'inf_lltest_int', 'dx': 2.0, 'dy': 2.0, 'heading': 0.0},
             ],
         },
     }
@@ -74,14 +74,14 @@ def make_synthetic_fixture(work):
     q180 = list(mapkit.quat_heading(180.0))
     q0 = list(mapkit.quat_heading(0.0))
     placements_all = {
-        'name': 'ez_lltest',
+        'name': 'inf_lltest',
         'world': [],
         'site': {'cx': -434.0, 'cy': 6480.0, 'half': 25.0, 'base_z': 2.5},
         'entities': [
-            {'id': 'l0_lamp', 'archetype': 'ez_lltest_lamp', 'pos': [-440.0, 6478.0, 2.5], 'q': q45, 'bbmin': [-0.2, -1.6, 0.0], 'bbmax': [0.2, 1.6, 6.5]},
-            {'id': 'l1_lamp', 'archetype': 'ez_lltest_lamp', 'pos': [-428.0, 6486.0, 2.6], 'q': q315, 'bbmin': [-0.2, -1.6, 0.0], 'bbmax': [0.2, 1.6, 6.5]},
-            {'id': 'l2_sign', 'archetype': 'ez_lltest_sign', 'pos': [-435.0, 6474.0, 2.55], 'q': q180, 'bbmin': [-2.0, -0.3, 0.0], 'bbmax': [2.0, 0.3, 3.4]},
-            {'id': 'l3_int', 'archetype': 'ez_lltest_int', 'pos': [-438.0, 6480.0, 2.5], 'q': q0, 'bbmin': [-0.5, -0.5, 0.0], 'bbmax': [0.5, 0.5, 3.0]},
+            {'id': 'l0_lamp', 'archetype': 'inf_lltest_lamp', 'pos': [-440.0, 6478.0, 2.5], 'q': q45, 'bbmin': [-0.2, -1.6, 0.0], 'bbmax': [0.2, 1.6, 6.5]},
+            {'id': 'l1_lamp', 'archetype': 'inf_lltest_lamp', 'pos': [-428.0, 6486.0, 2.6], 'q': q315, 'bbmin': [-0.2, -1.6, 0.0], 'bbmax': [0.2, 1.6, 6.5]},
+            {'id': 'l2_sign', 'archetype': 'inf_lltest_sign', 'pos': [-435.0, 6474.0, 2.55], 'q': q180, 'bbmin': [-2.0, -0.3, 0.0], 'bbmax': [2.0, 0.3, 3.4]},
+            {'id': 'l3_int', 'archetype': 'inf_lltest_int', 'pos': [-438.0, 6480.0, 2.5], 'q': q0, 'bbmin': [-0.5, -0.5, 0.0], 'bbmax': [0.5, 0.5, 3.0]},
         ],
     }
     expected = {}
@@ -151,7 +151,7 @@ def run_tests(work):
                 if row['kind'] == 'light':
                     model_lights.setdefault(row['name'], []).append(row)
             model_kinds = {m: M.get('kind', 'street') for m, M in spec['models'].items()}
-            built = lodlights.build_lodlights('ez_lltest', placements_all['entities'], model_lights, model_kinds)
+            built = lodlights.build_lodlights('inf_lltest', placements_all['entities'], model_lights, model_kinds)
             # 2 lamps * 2 spots = 4 street lights, 1 sign * (1 point + 1 capsule) = 2 non-street lights; interior_only skipped -> 6 total
             cnt_ok = len(built['entries']) == 6 and built['numStreetLights'] == 4 and built['category'] == 1
             rec('build_counts_and_filter', cnt_ok, 'entries=%d numStreetLights=%d category=%d' % (
@@ -251,8 +251,8 @@ def run_tests(work):
             with open(os.path.join(out, 'test.log'), 'w', encoding='utf-8') as lg:
                 map_lights.step_gate(spec, out, lg)
                 map_lights.step_lodlights(spec, out, lg)
-            lod_f = os.path.join(out, 'place', 'stream', 'ez_lltest_lodlights.ymap')
-            dist_f = os.path.join(out, 'place', 'stream', 'ez_lltest_distantlights.ymap')
+            lod_f = os.path.join(out, 'place', 'stream', 'inf_lltest_lodlights.ymap')
+            dist_f = os.path.join(out, 'place', 'stream', 'inf_lltest_distantlights.ymap')
             rb_f = os.path.join(out, 'lodlights_readback.json')
             g_f = json.load(open(os.path.join(out, 'gate.json'), encoding='utf-8'))
             has_ll_checks = any('lodlights' in c['check'].lower() for c in g_f['checks'])
@@ -286,7 +286,7 @@ def run_tests(work):
     else:
         rec('far_camera_range_300_600', False, 'far_camera_distance missing in lodlights')
 
-    # 6. light_render.py Sollumz readback: unplaced interior models + SPOT-only cone angles (ref item 3c)
+    # 6. light_render.py Sollumz readback: unplaced interior models + SPOT-only cone angles
     def run_light_render_verdict(tag, models_spec, placed_models):
         import importlib
         import types
@@ -360,7 +360,7 @@ def run_tests(work):
             open(os.path.join(lit_dir, m + '.ydr'), 'wb').close()
             open(os.path.join(lit_dir, m + '.ytyp'), 'wb').close()
         lr_spec = {
-            'name': 'ez_lr_' + tag,
+            'name': 'inf_lr_' + tag,
             'out': case_dir.replace('\\', '/'),
             'models': models_spec,
             'site': {'x': 0.0, 'y': 0.0, 'z': 0.0, 'heading': 0, 'world': [], 'placements': []},
@@ -403,18 +403,21 @@ def run_tests(work):
                 import_assets=_import_assets,
             ),
         )
-        fake_addon = types.ModuleType('addon_utils')
-        fake_addon.enable = lambda *a, **k: None
+        fake_bridge = types.ModuleType('sollumz_bridge')
+        fake_bridge.SollumzBridge = types.SimpleNamespace(
+            enable=lambda: 'Sollumz',
+            load=lambda folder, name: _import_assets(folder, [{'name': name}]) if name.endswith('.ydr') else None,
+        )
         fake_mu = types.ModuleType('mathutils')
         fake_mu.Matrix = types.SimpleNamespace(Translation=lambda v: _Mat())
         fake_mu.Quaternion = _Quat
         fake_mu.Vector = lambda v: list(v)
 
-        saved_mods = {k: sys.modules.get(k) for k in ('bpy', 'addon_utils', 'mathutils', 'light_render')}
+        saved_mods = {k: sys.modules.get(k) for k in ('bpy', 'sollumz_bridge', 'mathutils', 'light_render')}
         saved_argv = sys.argv[:]
         try:
             sys.modules['bpy'] = fake_bpy
-            sys.modules['addon_utils'] = fake_addon
+            sys.modules['sollumz_bridge'] = fake_bridge
             sys.modules['mathutils'] = fake_mu
             sys.modules.pop('light_render', None)
             lr = importlib.import_module('light_render')
@@ -436,28 +439,28 @@ def run_tests(work):
         sv_data = json.load(open(os.path.join(rd_dir, 'sollumz_verdict.json'), encoding='utf-8'))
         return sl_data, sv_data, imported_ydrs, list(objs), cone_reads_non_spot
 
-    # 6a. Unplaced interior model (like ez_pm_ceil) must be imported for Sollumz verdict then unlinked from scene
+    # 6a. Unplaced interior model (like inf_pm_ceil) must be imported for Sollumz verdict then unlinked from scene
     try:
         m_unplaced = {
-            'ez_t_lamp': {
+            'inf_t_lamp': {
                 'kind': 'street',
                 'lights': [{'type': 'spot', 'pos': [0.0, 1.0, 6.0], 'intensity': 20.0, 'range': 16.0,
                             'falloff_exp': 96.0, 'cone_inner': 20.0, 'cone_outer': 60.0, 'corona': [2.0, 1.0]}],
             },
-            'ez_t_ceil': {
+            'inf_t_ceil': {
                 'kind': 'interior',
                 'lights': [{'type': 'spot', 'pos': [0.0, 0.0, -0.03], 'intensity': 10.0, 'range': 6.0,
                             'falloff_exp': 30.0, 'cone_inner': 45.0, 'cone_outer': 75.0}],
             },
         }
-        sl_a, sv_a, imp_a, rem_a, _ = run_light_render_verdict('unplaced', m_unplaced, ['ez_t_lamp'])
-        ceil_unlinked = all(o._model != 'ez_t_ceil' for o in rem_a)
-        lamp_kept = any(o._model == 'ez_t_lamp' and o.type == 'MESH' for o in rem_a)
+        sl_a, sv_a, imp_a, rem_a, _ = run_light_render_verdict('unplaced', m_unplaced, ['inf_t_lamp'])
+        ceil_unlinked = all(o._model != 'inf_t_ceil' for o in rem_a)
+        lamp_kept = any(o._model == 'inf_t_lamp' and o.type == 'MESH' for o in rem_a)
         ok_a = (
-            'ez_t_ceil.ydr' in imp_a
-            and len(sl_a.get('ez_t_ceil', [])) == 1
-            and sv_a.get('ez_t_lamp') == []
-            and sv_a.get('ez_t_ceil') == []
+            'inf_t_ceil.ydr' in imp_a
+            and len(sl_a.get('inf_t_ceil', [])) == 1
+            and sv_a.get('inf_t_lamp') == []
+            and sv_a.get('inf_t_ceil') == []
             and ceil_unlinked
             and lamp_kept
         )
@@ -469,23 +472,23 @@ def run_tests(work):
     # 6b. POINT light must not read lp.cone_inner_angle / lp.cone_outer_angle (Sollumz AttributeError on PointLight)
     try:
         m_point = {
-            'ez_t_sign': {
+            'inf_t_sign': {
                 'kind': 'sign',
                 'lights': [{'type': 'point', 'pos': [0.0, 0.4, 2.93], 'intensity': 8.0, 'range': 5.0, 'falloff_exp': 8.0}],
             },
-            'ez_t_lamp': {
+            'inf_t_lamp': {
                 'kind': 'street',
                 'lights': [{'type': 'spot', 'pos': [0.0, 1.0, 6.0], 'intensity': 20.0, 'range': 16.0,
                             'falloff_exp': 96.0, 'cone_inner': 20.0, 'cone_outer': 60.0}],
             },
         }
-        sl_b, sv_b, _, _, bad_reads = run_light_render_verdict('point_cone', m_point, ['ez_t_sign', 'ez_t_lamp'])
+        sl_b, sv_b, _, _, bad_reads = run_light_render_verdict('point_cone', m_point, ['inf_t_sign', 'inf_t_lamp'])
         ok_b = (
             not bad_reads
-            and sv_b.get('ez_t_sign') == []
-            and sv_b.get('ez_t_lamp') == []
-            and len(sl_b.get('ez_t_sign', [])) == 1
-            and abs(math.degrees(sl_b['ez_t_lamp'][0]['cone_outer']) - 60.0) < 1e-3
+            and sv_b.get('inf_t_sign') == []
+            and sv_b.get('inf_t_lamp') == []
+            and len(sl_b.get('inf_t_sign', [])) == 1
+            and abs(math.degrees(sl_b['inf_t_lamp'][0]['cone_outer']) - 60.0) < 1e-3
         )
         rec('light_render_point_no_cone_read', ok_b,
             'bad_reads=%s verdict=%s' % (bad_reads, sv_b))

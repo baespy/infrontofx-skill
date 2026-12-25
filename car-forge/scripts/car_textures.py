@@ -5,7 +5,7 @@ white reversing; car_build.LIGHT_UV maps each light into its quadrant). Everythi
     python -I car_textures.py <name> <out dir> [--size 512] [--interior <png>] [--lights <png>]
 
 Writes <out>/<name>_interior.png/.dds, <out>/<name>_lights.png/.dds, <out>/<name>.ytd.xml and <out>/<name>.ytd
-(CodeWalker through prop-pipeline cw.ps1), then reads the ytd back and checks both textures and their mip chains.
+(CodeWalker through prop pipeline cw.ps1), then reads the ytd back and checks both textures and their mip chains.
 Pass your own PNGs to replace the generated ones (same names in the ytd).
 """
 import argparse
@@ -19,10 +19,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# textures.py and cw.ps1 come from the prop-pipeline skill installed beside this one
+# textures.py and cw.ps1 come from the prop pipeline installed beside this one
 PROP = os.environ.get("PROP_SCRIPTS") or os.path.join(HERE, "..", "..", "prop-forge", "pipeline", "scripts")
 if not os.path.isfile(os.path.join(PROP, "textures.py")):
-    sys.exit("prop-pipeline scripts not found in %s: copy that skill beside this one or set PROP_SCRIPTS" % PROP)
+    sys.exit("prop pipeline scripts not found in %s: copy that skill beside this one or set PROP_SCRIPTS" % PROP)
 sys.path.insert(0, PROP)
 from textures import write_dds  # noqa: E402
 
@@ -75,7 +75,7 @@ for it in items:
                % (nm, it["file"], it["size"][0], it["size"][1], it["mips"], it["format"]))
 xml.append("</TextureDictionary>")
 open(os.path.join(a.out, N + ".ytd.xml"), "w", encoding="utf-8").write("\n".join(xml) + "\n")
-cw = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(PROP, "cw.ps1")]
+cw = [shutil.which('powershell') or shutil.which('pwsh') or 'powershell', "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(PROP, "cw.ps1")]
 subprocess.run(cw + ["frombin", os.path.join(a.out, N + ".ytd.xml"), os.path.join(a.out, N + ".ytd")], check=True, capture_output=True)
 rb = os.path.join(a.out, "readback")
 subprocess.run(cw + ["toxml", os.path.join(a.out, N + ".ytd"), rb], check=True, capture_output=True)

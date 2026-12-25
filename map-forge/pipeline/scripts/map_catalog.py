@@ -1,4 +1,4 @@
-"""Prop catalogue for set dressing (ref): every base-game archetype plus the live server's own models, searchable by
+"""Prop catalogue for set dressing: every base-game archetype plus the live server's own models, searchable by
 keyword, category and size, with textured thumbnails rendered on demand and contact sheets.
 
     python -I map_catalog.py build [--refresh]                 index -> <cache>/catalog.sqlite (base game ~70 s, server from the snapshot)
@@ -13,7 +13,7 @@ Search: every word must appear in the name (or the category); `--max-size` limit
 are sorted by name match then size. Categories come from the name only (coarse): bench, seat, table, lamp, planter, tree,
 plant, fence, barrier, sign, bin, umbrella, vehicle-prop, building, terrain, lod, interior, other. Server models are rows
 with source "server" (their name, box and file in the snapshot). Base-game rows from DLC packs newer than the server's
-game build (3095 = mp2023_02) have source "newdlc:<pack>" and are hidden unless `--source newdlc` (ref): clients do
+game build (3095 = mp2023_02) have source "newdlc:<pack>" and are hidden unless `--source newdlc`: clients do
 not have those models.
 
 Thumbnails are renders of the model files with their real textures in a neutral studio light, not game captures.
@@ -62,7 +62,7 @@ CATEGORIES = [
 ]
 CAT_RE = [(c, re.compile(p)) for c, p in CATEGORIES]
 PROP_RE = re.compile(r'^(prop_|v_|hei_prop|hei_heist|ba_prop|bkr_prop|ex_prop|gr_prop|h4_prop|imp_prop|sm_prop|sf_prop|tr_prop|vw_prop|'
-                     r'xm_prop|ch_prop|apa_prop|lr_prop|xs_prop|stt_prop|reh_prop|m23_|m24_|ind_prop|p_|w_|des_|ex_|ez_|sx_|gs_)')
+                     r'xm_prop|ch_prop|apa_prop|lr_prop|xs_prop|stt_prop|reh_prop|m23_|m24_|ind_prop|p_|w_|des_|ex_|inf_|sx_|gs_)')
 AREA_RE = re.compile(r'^(hei_|v_)?[a-z]{2}\d_\d{2}|^[a-z]{2,3}\d{1,2}_')  # map area pieces like bh1_44_*, cs3_06_*
 
 
@@ -84,7 +84,7 @@ def font(size, bold=False):
 
 # ---------------------------------------------------------------- build
 
-# ref: the server runs sv_enforceGameBuild 3095 = dlcpack mp2023_02; archetypes from later packs do not exist on clients
+# the server runs sv_enforceGameBuild 3095 = dlcpack mp2023_02; archetypes from later packs do not exist on clients
 SERVER_DLC = (2023, 2)
 
 
@@ -196,7 +196,7 @@ def search(words, max_size=None, min_size=None, cat=None, source=None, props=Fal
         q.append('source LIKE ?')
         a.append(source + '%')
     else:
-        q.append("source NOT LIKE 'newdlc:%'")  # ref: hidden unless asked for with --source newdlc
+        q.append("source NOT LIKE 'newdlc:%'")  # hidden unless asked for with --source newdlc
     if not mlo:
         q.append("type != 'MloArchetype'")
     q.append("cat NOT IN ('lod')")

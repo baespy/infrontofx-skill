@@ -1,8 +1,8 @@
 # List matDiffuseColor of a .yft's shaders (CodeWalker.Core). -Out/-From/-To can set one, but CodeWalker Save() also
 # re-orders the collision bounds (on one car: 330 XML lines); ship byte patches from rsc7_patch.py instead.
 param([string]$In, [string]$Out = "", [string]$From = "", [string]$To = "")
-$dll = $env:EZ_CW_DIR
-if (-not $dll) { throw 'set EZ_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
+$dll = $env:INF_CW_DIR
+if (-not $dll) { throw 'set INF_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
 foreach ($n in 'SharpDX.dll', 'SharpDX.Mathematics.dll', 'CodeWalker.Core.dll') { [void][Reflection.Assembly]::LoadFrom((Join-Path $dll $n)) }
 $bytes = [IO.File]::ReadAllBytes($In)
 $f = New-Object CodeWalker.GameFiles.YftFile

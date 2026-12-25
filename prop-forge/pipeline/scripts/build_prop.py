@@ -1,4 +1,4 @@
-"""One command from a mesh source (or a concept turnaround) to a checked FiveM prop and a grade sheet (ref).
+"""One command from a mesh source (or a concept turnaround) to a checked FiveM prop and a grade sheet.
 
     python -I build_prop.py <spec.json> [--sheet <turnaround.png>] [--from prep|textures|export|verify|gate]
 

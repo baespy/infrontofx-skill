@@ -1,4 +1,4 @@
-"""map_lights (ref): lights inside map pieces. A light spec -> lights and emissive materials written into the .ydr,
+"""map_lights: lights inside map pieces. A light spec -> lights and emissive materials written into the .ydr,
 read back through CodeWalker and compared field by field, gated against the value ranges real GTA V lights use, placed
 on the real map, and rendered at night and by day in Blender with the same values.
 
@@ -10,7 +10,7 @@ Spec (JSON):
   name, out                       job name, build folder
   models: {<model name>: {
       kind        street | sign | interior (picks the reference group and the light budget)
-      source      optional .blend/.glb (prop-pipeline file route); default: the built-in test fixture of that name
+      source      optional .blend/.glb (prop pipeline file route); default: the built-in test fixture of that name
       emissive    {<source material name>: {"shader": "emissive.sps|emissivenight.sps|emissivestrong.sps|...",
                                             "multiplier": 1..16}}
       lights: [{
@@ -27,7 +27,7 @@ Spec (JSON):
         corona    [size, intensity]   shadows  true|false   volume  [intensity, size_scale]   flags  raw override
       }]}}
   site: {"x", "y", "z", "world": [world.csv], "placements": [{"model", "dx", "dy", "heading"}]}
-Outputs in out: models/, props/<model>/ (prop-pipeline build), lit/<model>.ydr + .ytyp (the files to stream),
+Outputs in out: models/, props/<model>/ (prop pipeline build), lit/<model>.ydr + .ytyp (the files to stream),
 readback.json, gate.json, place/ (map_build + <name>_lodlights.ymap + <name>_distantlights.ymap), lodlights_readback.json,
 render/{night,night_close,night_top,night_far,day}.png + sheet.jpg, report.json (seconds per step).
 Nothing here installs anything on a server.
@@ -213,7 +213,7 @@ def step_props(spec, out, log):
         last = [ln for ln in p.stdout.splitlines() if ln.startswith('BUILD')]
         print('    %s: %s' % (m, last[-1] if last else 'no result'))
         if p.returncode != 0:
-            raise RuntimeError('prop-pipeline failed for %s: %s' % (m, p.stdout[-1500:]))
+            raise RuntimeError('prop pipeline failed for %s: %s' % (m, p.stdout[-1500:]))
 
 
 def shader_items(root):
@@ -233,8 +233,8 @@ def step_lights(spec, out, log):
         if os.path.isdir(work):
             shutil.rmtree(work)
         shutil.copytree(os.path.join(pdir, 'cwxml'), work)
-        # Sollumz's CWXML folder can miss textures it embedded in the binary (ref: only 1 of 4 DDS): copy all of
-        # prop-pipeline's DDS beside the XML and into the per-model texture folder CodeWalker reads
+        # Sollumz's CWXML folder can miss textures it embedded in the binary (only 1 of 4 DDS): copy all of
+        # prop pipeline's DDS beside the XML and into the per-model texture folder CodeWalker reads
         for d in (work, os.path.join(work, m)):
             os.makedirs(d, exist_ok=True)
             for f in os.listdir(os.path.join(pdir, 'tex')):
@@ -272,7 +272,7 @@ def step_lights(spec, out, log):
             root.append(lx)
         ET.ElementTree(root).write(xml_path, encoding='utf-8', xml_declaration=True)
         dst = os.path.join(lit, m + '.ydr')
-        run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', CWPS, 'frombin', xml_path, dst], log)
+        run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', CWPS, 'frombin', xml_path, dst], log)
         shutil.copy(os.path.join(pdir, 'stream', m + '.ytyp'), os.path.join(lit, m + '.ytyp'))
         expect[m] = {'lights': lights, 'emissive': changed}
         print('    %s: %d lights, emissive %s -> %s' % (m, len(lights), changed, dst))
@@ -437,7 +437,7 @@ def step_place(spec, out, log):
     for i, P in enumerate(S['placements']):
         h = math.radians(S.get('heading', 0))
         dx, dy = P['dx'] * math.cos(h) - P['dy'] * math.sin(h), P['dx'] * math.sin(h) + P['dy'] * math.cos(h)
-        pl.append({'id': 'l%d_%s' % (i, P['model'].replace('ez_lt_', '')), 'archetype': P['model'], 'x': round(S['x'] + dx, 3),
+        pl.append({'id': 'l%d_%s' % (i, P['model'].replace('inf_lt_', '')), 'archetype': P['model'], 'x': round(S['x'] + dx, 3),
                    'y': round(S['y'] + dy, 3), 'z': S['z'], 'heading': (S.get('heading', 0) + P.get('heading', 0)) % 360, 'snap': 'ground'})
     ms = {'name': spec['name'], 'out': pdir.replace('\\', '/'), 'world': S['world'], 'archetypes': [a.replace('\\', '/') for a in arch],
           'placements': pl, 'tolerance': {'ground_m': 0.10, 'clear_m': 0.05}, 'borrow_check': None}
@@ -589,7 +589,7 @@ def sheet(spec, out):
     g = json.load(open(os.path.join(out, 'gate.json')))
     sv = json.load(open(os.path.join(rd, 'sollumz_verdict.json')))
     lines = ['RENDER, NOT IN-GAME. Light gate: %s (%d checks)' % ('PASS' if g['passed'] else 'FAIL', len(g['checks'])),
-             'Sollumz re-read: ' + ', '.join('%s %s' % (m.replace('ez_lt_', ''), 'ok' if not v else 'DIFF') for m, v in sv.items())]
+             'Sollumz re-read: ' + ', '.join('%s %s' % (m.replace('inf_lt_', ''), 'ok' if not v else 'DIFF') for m, v in sv.items())]
     llp = os.path.join(out, 'lodlights_readback.json')
     if os.path.exists(llp):
         ll = json.load(open(llp, encoding='utf-8'))

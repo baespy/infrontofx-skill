@@ -46,7 +46,7 @@ def room(refl, lamp):
     with open(os.devnull, 'w') as d: o, sys.stdout = sys.stdout, d; m.judge_rooms('t', {1: ('r', G, L, set(), 9)}, lim, m.teller(R)); sys.stdout = o
     return {q['check'] for q in R if not q['ok']}
 expect('MLO room, good', room(.3, 1.5), set()); expect('MLO room, lamps too strong', room(.3, 9), {'mlo-white'}); expect('MLO room, pale and dark', room(.85, 0), {'mlo-pale', 'mlo-dark'})
-D = glob.glob('<YOUR_SERVER_REPO>/resources/*ez*/myserver_map_dealer/stream/ez_dealer_hall.ytyp') if '--fast' not in sys.argv else []
+D = glob.glob('<YOUR_SERVER_REPO>/resources/*ez*/server_map_dealer/stream/inf_dealer_hall.ytyp') if '--fast' not in sys.argv else []
 if D: expect('rooms read from a shipped .ytyp', {q[0] for v in m.rooms(D[0], m.LOCAL + 'maprender/gamecheck').values() for q in v}, {'limbo', 'hall', 'bay'})
 F = HERE + '/fixtures/ymap_split.ymap'; expect('split ymap', {'ymap'} if Y.fault(Y.entities(F)) else set(), {'ymap'})
 def lodfile(t, parent, child):                           # one SLOD1 over one LOD, written in the given order

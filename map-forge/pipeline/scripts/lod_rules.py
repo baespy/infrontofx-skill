@@ -1,4 +1,4 @@
-"""The LOD rules of the base game as numbers (ref). Every value is a measurement from the retail files
+"""The LOD rules of the base game as numbers. Every value is a measurement from the retail files
 (lod_probe.exe + lod_measure.py, 49 ymaps and 12,653 entities around Paleto, downtown, a hill and the car-shop site;
 the reference is <WORK_DIR>/job-mapkit/lod/lod_reference.json). Used by map_lod.py to build and by lod_gate.py to check.
 """

@@ -1,10 +1,10 @@
-"""Which other systems use a map resource's assets (ref).
+"""Which other systems use a map resource's assets.
 
     python -I map_borrow.py <resources_root> <target resource dir or name> [--json out.json]
 
 For every streamed file of the target (ydr/ytd/ybn/ymap/ytyp/yft/ydd/...), finds:
   - references by base name in code/config of OTHER resources (lua/js/json/html/cfg/xml/meta/txt; skips _audit,
-    backups, _qa, node_modules): switching the target off breaks them (ref: a zone tape texture lived in a casino map);
+    backups, _qa, node_modules): switching the target off breaks them (a zone tape texture lived in a casino map);
   - same-named stream files in other resources: one copy overrides the other, so removing or renaming changes what
     players get.
 Read-only. Exit 0 when nothing borrows, 3 when something does (a finding, not an error).
@@ -37,38 +37,7 @@ def resolve_target(root, target):
 
 
 def borrowed(root, target):
-    return _fast_borrowed(root, target) or _py_borrowed(root, target)
-
-
-def _fast_borrowed(root, target):
-    """studio-fast.exe map-borrow (optional accelerator, not included): this function in Rust, same dict
-    STUDIO_FAST=off forces Python; STUDIO_FAST=<path> picks another exe;
-    any failure (exit 4 = a case the exe cannot match byte for byte): None, and the Python below answers."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    import subprocess
-    import tempfile
-    fd, out = tempfile.mkstemp(prefix='mapborrow-', suffix='.json')
-    os.close(fd)
-    try:
-        r = subprocess.run([exe, 'map-borrow', root, target, '--json', out], capture_output=True)
-        if r.returncode not in (0, 3):
-            if r.returncode != 1:  # 1 = target not found: the Python path raises the same message
-                sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, r.stderr[:300].decode('utf-8', 'replace').strip()))
-            return None
-        with open(out, encoding='utf-8') as f:
-            return json.load(f)
-    except Exception as e:  # noqa: BLE001 - locked/missing exe or bad output: the Python scan still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return None
-    finally:
-        os.remove(out)
-
-
-def _py_borrowed(root, target):
-    root = os.path.abspath(root)  # ref: a '/' or relative root made tdir unnormalized, so the target's own files counted as DUP/REF
+    root = os.path.abspath(root)  # a '/' or relative root made tdir unnormalized, so the target's own files counted as DUP/REF
     tdir = os.path.abspath(resolve_target(root, target))
     names = {}
     for p in walk(tdir):

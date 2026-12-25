@@ -50,6 +50,7 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | `prop-forge` | branded props: signs, ATM, safe, crates, markers; realistic props from a turnaround picture with LODs and a pass/fail gate |
 | `map-forge` | maps for 144-200 FPS, modular kit, scatter; placement, roads, buildings with rooms, lamps and LOD checked against the live world |
 | `car-forge` | new cars, edits of game cars, liveries on the UV template, drive harness |
+| `anim-forge` | emotes, dances from a video, moving props, checks of the animations a script plays, camera shot previews |
 | `concept-forge` | one board of 3 or 4 different looks to pick from before a build |
 | `weapon-forge` | weapon skins, particles, hit and kill screens, sounds |
 | `poster-forge` | support, welfare and giveaway posters |

@@ -2,6 +2,7 @@ sculpt-forge	smooth sculpt	ปั้นเนียน|เนียน|ทรง
 prop-forge	prop build and export	ปั้น prop|พร็อพ|ตู้เซฟ|ตู้ atm|โต๊ะคราฟ|หีบ	props?|ytyp|ydr|atm|marker|turnaround|prop-pipeline
 map-forge	map	แมพ|แผนที่|ลานจอด|ไฟถนน|โรยต้นไม้|วางต้นไม้	maps?|scatter|modular kit|ymap|ybn|ytd|mlo|afk zone|lobby|warzone|plaza|map-pipeline|lodlights?
 car-forge	car model or livery	ปั้นรถ|ทำโมเดลรถ|โมเดลรถ|แก้รถ|ลายรถ|สติกเกอร์รถ|สติ๊กเกอร์รถ|ทำรถ	liver(y|ies)|yft|car model|vehicle model|carvariations|car-pipeline
+anim-forge	animation clip or camera shot	ทำท่า|ท่าเต้น|ท่าทาง|อีโมท|อีโมต|อนิเมชันตัวละคร|อนิเมชั่นตัวละคร|แอนิเมชันตัวละคร|คัตซีน|มุมกล้อง	ycd|emotes?|anim ?dict|taskplayanim|mocap|cutscenes?|anim-pipeline
 concept-forge	board of looks to pick	ขอแบบ|ให้เลือกแบบ|แบบให้เลือก|เอาหลายแบบ|หลายๆแบบ|ออกแบบให้ดูก่อน|คอนเซ็ปต์|คอนเซ็ป|คอนเซป|บอร์ดเลือก	concept art|concept-art|concepts?|moodboard|mood board|options board
 weapon-forge	weapon skin or ptfx	สกินอาวุธ|อาวุธ|ปืน|เอฟเฟกต์|เอฟเฟค|พาร์ทิเคิล|พาร์ติเคิล|พาติเคิล	weapons?|ptfx|ypt|particles?
 ui-forge	UI look and motion	ขัด ui|ui สวย|ui ให้สวย|ui ไม่สวย|สวยขึ้น|ดูเป็น ai|ทำ ui|ทำเมนู|ออกแบบ ui|ดีไซน์|รีวิว ui|เช็ค ui|เช็ก ui|ตรวจ ui|ตรวจหน้านี้|แต่ง ui|แอนิเมชั่น ui|อนิเมชั่น ui	polish|redesign|ui review|ui design|transitions?|transitions\.dev|impeccable|unslop|ui-craft|verify-ui|ui-ux-pro-max|frontend-design

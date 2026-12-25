@@ -1,4 +1,4 @@
-# ref: run the "MCP for Blender" add-on's socket server inside `blender -b` (no window, no focus).
+# run the "MCP for Blender" add-on's socket server inside `blender -b` (no window, no focus).
 # The add-on refuses background mode because its queue is drained by bpy.app.timers, which never fire
 # when `blender -b` runs a script. Here the script itself drains the queue on the main thread.
 #   blender -b --python blender_mcp_headless.py -- [--port 9876] [--idle-exit 1800]
@@ -43,7 +43,7 @@ def exec_and_touch(cmd):
     global last
     last = time.time()
     return orig_exec(cmd)
-# ref (idea from rust-blender-mcp transactions): a command that raises or reports an error leaves no
+# a command that raises or reports an error leaves no
 # half-done edit behind. We undo only what that command pushed. Skipped for commands that load/replace
 # the whole file (undo cannot cross them) and for read-only commands.
 NO_ROLLBACK = {"get_scene_info", "get_object_info", "get_viewport_screenshot", "get_addon_status", "search_assets"}

@@ -1,4 +1,4 @@
-// RoadKit (ref road track): base-game road facts and vehicle path nodes through CodeWalker.Core, read-only on the
+// RoadKit (road track): base-game road facts and vehicle path nodes through CodeWalker.Core, read-only on the
 // Steam GTA V files. Built by road_lib.ensure_roadkit() beside MapKit.exe.
 //   RoadKit.exe <cwDir> coll <gtaDir> <out.csv> <x0,y0,x1,y1>
 //       C,<ybn>,<type flags>,<material index>,<material name>,9 floats      static collision triangles with material

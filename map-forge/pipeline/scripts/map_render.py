@@ -1,10 +1,10 @@
-"""Game-look renders of a placement build (ref): every model near the site with its real GTA V textures, sky and sun,
+"""Game-look renders of a placement build: every model near the site with its real GTA V textures, sky and sun,
 a night variant with the models' own lamps, and camera presets (oblique, eye level 1.7 m, top).
 
     python -I map_render.py <build dir> [--cluster NAME] [--out DIR] [--views oblique,eye,night,top]
                             [--radius 90] [--frame 30] [--size 1600x1000] [--samples 24] [--az 202.5] [--snow] [--cams cams.json]
 
---snow: whiten every surface that looks up (snow weather, approximate; ref).
+--snow: whiten every surface that looks up (snow weather, approximate).
 --cams: extra fixed cameras, [{"name", "eye": [x,y,z], "target": [x,y,z], "time": "day"|"dusk"|"night", "lens": 24, "caption"}],
         each to cam_<name>.png in the same run. --views none renders only these.
 
@@ -121,7 +121,7 @@ def gather(build, spec, bj, radius, loose, srv, t):
     names.update(loose.names())
     # live-server entities near the site
     srv_ents = [e for e in srv['entities'] if region[0] - 30 <= e[2][0] <= region[2] + 30 and region[1] - 30 <= e[2][1] <= region[3] + 30]
-    hide_file = os.environ.get('EZ_RENDER_HIDE')   # json [[hash, x, y], ...]: live entities the build will hide with CreateModelHide, left out of the picture
+    hide_file = os.environ.get('INF_RENDER_HIDE')   # json [[hash, x, y], ...]: live entities the build will hide with CreateModelHide, left out of the picture
     if hide_file:
         hide = [(h, x, y) for h, x, y in json.load(open(hide_file))]
         srv_ents = [e for e in srv_ents if not any(e[1] == h and abs(e[2][0] - x) < 0.5 and abs(e[2][1] - y) < 0.5 for h, x, y in hide)]
@@ -172,10 +172,10 @@ def gather(build, spec, bj, radius, loose, srv, t):
             return
         inst.append({'key': k, 'pos': list(pos), 'q': list(q), 's': list(s), 'tag': tag, 'lod': lod, 'level': level, 'time': tm, 'id': iid})
     # base props the build hides in game (map_road hide_props.json: [{"model", "pos"}] copied to <build>/hide.json): drawn
-    # they would poke through the new surface (ref)
+    # they would poke through the new surface
     hide = json.load(open(build + '/hide.json')) if os.path.exists(build + '/hide.json') else []
 
-    rects = [[float(v) for v in r.split(',')] for r in os.environ.get('EZ_RENDER_HIDE_RECTS', '').split(';') if r]   # "x0,y0,x1,y1,zmax;...": every base/live entity inside is left out (the build hides them in game)
+    rects = [[float(v) for v in r.split(',')] for r in os.environ.get('INF_RENDER_HIDE_RECTS', '').split(';') if r]   # "x0,y0,x1,y1,zmax;...": every base/live entity inside is left out (the build hides them in game)
 
     def hidden(name, pos):
         if any(r[0] <= pos[0] <= r[2] and r[1] <= pos[1] <= r[3] and pos[2] <= r[4] for r in rects):
@@ -187,7 +187,7 @@ def gather(build, spec, bj, radius, loose, srv, t):
         add(s['name'], s['pos'], conj(s['rot']), (s['sxy'], s['sxy'], s['sz']), 'vanilla', s['lod'], s['level'], s['time'])
     for e in srv_ents:
         n = names.get(e[1])
-        # ref: a build that replaces live server entities lists them in hide.json too (model name or its hash)
+        # a build that replaces live server entities lists them in hide.json too (model name or its hash)
         if (hide or rects) and (hidden(n or '', e[2]) or hidden(str(e[1]), e[2])):
             continue
         if n is None:
@@ -292,7 +292,7 @@ def render_build(o):
                     if e.get('ydr') and os.path.exists(e['ydr'])})
     loose = ra.Loose([build + '/stream'] + extra + [snap_files])
     # a model cached before its shared .ytd was there keeps its empty textures (the cache key is the .ydr alone): drop the
-    # build's own models that are older in the cache than the newest .ytd beside them (ref)
+    # build's own models that are older in the cache than the newest .ytd beside them
     ytds = glob.glob(build + '/stream/*.ytd')
     if ytds:
         new_t = max(max(os.path.getmtime(f), os.path.getctime(f)) for f in ytds)
@@ -304,13 +304,13 @@ def render_build(o):
                     for x in (c, c[:-5] + '.bin'):
                         if os.path.exists(x):
                             os.remove(x)
-        # textures are cached per <ytd name>/<texture name> and never re-read: a rebuilt .ytd kept its old colours (ref)
+        # textures are cached per <ytd name>/<texture name> and never re-read: a rebuilt .ytd kept its old colours
         for y in ytds:
             for c in glob.glob(ra.CACHE + '/tex/' + glob.escape(os.path.splitext(os.path.basename(y))[0]) + '/*.png'):
                 if os.path.getmtime(c) < new_t:
                     os.remove(c)
     T['file_index'] = round(time.time() - t, 1)
-    # which loose file is drawn for each new model (the newest of build/stream, its source folder and the snapshot, ref)
+    # which loose file is drawn for each new model (the newest of build/stream, its source folder and the snapshot)
     used = {}
     for _, f in clusters:
         for e in json.load(open(f, encoding='utf-8')).get('entities', []):

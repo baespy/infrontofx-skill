@@ -1,4 +1,4 @@
-// light_dump (ref): lights (LightAttributes) and emissive shader settings of drawables, read through CodeWalker.Core.
+// light_dump: lights (LightAttributes) and emissive shader settings of drawables, read through CodeWalker.Core.
 // Built by map_lights.py with .NET Framework csc into %LOCALAPPDATA%/infrontofx/mapkit/LightDump.exe.
 //   LightDump.exe <cwDir> files <out.jsonl> <file.ydr|yft ...>                    local files (our builds)
 //   LightDump.exe <cwDir> game  <out.jsonl> <gtaDir> <regex> [--max N]           base-game ydr/yft whose name matches regex

@@ -1,4 +1,4 @@
-"""Gate for a procedural kit as a set (ref): pieces that must join on a grid really do, without holes.
+"""Gate for a procedural kit as a set: pieces that must join on a grid really do, without holes.
 
     python -I kit_gate.py kit.json          (run by build_kit.py; reads every <out>/<piece>/{spec,prep,gate}.json)
 
@@ -11,9 +11,9 @@ Hard checks:
                     leave no hole a ped or car can pass, and no visible part is left without collision at the seam
   texel density     each material has the same texture pixels per metre on every piece (within 25 % of the median), so
                     no piece looks blurrier or sharper than its neighbour
-ref (kit.json "txd"): shared .ytd built and read back, every texture a piece names is in it, power of two with mips;
+kit.json (kit.json "txd"): shared .ytd built and read back, every texture a piece names is in it, power of two with mips;
   materials per .ydr <= 128; WARN when a .ydr/.ytd is over 16 MiB.
-Soft (WARN): High triangles within the category budget (GTA V props, ref: 406 models), a Medium LOD above 1000 tris.
+Soft (WARN): High triangles within the category budget (GTA V props: 406 models), a Medium LOD above 1000 tris.
 "profile" in a piece's kit is a tag for all its connect faces, or {"+x": "tag", ...} per face. Writes kit_gate.json
 and kit_sheet.jpg (day render per piece with its numbers) in the kit's out folder.
 """
@@ -110,7 +110,7 @@ def main():
         med = statistics.median(v for _, v in vals)
         off = [(k, v) for k, v in vals if abs(v - med) > 0.25 * med]
         ck('texel density of %s within 25 %% of %.0f px/m on %d pieces' % (src, med, len(vals)), not off, 'off: %s' % off if off else '')
-    # ref: shared texture dictionary, materials per file, file sizes
+    # shared texture dictionary, materials per file, file sizes
     n_shaders = {k: len(g.get('info', {}).get('codewalker_shaders', [])) for k, (_, _, g) in pieces.items()}
     ck('materials per file <= 128 on every .ydr', pieces and max(n_shaders.values() or [0]) <= 128,
        'most: %d (%s)' % (max(n_shaders.values() or [0]), max(n_shaders, key=n_shaders.get) if n_shaders else '-'))

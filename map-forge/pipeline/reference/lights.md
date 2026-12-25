@@ -1,11 +1,11 @@
-# Lights in a map piece (ref)
+# Lights in a map piece
 
 `python -I scripts/map_lights.py lights.json` (keys in its docstring; example `<WORK_DIR>/job-mapkit/lights/lights.json`).
 Per model: `kind` (street|sign|interior), `emissive` {material: {shader, multiplier}} and `lights` [{type
 point|spot|capsule, pos, dir, color|kelvin, intensity, range, falloff_exp, cone_inner/outer (HALF angles), hours
 night|all|[h], flicker, corona, shadows}].
 
-Steps: prop-pipeline build -> lights and emissive variant written into the CodeWalker XML, then frombin
+Steps: prop pipeline build -> lights and emissive variant written into the CodeWalker XML, then frombin
 (`lit/<model>.ydr`) -> LightDump reads back every field (0 diffs required; Sollumz re-reads as a second check) -> gate
 against `light_ranges.json` -> map_build placement -> `lodlights` step writes the paired `<name>_distantlights.ymap` +
 `<name>_lodlights.ymap` in `place/stream/`, reads both back through CodeWalker (`bin2xml`, 0 diffs required) and gates
@@ -42,6 +42,6 @@ Measured across all 525 vanilla GTA V LODLight ymap pairs (259,658 lights; `both
   `streamingExtents = pos +- 950 m` (`_lodlights`) and `pos +- 3000 m` (`_distantlights`).
 - `interior_only` lights (without `both_int_and_ext`) are excluded. Self-test: `python -I pipeline/scripts/lodlights_selftest.py`.
 
-Look at the night render: ref's first sign had mirrored text (its UV ran from x0 on a +Y face) and a black face by day.
+Look at the night render: an earlier first sign had mirrored text (its UV ran from x0 on a +Y face) and a black face by day.
 Game-only: real tone mapping and falloff (CodeWalker's shader ignores Intensity), volumetrics, corona sprite, shadows,
 in-game LODLight streaming/fading, flicker animation. Proof: `<WORK_DIR>/job-mapkit/lights/build/` (211 s).

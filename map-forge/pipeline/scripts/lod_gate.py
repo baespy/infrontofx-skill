@@ -1,4 +1,4 @@
-"""Gate for a LOD chain (ref). Everything is read back from the written binaries through CodeWalker, nothing from the builder's memory.
+"""Gate for a LOD chain. Everything is read back from the written binaries through CodeWalker, nothing from the builder's memory.
 
     python -I lod_gate.py <build.json>        (map_lod.py writes it; also the input of lod_selftest.py)
 
@@ -24,6 +24,7 @@ Checks (hard unless noted), the rules are measured in lod_rules.py:
 import hashlib
 import json
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -38,34 +39,10 @@ import mapkit  # noqa: E402
 import lod_rules as R  # noqa: E402
 import lod_ymap  # noqa: E402
 
-CW_DIR = os.environ.get('EZ_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
+CW_DIR = os.environ.get('INF_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
 CW_PS1 = os.path.join(_SCRIPTS, '..', '..', '..', 'prop-forge', 'pipeline', 'scripts', 'cw.ps1')
 LOD_TAGS = (('high', 'DrawableModelsHigh'), ('medium', 'DrawableModelsMedium'), ('low', 'DrawableModelsLow'), ('very_low', 'DrawableModelsVeryLow'))
 IDX_RE = r'<IndexBuffer>\s*<Data>(.*?)</Data>'
-
-
-def _fast(a):
-    """studio-fast.exe lod-gate (optional accelerator, not included): CLI warm-cache path in Rust,
-    same stdout, stderr, exit code and workdir files. STUDIO_FAST=off
-    forces Python; STUDIO_FAST=<path> picks another exe; exit 4 (cold cache or any fallback) returns
-    None so the Python path below answers."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(_SCRIPTS, '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    try:
-        r = subprocess.run([exe, 'lod-gate'] + list(a), capture_output=True)
-        if r.returncode not in (0, 1):
-            sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, ' '.join(r.stderr[:300].decode('utf-8', 'replace').split())))
-            return None
-        if r.stdout:
-            sys.stdout.write(r.stdout.decode('utf-8'))
-        if r.stderr:
-            sys.stderr.write(r.stderr.decode('utf-8'))
-        return r.returncode
-    except Exception as e:  # noqa: BLE001 - locked/missing exe: the Python path still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return None
 
 
 def check(name, ok, detail, hard=True):
@@ -106,7 +83,7 @@ def read_ydr(path, cache_dir):
         return d
     name = os.path.splitext(os.path.basename(path))[0]
     xdir = os.path.join(cache_dir, _key(path) + '_xml')
-    p = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.normpath(CW_PS1), 'toxml', path, xdir],
+    p = subprocess.run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.normpath(CW_PS1), 'toxml', path, xdir],
                        capture_output=True, text=True, timeout=240)
     xml_path = os.path.join(xdir, os.path.basename(path) + '.xml')
     if p.returncode != 0 or not os.path.exists(xml_path):
@@ -393,7 +370,7 @@ def run(ctx):
         res.append(check('drawable-levels-soft', False, lw, hard=False))
 
     # 10b the drawable's own Med/Low models keep the shape of the High model (top, front and side silhouettes), measured at the
-    # distance where the level takes over (ref: prop-pipeline's collapse at 0.13 tore holes in a thin-walled building)
+    # distance where the level takes over (prop pipeline's collapse at 0.13 tore holes in a thin-walled building)
     qb, qinfo = [], []
     q_iou = ctx.get('level_iou', R.LEVEL_IOU)
     for a in sorted({e['archetype'] for e in HDe}):
@@ -468,9 +445,6 @@ def show(g):
 
 
 if __name__ == '__main__':
-    rc = _fast(sys.argv[1:])
-    if rc is not None:
-        sys.exit(rc)
     ctx = json.load(open(sys.argv[1], encoding='utf-8'))
     g = run(ctx)
     json.dump(g, open(os.path.join(ctx['workdir'], 'gate.json'), 'w'), indent=1, default=str)

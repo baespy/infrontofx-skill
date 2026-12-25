@@ -1,5 +1,5 @@
 /*
- * build-ytyps.js — build the ONE server-wide ityp registry (myserver.ityp).
+ * build-ytyps.js — build the ONE server-wide ityp registry (server.ityp).
  * Auto-detects sources under [core] + [MOD]; no hardcoded resource list.
  *
  * Included per resource:
@@ -8,7 +8,7 @@
  *     (unregistered packs = name-on-demand ityp streaming e.g. weapon models — must NOT be absorbed)
  * EXCLUDE list: packs whose ytyp override vanilla files by NAME (renaming/absorbing breaks them).
  *
- * Output: [local]/myserver.ityp/stream/myserver_ityp_ALL.ytyp  (verified by MergeYtyp or not written)
+ * Output: [local]/server.ityp/stream/server_ityp_ALL.ytyp  (verified by MergeYtyp or not written)
  * Usage: node build-ytyps.js
  */
 const fs = require('fs');
@@ -17,11 +17,11 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 
 const TOOL = path.join(__dirname, 'MergeYtyp.exe');
-const ROOT = process.env.EZ_RESOURCES_LOCAL || '<YOUR_SERVER_RESOURCES>/[local]';
+const ROOT = process.env.INF_RESOURCES_LOCAL || '<YOUR_SERVER_RESOURCES>/[local]';
 const SCAN_DIRS = ['[core]', '[MOD]'];
-const OUT_RES = path.join(ROOT, 'myserver.ityp');
-const OUT_FILE = path.join(OUT_RES, 'stream', 'myserver_ityp_ALL.ytyp');
-const EXCLUDE = ['bob74_ipl', 'myserver.ityp'];
+const OUT_RES = path.join(ROOT, 'server.ityp');
+const OUT_FILE = path.join(OUT_RES, 'stream', 'server_ityp_ALL.ytyp');
+const EXCLUDE = ['bob74_ipl', 'server.ityp'];
 
 function findResources(dir, out) {
   let entries;
@@ -85,7 +85,7 @@ console.log('collected: packs=' + packs + ' fromSource=' + nSrc + ' fromLive=' +
 if (nSrc + nLive === 0) { console.log('ABORT: nothing collected'); process.exit(1); }
 
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
-const r = spawnSync(TOOL, [stage, OUT_FILE, 'myserver_ityp_ALL'], { encoding: 'utf8' });
+const r = spawnSync(TOOL, [stage, OUT_FILE, 'server_ityp_ALL'], { encoding: 'utf8' });
 process.stdout.write(r.stdout || '');
 process.stderr.write(r.stderr || '');
 fs.rmSync(stage, { recursive: true, force: true });

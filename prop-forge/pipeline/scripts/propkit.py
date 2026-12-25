@@ -1,4 +1,4 @@
-"""propkit: any mesh source -> one FiveM prop (.ydr + .ytyp) through Sollumz, with the known traps checked first (ref).
+"""propkit: any mesh source -> one FiveM prop (.ydr + .ytyp) through Sollumz, with the known traps checked first.
 
     blender -b --factory-startup -P propkit.py -- prep   <spec.json>
     (python -I textures.py <out>/prep.json            PNG -> DDS with mips, between the two passes)
@@ -9,7 +9,7 @@ Normally run through build_prop.py, which runs every step and the checks. Spec k
   out         build folder (absolute path, forward slashes)
   source      {"type": "file", "path": "x.glb|.gltf|.fbx|.obj|.blend", "yaw_deg": 0}
               {"type": "turnaround", "dir": "<turnaround.py out dir>", "bevel_m": 0.0}
-              {"type": "procedural", "script": "<builder.py>", "piece": "<name>", "args": {...}} (ref): the builder's
+              {"type": "procedural", "script": "<builder.py>", "piece": "<name>", "args": {...}}: the builder's
               build(piece, args, kit) models the prop with kitlib.py (bevel, lathe, sweep, array, boolean, logo, PBR
               materials, world-metre UVs) and declares its collision boxes and optional LODs; nothing is rescaled,
               recentred or decimated (the builder owns the grid), so height_m is ignored
@@ -17,12 +17,12 @@ Normally run through build_prop.py, which runs every step and the checks. Spec k
               piece's grid footprint; prep records the bounds, the vertices on each connect plane and the solid points
               at each seam, and kit_gate.py checks a whole kit (grid, matching profiles, collision without holes)
   height_m    final height in metres (the mesh is scaled to it); omit to keep the source size
-  size_m      (ref, file source) [x, y, z]: scale each axis to this exact box instead (modular pieces in a row)
-  collision_boxes (ref, file source + "collision": "kit") [[lo_xyz, hi_xyz, rx_deg(, rz_deg)], ...] in final model space
+  size_m      (file source) [x, y, z]: scale each axis to this exact box instead (modular pieces in a row)
+  collision_boxes (file source + "collision": "kit") [[lo_xyz, hi_xyz, rx_deg(, rz_deg)], ...] in final model space
               (metres, origin = base centre, front +Y): openings stay open (a gate, an open container bay, stairs)
   max_tris    triangle budget (decimated down to it; default 10000)
   texture_max largest texture side in px (default 1024); normal_max caps normal/spec maps (default texture_max)
-  pbr.mode     "seams": an auto normal map takes height only from thin dark lines (ref round 3, no paint blotches)
+  pbr.mode     "seams": an auto normal map takes height only from thin dark lines
   collision   "box" (default, one box around everything), "boxes" (stacked boxes that follow the outline by height
               slabs; collision_slabs, default 10), "kit" (the procedural builder's own boxes, kit.collide) or "none"
   lods        Medium/Low LOD meshes as fractions of the High triangle count, e.g. [0.4, 0.15] (default none);
@@ -31,9 +31,9 @@ Normally run through build_prop.py, which runs every step and the checks. Spec k
               shade (turnaround route), {"normal": "file"} uses the source's own normal map (Poly Haven); "spec": "auto"
               (default) derives the spec map from roughness or brightness; "bumpiness" (default 1.0);
               "source_convention": "gl" (default: Blender, glTF, Poly Haven nor_gl) or "dx". The game reads DirectX maps
-              (green = down; measured on 7 game textures, ref), so gl maps are green-flipped in textures.py
-  ao          (ref, procedural) true: corner ambient occlusion baked into Color 1 (kitlib.bake_ao)
-  txd         (ref) name of a shared texture dictionary (.ytd) for a whole kit: textures are named <txd>_<material>,
+              (green = down; measured on 7 game textures), so gl maps are green-flipped in textures.py
+  ao          (procedural) true: corner ambient occlusion baked into Color 1 (kitlib.bake_ao)
+  txd name of a shared texture dictionary (.ytd) for a whole kit: textures are named <txd>_<material>,
               the .ydr carries none (not embedded), the archetype's textureDictionary = txd, and the DDS files are copied
               to <out>/stream/<name>/ so the read-back (Sollumz) finds them; build_kit.py builds the .ytd from them
   lod_dist    archetype lodDist (default 100); flags (default 32, the house value)
@@ -54,7 +54,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from sollumz_bridge import SollumzBridge  # noqa: E402
 
-TRAP_REF = 'headless Sollumz prop build traps (see the prop-pipeline SKILL.md)'
+TRAP_REF = 'headless Sollumz prop build traps (see the prop pipeline SKILL.md)'
 
 
 def enable_sollumz():
@@ -188,7 +188,7 @@ RELIEF_DIRS = {'front': Vector((0, -1, 0)), 'back': Vector((0, 1, 0)), 'right': 
 
 
 def _side(view):
-    """front/back: the outline's horizontal axis is X and depth runs along Y; right/left (ref): horizontal Y, depth X."""
+    """front/back: the outline's horizontal axis is X and depth runs along Y; right/left: horizontal Y, depth X."""
     return view in ('right', 'left')
 
 
@@ -202,7 +202,7 @@ def _HZ(view, co):
 
 def _relief_world(maps, L):
     """relief.json layer (view px) -> outline and holes in world (H, Z), the ray direction into the prop and the view.
-    H is X for front/back and Y for right/left; left reuses the right view mirrored across the YZ plane (ref)."""
+    H is X for front/back and Y for right/left; left reuses the right view mirrored across the YZ plane."""
     view = L['view']
     m = maps['right' if view == 'left' else view]
     v, s, cx = m['v'], m['s'], m['cx']
@@ -228,7 +228,7 @@ def _surface_hits(tree, ring, d, view='front'):
 
 
 def expand_mirrors(layers):
-    """A right-view layer with mirror (default true) is built on both sides, like the right view paints both (ref)."""
+    """A right-view layer with mirror (default true) is built on both sides, like the right view paints both."""
     out = []
     for L in layers:
         out.append(L)
@@ -243,8 +243,7 @@ def expand_mirrors(layers):
 def _relief_solid(bm, rings, hit_rings, d, near, far, view='front', flat=False):
     """Closed solid between two offsets (along -d, outward) of the surface under an outline with holes; returns faces.
     near/far are distances outward from the surface (negative = inside the prop). flat: the outer face is one plane at
-    far beyond the most outward hit (ref round 3: a screen laid over a stepped surface had a warped face that the body
-    steps poked through, read as glitchy bands in close-ups); the inner face still follows the surface."""
+    far beyond the most outward hit; the inner face still follows the surface."""
     from mathutils.geometry import tessellate_polygon
     def co(X, Z, y, off):
         return _P(view, X, Z, y) - d * off
@@ -252,7 +251,7 @@ def _relief_solid(bm, rings, hit_rings, d, near, far, view='front', flat=False):
     allh = sorted((y for ys in hit_rings for y in ys), key=lambda y: sgn * y)
     # flat "median": the plane sits at the median hit, so a piece that spans a deep V does not stand out as a block;
     # "fit": a tilted plane fitted to the hits (least squares), so it follows a sloping surface without the crumples
-    # of per-vertex hits that jump between surfaces, and without floating where the surface leans back (ref round 3)
+    # of per-vertex hits that jump between surfaces, and without floating where the surface leans back
     y_out = (allh[len(allh) // 2] if flat == 'median' else allh[-1]) if flat and flat != 'fit' else None
     plane = None
     if flat == 'fit':
@@ -340,7 +339,7 @@ def add_raised(bm, tree, maps, layers, uvb):
             continue
         faces = _relief_solid(bm, rings, hit_rings, d, -0.004, L['depth_m'], L['view'], flat=(L.get('flat') if L.get('flat') in ('median', 'fit') else bool(L.get('flat'))))
         # bevel and triangulate rebuild faces (old references die, results list only new faces): a face layer
-        # carries the piece id through both, and the piece is collected by it afterwards (UV-less faces found ref)
+        # carries the piece id through both, and the piece is collected by it afterwards (found on a real prop)
         pid = len(pieces) + 1
         for f in faces:
             f[tag] = pid
@@ -457,7 +456,7 @@ def build_turnaround(spec):
                     break
         # Up/down-facing faces (shelves, steps and their bevels) have no view of their own: every loop of the face
         # samples one row a little inside the face below/above it. Per-vertex rows gave the bevel strips different
-        # rows across a colour edge -> glitchy horizontal bands in close-ups (ref round 3).
+        # rows across a colour edge -> glitchy horizontal bands in close-ups.
         if abs(p.normal.z) > 0.7:
             zs = [me.vertices[me.loops[li].vertex_index].co.z for li in p.loop_indices]
             zrow = (min(zs) - float(src.get('shelf_row_m', 0.006))) if p.normal.z > 0 else (max(zs) + float(src.get('shelf_row_m', 0.006)))
@@ -513,7 +512,7 @@ def build_turnaround(spec):
             spread = max(v.dot(d) for v in verts) - min(v.dot(d) for v in verts)
             if spread > float(src.get('glow_max_spread_m', 0.04)):
                 # the outline's rays landed on surfaces at different depths (an edge strip seen from the side): laid
-                # flat it becomes a shard sticking out of the body (ref round 3); the strip stays painted in the atlas
+                # flat it becomes a shard sticking out of the body; the strip stays painted in the atlas
                 skipped_glow += 1
                 continue
             if view == 'left':
@@ -545,7 +544,7 @@ def build_turnaround(spec):
     return A
 
 def build_procedural(spec):
-    """Run the builder script with kitlib (ref). Returns the High object and builder-made LOD objects."""
+    """Run the builder script with kitlib. Returns the High object and builder-made LOD objects."""
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
@@ -557,7 +556,7 @@ def build_procedural(spec):
     sp.loader.exec_module(mod)
     kit = kitlib.Kit(spec['name'])
     res = mod.build(src.get('piece'), src.get('args', {}), kit) or kit
-    ao = bool(spec.get('ao'))   # ref: bake corner ambient occlusion into Color 1
+    ao = bool(spec.get('ao'))   # bake corner ambient occlusion into Color 1
     o = res.to_object(spec['name'], ao=ao)
     order = [m.name[4:] for m in o.data.materials]
     lods = [k.to_object('%s_lod%d' % (spec['name'], i + 1), order=order, ao=ao) for i, k in enumerate(res.lods)]
@@ -574,7 +573,7 @@ def kit_facts(o, kit):
     lo, hi = mesh_bounds(me)
     sx, sy = kit['size'][0], kit['size'][1]
     # ray parity per closed island: stacked solids that share a face (a floor's base and its tile layer) would make a
-    # whole-mesh parity count the shared face once or twice depending on the ray (ref: IoU 0.33 on a plain floor)
+    # whole-mesh parity count the shared face once or twice depending on the ray (IoU 0.33 on a plain floor)
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
@@ -642,7 +641,7 @@ def kit_facts(o, kit):
 
 
 def texel_density(me, tex_px):
-    """Texture pixels per metre per material: sqrt(UV area / world area) * texture side (ref kit check)."""
+    """Texture pixels per metre per material: sqrt(UV area / world area) * texture side (kit check)."""
     uvl = me.uv_layers.get('UVMap 0') or me.uv_layers.active
     out = {}
     for i in range(len(me.materials)):
@@ -669,7 +668,7 @@ def normalize(o, spec):
     lo, hi = mesh_bounds(me)
     s = float(spec['height_m']) / (hi.z - lo.z) if spec.get('height_m') else 1.0
     S = Matrix.Scale(s, 4)
-    if spec.get('size_m'):   # ref: exact box (x, y, z) for modular pieces that must line up, e.g. a container row
+    if spec.get('size_m'):   # exact box (x, y, z) for modular pieces that must line up, e.g. a container row
         S = Matrix.Diagonal([float(t) / (h - l) for t, h, l in zip(spec['size_m'], hi, lo)] + [1.0])
     me.transform(S @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
     me.update()
@@ -707,7 +706,7 @@ def decimate(o, max_tris):
 def drop_degenerate(me, min_area=1e-10):
     """Triangulate after decimation, then drop zero-area, repeated-vertex and coincident duplicate triangles. Decimation
     leaves n-gons whose boundary doubles back on itself (thin slats at the Low LOD, ~15 %); the exporter fans them into
-    degenerate and duplicate triangles that CodeWalker counts and the Sollumz importer silently drops (ref bench:
+    degenerate and duplicate triangles that CodeWalker counts and the Sollumz importer silently drops (bench:
     Low LOD 286 vs 268). Done here, every reader sees the same triangles."""
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -783,12 +782,12 @@ def prep(spec_path):
         o = import_file(src['path'])
         normalize(o, spec)
     # a procedural piece is never decimated: collapsing edges would move its grid faces (lint reports the budget)
-    if src['type'] == 'procedural':   # booleans leave n-gons that fan into degenerate triangles (ref arch: 1036 vs 1020)
+    if src['type'] == 'procedural':   # booleans leave n-gons that fan into degenerate triangles (arch: 1036 vs 1020)
         for ob in [o] + built_lods:   # slivers under 1 mm2 too: the Sollumz importer drops them, CodeWalker counts them
             print('DEGENERATE dropped', ob.name, drop_degenerate(ob.data, min_area=1e-6))
     tris = tris_of(o.data) if src['type'] == 'procedural' else decimate(o, int(spec['max_tris']))
     me = o.data
-    if src['type'] != 'procedural':   # ref: collapsing edges moves the box (Tripo GLBs: min z -0.009..-0.031): origin back to base centre
+    if src['type'] != 'procedural':   # collapsing edges moves the box (Tripo GLBs: min z -0.009..-0.031): origin back to base centre
         lo = [min(v.co[k] for v in me.vertices) for k in range(3)]; hi = [max(v.co[k] for v in me.vertices) for k in range(3)]
         d = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2])
         for v in me.vertices:
@@ -800,7 +799,7 @@ def prep(spec_path):
         c.name = c.data.name = '%s_lod%d' % (spec['name'], i + 1)
         bpy.context.scene.collection.objects.link(c)
         lod_info.append({'object': c.name, 'tris': decimate(c, max(12, int(tris * float(r))))})
-        # collapse moves boundary verts outward (ref: ground tile Med LOD 0.14 m past the tile, collision gate FAIL); a LOD never exceeds High's box
+        # collapse moves boundary verts outward (ground tile Med LOD 0.14 m past the tile, collision gate FAIL); a LOD never exceeds High's box
         lo = [min(v.co[k] for v in me.vertices) for k in range(3)]; hi = [max(v.co[k] for v in me.vertices) for k in range(3)]
         for v in c.data.vertices:
             v.co = [min(max(v.co[k], lo[k]), hi[k]) for k in range(3)]
@@ -825,7 +824,7 @@ def prep(spec_path):
         if img is not None:
             key = img.name
             if key not in by_image:
-                if spec.get('txd'):   # ref shared dictionary: one name per kit material, the same in every piece
+                if spec.get('txd'):   # shared dictionary: one name per kit material, the same in every piece
                     tex_name = ('%s_%s' % (spec['txd'], m.name[4:] if m.name.startswith('kit_') else len(by_image))).lower()
                 else:
                     tex_name = '%s_%d' % (spec['name'], len(by_image))
@@ -867,7 +866,7 @@ def prep(spec_path):
                     entry['spec_from'] = 'roughness'
                 else:
                     entry['spec_from'] = 'brightness'
-        if m and not glow and 'normal' in entry:   # ref: kitlib material(shader=, params=, env=)
+        if m and not glow and 'normal' in entry:   # kitlib material(shader=, params=, env=)
             if m.get('propkit_shader'):
                 entry['shader'] = m['propkit_shader']
             if m.get('propkit_env') and entry['shader'].endswith('reflect.sps'):
@@ -911,7 +910,7 @@ def dds_info(path):
 
 
 def lint(o, spec, dds, manifest=None):
-    """Every known trap as a check that must pass before export (see the prop-pipeline SKILL.md)."""
+    """Every known trap as a check that must pass before export (see the prop pipeline SKILL.md)."""
     me = o.data
     checks = []
     def ck(name, ok, detail=''):
@@ -979,7 +978,7 @@ def make_collision(drawable, me, name, mode='box', slabs=10, kit_boxes=None):
     comp.parent = drawable
     idx = next(i for i, c in enumerate(collisionmats) if c.name == 'METAL_SOLID_MEDIUM')
     if mode == 'kit':
-        # ref: an optional 4th value rz (deg) turns the box about Z after the X tilt (a stair on a diagonal face)
+        # an optional 4th value rz (deg) turns the box about Z after the X tilt (a stair on a diagonal face)
         boxes = [(Vector(b[0]), Vector(b[1]), b[2], b[3] if len(b) > 3 else 0.0) for b in kit_boxes]
     else:
         boxes = [(lo, hi, 0.0, 0.0) for lo, hi in (slab_boxes(me, slabs) if mode == 'boxes' else [mesh_bounds(me)])]
@@ -1033,10 +1032,10 @@ def export(spec_path):
             t = m.node_tree.nodes.get(node)
             if t is not None and mm.get(key) in dds_imgs:
                 t.image = dds_imgs[mm[key]]
-                t.texture_properties.embedded = not spec.get('txd')   # ref: a shared .ytd carries them
+                t.texture_properties.embedded = not spec.get('txd')   # a shared .ytd carries them
                 if key in ('normal', 'spec'):
                     t.image.colorspace_settings.name = 'Non-Color'
-        for pn, pv in (mm.get('params') or {}).items():   # ref shader parameters (floats, or 3 for specMapIntMask)
+        for pn, pv in (mm.get('params') or {}).items():   # shader parameters (floats, or 3 for specMapIntMask)
             pnode = m.node_tree.nodes.get(pn)
             if pnode is not None:
                 for pi, pval in enumerate(pv if isinstance(pv, (list, tuple)) else [pv]):
@@ -1049,7 +1048,7 @@ def export(spec_path):
             em.set(0, float(spec['emissive']))
         new_mats.append(m)
     def game_ready(mesh):
-        keep_idx = [p.material_index for p in mesh.polygons]   # materials.clear() resets every face to slot 0 (found ref)
+        keep_idx = [p.material_index for p in mesh.polygons]   # materials.clear() resets every face to slot 0 (found on a real prop)
         mesh.materials.clear()
         for m in new_mats:
             mesh.materials.append(m)
@@ -1059,7 +1058,7 @@ def export(spec_path):
         uv_keep.name = 'UVMap 0'
         for lay in [l for l in mesh.uv_layers if l.name != 'UVMap 0']:
             mesh.uv_layers.remove(lay)
-        ao_att = mesh.color_attributes.get('kit_ao')   # ref: corner AO baked by kitlib.bake_ao
+        ao_att = mesh.color_attributes.get('kit_ao')   # corner AO baked by kitlib.bake_ao
         ao = [tuple(d.color) for d in ao_att.data] if ao_att else None
         for ca in list(mesh.color_attributes):
             mesh.color_attributes.remove(ca)
@@ -1108,7 +1107,7 @@ def export(spec_path):
     ar.name = spec['name']
     ar.asset = drawable
     ar.asset_type = AssetType.DRAWABLE
-    ar.texture_dictionary = spec.get('txd') or ''   # ref: shared kit dictionary, else textures are embedded
+    ar.texture_dictionary = spec.get('txd') or ''   # shared kit dictionary, else textures are embedded
     ar.physics_dictionary = ''
     ar.drawable_dictionary = ''
     ar.lod_dist = float(spec['lod_dist'])
@@ -1116,7 +1115,7 @@ def export(spec_path):
     ar.flags.total = str(int(spec['flags']))
     SollumzBridge.save(spec['name'], '.ytyp', stream, cw)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'export.blend'))
-    if spec.get('txd'):   # ref: read-back copies (Sollumz looks for <stream>/<name>/<texture>.dds); not shipped
+    if spec.get('txd'):   # read-back copies (Sollumz looks for <stream>/<name>/<texture>.dds); not shipped
         rb_dir = os.path.join(stream, spec['name'])
         os.makedirs(rb_dir, exist_ok=True)
         for t in manifest['textures']:

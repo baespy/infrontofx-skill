@@ -8,7 +8,7 @@ class MergeYtyp {
         if (args.Length < 2) { Console.WriteLine("usage: MergeYtyp <streamDir> <outFile> [mergedName]"); return 1; }
         string streamDir = args[0];
         string outFile = args[1];
-        string mergedName = args.Length > 2 ? args[2] : "myserver_props_merged";
+        string mergedName = args.Length > 2 ? args[2] : "server_props_merged";
 
         var files = new List<string>(Directory.GetFiles(streamDir, "*.ytyp", SearchOption.AllDirectories));
         files.Sort(StringComparer.OrdinalIgnoreCase);

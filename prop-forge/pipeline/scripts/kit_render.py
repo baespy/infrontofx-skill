@@ -1,4 +1,4 @@
-"""Grade renders of a kit's exported files, with the look the game's reflective shaders give (ref).
+"""Grade renders of a kit's exported files, with the look the game's reflective shaders give.
 
     blender -b --factory-startup -P kit_render.py -- <kit.json> <outdir> [--shots a,b] [--res 1024x1280] [--plaza <map spec.json>] [--gold-rough 0.2]
 
@@ -148,7 +148,7 @@ def place_plaza(kit, spec_path):
     ox, oy = spec['frame']['x'], spec['frame']['y']
     cache = {}
     for e in pl:
-        piece = e['archetype'][len('ez_wp_'):]
+        piece = e['archetype'][len('inf_wp_'):]
         if piece not in cache:
             objs = import_piece(kit['out'], piece, kit['prefix'] + piece)
             for o in objs:

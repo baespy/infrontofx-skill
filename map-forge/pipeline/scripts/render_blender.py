@@ -1,4 +1,4 @@
-"""Blender side of map_render.py and map_catalog.py (ref). Runs inside `blender -b --factory-startup --python
+"""Blender side of map_render.py and map_catalog.py. Runs inside `blender -b --factory-startup --python
 render_blender.py -- <manifest.json>`; never opens a window.
 
 manifest: {"cache": <render cache>, "scenes": [{"instances": <instances.json>, "renders": [render, ...]}]}
@@ -74,7 +74,7 @@ def _joaat(t):
     return (h + (h << 15)) & 0xffffffff
 
 
-# ref: the model cache of server/new .ydr files stores the shader as its joaat hash (e.g. '2401522793' = emissive),
+# the model cache of server/new .ydr files stores the shader as its joaat hash (e.g. '2401522793' = emissive),
 # so classify() never saw 'emissive' and every custom glowing prop rendered unlit. Resolve known names back.
 _SHADER_NAMES = {str(_joaat(n)): n for n in (
     'emissive', 'emissivenight', 'emissivestrong', 'emissive_alpha', 'emissivenight_alpha', 'emissivestrong_alpha',
@@ -182,8 +182,7 @@ def normal_map(nt, b, im, strength):
 
 
 def add_snow(nt, b, kind):
-    """Snow weather (--snow): surfaces that look up turn white, the way GTA's snow weather paints ground, hedges and roofs
-    (ref). Approximate: no snow depth, no footprints, and floors under a roof get it too."""
+    """Snow weather (--snow): surfaces that look up turn white, the way GTA's snow weather paints ground, hedges and roofs. Approximate: no snow depth, no footprints, and floors under a roof get it too."""
     geo = nt.nodes.new('ShaderNodeNewGeometry')
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
     nt.links.new(geo.outputs['Normal'], sep.inputs[0])
@@ -254,7 +253,7 @@ def build_material_base(name, g):
         b.inputs['Specular IOR Level'].default_value = 0.1
     elif kind == 'cpv':
         # cpv_only is mostly the inner canopy fill of trees and bushes; its colour 0 holds near-white ambient data, not
-        # a colour (drawn raw it showed as yellow blobs, ref): shade it as dark foliage scaled by that data
+        # a colour (drawn raw it showed as yellow blobs): shade it as dark foliage scaled by that data
         tint = nt.nodes.new('ShaderNodeMix')
         tint.data_type = 'RGBA'
         tint.blend_type = 'MULTIPLY'
@@ -288,7 +287,7 @@ def build_material_base(name, g):
     elif kind == 'decal' and alpha is not None:
         nt.links.new(alpha, b.inputs['Alpha'])
     elif kind == 'glass':
-        # how strong a pane is = texture alpha x vertex alpha, as in the game (mansion glass: 1.0 x 63/255; ref)
+        # how strong a pane is = texture alpha x vertex alpha, as in the game (mansion glass: 1.0 x 63/255)
         b.inputs['Roughness'].default_value = 0.05
         b.inputs['Specular IOR Level'].default_value = 0.5
         b.inputs['Alpha'].default_value = 0.25
@@ -374,7 +373,7 @@ def model_mesh(key):
         idx = take(np.uint32, ni, 1).reshape(-1)
         idx = idx[:len(idx) // 3 * 3].reshape(-1, 3)
         idx = idx[(idx < nv).all(1)]
-        # degenerate triangles (a repeated corner) crash mesh_set_custom_normals in Blender 5.1 (ref, casino run)
+        # degenerate triangles (a repeated corner) crash mesh_set_custom_normals in Blender 5.1 (casino run)
         idx = idx[(idx[:, 0] != idx[:, 1]) & (idx[:, 1] != idx[:, 2]) & (idx[:, 0] != idx[:, 2])]
         if not len(idx):
             continue
@@ -419,7 +418,7 @@ def model_mesh(key):
         nn = np.where(ln > 1e-4, nn / np.maximum(ln, 1e-4), np.array([0.0, 0.0, 1.0]))
         if me.validate(verbose=False):
             log('mesh fixed by validate', key)
-        if len(me.vertices) == nv and not os.environ.get('EZ_RENDER_NO_CUSTOM_NORMALS'):
+        if len(me.vertices) == nv and not os.environ.get('INF_RENDER_NO_CUSTOM_NORMALS'):
             me.normals_split_custom_set_from_vertices(nn.astype(np.float32))
     except Exception as ex:  # noqa: BLE001
         log('normals', key, ex)
@@ -519,9 +518,9 @@ def setup_world(time_of_day, studio=False):
     bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
     out = next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD')
     sun_el, sun_az = math.radians(48.0), math.radians(215.0)   # afternoon sun from the south-west
-    if time_of_day == 'dusk':   # ref: evening concept pictures; low warm sun, lamps on
+    if time_of_day == 'dusk':   # evening concept pictures; low warm sun, lamps on
         sun_el, sun_az = math.radians(5.0), math.radians(250.0)
-    if time_of_day == 'bluehour':   # ref v5: GTA ~19:00-19:30, sun just set: blue sky light, no direct sun, lamps on
+    if time_of_day == 'bluehour':   # GTA ~19:00-19:30, sun just set: blue sky light, no direct sun, lamps on
         sun_el, sun_az = math.radians(1.0), math.radians(250.0)
     if time_of_day in ('day', 'dusk') and not studio:
         sky = nt.nodes.new('ShaderNodeTexSky')
@@ -613,14 +612,14 @@ def setup_render(W, H, samples, out):
 
 
 def set_bloom(tod):
-    """ref: dusk/night renders get a soft bloom on bright emissives (GTA draws coronas/bloom; Blender 5 EEVEE has none)."""
+    """dusk/night renders get a soft bloom on bright emissives (GTA draws coronas/bloom; Blender 5 EEVEE has none)."""
     try:
         if tod not in ('dusk', 'night', 'bluehour'):
             sc.compositing_node_group = None
             return
-        ng = bpy.data.node_groups.get('ez_bloom')
+        ng = bpy.data.node_groups.get('inf_bloom')
         if ng is None:
-            ng = bpy.data.node_groups.new('ez_bloom_building', 'CompositorNodeTree')
+            ng = bpy.data.node_groups.new('inf_bloom_building', 'CompositorNodeTree')
             ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
             rl = ng.nodes.new('CompositorNodeRLayers')
             gl = ng.nodes.new('CompositorNodeGlare')
@@ -632,7 +631,7 @@ def set_bloom(tod):
                     pass
             ng.links.new(rl.outputs['Image'], gl.inputs['Image'])
             ng.links.new(gl.outputs['Image'], out.inputs['Image'])
-            ng.name = 'ez_bloom'  # named only once wired: a half-built group must not be reused by the next dark render
+            ng.name = 'inf_bloom'  # named only once wired: a half-built group must not be reused by the next dark render
         sc.compositing_node_group = ng
     except Exception as ex:  # noqa: BLE001
         print('BLOOM_SKIP %r' % ex, flush=True)
@@ -754,7 +753,7 @@ def parallel_shader_compile():
 
 
 def main():
-    if os.environ.get("EZ_RENDER_SUBPROC"):
+    if os.environ.get("INF_RENDER_SUBPROC"):
         parallel_shader_compile()
     for si, S in enumerate(MAN['scenes']):
         clear()
@@ -765,8 +764,8 @@ def main():
             print('SCENE_FAIL %d %r' % (si, ex), flush=True)
             continue
         t_build = time.time() - t
-        if os.environ.get('EZ_RENDER_EXTRA_PY'):  # ref: add concept massing to a real-map scene (exec'd once per scene, after build)
-            exec(open(os.environ['EZ_RENDER_EXTRA_PY'], encoding='utf-8').read(), {'bpy': bpy, '__name__': 'extra'})
+        if os.environ.get('INF_RENDER_EXTRA_PY'):  # add concept massing to a real-map scene (exec'd once per scene, after build)
+            exec(open(os.environ['INF_RENDER_EXTRA_PY'], encoding='utf-8').read(), {'bpy': bpy, '__name__': 'extra'})
         night_lights = None
         for ri, R in enumerate(S['renders']):
             t = time.time()

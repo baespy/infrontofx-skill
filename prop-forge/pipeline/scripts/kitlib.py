@@ -1,4 +1,4 @@
-"""kitlib: procedural modelling helpers for the `procedural` source of propkit.py (ref). Runs inside Blender.
+"""kitlib: procedural modelling helpers for the `procedural` source of propkit.py. Runs inside Blender.
 
 A builder script (any .py) defines
 
@@ -22,7 +22,7 @@ and propkit turns the kit into the prop mesh (one object, materials in the order
   curve(points, per=4)                         module function: a profile with smooth runs, (r, z) = corner, (r, z, 1) =
                                                on a smooth curve (Catmull-Rom between neighbouring smooth points)
 
-ref additions: lathe(..., uv='auto', seg_mats=[key per profile segment], flat='planar'|'same') maps a round piece
+additions: lathe(..., uv='auto', seg_mats=[key per profile segment], flat='planar'|'same') maps a round piece
 with cylindrical UVs (u = angle with an integer number of repeats round the piece so the seam closes, v = distance
 along the profile) instead of box projection (stripes on domes); a closed sweep (ring beam) gets ring UVs (angle, height
 or radius). Flat faces of a lathe keep planar UVs unless flat='same'. Small round parts (circumference < 0.75 tile) stay
@@ -51,9 +51,9 @@ MATS = {}   # key -> dict(files, tile_m, colour, glow)
 def material(key, diffuse=None, normal=None, rough=None, tile_m=1.0, colour=(0.8, 0.8, 0.8, 1.0), glow=False, emit=1.5,
              tint=None, contrast=1.0, shader=None, params=None, env=None):
     """tint (r, g, b, 0-1) recolours the diffuse map: its luminance variation around the mean is kept (scaled by
-    contrast) on top of the tint, so a grey plaster or beige stone becomes white stone with the same detail (ref).
+    contrast) on top of the tint, so a grey plaster or beige stone becomes white stone with the same detail.
     shader: game shader name (default normal_spec.sps / default.sps by the pipeline); `normal_spec_reflect.sps` plus env =
-    environment image path is how the game draws its gold bars (ref: reflectivePower 1.2, specularFalloffMult 180,
+    environment image path is how the game draws its gold bars (reflectivePower 1.2, specularFalloffMult 180,
     specularFresnel 0.98, white spec map, a gold-tinted environment map). params: {"specularFalloffMult": 180, ...}
     shader parameter overrides (floats, or a 3-list for specMapIntMask)."""
     MATS[key] = dict(diffuse=diffuse, normal=normal, rough=rough, tile_m=float(tile_m), colour=tuple(colour), glow=glow, emit=emit,
@@ -430,7 +430,7 @@ class Kit:
 
     def logo(self, png, width, depth, mat, at=(0, 0, 0), axis='Y', eps_px=1.5, min_area_px=30):
         """Extrude the real logo's alpha outline as solids facing +Y at `at` (centre). Every separate shape is kept with
-        its own holes, so a wordmark keeps all its letters (ref: one largest outline dropped all but one letter)."""
+        its own holes, so a wordmark keeps all its letters (one largest outline dropped all but one letter)."""
         py = shutil.which('python') or shutil.which('python3')
         code = ("import json,cv2,numpy as np;from PIL import Image;"
                 "a=np.asarray(Image.open(%r).convert('RGBA'))[...,3];m=(a>128).astype(np.uint8)*255;"
@@ -445,7 +445,7 @@ class Kit:
         s = width / d['w']
 
         def w(p):
-            # facing +Y: a viewer in front looks along -Y, so image right = world -X (ref: +X drew the logo mirrored)
+            # facing +Y: a viewer in front looks along -Y, so image right = world -X (+X drew the logo mirrored)
             return ((d['w'] / 2 - p[0]) * s, (d['h'] / 2 - p[1]) * s)
         from mathutils.geometry import tessellate_polygon
         bm = bmesh.new()
@@ -527,7 +527,7 @@ class Kit:
         order = list(order) if order else [k for k in MATS_ORDER() if k in self.mat_keys]   # LODs reuse High's slots
         remap = {MATS_INDEX(k): i for i, k in enumerate(order)}
         uvl = bm.loops.layers.uv.get('UVMap 0') or bm.loops.layers.uv.new('UVMap 0')
-        lay = bm.faces.layers.int.get('kit_mat')   # fetch again after adding the uv layer (stale handles, ref)
+        lay = bm.faces.layers.int.get('kit_mat')   # fetch again after adding the uv layer (stale handles)
         ulay = bm.faces.layers.int.get('kit_uv')
         for f in bm.faces:
             key = order[remap.get(f[lay], 0)] if order else None
@@ -574,7 +574,7 @@ class Kit:
 
 def _split_long_edges(bm, max_edge, passes=2):
     """AO is a vertex colour, so a 4 m wall of 4 corner vertices cannot hold a contact shadow along its foot and fans a
-    dark triangle from every corner (ref Gemini round 4). Edges over max_edge are halved (twice at most: 4 m -> 1 m);
+    dark triangle from every corner . Edges over max_edge are halved (twice at most: 4 m -> 1 m);
     the grid fill keeps the face layers (material, UV mode) on the new faces."""
     for _ in range(passes):
         ulay = bm.faces.layers.int.get('kit_uv')

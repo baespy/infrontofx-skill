@@ -1,4 +1,4 @@
-// lod_probe: how the base game links HD entities to LOD / SLOD parents (ref, read-only, CodeWalker.Core on the retail RPFs).
+// lod_probe: how the base game links HD entities to LOD / SLOD parents (read-only, CodeWalker.Core on the retail RPFs).
 //   lod_probe.exe <cwDir> <gtaDir> <out.csv> <x0,y0,x1,y1> [--drawables N]
 // rows:
 //   M,ymap,flags,contentFlags,parentName,smin(3),smax(3),emin(3),emax(3),nEntities,nLights

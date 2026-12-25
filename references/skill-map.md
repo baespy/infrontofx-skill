@@ -19,7 +19,7 @@ The owner may use the name of an outside skill or one of its commands. Its conte
 | car-pipeline | `car-forge/SKILL.md` | |
 | concept-art | `concept-forge/SKILL.md` | |
 | ui-craft and verify-ui | `ui-forge/references/craft-floor.md`, measured by `ui-forge/scripts/ui-shot.mjs` | |
-| anim-pipeline | not included | |
+| anim-pipeline | `anim-forge/SKILL.md`, run with `node scripts/pipeline.mjs anim` | |
 | rust-blender-mcp | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
 | blender-skills (EL4CTEO, arjun988), cc-blender-skill | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
 | smidity-mcp | optional, see `TOOLING.md` | not bundled: uploads files |

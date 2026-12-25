@@ -1,13 +1,13 @@
-# LOD chain (ref)
+# LOD chain
 
 New HD pieces over a large area (diagonal >= 40 m or >= 2,000 triangles) need a LOD chain:
 `python -I scripts/map_lod.py spec.json` (example under `<WORK_DIR>/job-mapkit/lod/site/`).
 
-It builds the HD drawables with their own Med/Low levels through prop-pipeline, one merged LOD model per cluster (planar
+It builds the HD drawables with their own Med/Low levels through prop pipeline, one merged LOD model per cluster (planar
 dissolve, collapse, Cycles diffuse bake, ratio raised until top-view IoU >= 0.93), one SLOD1 prism when there are two or
 more LOD entities, then the HD ymap and the LOD ymap. Pieces under 3 m and 500 triangles stay ORPHANHD.
 `lod_gate.py` reads everything back through CodeWalker; `lod_selftest.py <build>` breaks each rule and must see it fail
-(19/19 in ref).
+(19/19 in an earlier job).
 
 Base-game rules measured with `lod_probe.cs` + `lod_measure.py` (4 areas, 49 ymaps, 12,653 entities;
 `<WORK_DIR>/job-mapkit/lod/lod_reference.json`, numbers in `lod_rules.py`):

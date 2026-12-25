@@ -1,4 +1,4 @@
-// MapKit: CodeWalker.Core bridge for FiveM map files (ref). Built by mapkit.py with .NET Framework csc.
+// MapKit: CodeWalker.Core bridge for FiveM map files. Built by mapkit.py with .NET Framework csc.
 //   MapKit.exe <cwDir> dump <out.csv> <files...>   world/model geometry and metadata as CSV rows:
 //       T,<kind>:<name>,ax,ay,az,bx,by,bz,cx,cy,cz       triangle (ybn: world space, child transforms applied; ydr/yft/ydd: model space, high LOD;
 //                                                      ydrcol: the ydr/yft's embedded collision, model space)
@@ -352,7 +352,7 @@ class MapKit
                 }
                 catch { }
             }
-        var cacheDir = Environment.GetEnvironmentVariable("EZ_MAPRENDER_CACHE");
+        var cacheDir = Environment.GetEnvironmentVariable("INF_MAPRENDER_CACHE");
         if (string.IsNullOrEmpty(cacheDir))
             cacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "infrontofx", "maprender", "cache");
         var cat = Path.Combine(cacheDir, "catalog_vanilla.csv");
@@ -509,7 +509,7 @@ class MapKit
             var doc = new System.Xml.XmlDocument();
             doc.LoadXml(text);
             var fmtType = CW.GetType("CodeWalker.GameFiles.MetaFormat");
-            var rsc = Enum.Parse(fmtType, m.Groups[1].Value == "ymf" ? "PSO" : "RSC"); // a ymf (pack manifest) is PSO (ref)
+            var rsc = Enum.Parse(fmtType, m.Groups[1].Value == "ymf" ? "PSO" : "RSC"); // a ymf (pack manifest) is PSO
             data = (byte[])CW.GetType("CodeWalker.GameFiles.XmlMeta").GetMethod("GetData").Invoke(null, new object[] { doc, rsc, Path.GetDirectoryName(Path.GetFullPath(inXml)) });
         }
         if (data == null || data.Length < 16) throw new Exception("no data built from " + inXml);
@@ -532,7 +532,7 @@ class MapKit
         {
             object y;
             if (ext == ".ymf" || ext == ".ymt")
-            {   // PSO files load only through Load(byte[], RpfFileEntry) with a binary (non-resource) entry (ref)
+            {   // PSO files load only through Load(byte[], RpfFileEntry) with a binary (non-resource) entry
                 y = NewFile(ext == ".ymf" ? "YmfFile" : "YmtFile");
                 var e = NewFile("RpfBinaryFileEntry");
                 foreach (var kv in new[] { new[] { "Name", Path.GetFileName(inFile) }, new[] { "NameLower", Path.GetFileName(inFile).ToLowerInvariant() } })

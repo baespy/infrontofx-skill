@@ -10,9 +10,9 @@ LABEL = {'1_signs': '1 Road and crossing signs, small sign posts', '2a_furniture
          '3_ped_signals': '3 Pedestrian signal poles', '4_traffic_lights': '4 Big traffic-light poles', '5_street_lights': '5 Street lights'}
 L = []
 w = L.append
-w('# Roadside declutter: inventory summary (myserver, 7 Nov 2026)')
+w('# Roadside declutter: inventory summary (server, 7 Nov 2026)')
 w('')
-w('Every count below is computed in code (`tool/inventory.py`, `tool/summary.py`) from the live map: vanilla GTA V winners (build 3889 files, `cache.YmapDict`) with each ymap name replaced by the preprod box copy of the started resources (471 box ymaps, sha256-verified copy, `ez_coastal_loop` not started). Interiors and MLO instances are excluded.')
+w('Every count below is computed in code (`tool/inventory.py`, `tool/summary.py`) from the live map: vanilla GTA V winners (build 3889 files, `cache.YmapDict`) with each ymap name replaced by the preprod box copy of the started resources (471 box ymaps, sha256-verified copy, `inf_coastal_loop` not started). Interiors and MLO instances are excluded.')
 w('')
 w(f"**City total: {S['city_total']:,} props** in the five groups (seven sub-groups). Outside the city polygon: {sum(S['outside_city_by_group'].values()):,} more, not in scope.")
 w('')
@@ -75,7 +75,7 @@ w('')
 w('## Distant LOD lights (the far night glow)')
 w('')
 w(f"- Street lights own {S['dist_lights_owned_by_group_city']['5_street_lights']:,} distant LOD lights in the city, big traffic lights {S['dist_lights_owned_by_group_city']['4_traffic_lights']:,} (tightest containing bounding sphere, radius cap 25 m, the ymapclean rule). {S['street_lights_with_zero_dist_lights']} street lights own none.")
-w('- Where they live: ' + ', '.join(f'{k} {v:,}' for k, v in S['dist_lights_src'].items() if k.split('|')[0] in ('4_traffic_lights', '5_street_lights')) + '. So about 6,000 of the city glow points are already in our own streamed files (ez_cdn_road ships 196 LOD-light ymaps).')
+w('- Where they live: ' + ', '.join(f'{k} {v:,}' for k, v in S['dist_lights_src'].items() if k.split('|')[0] in ('4_traffic_lights', '5_street_lights')) + '. So about 6,000 of the city glow points are already in our own streamed files (inf_cdn_road ships 196 LOD-light ymaps).')
 w('- Colours (0xRRGGBB, top 4): ' + '; '.join(f"{g}: " + ', '.join(f'{c} {n}' for c, n in v.items()) for g, v in S['dist_lights_colour_top'].items() if g in ('4_traffic_lights', '5_street_lights')) + '. Mixed sodium orange and white: the white-light recolour is only partly present in the live set.')
 w(f"- Furniture owns {S['dist_lights_owned_by_group_city']['2a_furniture']} (phone booths and lit boxes), trash {S['dist_lights_owned_by_group_city']['2b_boxes_trash']}.")
 w('')

@@ -1,4 +1,4 @@
-"""car-pipeline self-test. Builds a whole car from the default body profile on the game car comet2 and runs every
+"""car-forge self-test. Builds a whole car from the default body profile on the game car comet2 and runs every
 offline check:
 
   1. the Sollumz link-attachment patch still applies (an add-on update that changes the function breaks it loudly)
@@ -11,7 +11,7 @@ offline check:
 
     python -I selftest.py [work dir]          prints one "car-forge selftest ok ..." line, exit 0, when all pass
 Needs CAR_VANILLA with your own extracts: comet2.yft(.xml), comet2_hi, meta/handling.meta (reference.md, Sources),
-EZ_CW_DIR (CodeWalker DLLs), BLENDER (or blender on PATH) and the prop-pipeline skill beside this one.
+INF_CW_DIR (CodeWalker DLLs), BLENDER (or blender on PATH) and the prop pipeline beside this one.
 """
 import copy
 import json
@@ -47,7 +47,7 @@ def blender(script, *args):
 
 
 def cw(mode, src, dst):
-    r = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", CW, mode, src, dst], timeout=300)
+    r = run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", CW, mode, src, dst], timeout=300)
     if r.returncode:
         fails.append("cw %s %s: %s" % (mode, os.path.basename(src), (r.stderr or r.stdout)[-200:]))
 

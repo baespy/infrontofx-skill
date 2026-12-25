@@ -1,7 +1,7 @@
 import sys,numpy as np
 JX,JY=0.071,0.333
 ox,oy,oz=map(float,sys.argv[3:6]);step=float(sys.argv[6])
-src=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'ez-mapcol-proof.py')).read().split("x0, x1 = V[:, 0]")[0]
+src=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'mapcol-proof.py')).read().split("x0, x1 = V[:, 0]")[0]
 ns=[]
 for f in sys.argv[1:3]:
     g={'__name__':'m'}

@@ -1,4 +1,4 @@
-"""High-quality BC1 (DXT1, opaque) encoder in numpy (ref round 3).
+"""High-quality BC1 (DXT1, opaque) encoder in numpy.
 
 Pillow's DXT1 writer picks block end points crudely: on sharp colour edges (light strips, logo outlines, panel lines)
 it left 4x4 staircase blocks that looked jagged and unsharp (p99 error 32/255 on the kiosk atlas). This encoder
@@ -9,14 +9,6 @@ indices (2 rounds), keeping the better result per block.
     decode(bytes, w, h) -> rgb_uint8 (reference decoder for the error check)
     python -I bc1.py <in.png>       prints mean / p99 error against Pillow's DXT1
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'bc1'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, 2 + "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or (_r.returncode == 2 and b'unknown subcommand' in _r.stderr)):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -75,32 +67,7 @@ def _lsq(px, idx):
     return np.clip(e0, 0, 255), np.clip(e1, 0, 255), ok
 
 
-def _fast_encode(img):
-    """ref: the same bytes from `studio-fast bc1 encode` (parity: byte-identical, ~50x faster); None = use numpy.
-    STUDIO_FAST=off forces numpy, STUDIO_FAST=<path> picks another exe; any failure falls back."""
-    import os
-    import subprocess
-    import tempfile
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env if env not in ('', 'off') else ''
-    if env == 'off' or not os.path.isfile(exe):
-        return None
-    from PIL import Image
-    a = np.ascontiguousarray(np.asarray(img)[..., :3], dtype=np.uint8)
-    with tempfile.TemporaryDirectory(prefix='bc1-') as d:
-        src, dst = os.path.join(d, 'in.png'), os.path.join(d, 'out.bin')
-        Image.fromarray(a, 'RGB').save(src, compress_level=1)
-        r = subprocess.run([exe, 'bc1', 'encode', src, dst], capture_output=True)
-        if r.returncode != 0 or not os.path.isfile(dst):
-            print('studio-fast failed, bc1 numpy encoder:', (r.stderr or b'')[-200:], file=sys.stderr)
-            return None
-        return open(dst, 'rb').read()
-
-
 def encode(img):
-    fast = _fast_encode(img)
-    if fast is not None:
-        return fast
     px, H, W = _blocks(np.asarray(img)[..., :3])
     parts = [px[i:i + CHUNK] for i in range(0, len(px), CHUNK)]
     if len(parts) == 1:

@@ -1,4 +1,4 @@
-"""Distant LODLights ymap pair builder, CodeWalker reader, comparator and gate (ref item 2).
+"""Distant LODLights ymap pair builder, CodeWalker reader, comparator and gate.
 
 GTA V splits distant night lights across two linked CMapData ymaps (measured on 525 vanilla pairs / 259,658 lights
 and verified against CodeWalker.Core):

@@ -1,4 +1,4 @@
-"""Renders of a LOD chain from the written binaries, with the model the game would draw at each distance (ref). Blender, no window:
+"""Renders of a LOD chain from the written binaries, with the model the game would draw at each distance. Blender, no window:
 
     blender -b --factory-startup -P lod_preview.py -- <cfg.json>
 

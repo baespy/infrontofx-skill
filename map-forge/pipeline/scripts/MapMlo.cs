@@ -1,11 +1,11 @@
-// MapMlo: CodeWalker.Core reader for MLO interiors (ref). Built by map_mlo.py with .NET Framework csc, like MapVanilla.
+// MapMlo: CodeWalker.Core reader for MLO interiors. Built by map_mlo.py with .NET Framework csc, like MapVanilla.
 //   MapMlo.exe <cwDir> read <out.json> <files...>      typed read-back through CodeWalker's own classes (YtypFile ->
 //       MloArchetype rooms/portals/entities/entity sets, YmapFile -> CMloInstanceDefs + entities, YbnFile -> box, room ids)
 //   MapMlo.exe <cwDir> vref <gtaDir> <out.json> <xmlDir> <nXml> [mlo names...]   base-game reference: every MLO archetype in the retail
 //       RPFs (rooms, portals, flags), every CMloInstanceDef in the ymaps, the ybn named like the MLO; writes the CodeWalker
 //       XML of the <nXml> smallest MLO ytyps and of one ymap holding each, for templates. Read-only, below-normal priority.
 //   MapMlo.exe <cwDir> tcmods <gtaDir> <out.json>   every timecycle modifier name defined in the game's timecycle XML files
-//       (common + update + DLC RPFs), so a room's timecycleName can be proved to exist (ref building).
+//       (common + update + DLC RPFs), so a room's timecycleName can be proved to exist (building).
 //   MapMlo.exe <cwDir> vydr <gtaDir> <out.json> <names...>   shaders and texture names of base-game drawables (reference:
 //       which shader a real window uses). A .ydr given to "read" reports shaders, embedded textures and triangles per geometry.
 // Output is JSON (one object); names are hashes plus the string when CodeWalker knows it.
@@ -108,7 +108,7 @@ static class MapMlo
         sb.Append(",\"entities\":[" + string.Join(",", (y.CEntityDefs ?? new CEntityDef[0]).Select(Ent)) + "]");
         sb.Append(",\"mlo\":[");
         var ml = y.CMloInstanceDefs ?? new CMloInstanceDef[0];
-        // CodeWalker's own world orientation of each instance (it keeps the stored rotation as is, unlike CEntityDef rows; ref)
+        // CodeWalker's own world orientation of each instance (it keeps the stored rotation as is, unlike CEntityDef rows)
         var me = (y.MloEntities != null && y.MloEntities.Length == ml.Length) ? y.MloEntities : null;
         for (int i = 0; i < ml.Length; i++)
         {

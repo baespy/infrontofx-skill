@@ -1,9 +1,9 @@
-"""Find clear, flat spots for an object near a point (ref): ground under the whole footprint within `flat` m and no
+"""Find clear, flat spots for an object near a point: ground under the whole footprint within `flat` m and no
 live triangle inside the object's real shape (or its box). Uses the same World and checks as the gate.
 
     python -I map_find_spot.py <world.csv>[,<more.csv>] <model .ydr|.obj> <x> <y> [--radius 40] [--step 4] [--heading 0]
            [--flat 0.10] [--top 5] [--vanilla] [--z <ped or ground z> [--dz 2]]
---z keeps the search on the level of the original point (ref: without it the highest surface wins, so the best
+--z keeps the search on the level of the original point (without it the highest surface wins, so the best
 spots for a ground kiosk at v6 came back on a canopy roof 5 m up).
 Prints the best spots (clearance order) as JSON lines {x, y, z, heading, slope}. Read-only.
 """
@@ -16,30 +16,6 @@ import numpy as np
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 import mapkit  # noqa: E402
-
-
-def _fast(a):
-    """studio-fast.exe map-find-spot (optional accelerator, not included): main() in Rust, same stdout, stderr,
-    exit code and side files. STUDIO_FAST=off forces Python; STUDIO_FAST=<path>
-    picks another exe; exit 4 (or any unexpected failure) returns None so the Python path below answers."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    import subprocess
-    try:
-        r = subprocess.run([exe, 'map-find-spot'] + list(a), capture_output=True)
-        if r.returncode not in (0, 1):
-            sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, r.stderr[:300].decode('utf-8', 'replace').strip()))
-            return None
-        if r.stdout:
-            sys.stdout.write(r.stdout.decode('utf-8'))
-        if r.stderr:
-            sys.stderr.write(r.stderr.decode('utf-8'))
-        return r.returncode
-    except Exception as e:  # noqa: BLE001 - locked/missing exe: the Python path still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return None
 
 
 def model_tris(path, tmp):
@@ -55,9 +31,6 @@ def model_tris(path, tmp):
 
 
 def main(a):
-    rc = _fast(a)
-    if rc is not None:
-        return rc
     opt = {'--radius': 40.0, '--step': 4.0, '--heading': 0.0, '--flat': 0.10, '--top': 5, '--z': None, '--dz': 2.0}
     pos, i, van = [], 0, False
     while i < len(a):

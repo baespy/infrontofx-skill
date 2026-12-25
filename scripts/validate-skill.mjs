@@ -32,6 +32,10 @@ const REQUIRED = [
     "map-forge/pipeline/GUIDE.md",
     "car-forge/SKILL.md",
     "car-forge/references/technique.md",
+    "car-forge/references/workflow.md",
+    "anim-forge/SKILL.md",
+    "anim-forge/references/workflow.md",
+    "tools/sollumz_bridge.py",
     "concept-forge/SKILL.md",
     "concept-forge/kit/board.mjs",
     "ui-forge/references/craft-floor.md",
@@ -169,7 +173,7 @@ const FORBIDDEN = [
     "templates/resource/config/function",
 ];
 const LINK_PREFIXES = ["skills/", "memory/", "references/", "rules/", "checklists/", "templates/", "scripts/"];
-const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "car-forge", "concept-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
+const SUB_SKILLS = ["poster-forge", "weapon-forge", "prop-forge", "map-forge", "car-forge", "anim-forge", "concept-forge", "sculpt-forge", "perf-forge", "perf-architect", "help-inf-skills", "dev-flow", "ui-forge", "terse"];
 const SKIP_MARKDOWN_DIRS = new Set(["node_modules", ".git", "templates", "originals", ...SUB_SKILLS]);
 const failures = [];
 

@@ -1,15 +1,15 @@
 """Read-back check of a snapshot (map B found a ymap rebuilt from XML that read back 511 -> 128 entities): for every ymap in the snapshot's
-files/ (default: those under myserver_live, our own packs), count the CEntityDef items in CodeWalker's bin2xml and compare with the E rows of
+files/ (default: those under server_live, our own packs), count the CEntityDef items in CodeWalker's bin2xml and compare with the E rows of
 world_live.csv for the same ymap name. Lists the files that differ; exit 1 when any does.
     python -I snapshot_readback.py [snapshot dir, default: latest.json] [--all] [--only <substring>]"""
 import csv, glob, json, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import mapkit  # noqa: E402
 argv = sys.argv[1:]
-snap = next((a for a in argv if not a.startswith('--')), None) or json.load(open((os.environ.get('EZ_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))['snapshot']
-only = argv[argv.index('--only') + 1] if '--only' in argv else ('' if '--all' in argv else 'myserver_live')
+snap = next((a for a in argv if not a.startswith('--')), None) or json.load(open((os.environ.get('INF_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))['snapshot']
+only = argv[argv.index('--only') + 1] if '--only' in argv else ('' if '--all' in argv else 'server_live')
 if snap in (only,):
-    snap = json.load(open((os.environ.get('EZ_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))['snapshot']
+    snap = json.load(open((os.environ.get('INF_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))['snapshot']
 files = sorted(p.replace(os.sep, '/') for p in glob.glob(snap + '/files/**/*.ymap', recursive=True) if only in p.replace(os.sep, '/'))
 rows = {}
 with open(snap + '/world_live.csv', encoding='utf-8', errors='replace', newline='') as f:

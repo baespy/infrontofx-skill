@@ -5,8 +5,8 @@
 # Any difference deletes the output and fails. Refuses a name that already exists.
 param([string]$In, [string]$Out, [string]$Dds, [string]$Name)
 $ErrorActionPreference = 'Stop'
-$cw = $env:EZ_CW_DIR
-if (-not $cw) { throw 'set EZ_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
+$cw = $env:INF_CW_DIR
+if (-not $cw) { throw 'set INF_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
 foreach ($n in 'SharpDX', 'SharpDX.Mathematics', 'CodeWalker.Core') { [void][Reflection.Assembly]::UnsafeLoadFrom("$cw\$n.dll") }
 $sha = [Security.Cryptography.SHA256]::Create()
 function Sig1($t) { "$($t.Format) $($t.Width)x$($t.Height) L$($t.Levels) " + [BitConverter]::ToString($sha.ComputeHash($t.Data.FullData)).Replace('-', '') }

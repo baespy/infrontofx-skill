@@ -1,11 +1,11 @@
-"""light_models (ref): the three test light fixtures as Blender sources for prop-pipeline (file route).
+"""light_models: the three test light fixtures as Blender sources for prop pipeline (file route).
 
     blender -b --factory-startup -P light_models.py -- <out dir> [sign_face.png]
 
-Writes <out>/<name>.blend for: ez_lt_lamp2 (double-head street lamp, 6.5 m), ez_lt_signband (freestanding shop sign
-band, 3.2 m), ez_lt_canopy (3.3 m canopy with a recessed ceiling panel light). Every model is built centred in X/Y
-with its base at z = 0, so prop-pipeline's normalize step does not move it and the light positions in the light spec
-stay valid in model space. Glow materials carry propkit_glow = 1 (prop-pipeline exports them as emissive shaders);
+Writes <out>/<name>.blend for: inf_lt_lamp2 (double-head street lamp, 6.5 m), inf_lt_signband (freestanding shop sign
+band, 3.2 m), inf_lt_canopy (3.3 m canopy with a recessed ceiling panel light). Every model is built centred in X/Y
+with its base at z = 0, so prop pipeline's normalize step does not move it and the light positions in the light spec
+stay valid in model space. Glow materials carry propkit_glow = 1 (prop pipeline exports them as emissive shaders);
 map_lights.py later switches their shader variant and multiplier and adds the lights.
 Front = +Y.
 """
@@ -119,10 +119,10 @@ def finish(name, objs, out, planar_faces=()):
         zs = [me.vertices[v].co.z for p in polys for v in p.vertices]
         x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
         for p in polys:
-            back = p.normal.y < -0.5  # a second face on the back of a two-sided sign (ref) reads from -Y
+            back = p.normal.y < -0.5  # a second face on the back of a two-sided sign reads from -Y
             for li in p.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
-                # the face looks along +Y: the viewer's left is +X, so u runs from x1 to x0 (ref: u from x0 mirrored the text);
+                # the face looks along +Y: the viewer's left is +X, so u runs from x1 to x0 (u from x0 mirrored the text);
                 # seen from -Y the viewer's left is -X, so the back runs the other way
                 u = (co.x - x0) / (x1 - x0) if back else (x1 - co.x) / (x1 - x0)
                 uv[li].uv = (u, (co.z - z0) / (z1 - z0))
@@ -147,7 +147,7 @@ def lamp2(out):
         objs.append(tube([(0, 0, 6.2), (0, s * 0.55, 6.42), (0, s * 1.05, 6.44)], 0.045, steel))
         objs.append(piece(box((0.34, 0.66, 0.11), (0, s * 1.27, 6.42)), head, 0.03))
         objs.append(piece(box((0.26, 0.54, 0.02), (0, s * 1.27, 6.358)), lens))
-    finish('ez_lt_lamp2', objs, out)
+    finish('inf_lt_lamp2', objs, out)
 
 
 def signband(out, face_png):
@@ -162,7 +162,7 @@ def signband(out, face_png):
     objs.append(piece(box((4.3, 0.24, 0.82), (0, 0, 2.93)), back, 0.025))
     objs.append(piece(box((4.36, 0.30, 0.06), (0, 0.0, 3.37)), frame, 0.015))   # top lip
     objs.append(piece(box((4.0, 0.012, 0.62), (0, 0.125, 2.93)), face))
-    finish('ez_lt_signband', objs, out, planar_faces=('sign_face',))
+    finish('inf_lt_signband', objs, out, planar_faces=('sign_face',))
 
 
 def canopy(out):
@@ -179,7 +179,7 @@ def canopy(out):
     objs.append(piece(box((3.5, 3.5, 0.08), (0, 0, 2.98)), trim, 0.015))
     objs.append(piece(box((0.72, 0.72, 0.05), (0, 0, 2.775)), house, 0.008))
     objs.append(piece(box((0.6, 0.6, 0.01), (0, 0, 2.748)), panel))
-    finish('ez_lt_canopy', objs, out)
+    finish('inf_lt_canopy', objs, out)
 
 
 def main():

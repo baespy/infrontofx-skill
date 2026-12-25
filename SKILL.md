@@ -16,17 +16,18 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load matching rows only.
 | Edit `resources/**` Lua, `fxmanifest.lua`, NUI `html/`, DUI, forge Lua (เขียนใหม่, รีไรต์, optimize, แยกสคริป) | this file, then `dev-flow/SKILL.md` verify |
 | New system, unclear task (วางแผน) | `dev-flow` think-first + plan, then this file |
 | Bug, error, F8, log (บั๊ก, ไม่ทำงาน) | `dev-flow` debug, then this file |
-| Review, audit, session end (รีวิว, ตรวจงาน, สรุปส่งต่อ) | `dev-flow` review-audit (+ `checklists/review.md`) or handoff |
+| Review, audit, handoff (รีวิว, ตรวจงาน) | `dev-flow` review-audit (+ `checklists/review.md`) or handoff |
 | NUI screen: design, polish, motion, review (ทำ UI, ขัด UI) | this file + `ui-forge/SKILL.md` |
-| Smooth or organic shape, puffy letters (ปั้นเนียน) | `sculpt-forge/SKILL.md`, then `prop-forge` to export |
-| Prop, sign, ATM, ytyp, stream, spawn code (ปั้น prop) | `prop-forge/SKILL.md` |
+| Smooth or organic shape (ปั้นเนียน) | `sculpt-forge/SKILL.md`, then `prop-forge` to export |
+| Prop, sign, ytyp, stream, spawn code (ปั้น prop) | `prop-forge/SKILL.md` |
 | Map, ymap, ybn, MLO, road, lights (ปั้นแมพ) | `map-forge/SKILL.md` |
-| Weapon skin, ptfx, hit/kill screen, sound (สกินอาวุธ) | `weapon-forge/SKILL.md` |
+| Weapon skin, ptfx, hit/kill screen (สกินอาวุธ) | `weapon-forge/SKILL.md` |
 | Car model, livery (ปั้นรถ, ลายรถ) | `car-forge/SKILL.md` |
-| Looks to pick from (ขอแบบให้เลือก) | `concept-forge/SKILL.md` |
+| Emote, `.ycd`, cutscene camera (ทำท่า) | `anim-forge/SKILL.md` |
+| Looks to pick (ขอแบบให้เลือก) | `concept-forge/SKILL.md` |
 | Poster (โปสเตอร์) | `poster-forge/SKILL.md` |
-| Lag, FPS, stutter (แลค); outside-the-box design (คิดนอกกรอบ) | `perf-forge/SKILL.md`; `perf-architect/SKILL.md` |
-| Which skills exist (มี skill อะไรบ้าง) | `help-inf-skills/SKILL.md` |
+| Lag, FPS (แลค); outside-the-box design (คิดนอกกรอบ) | `perf-forge/SKILL.md`; `perf-architect/SKILL.md` |
+| Skill list (มี skill อะไรบ้าง) | `help-inf-skills/SKILL.md` |
 | Not FiveM: website, app, bot (เว็บไซต์) | `originals/README.md` |
 | Short replies (ตอบสั้น) | `terse/SKILL.md`, stays on |
 

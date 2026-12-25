@@ -1,6 +1,6 @@
 $p = $PSScriptRoot; $bin = "$p\bin"
 New-Item -ItemType Directory -Force $bin | Out-Null
-$src = $env:EZ_CW_DIR
+$src = $env:INF_CW_DIR
 if (-not $src) { throw 'start it with: node scripts/pipeline.mjs tools declutter/build' }
 foreach ($d in 'CodeWalker.Core.dll', 'SharpDX.dll', 'SharpDX.Mathematics.dll') { Copy-Item "$src\$d" $bin -Force }
 $rt = Get-ChildItem "$env:ProgramFiles\dotnet\shared\Microsoft.NETCore.App" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' -and [version]$_.Name -ge [version]'8.0.0' } | Sort-Object { [version]$_.Name } | Select-Object -Last 1

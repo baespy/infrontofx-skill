@@ -1,4 +1,4 @@
-"""Shared map library (ref): CodeWalker bridge (MapKit.exe), world geometry from map dumps, ground height,
+"""Shared map library: CodeWalker bridge (MapKit.exe), world geometry from map dumps, ground height,
 oriented-box overlap, ymap XML. Used by map_build.py, map_gate.py, map_borrow.py, map_preview.py.
 
 World CSV rows come from `MapKit.exe dump` (see MapKit.cs header). Collision (ybn) is in world space; ydr meshes are in
@@ -13,7 +13,7 @@ from collections import defaultdict
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CW_DIR = os.environ.get('EZ_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
+CW_DIR = os.environ.get('INF_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
 CSC = os.environ.get('CSC', 'C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe')
 EXE = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'infrontofx', 'mapkit', 'MapKit.exe').replace('\\', '/')
 
@@ -39,7 +39,7 @@ def mapkit(*args, check=True):
     return out
 
 
-GTA_DIR = os.environ.get('EZ_GTA_DIR', 'C:/Program Files (x86)/Steam/steamapps/common/Grand Theft Auto V')
+GTA_DIR = os.environ.get('INF_GTA_DIR', 'C:/Program Files (x86)/Steam/steamapps/common/Grand Theft Auto V')
 
 
 def ensure_vanilla_exe():
@@ -134,7 +134,7 @@ def ymap_rot(q):
 
 def quat_mul(a, b):
     """Hamilton product a * b of (x, y, z, w) quaternions: b is applied first, then a (R(a*b) = R(a) @ R(b)). Used to
-    fix an entity to a parent (ref): world orientation = parent's * the child's local one."""
+    fix an entity to a parent: world orientation = parent's * the child's local one."""
     ax, ay, az, aw = a
     bx, by, bz, bw = b
     x, y, z, w = (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
@@ -159,7 +159,7 @@ def box_corners(bbmin, bbmax, pos, q, sxy=1.0, sz=1.0):
 
 def footprint_points(corners, step=0.5, cap=15, with_z=False):
     """Grid of (x, y), or (x, y, z of the bottom face) with_z, over the bottom face of a box_corners() result (edges included): spacing <= step, at most
-    cap x cap points. Used to look at the ground across a piece's whole footprint (ref)."""
+    cap x cap points. Used to look at the ground across a piece's whole footprint."""
     c = np.asarray(corners, float)
     o, ex, ey = c[0], c[4] - c[0], c[2] - c[0]   # corner (xmin, ymin, zmin) and its x and y edges
     nu = int(np.clip(np.ceil(np.linalg.norm(ex[:2]) / step) + 1, 2, cap))
@@ -212,7 +212,7 @@ def tri_pair_dist(A, B):
 def shape_gap(a, b, reach=0.25):
     """Smallest distance between two triangle sets (n,3,3, same frame): exact triangle against triangle within `reach`,
     0 when they touch or cross. Farther apart: a sampled distance (only a number for the message), or 0 when one lies
-    inside the other's closed solid. Used to see whether an entity fixed to a parent really touches it (ref; the first,
+    inside the other's closed solid. Used to see whether an entity fixed to a parent really touches it (the first,
     sampled version failed a 2 cm bar through a 4 cm pole, review 2)."""
     a, b = np.asarray(a, float).reshape(-1, 3, 3), np.asarray(b, float).reshape(-1, 3, 3)
     if not len(a) or not len(b):
@@ -270,7 +270,7 @@ _BARY = {}
 
 
 def _bary(n):
-    """Barycentric grid (u, v) with n steps per edge, cached (ref: building it per triangle was 80% of the gate)."""
+    """Barycentric grid (u, v) with n steps per edge, cached (building it per triangle was 80% of the gate)."""
     g = _BARY.get(n)
     if g is None:
         i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1))
@@ -281,14 +281,14 @@ def _bary(n):
 
 def vox_keys(pts, vox):
     """Voxel index of each point (n,3). Rounded first (1e-6 of a voxel) so barycentric float noise on a face at a
-    voxel boundary (z -2.8e-17 for a base at 0) stays in the voxel the face is in (ref: tool walls on a bay floor
+    voxel boundary (z -2.8e-17 for a base at 0) stays in the voxel the face is in (tool walls on a bay floor
     'hit' the ground 0.16 m below because their base filled voxel -1)."""
     return np.floor(np.round(np.asarray(pts, float) / vox, 6)).astype(np.int64)
 
 
 def sample_points(tris, step, clip=None, cap=300):
     """Points covering triangles (n,3,3) at about `step` spacing (barycentric grid), optionally only inside clip=(lo, hi).
-    Same points as the per-triangle loop of ref, computed per group of triangles with the same grid size."""
+    Same points as the per-triangle loop of an earlier job, computed per group of triangles with the same grid size."""
     tris = np.asarray(tris, float).reshape(-1, 3, 3)
     if len(tris) == 0:
         return np.zeros((0, 3))
@@ -339,7 +339,7 @@ def _seg_dist(p, a, b):
 
 class _TriDist:
     """Exact smallest distance from a point to many triangles (n,3,3); per-triangle terms are computed once.
-    Zero-area and sliver triangles use their edges only (review, ref: one collapsed triangle used to give
+    Zero-area and sliver triangles use their edges only (review, one collapsed triangle used to give
     distance 0 for every point, so points_inside_solid kept nothing and a full interpenetration passed)."""
 
     def __init__(self, tris):
@@ -370,7 +370,7 @@ def _dist_to_tris(tris, p):
 
 
 def points_inside_solid(tris, pts, clear=0.05, cap=600):
-    """How many of pts (same frame as tris) lie inside the closed solid by more than about `clear` (ref).
+    """How many of pts (same frame as tris) lie inside the closed solid by more than about `clear`.
     Points within ~0.6*clear of the surface are touching, not inside: modular kit pieces share faces at their seams and
     must pass. Inside = odd crossings on at least 3 of the 5 tilted rays (one grazing ray cannot decide)."""
     tris = np.asarray(tris, float).reshape(-1, 3, 3)
@@ -383,7 +383,7 @@ def points_inside_solid(tris, pts, clear=0.05, cap=600):
         pts = pts[np.linspace(0, len(pts) - 1, cap).astype(int)]
     if not len(pts):
         return 0
-    # exact point-to-triangle distance (ref): the surface used to be sampled every clear/2 (2.5 cm) over the
+    # exact point-to-triangle distance: the surface used to be sampled every clear/2 (2.5 cm) over the
     # points' box, which for a 32 m pad piece was tens of millions of points and a 256 x N distance matrix (render build
     # peaked at 23.6 GB). Same rule, measured exactly, memory = one row per triangle.
     # only triangles whose box comes within 0.6*clear of the points' box can decide (P2: all triangles per point)
@@ -392,7 +392,7 @@ def points_inside_solid(tris, pts, clear=0.05, cap=600):
     near = ((th >= pts.min(0) - r) & (tl <= pts.max(0) + r)).all(1)
     td = _TriDist(tris[near]) if near.any() else None
     keep = [p for p in pts if td is None or td(p) > r]
-    # a ray that leans at most 2.5 % only meets triangles in a narrow column along its main axis: same answer, 20x fewer triangles (ref)
+    # a ray that leans at most 2.5 % only meets triangles in a narrow column along its main axis: same answer, 20x fewer triangles
     ends = (tl.min(0), th.max(0))
 
     def column(p, d):
@@ -468,40 +468,9 @@ def _parse_csv(path):
     return dict(rows), (tags, np.array(idx, np.int32), xyz)
 
 
-def _fast_parse_csv(path):
-    """studio-fast.exe map-gate csv (optional accelerator, not included): _parse_csv in Rust, bit-identical
-    STUDIO_FAST=off forces Python;
-    STUDIO_FAST=<path> picks another exe; any failure: None (the caller parses in Python)."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(HERE, '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    import shutil
-    import tempfile
-    d = tempfile.mkdtemp(prefix='mapcsv-')
-    try:
-        r = subprocess.run([exe, 'map-gate', 'csv', path, d], capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            print('studio-fast failed (%s), using Python: %s' % (r.returncode, r.stderr[:300]))
-            return None
-        rows = defaultdict(list)
-        with open(os.path.join(d, 'rows.txt'), encoding='utf-8', newline='\n') as f:
-            for line in f:
-                parts = line.rstrip('\n').split(',')
-                rows[parts[0]].append(parts)
-        with open(os.path.join(d, 'tags.txt'), encoding='utf-8', newline='\n') as f:
-            tags = f.read().split('\n')[:-1]
-        return dict(rows), (tags, np.load(os.path.join(d, 'idx.npy')), np.load(os.path.join(d, 'xyz.npy')))
-    except Exception as e:  # noqa: BLE001 - locked/missing exe or bad output: the Python parser still gives the right answer
-        print('studio-fast failed (%s), using Python' % e)
-        return None
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
-
-
 def read_rows_fast(paths):
     """Like read_rows, but T rows come back as arrays, and big CSVs (> 20 MB, a server snapshot) are parsed once into
-    <csv>.cache.pkl beside them (rebuilt when the CSV is newer). ref: the 400 MB full snapshot took about 90 s to
+    <csv>.cache.pkl beside them (rebuilt when the CSV is newer). the 400 MB full snapshot took about 90 s to
     parse on every World(); the cache loads in a few seconds."""
     import pickle
     rows, blocks = defaultdict(list), []
@@ -518,7 +487,7 @@ def read_rows_fast(paths):
             except Exception:  # noqa: BLE001 - a broken cache is rebuilt
                 data = None
         if data is None:
-            r, b = _fast_parse_csv(p) or _parse_csv(p)
+            r, b = _parse_csv(p)
             data = {'v': CACHE_VERSION, 'rows': r, 'T': b}
             if big:
                 tmp = cache + '.tmp'
@@ -552,40 +521,12 @@ def entities_from_rows(rows):
     return ents
 
 
-def _fast_xprims(paths, boxes):
-    """studio-fast.exe map-gate xprims (optional accelerator, not included): the ybn X-row box prims inside the region
-    boxes, bit-identical to the X loop in World.__init__, as
-    (triangles (k,3,3), owners). STUDIO_FAST=off forces Python; STUDIO_FAST=<path> picks another exe; any failure: None."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(HERE, '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    import shutil
-    import tempfile
-    d = tempfile.mkdtemp(prefix='xprims-')
-    try:
-        bx, out = os.path.join(d, 'boxes.txt'), os.path.join(d, 'out')
-        with open(bx, 'w') as f:
-            f.writelines('%r,%r,%r,%r\n' % tuple(float(v) for v in b) for b in boxes)
-        r = subprocess.run([exe, 'map-gate', 'xprims', '--boxes', bx, out] + list(paths), capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            print('studio-fast failed (%s), using Python: %s' % (r.returncode, r.stderr[:300]))
-            return None
-        names = open(os.path.join(out, 'owners.txt'), encoding='utf-8').read().split('\n')[:-1]
-        return np.load(os.path.join(out, 'tri.npy')), [names[i] + '#prim' for i in np.load(os.path.join(out, 'owner_id.npy')).tolist()]
-    except Exception as e:  # noqa: BLE001 - locked/missing exe or bad output: the Python loop still gives the right answer
-        print('studio-fast failed (%s), using Python' % e)
-        return None
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
-
-
 class World:
     """Live-map geometry around a region: collision triangles (ybn, primitives as boxes) and placed custom meshes."""
 
     def __init__(self, csv_paths, region=None, cell=4.0):
         rows, tblocks = read_rows_fast(csv_paths)
-        # region: one box (x0, y0, x1, y1) or a list of boxes (ref: a job spread over the map loads only the
+        # region: one box (x0, y0, x1, y1) or a list of boxes (a job spread over the map loads only the
         # ground around its clusters instead of the whole map)
         if region is not None and len(region) and isinstance(region[0], (list, tuple)):
             self.boxes = np.array(region, float).reshape(-1, 4)
@@ -637,16 +578,10 @@ class World:
                         col_model[names[t]].append(tri)
                     else:
                         mesh_model.setdefault(names[t], []).append(tri)
-        fx = _fast_xprims(csv_paths, self.boxes) if self.boxes is not None else None
-        if fx and len(fx[0]):
-            coll_parts.append(fx[0])
-            cown += fx[1]
         for p in rows.get('X', []):
             kind, name = p[1].split(':', 1)
             name, _, fl = name.partition('@')
             if fl and 'MAP_DYNAMIC' not in fl.split('|'):
-                continue
-            if fx and kind == 'ybn':
                 continue
             bt = np.array(box_tris(tuple(map(float, p[2:5])), tuple(map(float, p[5:8]))), float).reshape(-1, 3, 3)
             if kind == 'ybn':
@@ -669,7 +604,7 @@ class World:
             n = by_hash.get(e['hash'])
             if not n:
                 continue
-            # ref: SLOD entities only draw far away (LOD, then HD children replace them up close), so their drawable is
+            # SLOD entities only draw far away (LOD, then HD children replace them up close), so their drawable is
             # neither an obstacle nor visible ground (prison kiosk was "inside cs6_lod_slod2_07"). Plain LOD is kept: the
             # dump has no child count, and a childless LOD draws up close. far_only is in the key so an SLOD row cannot
             # dedupe away an HD placement of the same model at the same spot (review).
@@ -724,7 +659,7 @@ class World:
             return np.ones(len(t), bool)
         lo, hi = t.min(1), t.max(1)
         b = self.boxes
-        # ref: test the block's own box first; most blocks touch no region box (64 of 95 s were this loop)
+        # test the block's own box first; most blocks touch no region box (64 of 95 s were this loop)
         near = b[(np.fmax.reduce(hi[:, 0]) >= b[:, 0]) & (np.fmin.reduce(lo[:, 0]) <= b[:, 2]) & (np.fmax.reduce(hi[:, 1]) >= b[:, 1]) & (np.fmin.reduce(lo[:, 1]) <= b[:, 3])]  # fmax/fmin skip NaN: one NaN row must not drop the block
         keep = np.zeros(len(t), bool)
         for x0, y0, x1, y1 in near:
@@ -739,7 +674,7 @@ class World:
 
     @staticmethod
     def _index(t, cell):
-        """Grid of triangle ids per (cx, cy) cell. Vectorised for one-cell triangles (most of them, ref)."""
+        """Grid of triangle ids per (cx, cy) cell. Vectorised for one-cell triangles (most of them)."""
         if len(t) == 0:
             return {}
         lo = np.floor(t.min(1)[:, :2] / cell).astype(np.int64)
@@ -768,18 +703,18 @@ class World:
         ids = [idx[(gx, gy)] for gx in range(int(math.floor(x0 / c)), int(math.floor(x1 / c)) + 1)
                for gy in range(int(math.floor(y0 / c)), int(math.floor(y1 / c)) + 1) if (gx, gy) in idx]
         if len(ids) == 1:
-            return ids[0]   # one cell: _index keeps it sorted with each triangle once, so np.unique changes nothing (ref)
+            return ids[0]   # one cell: _index keeps it sorted with each triangle once, so np.unique changes nothing
         return np.unique(np.concatenate(ids)) if ids else np.zeros(0, int)
 
     def heights_at(self, x, y, use_mesh=False, tol=0.0, signed=False):
         """All surfaces under (x, y): list of (z, owner, nz) from collision (or placed meshes). `tol` m: also accept a
         point up to tol outside a triangle's edge (measured perpendicular to that edge). nz is |normal z| unless
-        `signed`: then it is negative for a face that looks down (ref: a ceiling is not ground)."""
+        `signed`: then it is negative for a face that looks down (a ceiling is not ground)."""
         tris, own, idx = (self.mesh, self.mesh_owner, self._mi) if use_mesh else (self.coll, self.coll_owner, self._ci)
         ids = self._near(idx, x - 0.01, y - 0.01, x + 0.01, y + 0.01)
         out = []
         if len(ids) > 8:
-            # ref: the loop below ran over every triangle of the 4 m cell in Python (ground_walk calls this every
+            # the loop below ran over every triangle of the 4 m cell in Python (ground_walk calls this every
             # 0.1 m; one 100 m ground piece took 11+ min). Same arithmetic on all of them at once drops the triangles
             # the point is not over; the few left still go through the loop, which decides and builds the result.
             t = tris[ids]
@@ -821,8 +756,8 @@ class World:
 
     def visible_ground(self, x, y, lo, hi):
         """Highest VISIBLE (drawable mesh, UPWARD-facing, normal z >= 0.6) surface at (x, y) with z in [lo, hi]:
-        (z, owner) or None. A face that looks down (ceiling, overhang, underside) is never ground (ref).
-        Collision can sit below what is drawn (Paleto beach: sand mesh +0.12 m over its collision, ref), so a piece
+        (z, owner) or None. A face that looks down (ceiling, overhang, underside) is never ground.
+        Collision can sit below what is drawn (Paleto beach: sand mesh +0.12 m over its collision), so a piece
         set on the collision looks buried. Placed drawables only: it needs the ydr models and their ymap entities in
         the world CSVs (map_snapshot dump, MapVanilla --names)."""
         for tol in (0.0, 0.002):   # a point on a seam between two drawables falls through a 1 mm crack: retry 2 mm wide
@@ -843,7 +778,7 @@ class World:
         return best, own, n
 
     def visible_rise(self, pts, ref, vmax, outlier=0.10):
-        """How far the drawable ground stands above the COLLISION at the same (x, y), over a footprint (ref).
+        """How far the drawable ground stands above the COLLISION at the same (x, y), over a footprint.
         Per point: the collision z there (the walkable collision within [ref - 6, ref + 1.5]; `ref` only when NO point has
         any) and the highest upward drawable within [collision - 0.5, collision + vmax]. A point with collision and no
         drawable counts as rise 0 in the median, so one bench on bare collision cannot speak for the whole footprint (review 2). A point whose rise is more than `outlier` above the median rise is a bench, kerb or other prop standing on the ground, not the ground
@@ -873,10 +808,10 @@ class World:
         placed meshes second. Returns (z, owner, source) or None when the snapshot has nothing under the point."""
         for use_mesh, src in ((False, 'collision'), (True, 'mesh')):
             # primitives (#prim) are AABBs of rotated boxes/capsules: their tops overshoot, so they never count as ground
-            # (a desert site, ref: a rock capsule's AABB top sat 0.5 m above the real terrain triangles)
+            # (a desert site, a rock capsule's AABB top sat 0.5 m above the real terrain triangles)
             # strict first; only when that finds nothing, accept points up to 2 mm outside an edge: neighbouring collision
             # chunks read back from .ybn do not share bit-equal vertices, and a point on their seam fell through a 1 mm
-            # crack (ref). Strict first so a point beside a kerb or wall cap never snaps up onto it.
+            # crack. Strict first so a point beside a kerb or wall cap never snaps up onto it.
             for tol in (0.0, 0.002):
                 hs = [h for h in self.heights_at(x, y, use_mesh, tol) if h[2] >= 0.6 and not h[1].endswith('#prim')]
                 if z_hint is not None:
@@ -937,12 +872,12 @@ class World:
                 keys = vox_keys((p - np.asarray(pos, float)) @ R, vox)
                 ink = np.array([tuple(k) in occ for k in keys])
                 if ink.any() and fl:
-                    # sloping ground (ref): the band above was a flat plane at the origin's ground, so a beach
+                    # sloping ground: the band above was a flat plane at the origin's ground, so a beach
                     # whose visible sand is 0.12 m over its collision and rises 5 % under a 2.7 m tree counted as a clash.
                     # A flat point is ground only when the collision ground runs CONTINUOUSLY from the origin to it (walked
                     # in 0.1 m steps, each rising at most 5 cm) and the point is within 0.15 m of where that walk ends.
                     # A kerb, step, slab or another prop's top is a jump the walk does not climb, so it still hits
-                    # (regression: a first version allowed any ground within a 35 % grade and passed ref v6's 0.22 m
+                    # (regression: a first version allowed any ground within a 35 % grade and passed a build with a 0.22 m
                     # kerb 0.6 m from the kiosk; selftest case `kerb`).
                     seen = set()
                     for pt, kk in zip(p[ink], keys[ink]):
@@ -965,7 +900,7 @@ class World:
         return list(found.values())
 
     def closed_containing(self, pts, reach=40.0):
-        """Owners of closed collision/visible meshes that hold a point in their solid (ref): a small object wholly
+        """Owners of closed collision/visible meshes that hold a point in their solid: a small object wholly
         inside a closed mesh with no inner parts touches no triangle, so the sampled-face test misses it. Ray parity:
         five rays (up and four sideways, slightly tilted so they do not run along edges) from each probe point; a point
         is inside an owner's solid only when every ray crosses that owner's triangles an odd number of times. Open
@@ -998,7 +933,7 @@ class World:
 
     def boxes_containing(self, pts, margin=0.05):
         """Owners of base-game prop boxes that contain any of the world points: a new object entirely inside a
-        prop's box touches none of its faces, so the face tests alone miss it (ref real-session: a kiosk 0.26 m
+        prop's box touches none of its faces, so the face tests alone miss it (real-session: a kiosk 0.26 m
         from the centre of prop_parking_hut_2 passed)."""
         pts = np.asarray(pts, float).reshape(-1, 3)
         if len(pts) == 0 or len(self.box_corners) == 0:

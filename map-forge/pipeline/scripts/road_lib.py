@@ -1,4 +1,4 @@
-"""Road helpers for map_road.py (ref road track): base-game collision with materials, vehicle path nodes (.ynd),
+"""Road helpers for map_road.py (road track): base-game collision with materials, vehicle path nodes (.ynd),
 road cross-sections, and the RoadKit bridge (road_kit.cs, CodeWalker.Core, read-only on the Steam GTA V files).
 """
 import glob
@@ -60,49 +60,12 @@ def areas_around(x0, y0, x1, y1, pad=512):
 
 # ---------------------------------------------------------------- collision with materials
 
-def _fast_surface(csv, cell):
-    """studio-fast.exe road-geom surface (optional accelerator, not included) parses coll.csv and builds the grid
-    natively, bit-identical to Surface._load + World._index.
-    STUDIO_FAST=off forces Python; STUDIO_FAST=<path> picks another exe; a failing exe falls back to Python."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(HERE, '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    import shutil
-    import tempfile
-    d = tempfile.mkdtemp(prefix='surf-')
-    try:
-        r = subprocess.run([exe, 'road-geom', 'surface', csv, d, '--cell', repr(cell)], capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            print('studio-fast failed (%s), using Python: %s' % (r.returncode, r.stderr[:300]))
-            return None
-        L = lambda n: np.load(os.path.join(d, n + '.npy'))  # noqa: E731
-        names = open(os.path.join(d, 'owners.txt'), encoding='utf-8').read().split('\n')[:-1]
-        owner = [names[i] for i in L('owner_id').tolist()]
-        matnames = {}
-        for ln in open(os.path.join(d, 'matnames.tsv'), encoding='utf-8'):
-            k, v = ln.rstrip('\n').split('\t', 1)
-            matnames[int(k)] = v
-        ids, off = L('idx_ids'), L('idx_off').tolist()
-        idx = {(a, b): ids[off[i]:off[i + 1]] for i, (a, b) in enumerate(L('idx_keys').tolist())}
-        return L('tri'), L('mat'), owner, matnames, idx
-    except Exception as e:  # noqa: BLE001 - locked/missing exe or bad output: Python still gives the right answer
-        print('studio-fast failed (%s), using Python' % e)
-        return None
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
-
-
 class Surface:
     """Base-game static collision with material per triangle (RoadKit `coll` CSV). Only layers that stop peds and
     vehicles (MAP_DYNAMIC) count, as in mapkit.World. sample() = highest surface in a z window."""
 
     def __init__(self, csv, cell=4.0):
-        fast = _fast_surface(csv, cell)
-        if fast:
-            self.tri, self.mat, self.owner, self.matnames, self.idx = fast
-        else:
-            self._load(csv)
+        self._load(csv)
         n = np.cross(self.tri[:, 1] - self.tri[:, 0], self.tri[:, 2] - self.tri[:, 0])
         self.nrm = n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
         self.cell = cell

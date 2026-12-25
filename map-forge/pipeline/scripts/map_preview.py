@@ -1,4 +1,4 @@
-"""Map preview renders (ref): top view + Blender oblique view + one sheet, built from map files only.
+"""Map preview renders: top view + Blender oblique view + one sheet, built from map files only.
 
     python -I map_preview.py <placements.json> <out_dir>
     python -I map_preview.py --out-root <dir> <placements_a.json> <placements_b.json> ... [--sheets N]
@@ -9,7 +9,7 @@ Batch mode (also `run_batch(items, world=None, limit=None)` for map_build): the 
 renders every cluster's oblique.png, clearing the scene between clusters. A cluster that fails does not stop the others.
 
 placements.json (written by map_build.py):
-    {"name": "ez_x", "world": ["<world.csv>"], "region": [x0, y0, x1, y1],
+    {"name": "inf_x", "world": ["<world.csv>"], "region": [x0, y0, x1, y1],
      "site": {"cx": -330, "cy": -930, "half": 30, "base_z": 29.2},
      "entities": [{"id", "archetype", "pos": [x,y,z], "q": [x,y,z,w] (world orientation), "bbmin", "bbmax",
                    "ydr": "<path or null>", "status": "ok" | "fail", "note": "text"}]}
@@ -387,7 +387,7 @@ def write_oblique_inputs(c, me, site, ents, base, dirpath):
     for i, e in enumerate(ents):
         arrays['ent%d' % i] = e['tris'].astype(np.float32)
         me_ = {'id': e['id'], 'status': e['status']}
-        # ref: a prop built by prop-pipeline keeps its textured Blender model beside the stream folder
+        # a prop built by prop pipeline keeps its textured Blender model beside the stream folder
         # (<build>/stream/x.ydr -> <build>/prep.blend): the oblique view shows the real look, not an orange shape
         ydr = e.get('ydr')
         blend = os.path.join(os.path.dirname(os.path.dirname(ydr)), 'prep.blend') if ydr else None
@@ -510,7 +510,7 @@ def _top_pair(args):
 def _key(spec):
     site = spec['site']
     region = spec.get('region') or [site['cx'] - site['half'] - 60, site['cy'] - site['half'] - 60, site['cx'] + site['half'] + 60, site['cy'] + site['half'] + 60]
-    return tuple(spec['world']), json.dumps(region)  # region: one box or a list of boxes (map_build, ref)
+    return tuple(spec['world']), json.dumps(region)  # region: one box or a list of boxes (map_build)
 
 
 def _tops(top_args, job_idx, results, workers):

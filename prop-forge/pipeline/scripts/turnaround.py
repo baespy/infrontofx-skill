@@ -1,5 +1,5 @@
 """Concept turnaround sheet (front / side / back views on a plain light background) -> masks, outline polygons,
-glow polygons and one texture atlas, for propkit.py's `turnaround` source (ref).
+glow polygons and one texture atlas, for propkit.py's `turnaround` source.
 
     python -I turnaround.py <sheet.png> <out dir> [--views front,right,back] [--bg-tol 28] [--glow "h0,h1,smin,vmin"]
                                                   [--atlas 2048] [--eps 1.2] [--upscale auto|0|4]
@@ -9,19 +9,11 @@ so its front edge is on the image right. All views must share one scale (one she
 Writes <out>/turnaround.json, atlas.png, view_<name>.png (crop, alpha = mask) and debug_masks.png (mask outline red, glow green) to look at before building.
 Glow = pixels whose OpenCV HSV hue is within h0..h1 (0-179), saturation >= smin and value >= vmin (0-255);
 the default catches light cyan light strips and screens on a blue body. Tune per prop and look at debug_masks.png.
---upscale (ref round 3, jagged and unsharp texture): the sheet is super-resolved 4x with Real-ESRGAN (upscale.py) before the
+--upscale: the sheet is super-resolved 4x with Real-ESRGAN (upscale.py) before the
 atlas and the glow outlines are cut, so the texture has ~2x the texel density and clean edges. Geometry, masks, view_*.png
 and every px coordinate in turnaround.json stay in sheet px (relief specs keep working); glow outlines become sub-pixel
 floats. auto = on when the model file exists and the tallest view is under 1600 px.
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'turnaround'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or b'unknown subcommand' in _r.stderr[:200]):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import argparse
 import json
 import os
@@ -105,7 +97,7 @@ def main():
         crop = big[y0 * up:y1 * up, x0 * up:x1 * up].copy()
         mb = fg_big[y0 * up:y1 * up, x0 * up:x1 * up].copy()
         crop[mb == 0] = 0
-        from relief import contour_polys          # 8x supersampled + smoothed outline: no pixel stairs (ref round 3)
+        from relief import contour_polys          # 8x supersampled + smoothed outline: no pixel stairs
         close = dict((kv.split(':')[0], int(kv.split(':')[1])) for kv in a.close.split(',') if ':' in kv)
         mg = m
         if close.get(name):

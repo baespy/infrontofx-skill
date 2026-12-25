@@ -1,7 +1,7 @@
-"""Part builders on top of kitlib for hard-surface hero props (ref round 4). Runs inside Blender.
+"""Part builders on top of kitlib for hard-surface hero props. Runs inside Blender.
 
 A prop made of real parts (bevelled shells, separate light strips, drawn screens) stays sharp at any distance; a concept
-painting projected on a silhouette solid does not (three visual gates failed on smeared steps, ref round 3).
+painting projected on a silhouette solid does not (three visual gates failed on smeared steps, round 3).
 
   rrect(x0, z0, x1, z1, r, n=6)                 rounded rectangle outline [(x, z)]
   mirror_x(left_half)                           closed outline from its left half, listed top centre -> bottom centre

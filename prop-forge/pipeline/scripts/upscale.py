@@ -1,4 +1,4 @@
-"""4x super-resolution for concept art before it becomes a texture (ref round 3: jagged, unsharp texture).
+"""4x super-resolution for concept art before it becomes a texture.
 
 Concept turnarounds from Gemini/ChatGPT are ~390 px wide per view, so a 2 m prop got about 400 px/m and soft,
 stair-stepped light strips once magnified. Real-ESRGAN x4plus_anime_6B (BSD-3, xinntao) restores clean edges on

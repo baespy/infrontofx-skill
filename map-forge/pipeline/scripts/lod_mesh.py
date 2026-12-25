@@ -1,10 +1,10 @@
-"""LOD and SLOD meshes for a group of placed HD pieces (ref). Runs inside Blender, never with a window:
+"""LOD and SLOD meshes for a group of placed HD pieces. Runs inside Blender, never with a window:
 
     blender -b --factory-startup -P lod_mesh.py -- <cfg.json>
 
 cfg.json (written by map_lod.py):
   out        folder for the results (<name>.blend per LOD model, <name>_bake.png, lod_mesh.json)
-  pieces     {archetype: {"source": "<.blend>", "yaw_deg": 0, "height_m": null}}   the same sources prop-pipeline builds from
+  pieces     {archetype: {"source": "<.blend>", "yaw_deg": 0, "height_m": null}}   the same sources prop pipeline builds from
   entities   [{"id", "archetype", "pos": [x, y, z], "heading": deg, "sxy": 1, "sz": 1}]   world placement of every HD entity
   models     [{"name", "members": [entity ids], "ratio": 0.12, "tex": 256, "min_dim_m": 1.5, "min_tris": 24,
                "method": "decimate" | "prism" (convex-hull prism per piece) | "box" (smallest rectangle prism per piece)}]
@@ -34,7 +34,7 @@ def tris_of(me):
 
 
 def load_piece(path, yaw_deg=0.0, height_m=None):
-    """the source mesh, normalised like prop-pipeline does (propkit.normalize): yaw, scale to height_m, origin = centre of the base"""
+    """the source mesh, normalised like prop pipeline does (propkit.normalize): yaw, scale to height_m, origin = centre of the base"""
     ext = os.path.splitext(path)[1].lower()
     if ext == '.blend':
         with bpy.data.libraries.load(path, link=False) as (src, dst):
@@ -43,7 +43,7 @@ def load_piece(path, yaw_deg=0.0, height_m=None):
         for o in objs:
             bpy.context.scene.collection.objects.link(o)
     else:
-        # map_lod documents .obj/.glb/.fbx piece sources; only .blend loaded here before (ref)
+        # map_lod documents .obj/.glb/.fbx piece sources; only .blend loaded here before
         before = set(bpy.data.objects)
         if ext == '.obj':
             bpy.ops.wm.obj_import(filepath=path)
@@ -76,7 +76,7 @@ def load_piece(path, yaw_deg=0.0, height_m=None):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     me = o.data
     # join matches UV layers by name and keeps only the active object's: one piece with 'UVMap 0' among 'UVMap' pieces
-    # zeroed every other piece's UVs, so the bake read one texel per texture (ref: containers baked flat orange)
+    # zeroed every other piece's UVs, so the bake read one texel per texture (containers baked flat orange)
     old = next((l.name for l in me.uv_layers if l.active_render), None)
     if old is not None:
         for name in [l.name for l in me.uv_layers if l.name != old]:
@@ -247,7 +247,7 @@ def min_rect(h):
 def prism_of(objs, name, rect=False):
     """one flat-roofed prism per piece: its top-view convex hull from the lowest to the highest point (the SLOD shape:
     a few triangles that keep the footprint). rect: the hull's smallest rectangle instead (method 'box', 10 tris a
-    piece: a LOD for a compound of box-shaped pieces whose merged decimation tears; ref)"""
+    piece: a LOD for a compound of box-shaped pieces whose merged decimation tears)"""
     bm = bmesh.new()
     for o in objs:
         vs = [tuple(v.co) for v in o.data.vertices]

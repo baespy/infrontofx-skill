@@ -11,7 +11,7 @@
         {
             "name": "infrontofx-skill",
             "source": "./",
-            "description": "infrontofx FiveM toolkit with automatic skill routing: Lua and NUI standard, dev-flow, ui-forge, terse, and the concept, poster, weapon, prop, sculpt, map, car and perf forges.",
+            "description": "infrontofx FiveM toolkit with automatic skill routing: Lua and NUI standard, dev-flow, ui-forge, terse, and the concept, poster, weapon, prop, sculpt, map, car, animation and perf forges.",
             "strict": true
         },
         {

@@ -11,6 +11,7 @@ class Lookup {
             map: ["map-forge/references", "map-forge/pipeline"],
             prop: ["prop-forge/references", "prop-forge/pipeline", "sculpt-forge/references"],
             car: ["car-forge/references"],
+            anim: ["anim-forge/references"],
             ui: ["skills/ui", "ui-forge/references"],
             weapon: ["weapon-forge/references"],
             concept: ["concept-forge/references", "concept-forge/kit"],

@@ -1,20 +1,20 @@
 """Full live-map snapshot of YOUR FiveM server, read-only over ssh.
 
-    python -I map_snapshot.py [out root, default $EZ_SNAPSHOT_ROOT or ~/map-kit-data/map-snapshot] [--keep-tar]
+    python -I map_snapshot.py [out root, default $INF_SNAPSHOT_ROOT or ~/map-kit-data/map-snapshot] [--keep-tar]
 
 Configure (environment variables):
-    EZ_SERVER_SSH    user@host of the game box, for example <SSH_USER>@<SERVER_HOST>   (required)
-    EZ_SERVER_KEY    ssh private key file (optional; default: your ssh agent / ~/.ssh/config)
-    EZ_SERVER_ROOT   folder on the box holding server.cfg and resources/, for example <YOUR_FIVEM_SERVER>   (required)
-    EZ_SERVER_FOLLOW "-L" (default) follows symlinked resource folders; "" does not
-    EZ_PROP_PACKS    comma list of live resources without a ymap whose models other ymaps place (their .ydr are pulled too)
-    EZ_EXPECT_FILES  comma list of file names that MUST be in the snapshot (guards against snapshotting the wrong server)
+    INF_SERVER_SSH    user@host of the game box, for example <SSH_USER>@<SERVER_HOST>   (required)
+    INF_SERVER_KEY    ssh private key file (optional; default: your ssh agent / ~/.ssh/config)
+    INF_SERVER_ROOT   folder on the box holding server.cfg and resources/, for example <YOUR_FIVEM_SERVER>   (required)
+    INF_SERVER_FOLLOW "-L" (default) follows symlinked resource folders; "" does not
+    INF_PROP_PACKS    comma list of live resources without a ymap whose models other ymaps place (their .ydr are pulled too)
+    INF_EXPECT_FILES  comma list of file names that MUST be in the snapshot (guards against snapshotting the wrong server)
 
 Steps (each timed in manifest.json):
 1. ssh (read-only): list every fxmanifest and map file (ymap ybn ytyp ydr ydd yft, plus ytd listed only) under resources/, and the
    ensure/start/stop lines of server.cfg (commented lines do not count).
 2. A resource is live when server.cfg ensures it by name or ensures a [category] folder above it and does not stop it.
-   Live resources with a ymap or ybn, and live prop packs listed in EZ_PROP_PACKS, give all their map files (never .ytd); every other
+   Live resources with a ymap or ybn, and live prop packs listed in INF_PROP_PACKS, give all their map files (never .ytd); every other
    live resource gives only its ytyp files (archetype names and sizes).
 3. One `tar -cf - -T -` over ssh streams the files to <root>/<UTC date>/files (nothing is written on the box).
 4. MapKit dumps them to world_live.csv (4 batches in parallel). Files CodeWalker cannot read are listed with the
@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mapkit  # noqa: E402
 
-BOX_ROOT = os.environ.get('EZ_SERVER_ROOT', '')
+BOX_ROOT = os.environ.get('INF_SERVER_ROOT', '')
 _csv = lambda v: tuple(x.strip() for x in os.environ.get(v, '').split(',') if x.strip())
 MAP_EXT = ('ymap', 'ybn', 'ytyp', 'ydr', 'ydd', 'yft')
 LIST_EXT = MAP_EXT + ('ytd',)   # listed in files.txt for gate txd inventory, never pulled or dumped
@@ -46,7 +46,7 @@ NONMAP_DIRS = ('vehicle', 'vehicle-meta', 'vehicle-rims', 'vehicle-sounds', 'clo
                'gangcue-static', 'gangfin', 'gangsound', 'emote-poses', 'emote-babe', 'emote-free', 'emote-dances', 'suit', 'fashion')
 PRUNE = r'\( -path "*/_audit*" -o -iname "*backup*" -o -path "*/_qa*" -o -path "*/.git" -o -name "*.bak*" -o -path "*/_ytyp_source" \) -prune'
 # live resources without a ymap whose models are placed by other resources' ymaps or by a decor script at runtime
-PROP_PACKS = set(_csv('EZ_PROP_PACKS'))
+PROP_PACKS = set(_csv('INF_PROP_PACKS'))
 
 
 def ssh(host, key, cmd, stdin=None, binary=False):
@@ -88,7 +88,7 @@ def live_resources(ensure_lines, file_lines):
             ok, why = True, 'ensure ' + name
         else:
             cat = next((c for c in parts[:-1] if c.startswith('[') and c in started), None)
-            anc = next((c for c in parts[:-1] if c in started and c not in stopped), None)   # a resource inside a started resource (e.g. myserver_live/<sub-resource>)
+            anc = next((c for c in parts[:-1] if c in started and c not in stopped), None)   # a resource inside a started resource (e.g. server_live/<sub-resource>)
             ok, why = (True, 'ensure ' + (cat or anc)) if (cat or anc) else (False, 'not started in server.cfg')
         out.append({'res': o, 'name': name, 'live': ok, 'why': why, 'counts': dict(per[o]), 'mb': round(size[o] / 1e6, 1)})
     return out, files, owner_of
@@ -114,12 +114,12 @@ def select_pull(res, owner_of):
 
 
 def main(argv):
-    root = next((a for a in argv if not a.startswith('--')), None) or (os.environ.get('EZ_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot'))
+    root = next((a for a in argv if not a.startswith('--')), None) or (os.environ.get('INF_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot'))
     root = root.replace(os.sep, '/')
     T, t0 = {}, time.time()
-    host, key, follow, expect = os.environ.get('EZ_SERVER_SSH', ''), os.environ.get('EZ_SERVER_KEY', ''), os.environ.get('EZ_SERVER_FOLLOW', '-L'), _csv('EZ_EXPECT_FILES')
+    host, key, follow, expect = os.environ.get('INF_SERVER_SSH', ''), os.environ.get('INF_SERVER_KEY', ''), os.environ.get('INF_SERVER_FOLLOW', '-L'), _csv('INF_EXPECT_FILES')
     if not host or not BOX_ROOT:
-        raise SystemExit('set EZ_SERVER_SSH (user@host) and EZ_SERVER_ROOT (folder with server.cfg and resources/) first')
+        raise SystemExit('set INF_SERVER_SSH (user@host) and INF_SERVER_ROOT (folder with server.cfg and resources/) first')
     key = os.path.expanduser(key).replace(os.sep, '/') if key else ''
     stamp = time.strftime('%Y-%m-%dT%H%MZ', time.gmtime())
     out = os.path.join(root, stamp).replace(os.sep, '/')

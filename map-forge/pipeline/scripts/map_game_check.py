@@ -13,8 +13,8 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.environ.get('LOCALAPPDATA', os.path.expanduser('~')).replace('\\', '/') + '/infrontofx/'
-CACHE, MK, CW = LOCAL + 'maprender/cache', LOCAL + 'mapkit/MapKit.exe', os.environ.get('EZ_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
-YDR, LIMITS, RES = os.environ.get('EZ_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw') + '/YdrXmlTool.exe', HERE + '/game_limits.json', 0.25
+CACHE, MK, CW = LOCAL + 'maprender/cache', LOCAL + 'mapkit/MapKit.exe', os.environ.get('INF_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
+YDR, LIMITS, RES = os.environ.get('INF_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw') + '/YdrXmlTool.exe', HERE + '/game_limits.json', 0.25
 GAME_YTYP = ()          # .ytyp overrides of base-game files need no request; add a name here only with proof
 OFF = .083          # sample points off the round coordinates edges are drawn on: an edge on a grid line counted as a strip one cell wide
 
@@ -344,7 +344,7 @@ def facing(G, walk, R, rays=80, eyes=1500, aerial=150, seed=1):
     say('facing', share <= FACING[0] and not (each[judged] > FACING[1]).any(), 'first face a person sees shows its BACK (the game draws none) on %.1f %% of %d rays that hit (limit %.1f %%), from %d eyes on the walkable ground and %d at 14 m, %d eyes inside something solid left out; models over 0.5 %% with %d hits or more (limit %.0f %% each): %s' % (share, ok.sum(), FACING[0], len(low), len(A), boxed.sum(), FACING[2], FACING[1], bad or 'none')); return R
 
 
-GTA, MLO = os.environ.get('EZ_GTA_DIR', 'C:/Program Files (x86)/Steam/steamapps/common/Grand Theft Auto V'), LOCAL + 'mapkit/MloNear.exe'          # MloNear.exe is built from MloNear.cs like MapVanilla.exe (mapkit.ensure_vanilla_exe)
+GTA, MLO = os.environ.get('INF_GTA_DIR', 'C:/Program Files (x86)/Steam/steamapps/common/Grand Theft Auto V'), LOCAL + 'mapkit/MloNear.exe'          # MloNear.exe is built from MloNear.cs like MapVanilla.exe (mapkit.ensure_vanilla_exe)
 
 
 def mlo_near(box):
@@ -395,7 +395,7 @@ def check(a):
     for d in a.live:
         for dp, _, fs in os.walk(d):
             same = names_ & {f.lower() for f in fs if not f.endswith(('.lua', '.ymf'))}
-            if same and not any(f.startswith('ez_') for f in same): twin += ['%s/%s' % (os.path.basename(dp), f) for f in sorted(same)]          # a folder with our ez_ files is our own older version
+            if same and not any(f.startswith('inf_') for f in same): twin += ['%s/%s' % (os.path.basename(dp), f) for f in sorted(same)]          # a folder with our inf_ files is our own older version
     say('~twins', not twin, 'file names another live pack also streams (which one the game takes is not proven): %s' % (twin[:8] or 'none'))
     man = os.path.dirname(a.stream.replace('\\', '/').rstrip('/')) + '/fxmanifest.lua'; ty = [os.path.basename(f) for f in files if f.endswith('.ytyp') and not rooms(f, work)]          # an MLO registers through its _manifest .ymf
     if os.path.exists(man): un = unregistered(open(man, encoding='utf-8').read(), [t for t in ty if joaat(t[:-5]) not in {joaat(g) for g in GAME_YTYP}]); say('registered', not un, 'model files the fxmanifest does not register (their models are NOT drawn in the game): %s' % (un or 'none'))
@@ -444,7 +444,7 @@ def check(a):
     if not G: say('read', False, 'no drawable of ours is placed by a ymap of ours'); return R
     K = [(key(n[2]), n, pos, q, sxy, sz, lod) for s in a.scene for ym, name, n, pos, q, sxy, sz, lod in scene_rows(s) if ym.lower() not in maps and ym.lower() not in live]
     K += [(h, vname.get(h), pos, q, sxy, sz, lev) for E in (*maps.values(), *live.values()) for h, pos, q, sxy, sz, ld, parent, mlo, lev in E if h not in new]
-    ours = {(e[0], tuple(e[1].round(2))) for n, E in mine.items() if n.startswith('ez_') for e in E}          # furniture we placed ourselves: its lamps count, its surfaces are not game ground
+    ours = {(e[0], tuple(e[1].round(2))) for n, E in mine.items() if n.startswith('inf_') for e in E}          # furniture we placed ourselves: its lamps count, its surfaces are not game ground
     K = list({(k[0], tuple(k[2].round(2))): k for k in K if k[1] and 'HD' in k[6]}.values())
     for h, n, pos, q, sxy, sz, lev in K: L += lamps(own[h][1] if h in own else (cached(n) or (0, []))[1], pos, q, exp)
     if not a.scene: say('drawn', False, 'no base-game scene (run map_render once for the site)')

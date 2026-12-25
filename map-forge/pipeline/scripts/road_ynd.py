@@ -1,4 +1,4 @@
-"""Vehicle path nodes for a new road (ref road track): add nodes along the spur to the base-game area file that
+"""Vehicle path nodes for a new road (road track): add nodes along the spur to the base-game area file that
 holds the join node, link them to it, write the binary through CodeWalker (RoadKit xml2ynd) and read it back.
 
 FiveM streams a nodes<area>.ynd as a replacement of the whole base-game area file, so the output carries every base
@@ -99,7 +99,7 @@ def build(ctx, rm, plan):
         pe = it.find('Position')
         pe.set('x', '%.4f' % p[0])
         pe.set('y', '%.4f' % p[1])
-        pe.set('z', '%.5f' % p[2])   # z is a multiple of 1/32: 4 decimals cut 9.03125 to 9.0312, which xml2ynd stored as 9.0 (ref)
+        pe.set('z', '%.5f' % p[2])   # z is a multiple of 1/32: 4 decimals cut 9.03125 to 9.0312, which xml2ynd stored as 9.0
         _set(it, 'Flags2', int(it.find('Flags2').get('value')) & ~JUNCTION)
         _set(it, 'Flags0', int(it.find('Flags0').get('value')) & ~OFFROAD)
         _set(it, 'Flags5', int(it.find('Flags5').get('value')) & ~1)   # no junction heightmap

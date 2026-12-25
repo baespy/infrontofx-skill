@@ -1,8 +1,8 @@
 # vanilla vehshare.ytd straight from the GTA V rpf (keys from the game exe) -> one .dds per texture
-#   powershell -File vsrpf.ps1 -gta <your GTA V folder> -out <dir>      needs EZ_CW_DIR
+#   powershell -File vsrpf.ps1 -gta <your GTA V folder> -out <dir>      needs INF_CW_DIR
 param([string]$gta, [string]$out)
-$dll = $env:EZ_CW_DIR
-if (-not $dll) { throw 'set EZ_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
+$dll = $env:INF_CW_DIR
+if (-not $dll) { throw 'set INF_CW_DIR to the folder with CodeWalker.Core.dll, SharpDX.dll, SharpDX.Mathematics.dll' }
 foreach ($n in 'SharpDX.dll', 'SharpDX.Mathematics.dll', 'CodeWalker.Core.dll') { [void][Reflection.Assembly]::LoadFrom((Join-Path $dll $n)) }
 [CodeWalker.GameFiles.GTA5Keys]::LoadFromPath($gta, $null)
 $rpf = New-Object CodeWalker.GameFiles.RpfFile((Join-Path $gta 'x64e.rpf'), 'x64e.rpf')

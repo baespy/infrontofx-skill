@@ -1,18 +1,18 @@
-"""Road route (ref): a new road spur that joins a real base-game road, built as streamed chunks and gated.
+"""Road route: a new road spur that joins a real base-game road, built as streamed chunks and gated.
 
     python -I map_road.py road.json [--no-build] [--no-render] [--mutations]
 
 road.json (defaults in DEFAULTS below):
-  name        ez_ prefix; chunks <name>_c<k> (.ydr/.ytyp), collision <name>_col<k>.ybn, ymap <name>_map
+  name        inf_ prefix; chunks <name>_c<k> (.ydr/.ytyp), collision <name>_col<k>.ybn, ymap <name>_map
   out         output folder
   target      {"x", "y", "z" (optional; default the real ground + clearance)}: where the spur ends
   world       live-map snapshot CSVs (<WORK_DIR>/map-snapshot/latest.json world_csv)
   visible_world  CSVs with the drawable ground, used ONLY for the visible-ground lift and check. Never put them in
-              `world`: their terrain meshes then count as obstacles and the spur picks another junction (Paleto, ref)
+              `world`: their terrain meshes then count as obstacles and the spur picks another junction (Paleto)
   textures    {"asphalt", "kerb", "walk", "skirt_sand", "skirt_grass"}: folders/prefixes of CC0 diff + nor_gl JPGs
   join        "auto" (default) or {"node": [area, id]} to force a base-game path node
   snap        "visible" (or cfg.lift_to_visible: true): set the road on the highest VISIBLE ground mesh across its
-              footprint instead of the collision (ref; Paleto beach sand is drawn 0.12 m over its collision). Needs
+              footprint instead of the collision (Paleto beach sand is drawn 0.12 m over its collision). Needs
               the drawable ground in a `visible_world` CSV (MapVanilla --names rows + entities). The gate's `visible ground`
               check always runs: it FAILS when an upward drawable stands more than cfg.visible_m (0.05) above the
               road surface, up to the height where `clearance` starts (poke_cap); a warning when no visible mesh is in
@@ -22,7 +22,7 @@ Steps (seconds per step in <out>/report.json): survey (RoadKit: base collision w
 entities) -> join (every land path node near the target, measured on its real surface: class sealed/track, band,
 mouth, slope, length needed at max_grade) -> plan (Bezier centreline, grade-limited profile over the terrain) ->
 geometry (carriageway + kerb returns + kerbs + sidewalks + embankment + paint) -> gate-geo (seam, grade, cross slope,
-radius, terrain, clearance against live buildings/props) -> build (prop-pipeline per chunk <= chunk_m) -> collision
+radius, terrain, clearance against live buildings/props) -> build (prop pipeline per chunk <= chunk_m) -> collision
 (make_ybn per chunk, RoadKit read-back with materials) -> ymap (chunks + street lights, read back) -> ynd (vehicle path
 nodes joined to the base-game node, read back) -> gate-files (every file read back, collision = visual) -> render.
 --mutations runs the geometric gate on four broken variants (moved join, step at the seam, too steep, through a
@@ -118,7 +118,7 @@ def load_world(ctx, box, extra=()):
     return mapkit.World(worlds, region=box)
 
 
-# ---------------------------------------------------------------- visible ground (ref)
+# ---------------------------------------------------------------- visible ground
 
 VISIBLE_CAP = 0.5   # m: the most a drawable may stand above the collision and still count as ground
 
@@ -149,7 +149,7 @@ def visible_terrain(world, surf, C, Nl, s, zguess, half, vmax, outlier=0.10):
 def poke_cap(cfg, half):
     """How far above the new surface a drawable must still be looked for: up to where the `clearance` slab starts
     (0.25 m over the highest new surface of its 4 m segment, which is the kerb top or the cross-slope rise), so the two
-    bands overlap and a road buried 0.30 m cannot pass both (review, ref)."""
+    bands overlap and a road buried 0.30 m cannot pass both (review)."""
     return max(cfg['visible_max_m'], 0.25 + cfg['kerb_h'] + 0.10 + cfg['max_cross'] * 2 * half)
 
 
@@ -314,7 +314,7 @@ def geo_gate(ctx, rm, plan, vis, world, tag=''):
     ck('grade', gm <= cfg['max_grade'] + 1e-4, 'steepest %.1f%% at s %.0f m (limit %.0f%%); %.0f m long, %.2f m -> %.2f m' % (
         gm * 100, s[int(gr.argmax())], cfg['max_grade'] * 100, s[-1], z[0], z[-1]), max_grade=round(gm, 4))
     # 5b end height: the terrain envelope can lift a short road so it stays under max grade but ends above its target
-    # (ref: the too_steep mutation ended 4 m high and passed every check)
+    # (the too_steep mutation ended 4 m high and passed every check)
     # The planned end is the target z, or the highest terrain across the end station + clearance when that is higher:
     # on a cross-slope the uphill edge lifts the end legitimately (review: a 2 % cross-slope over +-6 m failed).
     te = plan['terrain'][-1] if plan.get('terrain') else -1e9
@@ -395,7 +395,7 @@ def geo_gate(ctx, rm, plan, vis, world, tag=''):
        '%d live objects inside the road space: %s' % (len(rest), ', '.join('%s (%s at s %.0f)' % (k, v[0], v[1]) for k, v in list(rest.items())[:6]))) +
        ('; %d small base props to hide (hide_ok): %s' % (len(hide), ', '.join(sorted({h['model'] for h in hide}))) if hide else ''),
        owners=sorted(rest), hide=hide)
-    # 9 visible ground (ref): the drawn ground can stand above its collision; the road then looks buried. Props on
+    # 9 visible ground: the drawn ground can stand above its collision; the road then looks buried. Props on
     # this road's own hide list are gone in game, so they are looked through
     vp, vn = visible_poke(ctx.vworld or world, vpts, cfg['visible_m'], poke_cap(cfg, rm.half_w(0.0) + cfg['kerb_w'] + cfg['walk_w']), hide)
     if cfg['visible_max_m'] > VISIBLE_CAP:
@@ -413,8 +413,8 @@ def geo_gate(ctx, rm, plan, vis, world, tag=''):
 
 TEX_KEYS = {'asphalt': 'asphalt', 'kerb': 'kerb', 'cap': 'kerb', 'walk': 'walk', 'skirt': 'skirt'}
 SOLID = {'paint_w': (0.86, 0.86, 0.83), 'paint_y': (0.86, 0.62, 0.08)}
-# kerb concrete (concrete_floor_worn_001): its normal map is almost flat, so prop-pipeline's DirectX curl test cannot
-# tell dx from gl (dx 0.47 / gl 0.60, ref) and fails the chunk; the kerb goes without a normal map
+# kerb concrete (concrete_floor_worn_001): its normal map is almost flat, so prop pipeline's DirectX curl test cannot
+# tell dx from gl (dx 0.47 / gl 0.60) and fails the chunk; the kerb goes without a normal map
 NO_NORMAL = {'kerb'}
 
 
@@ -595,7 +595,7 @@ def light_spots(ctx, rm, world_vanilla_rows):
     cfg = ctx.cfg
     name = cfg['light_archetype']
     # the arm direction comes from the archetype box (its centre leans the way the arm reaches): the lights are
-    # fragments (.yft) and MapVanilla's mesh of them is in bone space, the arm folded to the base (ref)
+    # fragments (.yft) and MapVanilla's mesh of them is in bone space, the arm folded to the base
     a = mapkit.archetypes_from_rows(world_vanilla_rows, 'v').get(mapkit.joaat(name))
     if a is None:
         return [], 'no archetype %s in the base game' % name
@@ -791,7 +791,7 @@ def main(argv):
             if ok:
                 for f in (b['ydr'], b['ytyp']):
                     shutil.copy(f, os.path.join(ctx.out, 'stream', os.path.basename(f)))
-            ctx.check('chunk %s' % ch['name'], ok, 'prop-pipeline %s in %.0f s (%d tris, s %.0f-%.0f m)' % (b['line'][:80], b['seconds'], ch['tris'], ch['s'][0], ch['s'][1]))
+            ctx.check('chunk %s' % ch['name'], ok, 'prop pipeline %s in %.0f s (%d tris, s %.0f-%.0f m)' % (b['line'][:80], b['seconds'], ch['tris'], ch['s'][0], ch['s'][1]))
     with timed(ctx, 'readback'):
         allv = []
         for ch in chunks:

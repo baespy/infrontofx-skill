@@ -1,4 +1,4 @@
-"""ref: World._in_region keeps exactly the triangles the plain per-box loop keeps (NaN rows included).
+"""World._in_region keeps exactly the triangles the plain per-box loop keeps (NaN rows included).
     python -I region_selftest.py"""
 import os
 import sys
