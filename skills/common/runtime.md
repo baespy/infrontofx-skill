@@ -15,7 +15,7 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 - A thread that never yields freezes the whole client or server tick, not only its own resource (resources have separate Lua states but share one main thread). Lint rule `loop-no-yield` flags a `while true` with no `Wait`, await, `break` or `return`.
 - `GetGameTimer()` is a live clock, not a per-tick stamp: two reads in one handler can differ, so never pair or deduplicate events by timer equality. Compare against a window, or bump a counter once per pass and match on it.
 - Bound every asset wait with a timeout (`lib.requestModel`, `lib.requestAnimDict`, `lib.requestNamedPtfxAsset`); a bad hash never loads and `while not HasModelLoaded(m) do Wait(0) end` hangs the thread. Lint rule `asset-wait-unbounded`.
-- CfxLua runs a generational GC in every resource's Lua state, and a major collect runs inside whichever frame allocated, so a bulk save that allocates heavily can stall the tick (200+ ms at a ~700 MB heap, b3sty). Allocate less on bulk paths: reuse encoded rows that did not change and share methods through one metatable instead of per-object closures.
+- CfxLua runs a generational GC in every resource's Lua state, and a major collect runs inside whichever frame allocated, so a bulk save that allocates heavily can stall the tick (200+ ms at a ~700 MB heap, external). Allocate less on bulk paths: reuse encoded rows that did not change and share methods through one metatable instead of per-object closures.
 
 ## Source Lifetime
 

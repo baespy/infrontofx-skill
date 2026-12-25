@@ -28,7 +28,7 @@ Only the skills:
 
 | Plugin | Gives | Needs |
 | --- | --- | --- |
-| `infrontofx-skill` | every skill below and the routing hook | bash (Git Bash on Windows) |
+| `infrontofx-skill` | every skill below, the routing hook, and four skills that install with it: [superpowers](https://github.com/obra/superpowers), [ponytail](https://github.com/DietrichGebert/ponytail), [unslop](https://github.com/heydamir/unslop), [impeccable](https://github.com/pbakaus/impeccable) | bash (Git Bash on Windows), git |
 | `infrontofx-blender` | live Blender 4.2+ through [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | Node 18+, and its bridge installed in Blender once: `weapon-forge/references/blender-mcp.md` |
 | `infrontofx-nui` | a real browser for NUI pages through [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Node 22+, Chrome |
 | `infrontofx-full` | the three above and `skill-creator` | the same |
@@ -55,7 +55,7 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | `poster-forge` | support, welfare and giveaway posters |
 | `help-inf-skills` | `/help-inf-skills` lists all of it |
 
-The content of ui-ux-pro-max, impeccable, unslop, ui-craft, superpowers, ponytail, caveman, b3sty-skill and six SakEasy skills is inside this pack: installing it installs them, edited for FiveM; their names and commands still work, and `references/skill-map.md` shows where each one is. Unchanged copies of the originals are in `originals/` for websites, apps, bots and other work outside FiveM; they never load by themselves. Do not install the originals next to this pack: they load on the same words and give opposite orders.
+superpowers, ponytail, unslop and impeccable are installed from their authors' repositories at fixed commits. In FiveM work the house rules win over them; `TOOLING.md` says what each one adds. ui-ux-pro-max, ui-craft and caveman are built into the skills above, so do not install those next to the pack. `references/skill-map.md` shows where every name and command ended up, and `originals/` holds unchanged copies for work outside FiveM or for a copy install without plugins; they never load by themselves.
 
 ## Cache folder
 

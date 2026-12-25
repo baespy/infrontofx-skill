@@ -28,6 +28,43 @@
             "name": "infrontofx-nui",
             "source": "./plugins/infrontofx-nui",
             "description": "Browser control for NUI pages through chrome-devtools-mcp (Google, Apache-2.0)."
+        },
+        {
+            "name": "superpowers",
+            "source": {
+                "source": "github",
+                "repo": "obra/superpowers",
+                "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+            },
+            "description": "Think, plan, test and verify workflow, by Jesse Vincent (MIT). Installed with infrontofx-skill."
+        },
+        {
+            "name": "ponytail",
+            "source": {
+                "source": "github",
+                "repo": "DietrichGebert/ponytail",
+                "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+            },
+            "description": "Smallest change that works, by DietrichGebert (MIT). Installed with infrontofx-skill."
+        },
+        {
+            "name": "unslop",
+            "source": {
+                "source": "github",
+                "repo": "heydamir/unslop",
+                "sha": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd"
+            },
+            "description": "Takes the AI look off a page, by Damir Sokolovsky (CC BY 4.0). Installed with infrontofx-skill."
+        },
+        {
+            "name": "impeccable",
+            "source": {
+                "source": "git-subdir",
+                "url": "https://github.com/pbakaus/impeccable.git",
+                "path": "plugin",
+                "sha": "863e10a921be9122f24ed11539c09cc093e3e1b6"
+            },
+            "description": "Design commands for frontend work, by Paul Bakaus (Apache-2.0). Installed with infrontofx-skill."
         }
     ]
 }

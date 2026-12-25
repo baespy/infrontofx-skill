@@ -185,10 +185,10 @@ Client fan-out and world ownership (2026-11-24):
 - Read every config-derived budget with a fallback when the consumer is a bare thread loop: a nil compare kills the thread for the session.
 - Cell interest management lessons (growth_garden, 2026-11-25): the server must answer area syncs only after its data load finishes; every failed or lost sync must fall back to a full resync because the server already moved the subscription; a client reconcile must drop held rows the server no longer sends for cells it did send, and refresh newer values of rows it already holds; paging a snapshot must un-subscribe the deferred cells so their live events are not sent before their rows; never iterate a consumed queue with the length operator, keep head and tail counters.
 
-## Lessons Imported From b3sty-skill (2026-11-27)
+## Lessons From An Outside Source (2026-11-27)
 
 - Date: 2026-11-27
-- Game build: FXServer 35945 and artifacts 35945/37850 (b3sty); none re-measured on this server
+- Game build: FXServer 35945 and artifacts 35945/37850 (external); none re-measured on this server
 
 Reported measurements, to re-run with the luabench template before copying a number:
 

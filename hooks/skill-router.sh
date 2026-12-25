@@ -79,7 +79,7 @@ for i in "${!picked[@]}"; do
     list="$list${picked[$i]} (${reasons[$i]})"
     count=$((count + 1))
 done
-message="skill-router: load $list before acting (names may carry the infrontofx-skill: prefix); open only the references they route to."
+message="skill-router: load $list before acting (names may carry the infrontofx-skill: prefix); open only the references they route to. In FiveM work these rules win over superpowers, ponytail, unslop and impeccable."
 if [ -n "$cache" ]; then
     message="$message Cache folder: ${cache//\"/} (put work/, renders, builds, screenshots and temp files there; backups and finished files stay in the project)."
 fi

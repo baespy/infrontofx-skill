@@ -14,28 +14,29 @@ const REQUIRED = [
     "README.md",
     "LICENSE",
     "references/skill-map.md",
+    "references/credits.md",
     "scripts/pipeline.mjs",
     "scripts/lookup.mjs",
     "scripts/natives.mjs",
     "scripts/browser.mjs",
     "skills/common/server-facts.md",
     "skills/common/client-facts.md",
+    "skills/common/voice.md",
+    "skills/common/colshapes.md",
+    "skills/common/http-files.md",
+    "skills/common/vehicles-peds.md",
+    "skills/common/shared-client-state.md",
+    "skills/common/cross-runtime.md",
+    "skills/common/input.md",
     "prop-forge/pipeline/GUIDE.md",
-    "prop-forge/pipeline/LICENSE",
     "map-forge/pipeline/GUIDE.md",
-    "map-forge/pipeline/LICENSE",
-    "tools/LICENSE",
     "car-forge/SKILL.md",
-    "car-forge/LICENSE",
     "car-forge/references/technique.md",
     "concept-forge/SKILL.md",
-    "concept-forge/LICENSE",
     "concept-forge/kit/board.mjs",
     "ui-forge/references/craft-floor.md",
-    "ui-forge/scripts/measure/LICENSE",
     "ui-forge/scripts/measure/craft-check.js",
     "ui-forge/scripts/measure/density-check.js",
-    "originals/b3sty/LICENSE",
     "weapon-forge/references/shop-grade-sets.md",
     "weapon-forge/references/shop-style-lanes.md",
     "weapon-forge/scripts/blender/hardware_kit.py",
@@ -407,6 +408,18 @@ if (existsSync(join(ROOT, "hooks/skill-routes.tsv"))) {
     if (/\r/.test(read("hooks/skill-router.sh")) || /\r/.test(read("hooks/skill-routes.tsv"))) {
         failures.push("hooks/skill-router.sh and hooks/skill-routes.tsv must use LF line endings (bash breaks on CRLF)");
     }
+}
+
+try {
+    const listed = JSON.parse(read(".claude-plugin/marketplace.json")).plugins;
+    for (const name of JSON.parse(read(".claude-plugin/plugin.json")).dependencies || []) {
+        const entry = listed.find((item) => item.name === name);
+        if (!/^[0-9a-f]{40}$/.test(entry?.source?.sha || "")) {
+            failures.push(`marketplace.json must list the dependency ${name} with a full commit sha`);
+        }
+    }
+} catch (error) {
+    failures.push(`plugin dependencies cannot be read: ${error.message}`);
 }
 
 try {

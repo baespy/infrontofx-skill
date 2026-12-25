@@ -54,9 +54,9 @@ const all = [...pack, ...local].map((s) => ({
 }));
 
 if (asJson) {
-    console.log(JSON.stringify({ pack: plugin.name, version: plugin.version, skills: all }, null, 2));
+    console.log(JSON.stringify({ pack: plugin.name, version: plugin.version, skills: all, companions: plugin.dependencies || [] }, null, 2));
 } else {
-    console.log(`${plugin.name} v${plugin.version}: ${pack.length} pack skills, ${local.length} project skills`);
+    console.log(`${plugin.name} v${plugin.version}: ${pack.length} pack skills, ${local.length} project skills; installed with it: ${(plugin.dependencies || []).join(", ")}`);
     for (const s of all) {
         console.log(`\n${s.name}  [${s.source}]  ${s.command}`);
         console.log(`  ${s.description}`);

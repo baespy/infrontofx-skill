@@ -1,6 +1,6 @@
 # Audit Findings Schema
 
-Contract for a full audit (the full-audit section of `dev-flow/references/review-audit.md`). A review answered in chat uses the Thai report template there; a full audit also writes `findings.json` so prose and JSON cannot disagree. Check it with `node scripts/audit-tools.mjs validate findings.json`. Method adapted from the b3sty-skill audit notes (`references/credits.md`).
+Contract for a full audit (the full-audit section of `dev-flow/references/review-audit.md`). A review answered in chat uses the Thai report template there; a full audit also writes `findings.json` so prose and JSON cannot disagree. Check it with `node scripts/audit-tools.mjs validate findings.json`. Method adapted from the an outside source audit notes (`references/credits.md`).
 
 ## Verdicts
 

@@ -102,7 +102,7 @@
 ### GetEntityModel returns 0 inside entityCreating
 
 - Date: 2026-11-27
-- Game build: reported for FiveM artifact 30707 (client-created vehicles, citizenfx/fivem#4053), RedM 1491 (peds and objects, #2944, #2241); imported from b3sty-skill, not reproduced on this server
+- Game build: reported for FiveM artifact 30707 (client-created vehicles, citizenfx/fivem#4053), RedM 1491 (peds and objects, #2944, #2241); taken from an outside source, not reproduced on this server
 - Symptom: `GetEntityModel(entity)` is `0` for a valid network entity while `entityCreating` runs, so a model allowlist rejects legitimate entities.
 - Cause: creation data may not have reached the server when the event fires.
 - Fix: never reject or `CancelEvent()` on a `0` model. Check what is known at creation (type, source, routing bucket) and recheck the model in `entityCreated` or a thread keyed by the handle; once the entity exists it cannot be cancelled, so delete it after `DoesEntityExist` if the recheck fails. Never `Wait` inside `entityCreating`.
@@ -111,7 +111,7 @@
 
 - Date: 2026-11-27
 - Game build: any
-- Symptom: two sources disagree. This server (2026-11-23, `IsVehicleTyreBurst`) saw `true` and `false` from a named native, so `== 1` never matched. b3sty-skill reports `1` or `false` from named natives and bare `Citizen.InvokeNative`, and `1` or `0` with `Citizen.ResultAsInteger()`, where `0` is truthy.
+- Symptom: two sources disagree. This server (2026-11-23, `IsVehicleTyreBurst`) saw `true` and `false` from a named native, so `== 1` never matched. an outside source reports `1` or `false` from named natives and bare `Citizen.InvokeNative`, and `1` or `0` with `Citizen.ResultAsInteger()`, where `0` is truthy.
 - Cause: not settled; it may depend on the native or the artifact codegen.
 - Fix: test BOOL with plain truthiness (`if native(x) then`) for named natives, never `== true` or `== 1`; with `ResultAsInteger` compare `~= 0`. Print `type(native(x))` once on the running build before writing a stricter comparison.
 

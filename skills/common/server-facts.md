@@ -1,6 +1,6 @@
 # Server Facts
 
-What FXServer really does, for code that already follows the house rules. Read from the FXServer source by b3sty (citizenfx/fivem `7ed0acb0`, Legacy server) and reworded for this pack. Details and examples: `node scripts/lookup.mjs <words>`.
+What FXServer really does, for code that already follows the house rules. Read from the FXServer source (citizenfx/fivem `7ed0acb0`, Legacy server) and reworded for this pack.
 
 ## Natives That Only Ask A Client
 
@@ -48,7 +48,7 @@ What FXServer really does, for code that already follows the house rules. Read f
 
 ## What Things Cost
 
-Timed by b3sty on FXServer 38435 (Linux). Another CPU moves the numbers, hardly the ratios.
+Timed on FXServer 38435 (Linux), not on this server. Another CPU moves the numbers, hardly the ratios.
 
 | Operation | Time |
 | --- | --- |
@@ -64,3 +64,13 @@ Timed by b3sty on FXServer 38435 (Linux). Another CPU moves the numbers, hardly 
 - One export call costs a thousand function calls: inside a resource call methods, across resources ask once for a list. 200 export calls in one tick are 6 of its 50 ms.
 - A thread is for something that waits long; short work for many goes in one loop, sliced by time (`os.nanotime()`, about 8 ms, then `Wait(0)`), not by count.
 - Tables never shrink: replace one that spiked. `table.create` takes both numbers. `s = s .. x` in a loop is quadratic: `table.concat`.
+
+## FiveM For GTAV Enhanced
+
+Documented by Cfx, not tested here. Check before a resource moves to Enhanced.
+
+- A freed player id can go to the next player at once: compare the identifier after every yield.
+- `stream_enhanced/` replaces the whole `stream/` folder instead of adding to it.
+- NUI callbacks accept only the resource's own page.
+- State bag handlers fire only while the entity exists; join and leave events reach a client only for players in range.
+- Send rate is `sv_syncTickRate`. Mumble needs `setr sv_mumble true`. Asset Escrow is not there yet.

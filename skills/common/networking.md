@@ -74,7 +74,7 @@ Delete with `DeleteEntity` on cleanup and drop from the registry.
 
 ## Scope And Culling
 
-- A client only receives entities in its scope. The default culling radius is 424 m measured in 2D (XY), so a helicopter 1 km straight overhead is still near. Priority: `SetEntityDistanceCullingRadius` (per entity) over `SetPlayerCullingRadius` (per player, `0` = default) over 424 m, and only while `onesync_distanceCulling` is on. Cost grows with the radius squared (b3sty, FXServer 35945).
+- A client only receives entities in its scope. The default culling radius is 424 m measured in 2D (XY), so a helicopter 1 km straight overhead is still near. Priority: `SetEntityDistanceCullingRadius` (per entity) over `SetPlayerCullingRadius` (per player, `0` = default) over 424 m, and only while `onesync_distanceCulling` is on. Cost grows with the radius squared (external, FXServer 35945).
 - A client has a fixed number of other-player slots: 128 on FiveM. Once they are full, a further in-scope player is never created there, with no error and no way to raise it. In crowds shrink the radius so the nearest players take the slots.
 - `playerEnteredScope` and `playerLeftScope` pass `data["for"]` (whose scope changed, bracket access because `for` is a Lua keyword) and `data.player`, both strings: `tonumber` them before comparing with server ids. `playerLeftScope` does not fire on disconnect: clean up in `playerDropped` too. They cost more as the player count grows; prefer state bags for scoped replication and never treat scope as authority.
 

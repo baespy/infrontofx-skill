@@ -40,7 +40,7 @@ Token saving, memory, the cache folder, plugins and MCP servers. Read this when 
 
 | Plugin | Gives | Needs |
 | --- | --- | --- |
-| `infrontofx-skill` | all skills and the routing hook | nothing |
+| `infrontofx-skill` | all skills and the routing hook; brings `superpowers`, `ponytail`, `unslop` and `impeccable` with it | git and access to GitHub while installing |
 | `infrontofx-blender` | live Blender 4.2 or newer (`weapon-forge/references/blender-mcp.md`) | Node 18+, the bridge installed in Blender once |
 | `infrontofx-nui` | a real browser: click, console, network, performance trace | Node 22+, Chrome |
 | `infrontofx-full` | the three above and Anthropic's `skill-creator` | the same |
@@ -53,7 +53,17 @@ Worth adding by hand, not included:
 | `security-guidance@claude-plugins-official` | reviews in the background and uses quota on every change; `dev-flow` audit covers it on request |
 | `context7@claude-plugins-official` | useful only for React, Vue or Vite questions |
 
-Do not install the original superpowers, ponytail, caveman, impeccable, unslop or ui-craft next to this pack: they load on the same words and give opposite orders (git worktrees, tests first, their own look). What each became here: `references/skill-map.md`.
+### The four that come along
+
+`superpowers`, `ponytail`, `unslop` and `impeccable` are dependencies of `infrontofx-skill`: Claude Code installs them from their own repositories, at the commits pinned in `.claude-plugin/marketplace.json`, on a new install and on an update.
+
+- In FiveM work the house rules win: `_backup` instead of git branches, no test-first on natives, no comments in code, a look per page from `ui-forge`. The routing hook repeats this with every FiveM task. Outside FiveM they work as their authors wrote them.
+- `superpowers` adds its start text to each session. `ponytail` keeps a task list in `~/.config/ponytail/`; it sends nothing unless a webhook address is entered. `impeccable` checks UI edits through hooks and downloads its engine on first use.
+- Do not disable or remove one of them: Claude Code then refuses to load `infrontofx-skill`. Install it again with `/plugin install <name>@infrontofx`.
+- The same skill already installed from another marketplace loads twice: keep the `@infrontofx` one.
+- New version: read what changed, then change the `sha` in the marketplace file and raise the pack version.
+
+Do not add the original caveman, ui-craft or ui-ux-pro-max: their content is in this pack and they load on the same words. What each became here: `references/skill-map.md`.
 
 The plugins start their server through `launch.mjs`: it installs the pinned version once into `<cache>/mcp/` and then runs it directly with Node, so there is no `npx` on every start and no `cmd /c` problem on Windows.
 

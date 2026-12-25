@@ -1,6 +1,6 @@
 # Craft floor
 
-What a finished screen never contains (bans) and what it measurably has (R and D numbers). `ui-shot.mjs` measures the numbers on every state in the same run as the pictures. Adapted from SakEasy ui-craft and verify-ui (MIT); FiveM and Thai rules added.
+What a finished screen never contains (bans) and what it measurably has (R and D numbers). `ui-shot.mjs` measures the numbers on every state in the same run as the pictures. FiveM and Thai rules included.
 
 ## Order of work
 

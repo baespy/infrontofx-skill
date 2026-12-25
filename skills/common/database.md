@@ -93,7 +93,7 @@ end
 
 ## Save Throughput
 
-Measured by b3sty on 2048 synthetic players (FXServer 35945, MariaDB 12.3); re-measure here before copying a number.
+Measured outside this server on 2048 synthetic players (FXServer 35945, MariaDB 12.3); re-measure here before copying a number.
 
 - One multi-row `UPDATE t JOIN (SELECT ? AS pk, ? AS col UNION ALL SELECT ?, ?) v ON t.pk = v.pk SET t.col = v.col` per statement shape beat N single-row updates in a transaction (0.25-0.28 s to 0.14-0.15 s per 10k rows). Collapse duplicate keys to the newest row first, because MariaDB picks the winning value of a duplicate non-deterministically. Send variable row counts through `MySQL.update`, not `MySQL.prepare`: every batch size is another prepared statement and the per-connection cache fills at `max_prepared_stmt_count`.
 - Building every player's row in one frame was a 222 ms main-thread frame; 150 players per frame with `Wait(0)` between chunks cut the worst frame to 69 ms. Prefer a time budget per frame over a fixed count.

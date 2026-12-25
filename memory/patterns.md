@@ -163,7 +163,7 @@ function ItemServer:Reload()
 end
 ```
 
-Push the change to online players as one shared diff, not each player's full inventory (300 items to 50 players measured 1.04 MB against 3.3 KB, b3sty).
+Push the change to online players as one shared diff, not each player's full inventory (300 items to 50 players measured 1.04 MB against 3.3 KB, external).
 
 ## Linked Trade Save
 

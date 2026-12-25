@@ -1,6 +1,6 @@
 # Client Facts
 
-What the client runtime really does, for code that already follows the house rules. Read from the source by b3sty (citizenfx/fivem `7ed0acb0`, Legacy client) and reworded for this pack. Details and examples: `node scripts/lookup.mjs <words>`.
+What the client runtime really does, for code that already follows the house rules. Read from the source (citizenfx/fivem `7ed0acb0`, Legacy client) and reworded for this pack.
 
 ## Start And Frames
 
