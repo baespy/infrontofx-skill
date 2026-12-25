@@ -29,6 +29,8 @@ What a finished screen never contains (bans) and what it measurably has (R and D
 
 An owner's reference can lift a ban for that page; write it in the report.
 
+Why a page looks generated even when the code is clean: a developer wireframe in costume (boxes with 1 px borders, accent strips, `A · B` strings around large dark emptiness), CSS geometry in place of real art, and soft low-resolution pictures stretched over it.
+
 ## Numbers
 
 | Rule | `ui-shot` name | Limit |
@@ -60,6 +62,22 @@ Fix clutter in this order: job sentence, one filled action, delete (helper lines
 - **Names, labels, language, contrast of a web page**: `node ui-forge/scripts/measure/axe-check.mjs page.html`.
 
 The two `.mjs` tools need `node scripts/pipeline.mjs setup` once.
+
+## Before the owner sees it
+
+Answer yes, no or skip for each, and send the answers with the pictures.
+
+1. The reference or 3 to 5 shipped screens stand beside the options.
+2. New look: 3 or 4 layouts that differ, finished, side by side. A fix: before and after.
+3. Real logo, real item pictures, real names and amounts.
+4. The page lies over a real game frame, one bright and one at night.
+5. Nothing pasted on: no strips, eyebrows, rows of equal boxes, glows, large empty containers, or colours left from an old theme.
+6. Motion (skip for stills): small controls 150 to 200 ms, panels 250 to 400 ms, enter decelerates, leave is shorter, press scales to 0.97, no bounce, nothing loops while idle, input is never blocked.
+7. The product's colours on a dashboard layout do not make it belong. The layout itself has to.
+8. Empty state, console errors and failed requests were looked at. A build that passes, a test count or a log line is no evidence that a page looks right.
+9. The owner's verdict is written down in their own words.
+
+A web page outside the game is also shown at 390 x 844.
 
 ## Second pair of eyes
 

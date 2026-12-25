@@ -29,7 +29,7 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 
 ## Dependencies And Exports
 
-- Declare mandatory providers in `fxmanifest.lua`; do not hide load-order races with arbitrary waits.
+- Load order comes from `server.cfg` (the house manifests declare no `dependencies`); do not hide a race with arbitrary waits, check `GetResourceState` and connect on the start event.
 - An object returned by an export can become stale when its provider restarts. Re-acquire restart-sensitive objects or handle the provider start/stop events.
 - Reconnect to a provider from `onServerResourceStart` (client: `onClientResourceStart`), never from `onResourceStart`: there an export used before the restart still points into the dead instance and throws. Save and clean up only in `onResourceStop`.
 - Client start code goes in `onClientResourceStart` or a thread, never in `onResourceStart`: that event has already fired for a joining player, and it passes every `ensure` test.
@@ -43,8 +43,7 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 - Avoid yielding between validation and mutation. If a yield is required, keep the per-player in-flight lock and repeat identity, permission, state, and proximity checks afterward.
 - Run `MySQL.*.await` inside a coroutine context, not a non-yieldable load path. It suspends only the calling coroutine; at file top level it defers the rest of that file until the query returns, and inside a `table.sort` comparator or `__gc` it fails with `attempt to yield across a C-call boundary`.
 - `onResourceStop` cannot yield: an awaited loop there writes at most one row. Batch one non-awaited write, and flush earlier (`skills/common/server-hardening.md` -> Saving Before A Restart).
-- Never block in `playerConnecting`; do async checks through `deferrals` and call `done` once.
-- Use connection deferrals for asynchronous checks in `playerConnecting`, and call `done` exactly once.
+- Never block in `playerConnecting`: do asynchronous checks through `deferrals` and call `done` exactly once.
 
 ## Lifecycle
 
@@ -66,3 +65,32 @@ Read this file for threads, yields, `source`, dependency restarts, and resource 
 - Find every yield and inspect the state used after it.
 - Find cached export results and decide whether provider restart makes them stale.
 - Confirm initialization and cleanup can run exactly once without relying on fixed delays.
+
+## Joining And Identity
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- After `deferrals.defer()` wait one tick (`Wait(0)`) before the first `update`, `presentCard` or `done`.
+- Only `deferrals.done()` without an argument lets the player in. `done(x)` refuses for any `x`: `done(false)` and `done(0)` refuse with `Unknown error`. Refuse with a text, and `return` after either call.
+- Someone in `playerConnecting` gets no events, and `-1` skips them too: talk to them with `deferrals.update` or `deferrals.presentCard`.
+- `DoesPlayerExist(id)` does not mean "in the game": a temporary id stays valid for up to 120 seconds for somebody who passed the deferrals and never joined, and no `playerDropped` comes for them. For "is playing" use a roster filled in `playerJoining`, or `GetPlayerPing(id) > 0`.
+- `GetPlayers()` gives strings, and `t["7"]` and `t[7]` are two different keys: `tonumber` each id before it becomes a key or is compared with `src`.
+- After a yield compare the object, not only the id: `self.ServerState.players[src] == entry`. A reconnect puts a new object under the same key.
+- No export call inside `entityCreating`. One there was enough to slow the main and sync threads of a 300-player server.
+- Register hooks at another resource from `onServerResourceStart` for both names, the provider's and your own, behind a flag that `onServerResourceStop` of the provider clears. Then it happens exactly once, also when both restart in the same tick.
+
+## Errors And Half-Done Work
+
+- Finish the change of your own state before you call a function that somebody else passed in: it can raise an error or call the module again.
+- All or nothing: do every check first, then change state, so that no half-done action has to be undone.
+- Swallow an error (`pcall`, print, go on) only where nobody waits for the result: one player in a save loop, one job, one listener. Everywhere else undo what was changed, release the locks, and pass the same error on with `error(err, 0)`.
+
+## Lua Limits That Surprise
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- `pcall`, metamethods, sort comparators, `gsub` callbacks and coroutines may be nested only about 200 deep, then Lua stops with `C stack overflow`. Plain recursion goes far deeper: use a loop or a stack table for deep nesting.
+- `table.sort` needs a strict comparator (`<`, never `<=`) and no NaN: equal elements with `<=` raise `invalid order function for sorting`. The order of equal rows is not kept, so end with a unique field such as the id.
+- The order of `pairs` changes from one process to the next. Sort the keys before they become ids, saved data, output or a list both sides count through.
+- Whole numbers overflow silently at 64 bits, and a float is exact only up to 2^53. `//` and `%` round down, not toward zero: `-7 // 2` is `-4`.
+- `t[1]` and `t[1.0]` are the same key, but the values print as `1` and `1.0`, so a key built with `..` differs: `math.tointeger` first. NaN as a table key raises an error.

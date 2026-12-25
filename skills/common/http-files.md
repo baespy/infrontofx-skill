@@ -29,3 +29,11 @@ Server-side web requests, endpoints and saved files. Secrets and exposure: `skil
 - `io.lines(path)` yields nothing. Split the text of `LoadResourceFile`. Rewrite whole files, never patch in place.
 - Every resource can read every file of every other one: a server file is no secret from them.
 - Changed `files {}` reach players only after a restart: live data goes by event or state bag.
+
+## Limits
+
+- `{ followLocation = false }` as the sixth argument of `PerformHttpRequest` hands you the redirect instead of following it.
+- A request stays open 300 seconds, but only 5 after the last packet or write. A body that comes after its headers leaves 5 seconds for the database work.
+- A body above 5 MiB is cut off after the handler ran, without a status. Only `request.setCancelHandler` fires: stop the work there.
+- Check every `f:write`: `io.open(path, "w")` on a file of another resource without permission returns a handle that only reads.
+- Manifest globs cannot leave anything out and match hidden files: `files { "**/*" }` ships server scripts, `.env` and `.git` to every player. The manifest itself is always shipped, so nothing secret goes into it.

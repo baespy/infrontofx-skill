@@ -63,3 +63,11 @@ CEF in the game is older than a desktop browser: current FiveM ships Chromium 14
 3. Every `RegisterNUICallback` calls `cb` on every path.
 4. No comments in Lua, JS, CSS or HTML.
 5. `resmon` with the UI open and idle is no higher than closed.
+
+## Loading Screen
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Loading screen: with `loadscreen_manual_shutdown` in the manifest call `ShutdownLoadingScreenNui()`. `ShutdownLoadingScreen()` no longer closes the page, and the page keeps the keyboard and mouse until then. Without the key it goes away once the session has loaded.
+- `loadscreen_manual_shutdown` and `loadscreen_cursor` count as on when they are present, even with `"no"`: delete the line.
+- Only one started resource has a `loadscreen`; with two it is open which one shows.

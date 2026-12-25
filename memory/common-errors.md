@@ -80,3 +80,9 @@ Recurring mistakes with the exact symptom and the fix. Every entry has `Date:` a
 - Game build: any
 - Symptom: natives called on a handle that no longer exists (deleted by the game, streamed out, removed by another resource).
 - Fix: `DoesEntityExist(entity)` before reading, attaching, detaching or deleting, especially in cleanup and reattach loops.
+
+### Smoothing that depends on the frame rate
+
+- Date: 2026-12-25
+- Game build: any
+- A smooth approach in a frame loop also needs the frame time: `value = value + (target - value) * (1 - (1 - speed) ^ (GetFrameTime() * 60.0))` instead of `* speed`.

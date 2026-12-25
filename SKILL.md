@@ -107,6 +107,6 @@ Pick skills yourself, else read `<name>/SKILL.md` here. Load matching rows only.
 | Full rule text, OOP examples, FC migration, field lessons | `references/house-standard.md` |
 | New resource; review | `checklists/new-resource.md`, `templates/resource/`, `scripts/new-resource.mjs`; `checklists/review.md`, `rules/contracts.md` |
 | One fact; one native | `node scripts/lookup.mjs <words>`; `node scripts/natives.mjs <Name>` |
-| Topics: architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, server-hardening, debugging, style, server-facts, client-facts, voice, colshapes, input, http-files, vehicles-peds, shared-client-state, cross-runtime | `skills/common/<topic>.md` |
-| Core API, notify; gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
+| Architecture, config, events, networking, core-api, database, performance, natives, runtime, 1nfx-lib, security, server-hardening, debugging, style, server-facts, client-facts, platform-events, voice, colshapes, input, chat, http-files, vehicles-peds, shared-client-state, cross-runtime | `skills/common/<topic>.md` |
+| Core API; gotchas | `references/esx-api.md`, `references/pnotify-api.md`; `memory/` |
 | UI: foundation, nui-bridge, dui, vanilla-ui, react-vite, vue-svelte; plugins, MCP | `NUI_DUI.md`, then `skills/ui/<name>.md`; `TOOLING.md` |

@@ -126,3 +126,35 @@ end
 - Store flexible data as `LONGTEXT` JSON only when it is never queried by field.
 - Use a unique key for every upsert identity and foreign keys only when their delete/update behavior is deliberate.
 - Check the real schema first and create only indexes that do not already exist (check left prefixes). Use `ALGORITHM=INPLACE, LOCK=NONE` on a live table, back up the schema first, and keep an `indexes.sql` in the resource using `ADD INDEX IF NOT EXISTS` for other machines.
+
+## Query Details
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Table and column names cannot be bound with `?`. When one depends on input, look it up in a fixed list on the server and insert only the entry from that list. Put backticks around names that are reserved words.
+- Use `?`. The named forms `@name` and `:name` still work but are deprecated in oxmysql.
+- Take the narrowest call: `MySQL.scalar.await` for a single value, `MySQL.single.await` for a single row.
+- `MySQL.startTransaction(function(query) ... end)` runs only what goes through its `query` argument, rolls back when the function returns `false` or raises, and ends by itself after 30 seconds. Before 2.14.2 it did not wait for the commit.
+- No `nil` in the parameter list: a hole moves the later values, and only oxmysql 2.14.2 and newer fills it. One value for every `?`.
+- `MySQL.prepare` with several sets takes a list of plain lists, `{ { a, b }, { c, d } }`. Rows with names (`{ name = a }`) insert nothing, without an error.
+- `TINYINT(1)` and `BIT(1)` come back as `true` and `false`, not `1` and `0`. A multi-row `INSERT` returns only the first new id.
+- The callback of `MySQL.transaction` always runs and gets `false` on an SQL error, unlike the other callbacks.
+- `INSERT ... ON DUPLICATE KEY UPDATE` also uses up an auto-increment number on every save. Save with `UPDATE` and `INSERT` only when no row was changed.
+- Log what a query was for and how many rows it had, never the SQL with the player's data.
+- `json.encode` writes NaN and infinity as text that is not valid JSON, keeps 14 decimals, and fails on cycles, functions and more than 32 levels. Check numbers before saving, and store money and counts as integers.
+- JSON turns number keys into text when a table has gaps or mixed keys: slot 20 is found under `"20"` after loading. Save a list of rows (`{ slot = 20, ... }`) or turn the keys back with `tonumber`.
+
+## Saving Details
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Keep a save statement during play to about 16 rows: binding the values runs on the main thread, about 29 us per row (measured outside this server).
+- Server KVP written with a `NoSync` call survives a killed process but not a power cut before `FlushResourceKvp()`.
+- Migrations are numbered files that are only added to and can run twice without harm, with the applied number in a small table. A step that deletes data never runs by itself.
+- Never create a missing important row because a client asked for it: refuse and log.
+- Set the dirty flag in the same step as the change, with no yield between, and run follow-up work in its own thread. A player who leaves in the gap is otherwise not saved.
+- Put a loaded entry into the shared table only after its load has finished: other threads run during the await and would read half an object.
+- Take an entry out of memory only after its save has returned. A fast reconnect otherwise reads the old row.
+- Saving on `playerDropped`: wait for a running autosave of the same player (10 seconds at most), save, then clear. Keep the identifier in a `pendingDrop` table until the save returns; the loader waits for it and refuses the join with a visible text when it takes too long.
+- When a guarded batch (`WHERE t.save_seq < v.save_seq`) changed fewer rows than it had, read the numbers back with one `SELECT ... IN (...)`: `MySQL.transaction` returns only true or false, never counts.
+- A `playerDropped` handler of another part of the resource that yields can still change the data after the save. Look at the dirty flag one tick later and save again, twice at most.

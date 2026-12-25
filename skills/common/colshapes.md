@@ -22,3 +22,13 @@ Built-in zones that report enter and leave on the server or the client (`CreateC
 - Polygon points are one flat list `{ x1, y1, x2, y2, x3, y3 }`.
 - Ids are reused and differ between server and client: never store or send them.
 - One-off check: `IsPointInsideColshape(shape, x, y, z)`.
+
+## Ownership And Side Effects
+
+- Server shapes need OneSync.
+- A car with four people inside fires five events: the vehicle and every ped count at the vehicle's middle point.
+- A change of the routing bucket alone fires no event. Check the people inside again after moving someone.
+- Test `DoesEntityExist(entity)` in the enter handler too: entities being deleted are still sampled.
+- `DeleteColshape` accepts everything: `nil` removes shape 0, and an id of another resource works as well. Look the id up in your own table before the call.
+- A shape belongs to the resource whose code calls the native. One made inside an export of `1nfx_lib` belongs to the lib and has to be deleted there when the caller stops.
+- A shape has a fixed place and size: to change it, delete it and make a new one. Keep polygon points in the module, because `GetColshapePolygonData` gives back the two heights and nothing else.

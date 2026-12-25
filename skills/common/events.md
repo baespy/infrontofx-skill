@@ -114,16 +114,26 @@ end)
 ```lua
 RegisterCommand(Config.General.commands.save, function(source)
     local src = source
-    if src ~= 0 and not IsPlayerAceAllowed(src, "command." .. Config.General.commands.save) then
+    if src ~= 0 and not IsPlayerAceAllowed(src, scriptname .. ".save") then
         return
     end
     NameServer:SaveAll()
 end, true)
 ```
 
-- Restricted (`true`) for admin commands, plus ACE check for player sources.
+- Restricted (`true`) for admin commands, plus an ACE check on an object of your own, granted with `add_ace group.admin <resource>.save allow`. Never test `command.<name>`: an unrestricted registration of that name gives it to `builtin.everyone`, and `true` is ignored when the name was already registered open.
 - Command names come from `Config.General.commands` so owners can rename them.
 
 ## Client Key Binds
 
 Use `lib.addKeybind` or `RegisterKeyMapping` + command so players can rebind; read `IsControlJustReleased` only inside `point:nearby()` or an active-state loop. A mapping cannot be unregistered: register each once at load, never inside a loop or an event that can refire. For press-and-hold register a `+command` / `-command` pair and keep a flag between them instead of polling. A control that must be rebound is disabled with `DisableControlAction` each frame while active and read with `IsDisabledControlJustPressed`.
+
+## Commands, Vetoes, Silent Events
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Command arguments are strings. Read a count or an id with `args[1] and args[1]:match("^%d+$") and math.tointeger(tonumber(args[1]))` and then a range check, so that a sign, a space, hex or an exponent is refused.
+- Register a command for everybody with `false`. An `add_ace builtin.everyone command.<name> allow` line in `server.cfg` is no replacement: the server deletes that entry together with the command, so after the first restart of the resource nobody may use it.
+- `TriggerEvent` returns `false` when a handler called `CancelEvent()` and the number `2146290430` when nobody did. A veto point tests `if not TriggerEvent(name, data) then`; never compare the result with `true`.
+- For an event that may run only between two server resources, compare `GetInvokingResource()` with a list of known names, and read it before the first yield. It is no protection for a name that is net-registered.
+- When a name could be handled by a stopped resource or misspelled, the console stays silent: there is no message for an event without a handler. Print in the receiving handler to prove that it arrived.

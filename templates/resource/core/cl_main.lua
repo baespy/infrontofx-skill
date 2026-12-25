@@ -111,6 +111,7 @@ end
 
 function Template:SetUI(open, data)
     self.PlayerState.uiOpen = open
+    self.PlayerState.uiData = open and data or nil
     SetNuiFocus(open, open)
     if open then
         if self.PlayerState.nearShopId then
@@ -143,7 +144,7 @@ end
 
 function Template:OnReady(cb)
     self.PlayerState.uiReady = true
-    cb({ ok = true })
+    cb({ ok = true, open = self.PlayerState.uiOpen, data = self.PlayerState.uiData })
 end
 
 function Template:OnClose(cb)

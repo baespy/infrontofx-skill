@@ -18,7 +18,7 @@ Numbers and behaviors of FXServer and the client that explain "it sometimes does
 | `stateBag` | 75 / 125 updates | update dropped |
 | `stateBagFlood` | 150 / 175 | kick `Reliable state bag packet overflow.` |
 | `stateBagSize` | 128 KiB / 256 KiB | kick |
-| `latentEvent` / `latentEventFlood` | 75 / 125 and 150 / 175 | fragment dropped / kick `latent event packet overflow.` |
+| `latentEventFlood` | 150 / 175 fragments of 2047 bytes | kick `latent event packet overflow.` (`latentEvent` 75 / 125 exists but limits nothing) |
 | `netGameEvent` | 200 / 300 engine game events | kick `Reliable netGameEvent overflow.` |
 | `http_<resource>` | 10 / 25 per IP, per `SetHttpHandler` endpoint | request rejected |
 
@@ -28,7 +28,7 @@ Numbers and behaviors of FXServer and the client that explain "it sometimes does
 
 - Date: 2026-11-27
 - Game build: FXServer 35945 (external)
-- Facts: `bps` is bytes per second per recipient (`0` or negative means 25000), so a latent event to `-1` sends about `bps x players`; values near 10,000,000 defeat the purpose. Latent events ride on net event reassembly (`sv_enableNetEventReassembly`, default on). A client-to-server event is capped at 384 KiB per packet; a server-to-client event has no hard cap, so a huge normal event can stall that client until it times out, which is what latent events are for.
+- Facts: `bps` is bytes per second per recipient (`0` or negative means 25000), so a latent event to `-1` sends about `bps x players`; values near 10,000,000 defeat the purpose. Latent events ride on net event reassembly (`sv_enableNetEventReassembly`, default on). A client-to-server event is capped at 384 KiB per packet; a server-to-client event above 32 MiB is thrown away silently, and a large one below that can stall the client until it times out, which is what latent events are for. From 1,000,000 bytes the console prints `Warning: sending large event`, which does not mean that it arrived.
 
 ### OneSync pass cadence
 
@@ -40,7 +40,7 @@ Numbers and behaviors of FXServer and the client that explain "it sometimes does
 
 - Date: 2026-11-27
 - Game build: FXServer 35945 (external)
-- Facts: default culling radius 424 m in 2D; a client holds at most 128 other players on FiveM and a further in-scope player is never created there, with no error. Details and the rule: `skills/common/networking.md` -> Scope And Culling.
+- Facts: default culling radius 424 m in 2D; a client holds at most 127 other players on FiveM and a further in-scope player is never created there, with no error. Details and the rule: `skills/common/networking.md` -> Scope And Culling.
 
 ### Event source and net safety
 
@@ -59,3 +59,10 @@ Numbers and behaviors of FXServer and the client that explain "it sometimes does
 - Date: 2026-11-27
 - Game build: June 2025 onward (fivem-docs via external)
 - Facts: Cfx removed Lua 5.3, so every script runs Lua 5.4 and `lua54 "yes"` is deprecated (house manifests keep it for older artifacts). An old resource that never set it now gets `print` through `__tostring`, a different `math.random` sequence for a fixed seed, and, from about server artifact 37346, no `<=` emulation for tables (`memory/common-errors.md`).
+
+### More rate limiters
+
+- Date: 2026-12-25
+- Game build: FXServer source, not measured here (external)
+- More limiters, per IP: `http_info` and `http_players` 4 per second (burst 10), `http_perf` 2 (5), `getstatus` 1 (5). The three for client commands (`netCommand`, `netCommandFlood`, `netCommandSize`) are missing from the table too: numbers in `skills/common/server-facts.md`.
+- Changing `rateLimiter_<name>_rate` or `_burst` for events, commands, state bags or latent events does nothing after the first packet of that kind: set it in `server.cfg`, before players join.

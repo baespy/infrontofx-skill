@@ -133,6 +133,7 @@ class Pipeline {
             PROP_SCRIPTS: join(this.root, this.suites.prop),
             INF_SNAPSHOT_ROOT: process.env.INF_SNAPSHOT_ROOT || join(this.cache, "map-snapshot"),
             INFRONTOFX_CACHE: this.cache,
+            POWERSHELL_TELEMETRY_OPTOUT: "1",
             PYTHONUTF8: "1",
             PYTHONDONTWRITEBYTECODE: "1",
         };

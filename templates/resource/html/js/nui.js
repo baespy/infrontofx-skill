@@ -3,11 +3,14 @@ const Nui = {
     handlers: {},
 
     async post(name, data = {}) {
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), 15000);
         const response = await fetch(`https://${this.resource}/${name}`, {
             method: "POST",
+            signal: abort.signal,
             headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify(data),
-        });
+        }).finally(() => clearTimeout(timer));
         if (!response.ok) {
             throw new Error(`NUI ${name} failed`);
         }

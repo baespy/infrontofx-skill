@@ -885,6 +885,9 @@ function lintLua(file, rel, root) {
                 add(rel, ln, "warn", "wait-zero", "frame loop at idle; use lib.points/zones or adaptive waits");
             }
         }
+        if (/IsPlayerAceAllowed\s*\([^,]+,\s*["']command\./.test(original)) {
+            add(rel, ln, "warn", "ace-command-object", "command.<name> is open to everybody once that name was registered unrestricted; test an ACE object of your own such as scriptname .. \".admin\"");
+        }
         const lifecycle = /RegisterNetEvent\s*\(\s*["']([^"']+)["']/.exec(original);
         if (lifecycle && side === "server" && LIFECYCLE_EVENTS.test(lifecycle[1])) {
             add(rel, ln, "error", "net-event-lifecycle", `${lifecycle[1]} is raised by the server; RegisterNetEvent lets any client fire it, listen with AddEventHandler`);

@@ -50,13 +50,15 @@ end
 
 function Template:OnReady(cb)
     self.PlayerState.uiReady = true
-    cb({ ok = true })
+    cb({ ok = true, open = self.PlayerState.uiOpen, data = self.PlayerState.uiData })
 end
 
 RegisterNUICallback("uiReady", function(_, cb)
     Template:OnReady(cb)
 end)
 ```
+
+Every `uiReady` gets the present state, not only the first: after a renderer crash the page starts empty while Lua still holds the focus. The page draws `data` when `open` is true.
 
 NUI callbacks, events and threads only call methods; the logic lives in the module.
 
@@ -163,3 +165,26 @@ end)
 ```
 
 The UI also removes global listeners, intervals, animation frames, observers, workers, media streams, object URLs, and unresolved callback entries when its app is destroyed or reloaded.
+
+## Strict Mode, Focus, Page Limits
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Without `nui_callback_strict_mode "true"` in the manifest any page of any resource can call your NUI callbacks. Turn it on unless another resource's page has to call them. On Legacy it needs exactly the text `"true"`, a `ui_page` and, as read from the code, a lower-case resource name; a blocked call gives 404 and a console line. On Enhanced it is on by default and gives 403 with nothing in the console.
+- When another resource needs the logic behind a callback, offer an export and let that resource register its own callback.
+- The body must be JSON in a `POST`. Form data or plain text never reaches Lua and gets no answer; an empty body or another method gives `data == nil`.
+- Register each name once. A second `RegisterNUICallback` with the same name runs too, so `cb` is called twice.
+- `cb` takes exactly one argument: `cb(a, b)` sends no answer, just like `cb()`.
+- Give the page's `post` helper a time limit (`AbortController`): the bridge has none, and a forgotten `cb` leaves the button busy for ever.
+- `SetNuiFocus(true, false)` is for a text prompt without a mouse. `SetNuiFocus(false, true)` shows a cursor that cannot click.
+- Focus is one vote per resource. `SetNuiFocus(false, false)` takes back only your own, so a stuck mouse is the fault of the resource that never released it.
+- `SetNuiFocusKeepInput(true)` is remembered for your resource and, while it holds the focus, applies to every focused page. Set it to `false` on close, or the next open leaks keys into the game.
+- `IsNuiFocused()` is true for the focus of any resource and during the loading screen. Use `self.PlayerState.uiOpen`.
+- `SetNuiZindex` does not last: every `SetNuiFocus(true, ...)` of any resource renumbers all pages and puts the caller on top.
+- A page stays invisible until its `load` event, while its scripts already run: no slow or remote file in `index.html`.
+- `window.open` and `target="_blank"` are blocked. A link opens with `window.invokeNative("openUrl", "https://...")`, which asks the player.
+- `localStorage` is kept per server and resource name and survives restarts. A renamed resource or a new licence key starts empty.
+- Allow only `https:` and `nui:` in an address that comes from data: a `javascript:` link runs on click. Picture addresses from players need a host list and an `onerror` picture.
+- Cut names and texts from players to a maximum length before showing them: one huge value can freeze the HUD.
+- Injected script in one page reaches further than its own callbacks: also those of every resource without strict mode, and `window.invokeNative`, which can close the game.
+- Reading a failed `fetch`: an instant 404 means a wrong callback name or strict mode; one that never ends means a body that is not JSON, an error in the handler, or a wrong number of arguments to `cb`. Errors of the page also show in F8 as `script:<resource>:nui`.

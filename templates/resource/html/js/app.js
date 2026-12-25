@@ -33,7 +33,10 @@ class ShopMenu {
 
     async ready() {
         try {
-            await Nui.post("uiReady");
+            const state = await Nui.post("uiReady");
+            if (state && state.open) {
+                this.open(state.data);
+            }
         } catch {
             setTimeout(() => this.ready(), 1000);
         }

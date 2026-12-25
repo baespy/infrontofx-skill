@@ -26,12 +26,14 @@ Local props are cheaper (no sync) and cannot be abused as network entities. The 
 
 ```lua
 local entity = CreateObjectNoOffset(model, coords.x, coords.y, coords.z, true, true, false)
-while not DoesEntityExist(entity) do
-    Wait(0)
+if entity == 0 or not DoesEntityExist(entity) then
+    return false
 end
 SetEntityRoutingBucket(entity, bucket)
 self.ServerState.spawned[NetworkGetNetworkIdFromEntity(entity)] = { owner = identifier }
 ```
+
+`CreateObjectNoOffset`, `CreatePed` and `CreateVehicleServerSetter` make the entity on the server, so the handle works on the next line. Only `CreateVehicle` and `CreateObject` go through a client: test for `0`, then wait with a deadline.
 
 Delete with `DeleteEntity` on cleanup and drop from the registry.
 
@@ -61,7 +63,7 @@ Delete with `DeleteEntity` on cleanup and drop from the registry.
 - Server writes: `Player(src).state:set("isVip", true, true)`; entity: `Entity(entity).state:set("owner", identifier, true)`.
 - Client reads: `LocalPlayer.state.isVip`, `AddStateBagChangeHandler("isVip", nil, fn)`.
 - Enable `setr sv_stateBagStrictMode true` so clients cannot write replicated bags.
-- Keep values small (flags, ids, short strings). A client-side write is local unless set with the replicate flag, and strict mode blocks it either way; react with `AddStateBagChangeHandler` instead of polling a bag.
+- Keep values small (flags, ids, short strings). A client-side write is local unless set with the replicate flag; strict mode refuses the replicated ones (F8: `StateBags can't be modified from the client`) and leaves local ones alone. React with `AddStateBagChangeHandler` instead of polling a bag.
 - State bag access is shallow: each getter deserializes the whole stored value and nested mutation does not replicate. Use granular keys such as `garage:locked` and set the complete key value.
 - Do not read the same state bag key repeatedly inside a frame loop. Cache it from a change handler and invalidate it on change.
 - State bags replicate state, not authority. Validate every action again on the server.
@@ -75,7 +77,7 @@ Delete with `DeleteEntity` on cleanup and drop from the registry.
 ## Scope And Culling
 
 - A client only receives entities in its scope. The default culling radius is 424 m measured in 2D (XY), so a helicopter 1 km straight overhead is still near. Priority: `SetEntityDistanceCullingRadius` (per entity) over `SetPlayerCullingRadius` (per player, `0` = default) over 424 m, and only while `onesync_distanceCulling` is on. Cost grows with the radius squared (external, FXServer 35945).
-- A client has a fixed number of other-player slots: 128 on FiveM. Once they are full, a further in-scope player is never created there, with no error and no way to raise it. In crowds shrink the radius so the nearest players take the slots.
+- A client has a fixed number of other-player slots: 127 on FiveM. Once they are full, a further in-scope player is never created there, with no error and no way to raise it. In crowds shrink the radius so the nearest players take the slots.
 - `playerEnteredScope` and `playerLeftScope` pass `data["for"]` (whose scope changed, bracket access because `for` is a Lua keyword) and `data.player`, both strings: `tonumber` them before comparing with server ids. `playerLeftScope` does not fire on disconnect: clean up in `playerDropped` too. They cost more as the player count grows; prefer state bags for scoped replication and never treat scope as authority.
 
 ## Entity Lifecycle Events
@@ -110,3 +112,21 @@ Clients fire `:SV:ready` after `Core.IsPlayerLoaded()` and their own init, so th
 
 - Server time is authority: send `os.time()` once and keep `serverTimeOffset` on the client (`GetCloudTimeAsInt()` + offset) for countdowns.
 - Never trust client time for cooldowns or timers.
+
+## Ownership, Bags And Scope In Detail
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Before turning strict mode on, search every resource for client writes with the replicate flag. They stop working and have to go through a validated `:SV:` event.
+- Without strict mode a client can replicate any key on its own `player:` bag and on every entity it owns, and it can ask for ownership while `sv_filterRequestControl` is `0`, the default.
+- A change handler comes too late to refuse a write, and a read of the bag inside it still gives the previous value; use the `value` argument. Undo a bad write by setting the server's value again, but not when both are equal, or the handler calls itself for ever.
+- Setting a state bag key to `nil` deletes it.
+- Reading a key back on the client proves nothing: a replicated write that the server refused (not the owner, rate limit) stays visible on the writer only.
+- On the server `NetworkGetEntityOwner(entity)` is a server id, or `-1` when nobody owns the entity: handle `-1` first. No server native takes or gives ownership; `NetworkGetFirstEntityOwner` names the creator. For real server control refuse the client's entity in `entityCreating` and create one on the server.
+- On the client the owner is `-1` for a missing or local entity and `31` for an owner outside your scope.
+- `NetworkRequestControlOfEntity` reaches only players this client knows, and the request ends after 5 seconds. An owner outside the scope never hears of it: let the server decide instead of looping.
+- A client has few object ids in reserve, about 4 to 9, and each round trip brings 6 more. Create networked entities a few per frame and test every handle for `0`.
+- The server learns of a client-made entity from the next sync packet and can still refuse it (lockdown, a cancelled `entityCreating`). That deletes it on the creator too.
+- A sync event of your own carries a counter per sender, and the receiver drops a value that is not newer.
+- A versioned snapshot also carries a session number (`os.time()` at resource start), because the counter starts again with the resource. The client ignores other sessions, keeps the changes that are newer than the snapshot and applies them on top of it.
+- A disconnect sends no `playerLeftScope`: `playerDropped` removes the player's own scope set and takes the player out of the set of everybody else.

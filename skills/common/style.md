@@ -151,3 +151,12 @@ Produced code contains no `--` or `--[[ ]]` in Lua, no `//` or `/* */` in JS or 
   return true, { count = count, limit = limit }
   ```
 - NUI callbacks respond with `{ ok = boolean, ... }`.
+
+## CfxLua Syntax Traps
+
+- `^=` is bitwise XOR in CfxLua, not power. Write `x = x ^ y` for a power. `<<=` and `>>=` work too.
+- `x?.a` protects against one thing, a nil `x`. A nil `x.a` in `x?.a.b` and a missing `f` in `x?.f()` still raise an error.
+- `defer` is a function, not a statement: `local guard <close> = defer(function() ... end)` runs it at the end of the block. `defer ... end` is a syntax error.
+- `table.type(t)` tells `"empty"`, `"array"`, `"hash"` or `"mixed"`. `table.clone(t)` is flat: inner tables are shared and the metatable is not copied.
+- Gone in Lua 5.4: `unpack`, `loadstring`, `setfenv`, `table.getn`, `bit32`. `math.pow` and `math.log10` still exist.
+- On the server `debug` has only `getinfo`, `getmetatable`, `setmetatable`, `getupvalue` and `traceback`, and `load` refuses compiled chunks.

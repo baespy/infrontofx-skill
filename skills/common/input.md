@@ -9,3 +9,11 @@
 - `DisableRawKeyThisFrame` hides a key only from the `IsRawKey...` natives, not from the game.
 - With NUI focus no mapping fires: the page closes itself from its own key listener.
 - A key never grants anything: it triggers a validated `:SV:` event or `lib.callback`.
+
+## Commands Behind Keys
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Map only commands registered on the client, which then send a validated `:SV:` event. A mapping to a server command does nothing on FiveM.
+- `RegisterCommand(name, fn, true)` on the client keeps the mapped key working but refuses the same command typed in F8 or sent by `ExecuteCommand` from chat.
+- Built-in console commands win over yours: a handler registered under such a name is never called, without a message. Prefix the name with the resource.

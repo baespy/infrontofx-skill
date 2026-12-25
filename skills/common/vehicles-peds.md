@@ -38,3 +38,18 @@ These stay until the player disconnects: `SetWeaponsNoAimBlocking`, `SetFuelCons
 `SetWeaponsNoAutoswap`, `SetWeaponsNoAutoreload`, `SetFlashLightKeepOnWhileMoving` and `SetAimCooldown` reset for **all** resources when one that used them stops: one owner each, called once, never per frame.
 
 `GetGamePool` takes `CPed`, `CVehicle`, `CObject`, `CNetObject`, `CPickup`. Prefer it to `FindFirst...`, whose 64 handles are shared by all resources.
+
+## More Vehicle And Ped Traps
+
+- The class is not only `CHandlingData`: `CCarHandlingData` and other sub-classes work when that car has the block. Without it F8 prints `No such field` and the value is 0.
+- Gears run from 0 to 10 in `SetVehicleGearRatio`. Gear 0 is reverse and needs a negative ratio.
+- Stopping a resource with a `HANDLING_FILE` leaves holes in the handling list, and `SetHandling...` can then raise an error for later names. Do not stop one with players online.
+- Wheels 0 and 1 are the front ones with three or more wheels; with two wheels only 0 is.
+- `GetVehicleSteeringAngle` is in degrees, `GetVehicleWheelSteeringAngle` is a raw value: never compare them.
+- Built-in fuel use is `time step * RPM * fPetrolConsumptionRate * multiplier * 0.01`, and only for a running vehicle with a player at the wheel. The documentation leaves out the `0.01`.
+- `OverrideReactionToVehicleSiren(state, reaction)` takes 0, 1 or 2 only. One wrong value blocks every later call until the player disconnects.
+- `SetPedModelHealthConfig` changes the personality behind the model, which other models share: compare `GetPedModelPersonality` first. Only a disconnect undoes it.
+- `AddHealthConfig` keeps the old values when the name exists, also after a restart. Set the values afterwards with the `SetHealthConfig...` natives; they do nothing for a built-in config that no ped has used yet.
+- The collection name of the base game is `""`; `nil` raises an error. For props the check is `GetPedPropGlobalIndexFromCollection`.
+- `SetPedTurningThresholds` belongs to the settings that reset for all resources when one of them stops.
+- A wrong name in `GetGamePool` raises an error on the client. `CNetObject` holds no peds and no vehicles, and the order is not by distance.

@@ -128,7 +128,7 @@ Cross-resource calls:
 - Do not frame-cache a cross-resource getter in general when the provider changes state and then calls back into you in the same frame (inventory switches the weapon, then calls weaponskin).
 
 Database:
-- Flush dirty rows with one multi-row `INSERT ... ON DUPLICATE KEY UPDATE` per chunk of 100-200 rows. Wrap it in `pcall` and re-mark the batch dirty on failure. An await inside `onResourceStop` never resumes, so one query per row loses everything after the first.
+- Flush dirty rows of existing players with one multi-row `UPDATE` per chunk (`skills/common/database.md` -> Save Throughput). `INSERT ... ON DUPLICATE KEY UPDATE` brings back a row that was deleted while its owner was online and can hit another unique key: only for rows the resource creates itself. Wrap it in `pcall` and re-mark the batch dirty on failure. An await inside `onResourceStop` never resumes, so one query per row loses everything after the first.
 - Resolve phone numbers or identifiers from the in-memory cache first, then one `IN (...)` query for the rest.
 
 Loops and threads:

@@ -21,7 +21,7 @@ Operator-level rules around the resource rules in `skills/common/security.md`: w
 | `setr name value` | every client and every resource | settings a client may read (`sv_stateBagStrictMode`) |
 | `sets name "value"` | everyone, published in `info.json` and the server list | public server info only |
 
-- A plain `set` convar is readable by every resource unless the engine flagged it script-restricted. `add_convar_permission <resource> read <convar>` makes reads opt-in, and it is only accepted in the startup cfg (external).
+- A plain `set` convar is readable by every resource unless the engine flagged it script-restricted. `add_convar_permission <resource> read <convar>` makes reads opt-in. It is accepted later too, but until the line runs every resource can read the value, so it stands above every `ensure`. Only `add_filesystem_permission`, `add_unsafe_worker_permission` and `add_unsafe_child_process_permission` are locked after the startup files (external).
 - House secrets stay in server-only config files (`config/config.server.lua` in `server_scripts` only), see `skills/common/security.md` -> Secrets.
 - Read a convar once at load (`GetConvar(name, default)`, always pass a default), never per frame.
 
@@ -61,7 +61,7 @@ Operator-level rules around the resource rules in `skills/common/security.md`: w
 
 - Never write `;` in a `.cfg` comment: the console splits commands on `;` before it strips comments, so the rest of the line runs as a command (it printed `No such command` at every boot). Find them with `grep -n ';' *.cfg | grep '#'`.
 - `ensure [name]` starts every resource under any folder called `[name]` at any depth, so a generic category can also start cfx-server-data's `[gamemodes]/[maps]` (external, artifact 38781). Keep category names project-unique and do not `ensure` a resource that its `[category]` already starts.
-- Convars (`set`, `setr`) and `exec` of the secrets file go above every `ensure`; a resource reads its convars when it starts.
+- Convars (`set`, `setr`) and `exec` files are all read before the first resource starts, whatever their order. Keep them on top for people; when a default comes back, look for a wrong name or `exec` path, not for the order.
 
 ## Saving Before A Restart
 
@@ -91,3 +91,21 @@ end)
 
 - Pin the game build with `sv_enforceGameBuild` and note the artifact version; an unpinned build changes native behavior and DLC content under you. Server `GetGameBuildNumber()` returns 0: read `GetConvarInt("sv_enforceGameBuild", 0)`.
 - An artifact upgrade is a directory swap: unpack into a fresh directory, keep the previous one for rollback, carry over the runtime files the artifact does not ship (TLS certificate and key, monitor token), and check the boot log for known markers before calling it good. Under txAdmin a Restart only respawns the child process; a new artifact needs the parent restarted.
+
+## Tools, txAdmin, Updates
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- `sv_filterRequestControl` mode 1 waits `sv_filterRequestControlSettleTimer` (default 30000 ms), and `-1` is mode 2 plus a console warning. An entity opted out with `SetEntityIgnoreRequestControlFilter` still cannot be taken from another bucket.
+- `sv_master1 ""` marks the server as private but does not take it off the list. Real access control is a list checked in `playerConnecting`; `sets sv_appearAllowlisted true` only shows it, and `sv_lan true` is for development.
+- A tool that forwards console commands asks `IsPrincipalAceAllowed("resource.<name>", "command.<cmd>")` first (it is `false` for a command that does not exist) and reads the console output: `Access denied` and `No such command` are failures.
+- A tool that reads the database runs in a `READ ONLY` transaction with a time limit and a row limit, and its HTTP endpoint listens on localhost behind a token.
+- More txAdmin events, all server-local: `playerWarned`, `whitelistPlayer`, `actionRevoked`, `announcement`, `playerDirectMessage`, `playerHealed` (`target`, `-1` for everybody, and `author`), `scheduledRestartSkipped` (`secondsRemaining`, `temporary`, `author`). `healedPlayer` and `skippedNextScheduledRestart` are the old names.
+- A stop by hand without txAdmin gives no save window. Run a save-all command, wait for its line that says finished, then stop. After the first real scheduled restart, check that the data loaded again.
+- Reading the session marker at boot: `running` means the process died, `stopping` means the shutdown save never finished. A `stopping` older than about 120 seconds on a server that still runs is a cancelled restart: set it back to `running`.
+- txAdmin 8 takes its host settings from the environment variables `TXHOST_DATA_PATH`, `TXHOST_TXA_PORT` and `TXHOST_INTERFACE`. The convars `txDataPath`, `txAdminPort` and `txAdminInterface` are deprecated.
+- Swap an artifact only when your own code says that the server is empty. `players.json` is no proof, because any resource can answer in its place.
+- After the swap, search the boot log for fixed lines (licence accepted, framework started) and go back to the old folder when one is missing. Remove the ANSI colour codes first, or the search finds nothing. Delete old artifact folders by date, not by name.
+- Linux: a `screen` started from a systemd oneshot unit or timer dies with that unit. Give it a unit of its own with `systemd-run --collect -p Type=forking`.
+- A `;` inside double quotes is safe in a `.cfg` value; outside quotes it always starts a new command, in a comment too.
+- A compiled component added through `components.json` has its own traps: `skills/common/server-components.md`. The stock `chat` resource: `skills/common/chat.md`.

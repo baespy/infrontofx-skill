@@ -80,3 +80,14 @@ Scanner output is a candidate list, not a verdict. Open each hit: startup-only c
 ต้องลองในเกม: <what only a live test proves>
 ตัดสินใจเอง: <what> เพราะ <why> ถ้าผิดเสีย <cost>
 ```
+
+## Reading The Tools Right
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- `CPU msec` leaves out nested work: an event a resource fires at itself, or an export that calls its caller back. Only the `CPU (inclusive)` column has it, so read both before calling a resource cheap.
+- `Time %` compares scripts with each other. The part of the frame that scripts take is in the row `[Total CPU]`.
+- `Streaming` in resmon shows what a resource still holds. When it only grows, a release call such as `SetModelAsNoLongerNeeded` is missing.
+- The box `Resource time warning` is worked out only while resmon is open: not seeing it proves nothing.
+- `profiler record 500` on the server is 25 seconds, because a server frame is a 50 ms tick.
+- Two versions of pure server Lua: run each several times, take the best, measure with `os.nanotime()` while the collector is stopped, and compare the growth of `collectgarbage("count")` too, because that memory comes back later as a pause. Below about 20% difference is noise.

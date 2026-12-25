@@ -73,3 +73,15 @@ end
 ```
 
 Call it from the `onResourceStop` handler.
+
+## Limits And Order
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Give `CreateDui` and `SetDuiUrl` a full address. Anything that does not start with http, https, nui or about gets `https://` in front, so relative paths and `data:` break, and `file://` ends the game with an error.
+- `GetParentResourceName()` is missing in DUI pages and in iframes: that is why the resource name goes into the address.
+- A new DUI is deaf: `SetDuiUrl` and `SendDuiMessage` are lost while `IsDuiAvailable(dui)` is false, and the page can still be loading after that. Send only after its ready callback.
+- A DUI is 1 to 16384 pixels wide and high. With another size `CreateDui` looks successful and only `GetDuiHandle` tells the truth with `""`: check it before binding.
+- `CreateRuntimeTextureFromDuiHandle` returns 0 when the texture name exists in that dictionary. Change the page with `SetDuiUrl` instead of binding again.
+- Destroy a DUI once: any later use of the object raises `invalid handle`.
+- Devtools for a DUI: `nui_devtools <text of GetDuiHandle>` in F8.

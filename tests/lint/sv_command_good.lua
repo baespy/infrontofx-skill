@@ -9,7 +9,7 @@ function Staff:Give(src, args)
 end
 
 RegisterCommand("giveitem", function(src, args)
-    if src ~= 0 and not IsPlayerAceAllowed(src, "command.giveitem") then
+    if src ~= 0 and not IsPlayerAceAllowed(src, scriptname .. ".giveitem") then
         return
     end
     local xTarget = Core.GetPlayerFromId(tonumber(args[1]))

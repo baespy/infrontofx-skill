@@ -100,7 +100,7 @@ was found by a person walking the map, not by a gate.
 
 ## 7. Props and Sollumz (headless Blender)
 
-- Export native .ydr headless with `export_assets(direct_export=True, target_formats={'NATIVE'})`; this needs PyMateria, which exists on Windows only. On Linux the call returns FINISHED but silently writes only XML.
+- Export native .ydr headless with `export_assets(direct_export=True, target_formats={'NATIVE'})`; this needs PyMateria, which exists on Windows only. Without it the call returns FINISHED but silently writes only XML; `tools/sollumz_bridge.py` then lets CodeWalker write the binary from that XML.
 - Sollumz shader trees read the UV layer named `UVMap 0`; another name renders untextured and exports with no warning. Add a `Color 1` vertex colour attribute (white) or the prop may draw dark.
 - `mesh.materials.clear()` resets every face's material index to 0 (glow faces become body faces). Save and restore indices.
 - In bmesh, adding a layer makes earlier layer handles stale: UVs written through them are dropped and faces render black. Re-fetch every handle. `bevel` and `triangulate` rebuild faces: track pieces by a face layer, not by face references.

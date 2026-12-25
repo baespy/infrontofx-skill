@@ -23,3 +23,14 @@ A radio needs both steps: a target, and `MumbleSetVolumeOverrideByServerId(speak
 - `voice_*` settings are `setr` in `server.cfg`.
 - A mute or a channel is not security: modified clients can listen. `MumbleSetPlayerMuted` is gone after a voice reconnect, so keep a list in `ServerState` and apply it again every few seconds.
 - Nothing is undone when the resource stops: targets, channel, listens, overrides and submixes go in `onResourceStop`.
+
+## Settings, External Server, Enhanced
+
+- Everybody starts in one root channel. Without a proximity setting players there hear each other over the whole map at full volume, so set the distance on the first `mumbleConnected`.
+- `setr voice_useSendingRangeOnly true` makes only the speaker's distance count. `voice_use2dAudio` fades with distance, `voice_use3dAudio` adds direction, and `voice_useNativeAudio` replaces both and is read only when a player connects to voice.
+- `MumbleSetVoiceChannel` with a number that does not exist makes a channel that disappears with its last member. A listen on it is not renewed when it is made again.
+- `MumbleGetVoiceChannelFromServerId` gives `0` for the root channel and also while you are not connected, and `-1` for somebody without voice.
+- `mumbleDisconnected` does not come for a network loss, only when a script or the player switches voice off. A volume override is also lost when the other player reconnects, so set it at the start of each transmission.
+- A separate voice server needs `set mumble_allowExternalConnections true`, which also removes its player check: put it behind a firewall and keep the setting off on the game server. Channels and mutes are made on the server that carries the voice.
+- `MumbleSetServerAddress("", -1)` does not go back to the built-in server. Pass the game server's own host and port.
+- On Enhanced all voice targets act as one and the `voice_use...` settings are gone. New code there uses the server natives `CreateVoiceChannel` and `AddPlayerToVoiceChannel` (documented by Cfx, not tested).

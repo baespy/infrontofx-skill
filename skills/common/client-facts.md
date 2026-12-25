@@ -51,3 +51,14 @@ What the client runtime really does, for code that already follows the house rul
 - `CPU msec` is an average of 64 frames: a 6.4 ms stall every 64 frames reads as 0.10. Record a profile for loops that sleep.
 - Time inside an export is charged to its owner. `Memory` is the script heap only. The NUI page is not in resmon.
 - An entity made inside an export belongs to the resource that owns the export.
+
+## Storage, Frames, Bags In Detail
+
+- `SetResourceKvp` takes text only: `0` or `false` raise `Argument at index 1 was null`. Use `json.encode(value)`, `tostring(value)` or `SetResourceKvpInt`.
+- Read a KVP key with the getter that belongs to its setter; another one raises an error. A setting that changes its type needs a new key.
+- `FlushResourceKvp` exists only on the server.
+- `StartFindKvp` returns `-1` when no handle is free, and `FindKvp(-1)` then looks like an empty store: test the handle.
+- `Wait(17)` usually takes two frames at 60 FPS. To save CPU, wait clearly longer than a frame.
+- Your own replicated write comes back from the server: the handler runs twice, and fast writes jump back for a moment. Keep a counter in the module, not in the bag.
+- `NetworkDoesNetworkIdExist` says yes too early, before the entity has a handle here: it does not replace `NetworkDoesEntityExistWithNetworkId`.
+- Remove props drawn from a state bag when the player or entity is gone from this client, not only when the key changes: leaving the scope calls no handler.

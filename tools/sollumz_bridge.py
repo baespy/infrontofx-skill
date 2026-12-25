@@ -33,11 +33,36 @@ class SollumzBridge:
             raise SystemExit('Sollumz is not installed in this Blender: node scripts/pipeline.mjs doctor')
         if not importlib.import_module(cls.package + '.dependencies').IS_SZIO_AVAILABLE:
             raise SystemExit('Sollumz lacks its szio package: open Blender once, Preferences > Add-ons > Sollumz > Install Dependencies')
+        cls.safe_cache()
         if cls.package != 'Sollumz':
             for name, module in list(sys.modules.items()):
                 if name == cls.package or name.startswith(cls.package + '.'):
                     sys.modules['Sollumz' + name[len(cls.package):]] = module
         return cls.package
+
+    @staticmethod
+    def safe_cache():
+        """szio keeps one name cache for all Blender runs and writes it in place: a run that reads it at that moment
+        stops with EOFError, and a broken file stops every later run. Read it forgivingly, replace it in one step."""
+        resolver = importlib.import_module('szio.jenkhash').HashResolver
+        read, write = resolver.load_cache, resolver.save_cache
+
+        def load_cache(self, path):
+            try:
+                read(self, path)
+            except Exception:
+                self._cache = {}
+
+        def save_cache(self, path):
+            part = '%s.%d' % (path, os.getpid())
+            try:
+                write(self, part)
+                os.replace(part, path)
+            except OSError:
+                if os.path.exists(part):
+                    os.remove(part)
+
+        resolver.load_cache, resolver.save_cache = load_cache, save_cache
 
     @classmethod
     def native(cls):

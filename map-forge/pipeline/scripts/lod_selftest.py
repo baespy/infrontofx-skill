@@ -44,15 +44,26 @@ def top(xml, tag, value):
     return new
 
 
-def box_obj(path, size, storeys):
-    """a plain house: one box per storey, each a little smaller, so every level of detail has something to lose"""
-    v, f, z = [], [], 0.0
-    for k in range(storeys):
-        w, d, h = size[0] / 2 - 0.35 * k, size[1] / 2 - 0.35 * k, size[2]
+def house_obj(path, size, storeys, bays):
+    """a house with a plinth, window frames on four sides and a parapet, so every level of detail has something to lose"""
+    v, f = [], []
+
+    def box(x0, y0, z0, x1, y1, z1):
         b = len(v)
-        v += [(x, y, zz) for zz in (z, z + h) for x, y in ((-w, -d), (w, -d), (w, d), (-w, d))]
-        f += [[b + i for i in q] for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))]
-        z += h
+        v.extend((x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+        f.extend([b + i for i in q] for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)))
+
+    w, d, h = size
+    box(-w / 2, -d / 2, 0, w / 2, d / 2, h * storeys)
+    box(-w / 2 - 0.15, -d / 2 - 0.15, 0, w / 2 + 0.15, d / 2 + 0.15, 0.5)
+    box(-w / 2 - 0.12, -d / 2 - 0.12, h * storeys, w / 2 + 0.12, d / 2 + 0.12, h * storeys + 0.5)
+    for k in range(storeys):
+        z = h * k + 1.0
+        for i in range(bays):
+            for side in (-1, 1):
+                x, y = -w / 2 + w * (i + 0.5) / bays, -d / 2 + d * (i + 0.5) / bays
+                box(x - 0.45, side * d / 2 - 0.07, z, x + 0.45, side * d / 2 + 0.07, z + 1.5)
+                box(side * w / 2 - 0.07, y - 0.45, z, side * w / 2 + 0.07, y + 0.45, z + 1.5)
     with open(path, 'w', encoding='utf-8') as fh:
         fh.write('o house\n' + ''.join('v %g %g %g\n' % p for p in v) + 'vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\n')
         fh.write(''.join('f ' + ' '.join('%d/%d' % (i + 1, k + 1) for k, i in enumerate(q)) + '\n' for q in f))
@@ -68,11 +79,11 @@ def demo(folder):
     subprocess.run([sys.executable, '-I', maker, folder + '/ground.json', folder + '/ground.ybn.xml'], check=True)
     mapkit.xml2bin(folder + '/ground.ybn.xml', folder + '/ground.ybn')
     mapkit.dump([folder + '/ground.ybn'], folder + '/world.csv')
-    box_obj(folder + '/block.obj', (9, 7, 3.4), 5)
-    box_obj(folder + '/shop.obj', (7, 6, 3.6), 3)
+    house_obj(folder + '/block.obj', (10, 9, 3.2), 5, 4)
+    house_obj(folder + '/shop.obj', (9, 8, 3.4), 3, 3)
     spots = [(-44, 0), (-32, 2), (-20, 0), (24, 0), (36, 2), (48, 0)]
     spec = {'name': 'inf_lodt', 'out': folder + '/build', 'world': [folder + '/world.csv'], 'region': [-60, -30, 60, 30],
-            'pieces': {'inf_lodt_block': {'source': folder + '/block.obj', 'lods': [0.6, 0.4]}, 'inf_lodt_shop': {'source': folder + '/shop.obj', 'lods': [0.6, 0.4]}},
+            'pieces': {'inf_lodt_block': {'source': folder + '/block.obj', 'lods': [0.4, 0.2]}, 'inf_lodt_shop': {'source': folder + '/shop.obj', 'lods': [0.4, 0.2]}},
             'placements': [{'id': 'h%d' % i, 'archetype': 'inf_lodt_block' if i % 2 == 0 else 'inf_lodt_shop', 'x': x, 'y': y, 'heading': 0, 'z_hint': 20.5} for i, (x, y) in enumerate(spots)],
             'lod': {'cluster_m': 16.0}}
     json.dump(spec, open(folder + '/spec.json', 'w'), indent=1)

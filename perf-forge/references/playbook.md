@@ -64,7 +64,7 @@ The deep, source-verified Lua levers (state bag and export allocations, per-hand
 - **One Lua state per resource** [src]: every resource with client scripts is its own `lua_State` with its own scheduler, its own copy of every imported lib module and its own garbage collector. Collapsing tiny client-only helpers into their real owner removes a state; never split a system into micro-resources.
 - **Natives are not free** [src]: each call marshals arguments into a native context, crosses a guarded call and pushes results. Read once per frame or tick and reuse (`cache.*`, `lib.onCache`), never the same native several times in one frame.
 - **Backtick hashes** [src]: `` `WEAPON_PISTOL` `` is hashed at compile time; `GetHashKey("WEAPON_PISTOL")` hashes at runtime (now on a fast C path, still a call plus string work). Use backticks for literals, cache `GetHashKey(prefix .. name)` results in a table at load.
-- **GC is stock Lua 5.4 incremental** [src]: the runtime never steps or tunes GC (one exception: a full collect when the profiler stops); collection is paced by allocation. Per-frame tables, string concatenation, closures and `json.encode` drive GC pauses that show as random hitches. Remove allocation from frame loops first. `collectgarbage("generational")` is not blocked and can cut pause times for allocation-heavy resources, but has no FiveM measurements [inf]: try it in one resource, compare resmon memory and worst frame over the same scenario, keep it only with a measured win.
+- **GC is generational** [src]: FiveM sets the generational collector when it creates each Lua state and never tunes it after that (one exception: a full collect when the profiler stops); collection is paced by allocation. Per-frame tables, string concatenation, closures and `json.encode` drive GC pauses that show as random hitches. Remove allocation from frame loops first. `collectgarbage("generational")` therefore changes nothing; `collectgarbage("incremental", ...)` is the option left to measure in one resource, and outside tests found that no setting removed the long pauses, only fewer allocations did.
 - **Exports copy**: arguments and results cross runtimes by serialization; never call an export per frame or per player when one bulk call or a cached value works (`memory/performance-research.md` -> Lessons From The 2026-11-23 [1nfx] + [core] Pass).
 - **Frame loops**: one `Wait(0)` loop per resource at most, alive only while something needs it; startup "wait for Core" loops use `Wait(100)` or the imports global.
 - **Time slicing**: big client jobs (spawning 200 props, applying 700 texture replacements) run in slices per frame, then `Wait(0)`, never in one frame. Client Lua has no `os` library [src], so budget with `GetGameTimer()` (millisecond steps: allow 1-2 ms) or a job count per frame; `os.clock()` exists only in server scripts.
@@ -106,7 +106,7 @@ Convar facts [src, `ServerGameState.cpp`, server docs]:
 ## F. Server and database
 
 - FXServer main tick is 50 ms, net 10 ms, sync about 8 ms [src]. The console warns only when the main or network thread stalls past 150 ms or the sync thread past 100 ms; smaller blocks still delay every player's events and only show in the profiler.
-- SQL inside loops -> one `IN (...)` read or one multi-row `INSERT ... ON DUPLICATE KEY UPDATE` per 100-200 rows. Startup schema loops are fine.
+- SQL inside loops -> one `IN (...)` read or one multi-row `UPDATE` per chunk (`skills/common/database.md` -> Save Throughput); `ON DUPLICATE KEY UPDATE` only for rows the resource creates itself. Startup schema loops are fine.
 - Per-player export calls inside `GetPlayers()` loops -> one bulk query (`Core.GetExtendedPlayers`) or a set maintained on load and drop.
 - Proximity counts (players near N spots) -> one pass over players bucketed into a grid, not players x spots distance checks.
 - Database host: `127.0.0.1`, not `localhost`: Node can resolve `localhost` to `::1` first and fail or slow down when MariaDB listens only on IPv4 [inf]. Size `innodb_buffer_pool_size` to the data set plus headroom when FXServer shares the machine; 70-80% of RAM is advice for a dedicated database host.
@@ -144,3 +144,9 @@ Players judge by response time to their action, not by resmon.
 - Copying "optimized server.cfg" lists: most lines are defaults or dead.
 - Micro-optimizing cold code (startup, admin commands) while assets overflow the budget.
 - Disabling features players like for a gain nobody measured.
+
+## Downloads
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Client scripts, shared scripts and `files` of a resource travel as one package: one changed line makes every player download all of it again. Large pictures and sounds that rarely change go into a `file_set`, which the client loads with `RequestResourceFileSet(name)`.

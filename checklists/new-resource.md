@@ -8,9 +8,9 @@
 6. Integration code (notify, text UI, money, items, logs) is written directly inside `core/` as methods of the module (`Module:Notify`, `Module:GetMoney`). Framework access goes through the global `Core` from `@1nfx_core/imports.lua` (ESX-compatible); never `exports["es_extended"]:getSharedObject()`.
 7. Server: `ServerState` maps, throttle and in-flight lock for value actions (or `lib.guard` helpers: `throttle`, `withLock`, `toAmount`, `isNear`), `lib.callback.register` handlers that only call a method.
 8. Client: `lib.points` / `lib.zones` / `lib.grid` (and `lib.spawn` for tracked local props/peds/blips), prompt shown on enter and cleared on exit, direct `PostNUI`. In `lib.points` callbacks `self` is the point, so call the module by name.
-9. NUI: `uiReady` handshake, `{ action, data }`, `cb` once on every path, ESC close, `textContent` only, `--px`, a look designed for this page (`ui-forge`). `RegisterNUICallback` handlers only call a module method.
+9. NUI: `nui_callback_strict_mode "true"` in the manifest, `uiReady` handshake that answers with the present state, `{ action, data }`, `cb` once on every path, ESC close, `textContent` only, `--px`, a look designed for this page (`ui-forge`). `RegisterNUICallback` handlers only call a module method.
 10. Cleanup: `onResourceStop` (points, blips, entities, DUI, focus, text UI) and `playerDropped` (`[src]` maps), both handlers only calling a method.
-11. Persistence (if any): `install.sql`, dirty save, await on stop.
+11. Persistence (if any): `install.sql`, dirty save, save on `playerDropped` and on the first restart warning, and in `onResourceStop` one batched write without await (an await there never comes back).
 12. Code style: zero comments in Lua/JS/CSS/HTML, only methods (`function Module:Name()`), no top-level `local function`, no file-level constants (literals at the use site, shared tables as module fields), no abbreviated resource-name variables, top-of-file locals limited to `scriptname` and the module table, events named `scriptname .. ":SV:<name>"` / `scriptname .. ":CL:<name>"`.
 13. Run `node scripts/lint-resource.mjs <resource>` - zero errors.
 14. Test: start, restart twice (no duplicate blips/points), spam the action, disconnect mid-action, wrong bucket, far distance.
