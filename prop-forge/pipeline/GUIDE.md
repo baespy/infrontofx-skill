@@ -14,16 +14,16 @@ One question about a rule: `node scripts/lookup.mjs <words> --area prop`.
 | A design exists as a **turnaround**: front, right side and back on a plain light background, one scale | `turnaround` source: shape = intersection of the silhouettes, the design painted on by projection. Hard-surface, roughly symmetric objects (kiosks, signs, machines, crates) that are flat-sided or seen from a distance; a hero prop uses the sheet for outlines only, section 2a. Get the sheet from an image generator: "orthographic turnaround sheet: front view, right side view, back view, same scale, side by side, plain white background, no perspective, no shadow" |
 | A free model fits | Poly Haven (CC0) through the headless Blender MCP, saved as `.blend`, then the `file` source |
 | Map structures and decor that repeat or snap together (walls, columns, stairs, railings, floors, stage, gazebo, fountain, signs) | `procedural` source with a kit: a Python builder on `kitlib` (section 2b). Exact sizes, seams, LODs and collision boxes come from code, not from decimation |
-| You model it yourself in Blender (bevel, subdivision, curves) | Save the `.blend`, `file` source. Do not hand-place boxes and call it done: ref's code-placed kiosk was rejected by the reviewer |
+| You model it yourself in Blender (bevel, subdivision, curves) | Save the `.blend`, `file` source. Do not hand-place boxes and call it done: an earlier code-placed kiosk was rejected by the reviewer |
 | Organic or curved shapes a turnaround cannot hold, hero props, furniture, plants | an image-to-3D generator (for example Tripo, Smart Mesh mode, never HD: server lag); its ~5-11k tris still go through `max_tris` to the budget below, with LODs and a normal map |
-| Animated sky effect | XML route of ref (`pipeline/scripts/cw.ps1 frombin`) |
+| Animated sky effect | XML route (`pipeline/scripts/cw.ps1 frombin`) |
 
 ## 2. Build
 
 Write a `spec.json` (keys in `pipeline/scripts/propkit.py` docstring):
 
 ```json
-{"name": "ez_example", "out": "work/<issue>-<prop>/build",
+{"name": "inf_example", "out": "work/<issue>-<prop>/build",
  "source": {"type": "turnaround", "dir": "work/<issue>-<prop>/ta", "bevel_m": 0.012},
  "height_m": 2.0, "max_tris": 10000, "texture_max": 1024, "collision": "box", "lod_dist": 100, "flags": 32}
 ```
@@ -76,15 +76,14 @@ as a picture stuck on. Add these to every hero prop:
 
 A prop players walk up to is built as parts in a `procedural` builder (`kitlib` + `kitparts`), with the design sheet used
 for outlines and proportions. The `turnaround` route paints the sheet onto intersected silhouettes: it smears wherever
-the body steps in depth. ref failed three automated image-grade gates on it after every texture fix; the parts build passed its first.
+the body steps in depth. One prop failed three automated image-grade gates on it after every texture fix; the parts build passed its first.
 Keep `turnaround` for flat-sided objects seen from a distance, or as a fast draft.
 
-- Reference builders: `work/job-kiosk/` (kiosk: shells, light strips, drawn screens) and
-  `work/job-xmasbox/` (crate, ribbon wraps and bow, plates cut from the picture).
+- The shortest working builder is `KIT_BUILDER` in `pipeline/scripts/selftest.py`: copy it and grow it part by part.
 - `pipeline/scripts/kitparts.py`: `rrect`, `mirror_x`, `band` (light strip along a polyline), `prism`, `loft`, `ring_prism` (frame
   with a hole), `shell` (one outline from the front, another from the side), `ribbon` (cloth along any path, own UVs),
   `plaque` (picture with alpha as a raised plate), `dome` (the same, puffed: use it for emblems), `chaikin`.
-- Read outlines off the sheet in pixels and convert once (`f(px, py)` in kiosk.py). Set `concept_dir` to the split views,
+- Read outlines off the sheet in pixels and convert once (one `f(px, py)` in the builder). Set `concept_dir` to the split views,
   so the gate measures silhouette IoU: here it is a real number, not near 1 by construction.
 - Draw screens, icons and stripes at 4x and shift them with `centred(im, z, tile)`: kitlib UVs are world metres / tile.
 - Cutting a plate out of a generated sheet: upscale it first (`upscale.py`, Real-ESRGAN x4), erode the drawn black
@@ -101,8 +100,7 @@ no 4x4 staircase on colour edges); turnaround `--upscale auto|0|4` and a 2048 at
 
 ## 2b. Procedural kits for maps
 
-For pieces that make up a map.
-Reference kit: `work/job-kit/` (`white_plaza.py` builder, `kit.json`, 13 pieces, plaza layout in `plaza/`).
+For pieces that make up a map. A complete small kit (builder, `kit.json`, two pieces that join) is written by `node scripts/pipeline.mjs test prop`.
 
 - Builder: `build(piece, args, kit)` in a `.py` file; `kitlib` API is in `pipeline/scripts/kitlib.py` docstring: `box` (bevel),
   `prism`, `lathe`, `sweep` (closed rings), `instance`, `array`, `radial`, `cut` (boolean EXACT, keeps materials),
@@ -117,12 +115,12 @@ Reference kit: `work/job-kit/` (`white_plaza.py` builder, `kit.json`, 13 pieces,
 - Textures: `python -I pipeline/scripts/texgen.py marble|gold <out_prefix> [--veins 0.45] [--tint r,g,b]` makes seamless
   diffuse/rough/normal maps offline (FFT noise, integer vein counts; prints the seam check). Poly Haven had no polished
   veined marble; tinted plaster read as "blurry matte cement" to the image-grade gate.
-- Before the grade board: an automated image pre-grade (renders in one folder). ref went three
+- Before the grade board: an automated image pre-grade (renders in one folder). One prop went three
   rounds: mirrored logo, cement texture, a G repeated by mark + wordmark, cyan toy water were real; later rounds kept
   finding new polish and also claimed missing parts that were there, so check each redline against the files.
-- Then place the kit with map-pipeline; pieces built to touch at seams pass its overlap check.
+- Then place the kit with map pipeline; pieces built to touch at seams pass its overlap check.
 
-Round 4 (kit `work/job-kit/`, the image gate failed three times, then passed in round 5):
+What took a 13-piece kit from a failed to a passed look review:
 
 - Shared textures: spec/kit key `txd` names one `.ytd` for the whole kit; `kit_txd.py` builds it and reads it back with
   CodeWalker. 13 pieces went from 33.7 MiB (embedded copies) to 9.5 MiB. The `.ytd` must ship in the same resource.
@@ -145,7 +143,7 @@ Round 4 (kit `work/job-kit/`, the image gate failed three times, then passed in 
 
 `build_prop.py` exits 0 only when every hard check in `<out>/gate.json` passed: lint, CodeWalker reads the `.ydr`
 and `.ytyp` (archetype hash = joaat(name)), CodeWalker's triangle count equals the Sollumz read-back, archetype fields,
-collision, embedded DDS with mips, and for a design: silhouette IoU >= 0.85 per view and not mirrored. Since ref
+collision, embedded DDS with mips, and for a design: silhouette IoU >= 0.85 per view and not mirrored. Since then
 also: CodeWalker = Sollumz triangles per LOD and each LOD lighter, every relief layer built, collision boxes inside the
 model bounds, `normal_spec.sps` with embedded normal and spec maps plus tangents in the vertex layout, the normal map is
 DirectX, and for a turnaround a mean colour difference (dE) <= 15 per view. That last check exists because faces left
@@ -184,5 +182,5 @@ new ones (pieces are tracked by a face layer instead); the stand-alone CodeWalke
 
 ## Measuring a prop job
 
-Baselines: ref kiosk 157 active min and 2 rejected models; mesh-to-read-back 13 min with 4 trap
+Baselines: a kiosk 157 active min and 2 rejected models; mesh-to-read-back 13 min with 4 trap
 fixes. `build_prop.py` writes per-step seconds to `<out>/report.json`.

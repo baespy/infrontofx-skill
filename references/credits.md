@@ -5,8 +5,8 @@ Material in this pack that was studied from other public repositories and restat
 | Source | License | What it informed |
 | --- | --- | --- |
 | [b3sty191/b3sty-skill](https://github.com/b3sty191/b3sty-skill), Copyright (c) 2026 b3sty | MIT | Event exposure and `source` rules, give-value and ACE hardening, built-in client event notes, server hardening and operations (`skills/common/server-hardening.md`), rate-limit and OneSync numbers (`memory/engine-limits.md`), common errors (`memory/common-errors.md`), save and trade patterns (`memory/patterns.md`), database failure modes, the audit method (ledger, verdicts, severity anchors in `references/audit-findings-schema.md`), planted-bug evals (`tests/audit/`), review questions in `checklists/review.md` |
-| [SakEasy/fivemmap-skill](https://github.com/SakEasy/fivemmap-skill), Copyright (c) 2026 SakEasy, commit `b93fc7d` | MIT | `prop-forge/pipeline/`, `map-forge/pipeline/`, `tools/`, `car-forge/`, `concept-forge/`, `ui-forge/scripts/measure/`, `ui-forge/references/craft-floor.md`; changed: one launcher, paths found by themselves, Node 22 support, faster DXT1 encoder, comments removed from JS, own SKILL texts. Licence beside each folder |
-| [b3sty191/b3sty-skill](https://github.com/b3sty191/b3sty-skill), commit `c3e8338`, second pass | MIT | `skills/common/server-facts.md`, `skills/common/client-facts.md`, corrections across `skills/common/` and `memory/`; copy in `originals/b3sty/` |
+| [SakEasy/fivemmap-skill](https://github.com/SakEasy/fivemmap-skill), Copyright (c) 2026 SakEasy, commit `b93fc7d` | MIT | `prop-forge/pipeline/`, `map-forge/pipeline/`, `tools/`, `car-forge/`, `anim-forge/`, `concept-forge/`, `ui-forge/scripts/measure/`, `ui-forge/references/craft-floor.md`; changed: one launcher, paths found by themselves, Node 22 support, faster DXT1 encoder, comments removed from JS, own SKILL texts |
+| [b3sty191/b3sty-skill](https://github.com/b3sty191/b3sty-skill), commit `c3e8338`, second pass | MIT | `skills/common/` files `server-facts`, `client-facts`, `voice`, `colshapes`, `http-files`, `vehicles-peds`, `shared-client-state`, `cross-runtime`, `input`, and corrections across `skills/common/` and `memory/`; reworded, no copy in the pack |
 | [baespy/infrontofx-fivem](https://github.com/baespy/infrontofx-fivem), Copyright (c) 2026 infrontofx | MIT | Pattern-based source triage ideas behind the new lint rules (`broadcast`, `frame-work`, client secret surface), the "triage is not an audit" caveat, the manifest secret-surface check |
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), Copyright (c) 2024 Next Level Builder | MIT | Trimmed data tables in `ui-forge/assets/ui-ux-pro-max/` (licence beside them); own search script |
 | [heydamir/unslop](https://github.com/heydamir/unslop), Damir Sokolovsky | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `ui-forge/references/unslop/`, `ui-forge/references/polish.md` and rules in `ui-forge/scripts/ui-scan.mjs`; changed: adapted to FiveM NUI, web-page parts removed |
@@ -23,13 +23,15 @@ Material in this pack that was studied from other public repositories and restat
 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Apache-2.0 | Started from npm by the `infrontofx-nui` plugin, not copied |
 | [Fontsource](https://github.com/fontsource/fontsource) | MIT; each font keeps its own licence (OFL for the listed Thai fonts) | Downloaded on request by `ui-forge/scripts/get-font.mjs`, nothing included |
 
-Copies of the eight skills above that allow it, with their licences and commits: `originals/README.md`.
+superpowers, ponytail, unslop and impeccable are also installed from their own repositories as plugin dependencies, unmodified and at pinned commits.
+
+Unchanged copies of the seven skills above that allow it, with their licences and commits: `originals/README.md`.
 
 Not imported: the generated native reference dumps of b3sty-skill (third-party terms, multi-megabyte), its ox_lib, ox_inventory, ox_target, QBCore, Qbox, VORP and RSG layers, RedM material, `escrow_ignore` and asset-escrow packaging advice (house manifests forbid `escrow_ignore`), convar-based secret storage (house secrets stay in server-only config files), the native C++ component notes, and the parallel-agent ideation mode (house rule: at most 1-2 sub-agents). The ideation frames idea in b3sty-skill adapts the method of the ADHD divergent-ideation skill (MIT, Copyright (c) 2026 ADHD contributors); the pre-mortem lines added to `dev-flow/references/think-first.md` are written independently.
 
 ## MIT licence text
 
-Applies to the adapted files marked MIT above, each with its own copyright line:
+Applies to the adapted files marked MIT above, each with its own copyright line. This is the only place in the pack that carries the notice for the folders without a licence file of their own (`prop-forge/pipeline/`, `map-forge/pipeline/`, `tools/`, `car-forge/`, `anim-forge/`, `concept-forge/`, `ui-forge/scripts/measure/`), so it stays with every copy of the pack:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 

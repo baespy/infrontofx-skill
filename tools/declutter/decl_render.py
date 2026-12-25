@@ -1,5 +1,5 @@
 r"""
-Declutter before/after render of one block from a loypier base blend (base.py placed every entity of
+Declutter before/after render of one block from a map base blend (base.py placed every entity of
 scene_ents.tsv; removed ones carry ymap '<name>|R').
 
     blender -b decl_base.blend -t 4 --python decl_render.py -- <out dir> <target x,y,z> <camera x,y,z> [samples] [width]

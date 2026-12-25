@@ -3,6 +3,7 @@ game "gta5"
 lua54 "yes"
 
 ui_page "html/index.html"
+nui_callback_strict_mode "true"
 
 shared_scripts {
     "@1nfx_lib/init.lua",

@@ -1,4 +1,4 @@
-"""Relief layers for the turnaround route (ref): turn parts of the design into real geometry.
+"""Relief layers for the turnaround route: turn parts of the design into real geometry.
 
     python -I relief.py <spec.json>          reads spec.source.relief, writes <source.dir>/relief.json (+ edits atlas.png)
 
@@ -17,18 +17,10 @@ pocket (recessed panel). propkit.py reads relief.json and builds the pieces. Reg
 
 Common keys: "name", "material": "body" (default) or "glow", "flat": true|"median"|"fit" (raised piece with one flat outer face at the most outward or the median hit, or a
 plane fitted to the surface under it,
-for screens, plates and logos that sit across steps of the body; ref round 3), "bevel_m" (edge bevel of a raised piece, default 0.004),
-"eps_px" (outline simplification, default 1.5; outlines are traced at 8x and smoothed, so points are sub-pixel floats). Views: front, back and right (ref; a right layer is also built on the
+for screens, plates and logos that sit across steps of the body; round 3), "bevel_m" (edge bevel of a raised piece, default 0.004),
+"eps_px" (outline simplification, default 1.5; outlines are traced at 8x and smoothed, so points are sub-pixel floats). Views: front, back and right (a right layer is also built on the
 left side, mirrored like the right view paints both sides, unless "mirror": false).
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'relief'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or b'unknown subcommand' in _r.stderr[:200]):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import json
 import os
 import sys
@@ -38,7 +30,7 @@ import numpy as np
 from PIL import Image
 
 
-SS = 8   # outline supersampling (ref round 3: outlines traced on sheet pixels were stair-stepped in close-ups)
+SS = 8   # outline supersampling
 
 
 def contour_polys(mask, eps, pre=1):

@@ -1,4 +1,4 @@
-"""Small mesh builder for MLO shells (ref): boxes, quads and cylinders with per-face materials and world-scale UVs
+"""Small mesh builder for MLO shells: boxes, quads and cylinders with per-face materials and world-scale UVs
 (planar projection by face direction, `tile` metres per texture repeat), written as Y-up OBJ like map_mlo.write_obj.
 
     m = Mesh(tiles={'facade': (2.0, 1.0)})

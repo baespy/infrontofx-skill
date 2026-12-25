@@ -1,6 +1,8 @@
 # Skill map
 
-The owner may use the name of an outside skill or one of its commands. Its content is in this pack, edited for FiveM: open the file on the right. The outside skill does not need to be installed. Parts in the last column are in the unchanged copy under `originals/` (`originals/README.md`), for work outside FiveM or when the owner names them.
+superpowers, ponytail, unslop and impeccable are also installed as plugins of their own with this pack (`TOOLING.md`). For FiveM work use the file on the right; for anything else use the plugin.
+
+The owner may use the name of an outside skill or one of its commands. Its content is in this pack, edited for FiveM: open the file on the right. No other outside skill needs to be installed. Parts in the last column are in the unchanged copy under `originals/` (`originals/README.md`), for work outside FiveM or when the owner names them.
 
 | Outside skill | Here, for FiveM | Only in `originals/` |
 | --- | --- | --- |
@@ -12,13 +14,12 @@ The owner may use the name of an outside skill or one of its commands. Its conte
 | superpowers | `dev-flow/references/superpowers/` | git worktrees and branches, unit tests first, chains of agents: no git and no FiveM natives outside the game |
 | ponytail | `dev-flow/references/ponytail/` | comments in code (the house has none), pull-request flow |
 | caveman | `terse/references/caveman/` | proxy, statistics, telemetry, setup |
-| prop-pipeline (SakEasy) | `prop-forge/pipeline/GUIDE.md`, run with `node scripts/pipeline.mjs prop` | |
-| map-pipeline (SakEasy) | `map-forge/pipeline/GUIDE.md`, `map-forge/pipeline/LESSONS.md`, run with `node scripts/pipeline.mjs map` | |
-| car-pipeline (SakEasy) | `car-forge/SKILL.md` | |
-| concept-art (SakEasy) | `concept-forge/SKILL.md` | |
-| ui-craft and verify-ui (SakEasy) | `ui-forge/references/craft-floor.md`, measured by `ui-forge/scripts/ui-shot.mjs` | |
-| anim-pipeline (SakEasy) | not included | |
-| b3sty-skill | rules in `skills/common/`, new facts in `skills/common/server-facts.md` and `skills/common/client-facts.md`, search with `scripts/lookup.mjs` | RedM, ox and QBCore layers, full text; native dumps are not included, `scripts/natives.mjs` fetches them |
+| prop-pipeline | `prop-forge/pipeline/GUIDE.md`, run with `node scripts/pipeline.mjs prop` | |
+| map-pipeline | `map-forge/pipeline/GUIDE.md`, `map-forge/pipeline/LESSONS.md`, run with `node scripts/pipeline.mjs map` | |
+| car-pipeline | `car-forge/SKILL.md` | |
+| concept-art | `concept-forge/SKILL.md` | |
+| ui-craft and verify-ui | `ui-forge/references/craft-floor.md`, measured by `ui-forge/scripts/ui-shot.mjs` | |
+| anim-pipeline | `anim-forge/SKILL.md`, run with `node scripts/pipeline.mjs anim` | |
 | rust-blender-mcp | plugin `infrontofx-blender`, `weapon-forge/references/blender-mcp.md` | |
 | blender-skills (EL4CTEO, arjun988), cc-blender-skill | `map-forge/references/kit-and-scatter.md`; hard surface in `weapon-forge`, smooth shapes in `sculpt-forge` | print, film and Blender 5.2-only recipes |
 | smidity-mcp | optional, see `TOOLING.md` | not bundled: uploads files |

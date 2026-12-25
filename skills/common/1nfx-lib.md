@@ -17,7 +17,7 @@ Loading `"@1nfx_lib/init.lua"` provides:
 
 | Module | Side | Use for |
 | --- | --- | --- |
-| `lib.callback` / `lib.callback.await` / `lib.callback.register` | shared | 1-packet client <-> server RPC without dual-event boilerplate |
+| `lib.callback` / `lib.callback.await` / `lib.callback.register` | shared | client <-> server request and answer without dual-event boilerplate; two net messages per call, and the request counts against the 50 events per second |
 | `lib.points` | client | per-location `onEnter` / `onExit` / `nearby` (stationary-skip + squared-distance filtering) |
 | `lib.zones` (`box`, `sphere`, `poly`) | shared | area triggers with stationary-skip + squared-distance filtering |
 | `lib.grid` | shared | 2D spatial cell index for large point/entity worlds |
@@ -99,3 +99,14 @@ Inside `lib.points` callbacks (`nearby`, `onEnter`, `onExit`) `self` is the poin
 
 - The owner wants the killer-side capture running continuously while alive. Do not gate it behind a combat window. Cut cost through `low_end_*` quality (960x540, 24 fps) and by avoiding per-frame GPU `readPixels`.
 - Packet loss is read on the server with `GetPlayerPeerStatistics(src, 0) / 65536 * 100` (percent), sampled at kill time into `replay.net`, because the statistic only refreshes about every 10 seconds. Ping comes from `GetPlayerPing`.
+
+## Working On lib.callback Itself
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- For work on `lib.callback` itself: accept an answer only from the player who was asked, and keep an index of open requests per player so that a drop clears them without a scan.
+- Build a key from two parts with a separator (`name .. ":" .. src`): without it `"x1" .. 23` and `"x12" .. 3` are the same key.
+- Each request keeps its own id in a local. With one shared variable, a handler that yields answers whichever request came last.
+- `promise.state` is a number, 0 while open. A timeout that compares it with `"pending"` never fires, and `Citizen.Await` blocks for ever.
+- When a resource stops, drop every callback it registered: the stored function points into a dead resource.
+- A function passed in by another resource is called normally, `handler(...)`: the call waits by itself. Only code that has to keep every return value, a leading `nil` included, uses `Citizen.InvokeFunctionReference`; a handler that yields then answers with `__cfx_async_retval` inside `reply[1]`, not in `reply`.

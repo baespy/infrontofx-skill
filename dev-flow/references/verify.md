@@ -155,3 +155,9 @@ backup: _backup/<YYYY-MM-DD>/<resource>
 ```
 
 Drop empty lines, except "ตรวจแล้ว" (checked) and "ต้องลองในเกม" (needs in-game test), which must always be present
+
+## Proving A Save System
+
+- Proof for a save system: a throwaway server and database on other ports (schema only, never the live data), made-up players with a fixed amount of money and items, trades that neither make nor destroy value, and the process killed in the middle. Passed means that the total is unchanged and no save number went backwards.
+- Run that test at the real size and keep its log in a database table, because a committed row survives the kill. 64 players came out clean where 512 duplicated items.
+- Server Lua can be tested without FXServer: rewrite `+=` and the backtick hashes (not the backticks inside SQL text), load the real files, replace `Wait` with a scheduler on an artificial clock and `oxmysql` with one that really applies the SQL, then check the end state and not the prints.

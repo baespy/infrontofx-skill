@@ -100,7 +100,7 @@ was found by a person walking the map, not by a gate.
 
 ## 7. Props and Sollumz (headless Blender)
 
-- Export native .ydr headless with `export_assets(direct_export=True, target_formats={'NATIVE'})`; this needs PyMateria, which exists on Windows only. On Linux the call returns FINISHED but silently writes only XML.
+- Export native .ydr headless with `export_assets(direct_export=True, target_formats={'NATIVE'})`; this needs PyMateria, which exists on Windows only. Without it the call returns FINISHED but silently writes only XML; `tools/sollumz_bridge.py` then lets CodeWalker write the binary from that XML.
 - Sollumz shader trees read the UV layer named `UVMap 0`; another name renders untextured and exports with no warning. Add a `Color 1` vertex colour attribute (white) or the prop may draw dark.
 - `mesh.materials.clear()` resets every face's material index to 0 (glow faces become body faces). Save and restore indices.
 - In bmesh, adding a layer makes earlier layer handles stale: UVs written through them are dropped and faces render black. Re-fetch every handle. `bevel` and `triangulate` rebuild faces: track pieces by a face layer, not by face references.
@@ -146,7 +146,7 @@ was found by a person walking the map, not by a gate.
 
 - Blender renders from the pipeline use the default 36 mm sensor: any pixel-to-world camera model must use F = lens / 36 * width. A 32 mm assumption shrank every traced feature about 11 % toward the centre and every review said "pulled back". Overlay a known layout on a render to check it lands. [map_render.py]
 - A multi-cluster render writes an "all" folder that draws only the first cluster's pieces; pieces more than about 80 m away appear only in their own cluster folder. Grade from the folder of the piece each camera looks at (a yard was graded 1/10 "nothing built" from the wrong folder). [map_render.py]
-- A renderer silently drops any of your own models listed in its cache's missing-models file after ONE failed export, and drops their instances with no warning: night renders then show no light pools. After rebuilding models, render with the retry switch (`EZ_RENDER_RETRY=1`) and read `missing_models` in render.json before judging. [map_render.py]
+- A renderer silently drops any of your own models listed in its cache's missing-models file after ONE failed export, and drops their instances with no warning: night renders then show no light pools. After rebuilding models, render with the retry switch (`INF_RENDER_RETRY=1`) and read `missing_models` in render.json before judging. [map_render.py]
 - A build step may empty the exclusion list of replaced vanilla models, so a plain render of an assembled map draws the old vanilla block too. Write the strip list back before rendering.
 - Renders can come out south-up (rotate 180 for north-up). A camera 1,200 m up with lens 180 gives a near-orthographic plan at 10 px/m on 2400x1500.
 - Base-map renderers do not draw MLO interiors; use a dedicated interior view (with the interior's own lamps) before judging a game interior.

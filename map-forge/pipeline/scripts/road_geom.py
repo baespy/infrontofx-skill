@@ -1,4 +1,4 @@
-"""Road planning and geometry for map_road.py (ref road track).
+"""Road planning and geometry for map_road.py (road track).
 
 join candidates (vehicle path nodes on real roads) -> centreline (cubic Bezier from the road edge, radius-limited) ->
 vertical profile (grade-limited, never under the terrain) -> cross-sections (crown, kerb returns at the mouth,

@@ -1,8 +1,8 @@
-"""Multi-material MLO shell parts -> .ydr through headless Blender + Sollumz (ref building route).
+"""Multi-material MLO shell parts -> .ydr through headless Blender + Sollumz (building route).
 
-prop-pipeline makes one prop with default/normal_spec/emissive shaders; an MLO shell needs several drawables (exterior in
+prop pipeline makes one prop with default/normal_spec/emissive shaders; an MLO shell needs several drawables (exterior in
 limbo, one per room), many tiled PBR materials and a glass shader with alpha. Python side (map_mlo calls build()):
-PNG -> DDS (prop-pipeline textures.write_dds: DXT1/DXT5, power of two, full mip chain), then one `blender -b` run of this
+PNG -> DDS (prop pipeline textures.write_dds: DXT1/DXT5, power of two, full mip chain), then one `blender -b` run of this
 file exports every part (Sollumz native .ydr + CodeWalker XML), textures embedded.
 
 shell spec (map_mlo spec['shell']):
@@ -25,7 +25,7 @@ PROP_SCRIPTS = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'prop-forge
 def build(shell, out, max_side=1024):
     """Returns {'parts': [{'name', 'room', 'ydr', 'mesh'}], 'textures': {name: dds info}, 'normals': {name: scores}, 'log'}."""
     sys.path.insert(0, PROP_SCRIPTS)
-    import textures as ptex  # prop-pipeline's DDS writer and DirectX/OpenGL normal test
+    import textures as ptex  # prop pipeline's DDS writer and DirectX/OpenGL normal test
     from PIL import Image
     import numpy as np
     td = os.path.join(out, 'tex')
@@ -51,7 +51,7 @@ def build(shell, out, max_side=1024):
                 src = os.path.join(td, tname + '.dx.png')
                 Image.fromarray(a).save(src)
             dds = os.path.join(td, tname + '.dds')
-            tex[tname] = ptex.write_dds(src, dds, int(m.get('max_side', max_side)))   # per-material cap, e.g. a hero part's 2048 (ref D)
+            tex[tname] = ptex.write_dds(src, dds, int(m.get('max_side', max_side)))   # per-material cap, e.g. a hero part's 2048 
             if key == 'normal':
                 normals[tname] = ptex.convention_scores(src)
             e[key] = dds.replace('\\', '/')
@@ -65,7 +65,7 @@ def build(shell, out, max_side=1024):
     if os.path.exists(os.path.join(out, 'shell_result.json')):
         os.remove(os.path.join(out, 'shell_result.json'))
     with open(log, 'w', encoding='utf-8', errors='replace') as lf:
-        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1',  '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
+        r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', jp], stdout=lf, stderr=subprocess.STDOUT)
     res = json.load(open(os.path.join(out, 'shell_result.json'))) if os.path.exists(os.path.join(out, 'shell_result.json')) else None
     if r.returncode != 0 or not res or not res.get('ok'):
         raise RuntimeError('Blender shell export failed (exit %s): see %s' % (r.returncode, log))

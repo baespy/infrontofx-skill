@@ -1,4 +1,4 @@
-"""MLO (interior) route (ref): an interior = shell .ydr (prop-pipeline) + interior .ytyp (CMloArchetypeDef: entities,
+"""MLO (interior) route: an interior = shell .ydr (prop pipeline) + interior .ytyp (CMloArchetypeDef: entities,
 rooms with limbo 0, portals, entity sets) + collision .ybn in interior space with room ids + .ymap with a CMloInstanceDef.
 Every binary is made by CodeWalker from XML and read back through CodeWalker's typed classes (MapMlo.exe read).
 
@@ -7,7 +7,7 @@ Every binary is made by CodeWalker from XML and read back through CodeWalker's t
     python -I map_mlo.py vref <out dir>                            base-game reference: every MLO, instance and MLO ybn
 
 spec.json (all coordinates in interior space = the shell OBJ's frame, Z up after the OBJ Y-up turn, metres):
-  name        MLO archetype name (ez_ prefix). Files: <name>.ytyp, <name>.ybn (vanilla: physicsDictionary = MLO name,
+  name        MLO archetype name (inf_ prefix). Files: <name>.ytyp, <name>.ybn (vanilla: physicsDictionary = MLO name,
               391 of 391), <name>_shell.ydr, <name>_map.ymap
   out         output folder
   shell       {"mesh": visual .obj, "collision": optional simpler .obj (default the mesh), "thin_band": make_ybn option}
@@ -36,7 +36,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mapkit  # noqa: E402
-import mlo_gate  # noqa: E402  building checks (ref): textures, glass, windows, doors in collision, floors, timecycles, site
+import mlo_gate  # noqa: E402  building checks: textures, glass, windows, doors in collision, floors, timecycles, site
 from mlo_gate import base_arch_xml, inject, site_data  # noqa: E402,F401
 
 
@@ -229,7 +229,7 @@ def ymap_xml(m):
 
 
 def ymf_xml(m, ityps):
-    """Pack manifest for one MLO (ref), the shape of a community MLO that works in game: imap -> MLO ytyp and ytyp ->
+    """Pack manifest for one MLO, the shape of a community MLO that works in game: imap -> MLO ytyp and ytyp ->
     the base-game ytyps its entities use, both INTERIOR_DATA; Interiors -> the MLO's bounds (the .ybn named like the MLO)."""
     deps = ''.join('    <Item>%s</Item>\n' % t for t in ityps)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<CPackFileMetaData>\n <MapDataGroups itemType="CMapDataGroup" />\n'
@@ -262,7 +262,7 @@ def base_ityps(names):
 def ymf_check(path, m):
     """(ok, detail): the manifest read back by CodeWalker marks the MLO imap INTERIOR_DATA with the MLO ytyp and binds the
     MLO's bounds. Without it the game registers no interior proxy and the client crashes when the instance streams in
-    (null write at GTA5_b3889+93AFD7; ref runs)."""
+    (null write at GTA5_b3889+93AFD7)."""
     if not os.path.exists(path):
         return False, 'no %s' % os.path.basename(path)
     x = os.path.dirname(os.path.dirname(os.path.abspath(path))) + '/' + os.path.basename(path) + '.rb.xml'  # beside stream/, never in it
@@ -322,8 +322,8 @@ def build_model(spec, shell):
     q = mapkit.quat_heading(at.get('heading', 0.0))
     corners = mapkit.box_corners(shell['box'][0], shell['box'][1], (at['x'], at['y'], at['z']), q)
     smin, smax, emin, emax = mapkit.extents([{'corners': corners, 'lod': lod}])
-    # CMloInstanceDef rotation is stored as is: the game and CodeWalker apply it unconjugated (ref rays: the conjugate
-    # stood the citadel at +15 instead of -15; ref hall 116 deg off). Only CEntityDef rows outside an MLO store the conjugate.
+    # CMloInstanceDef rotation is stored as is: the game and CodeWalker apply it unconjugated (rays: the conjugate
+    # stood the citadel at +15 instead of -15; a hall 116 deg off). Only CEntityDef rows outside an MLO store the conjugate.
     rot = mapkit.ymap_rot(q) if spec.get('_inst_conj') else q  # '_inst_conj': mutation test, the old conjugated write
     inst = {'pos': [at['x'], at['y'], at['z']], 'rot': list(rot), 'heading': at.get('heading', 0.0), 'smin': smin.tolist(), 'smax': smax.tolist(), 'emin': emin.tolist(),
             'emax': emax.tolist(), 'exits': sum(1 for p in portals if p['to'] == 0)}
@@ -551,7 +551,7 @@ def run(spec_path, preview=True, mutations=False):
     os.makedirs(out + '/stream', exist_ok=True)
     T, t0 = {}, time.time()
 
-    # 1 shell .ydr(s): one prop-pipeline drawable (spec.shell.mesh), or several multi-material parts through
+    # 1 shell .ydr(s): one prop pipeline drawable (spec.shell.mesh), or several multi-material parts through
     #   mlo_shell (spec.shell.parts: exterior in limbo + one per room, tiled PBR materials, glass shader)
     t = time.time()
     parts_spec = spec['shell'].get('parts')
@@ -572,7 +572,7 @@ def run(spec_path, preview=True, mutations=False):
             r = subprocess.run([sys.executable, '-I', os.path.abspath(PROP), sp], capture_output=True, text=True)
             if r.returncode != 0:
                 print(r.stdout[-1500:] + r.stderr[-500:])
-                raise SystemExit('prop-pipeline gate failed for the shell (see %s/shell/build.log)' % out)
+                raise SystemExit('prop pipeline gate failed for the shell (see %s/shell/build.log)' % out)
         parts = [{'archetype': shell_name, 'room': 'limbo', 'ydr': ydr, 'mesh': spec['shell']['mesh']}]
     T['shell_ydr'] = time.time() - t
 
@@ -662,7 +662,7 @@ def build_and_gate(spec, base, out, T):
     bad = [p for p in m['portals'] if p['from'] < 0 or p['to'] < 0] + [e for e in m['entities'] if e['room_i'] < 0]
     pre.add('spec names resolve', not bad, 'portal rooms and entity rooms name existing rooms: %d unresolved' % len(bad))
 
-    # 3 ytyp: the shell's CBaseArchetypeDef (from prop-pipeline's ytyp, read by CodeWalker) + the CMloArchetypeDef
+    # 3 ytyp: the shell's CBaseArchetypeDef (from prop pipeline's ytyp, read by CodeWalker) + the CMloArchetypeDef
     t = time.time()
     if base.get('ytyp_shell'):
         sx = out + '/shell_ytyp.xml'
@@ -714,7 +714,7 @@ def build_and_gate(spec, base, out, T):
     mapkit.xml2bin(mx, ymap)
     T['ymap'] = T.get('ymap', 0) + time.time() - t
 
-    # 5b pack manifest: the game makes an interior proxy only for an imap its manifest marks INTERIOR_DATA (ref).
+    # 5b pack manifest: the game makes an interior proxy only for an imap its manifest marks INTERIOR_DATA.
     #    Ship the MLO ytyp through this manifest, not DLC_ITYP_REQUEST (the pair that survived in game).
     ymf = st + '/_manifest_%s.ymf' % name
     if os.path.exists(ymf):
@@ -988,14 +988,14 @@ def demo(outdir, mutations=False):
     bm = -Y - t / 2
     door = [[0.6, bm, zt], [0.6, bm, zt + 2.2], [-0.6, bm, zt + 2.2], [-0.6, bm, zt]]   # normal -Y: out of the main room
     inner = [[px, 0.5, zt], [px, 0.5, zt + 2.1], [px, -0.5, zt + 2.1], [px, -0.5, zt]]  # normal +X: main -> store
-    spec = {'name': 'ez_mlo_test', 'out': outdir + '/build', 'shell': {'mesh': outdir + '/shell.obj', 'collision': outdir + '/shell_col.obj', 'thin_band': 0},
+    spec = {'name': 'inf_mlo_test', 'out': outdir + '/build', 'shell': {'mesh': outdir + '/shell.obj', 'collision': outdir + '/shell_col.obj', 'thin_band': 0},
             'rooms': [{'name': 'main', 'bbMin': [-X - t / 2, -Y - t / 2, f / 2], 'bbMax': [px, Y + t / 2, zc + t / 2]},
                       {'name': 'store', 'bbMin': [px, -Y - t / 2, f / 2], 'bbMax': [X + t / 2, Y + t / 2, zc + t / 2]}],
             'portals': [{'from': 'main', 'to': 'limbo', 'corners': door}, {'from': 'main', 'to': 'store', 'corners': inner}],
             'entities': [{'archetype': 'prop_table_03', 'pos': [-1.5, 0.8, zt], 'on_floor': zt, 'heading': 0, 'room': 'main'},
                          {'archetype': 'prop_chair_01a', 'pos': [-1.5, -0.3, zt], 'on_floor': zt, 'heading': 0, 'room': 'main'},
                          {'archetype': 'prop_chair_01a', 'pos': [2.8, 1.8, zt], 'on_floor': zt, 'heading': 90, 'room': 'store'}],
-            'entity_sets': [{'name': 'ez_mlo_test_boxes', 'entities': [{'archetype': 'prop_box_wood02a', 'pos': [2.9, -2.2, zt], 'on_floor': zt, 'heading': 0, 'room': 'store'}]}],
+            'entity_sets': [{'name': 'inf_mlo_test_boxes', 'entities': [{'archetype': 'prop_box_wood02a', 'pos': [2.9, -2.2, zt], 'on_floor': zt, 'heading': 0, 'room': 'store'}]}],
             'at': {'x': 1200.0, 'y': -3100.0, 'z': -40.0, 'heading': 30.0}, 'lod_dist': 100}
     sp = outdir + '/spec.json'
     json.dump(spec, open(sp, 'w'), indent=1)

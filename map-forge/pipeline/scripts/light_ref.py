@@ -1,4 +1,4 @@
-"""light_ref (ref): value ranges of real GTA V lights, from a LightDump scan of base-game drawables.
+"""light_ref: value ranges of real GTA V lights, from a LightDump scan of base-game drawables.
 
     python -I light_ref.py <wide.jsonl> <out light_ranges.json> [--examples examples.json]
 
@@ -125,27 +125,5 @@ def main():
     print('REF models=%d with_lights=%d lights=%d -> %s' % (out['models_scanned'], out['models_with_lights'], out['lights'], a[1]))
 
 
-def _fast():
-    """studio-fast.exe light-ref (optional accelerator, not included): main() in Rust, same files and stdout
-    STUDIO_FAST=off forces Python; STUDIO_FAST=<path> picks another exe; any failure
-    (exit 4 = an input it cannot match byte for byte; it writes nothing then): False, and main() runs."""
-    import os
-    import subprocess
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return False
-    try:
-        r = subprocess.run([exe, 'light-ref'] + sys.argv[1:], capture_output=True)
-        if r.returncode != 0:
-            sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, r.stderr[:300].decode('utf-8', 'replace').strip()))
-            return False
-        sys.stdout.write(r.stdout.decode('utf-8'))
-        return True
-    except Exception as e:  # noqa: BLE001 - locked/missing exe: the Python below still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return False
-
-
 if __name__ == '__main__':
-    _fast() or main()
+    main()

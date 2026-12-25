@@ -1,6 +1,6 @@
 #!/bin/bash
 # Edit a game car and check it with two independent readers + renders.
-# usage: edit_check.sh <car> <workdir> [paint r,g,b]        needs CAR_VANILLA (your extracts), EZ_CW_DIR, BLENDER
+# usage: edit_check.sh <car> <workdir> [paint r,g,b]        needs CAR_VANILLA (your extracts), INF_CW_DIR, BLENDER
 set -e
 [ $# -ge 2 ] || { sed -n '2,3p' "$0"; exit 2; }
 CAR=$1; W=$2; PAINT=${3:-0.08,0.22,0.55}

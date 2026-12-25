@@ -8,6 +8,8 @@
     { "file": "sv_give_money.lua", "expect": ["give-client-value"] },
     { "file": "sv_unvalidated.lua", "expect": ["unvalidated-payload"] },
     { "file": "sv_source_yield.lua", "expect": ["source-after-yield"] },
+    { "file": "sv_command_ace.lua", "expect": ["ace-command-object"] },
+    { "file": "sv_command_good.lua", "forbid": ["ace-command-object"] },
     { "file": "sv_lifecycle_net.lua", "expect": ["net-event-lifecycle"] },
     { "file": "sv_broadcast_loop.lua", "expect": ["broadcast-in-loop", "players-poll"] },
     { "file": "sv_loop_no_yield.lua", "expect": ["loop-no-yield"] },

@@ -163,7 +163,7 @@ function ItemServer:Reload()
 end
 ```
 
-Push the change to online players as one shared diff, not each player's full inventory (300 items to 50 players measured 1.04 MB against 3.3 KB, b3sty).
+Push the change to online players as one shared diff, not each player's full inventory (300 items to 50 players measured 1.04 MB against 3.3 KB, external).
 
 ## Linked Trade Save
 
@@ -217,11 +217,18 @@ The server sets a small visual state on `Player(src).state`, each client renders
 ```lua
 function AttachClient:OnState(bagName, value)
     self:ClearBag(bagName)
+    local token = {}
+    self.PlayerState.latest[bagName] = token
     if type(value) ~= "table" then
         return
     end
+    local deadline = GetGameTimer() + 5000
     local player = GetPlayerFromStateBagName(bagName)
-    if player == 0 then
+    while (player == 0 or not DoesEntityExist(GetPlayerPed(player))) and GetGameTimer() < deadline do
+        Wait(100)
+        player = GetPlayerFromStateBagName(bagName)
+    end
+    if self.PlayerState.latest[bagName] ~= token or player == 0 or not DoesEntityExist(GetPlayerPed(player)) then
         return
     end
     self:Render(bagName, player, value)
@@ -232,4 +239,12 @@ AddStateBagChangeHandler("attach", nil, function(bagName, _, value)
 end)
 ```
 
-Clear by bag name first (the player may not resolve when the key is cleared), and clear again on stream-out, player drop and `onResourceStop`.
+The handler can run before the player exists on this client and does not run again, so it waits with a limit and stops when a newer value took over. Clear by bag name first (the player may not resolve when the key is cleared), and clear again on stream-out, player drop and `onResourceStop`.
+
+## Wire Names, Shared Limits, Imports
+
+- Date: 2026-12-25
+
+- Small numbers instead of long names on the wire: sort the names once at load, number them, and send the number. Without the sort the server and the client number them differently.
+- A limit for every net event of the server can live in one shared file that all resources load first: it replaces `RegisterNetEvent` and `AddEventHandler` in that Lua state, so no handler changes. Guard only names that were net-registered, keep one raw handler per event, and start each real handler with `Citizen.CreateThreadNow`, or the limit is counted once per handler. JS and C# resources are not covered.
+- `@other/file.lua` is read from the disk of any known resource, started or not. A changed import reaches a resource only when that resource starts again.

@@ -17,6 +17,7 @@ class Pipeline {
             prop: "prop-forge/pipeline/scripts",
             map: "map-forge/pipeline/scripts",
             car: "car-forge/scripts",
+            anim: "anim-forge/scripts",
             livery: "car-forge/scripts/livery",
             tools: "tools",
         };
@@ -89,7 +90,7 @@ class Pipeline {
 
     codewalker() {
         const good = (path) => path && this.dlls.every((name) => existsSync(join(path, name)));
-        return [process.env.EZ_CW_DIR, join(this.root, "tools", "cw"), join(this.cache, "codewalker")].find(good) || "";
+        return [process.env.INF_CW_DIR, join(this.root, "tools", "cw"), join(this.cache, "codewalker")].find(good) || "";
     }
 
     bash() {
@@ -110,7 +111,7 @@ class Pipeline {
         const drives = ["C", "D", "E", "F", "G"];
         const tails = ["Program Files (x86)/Steam/steamapps/common/Grand Theft Auto V", "SteamLibrary/steamapps/common/Grand Theft Auto V", "Program Files/Epic Games/GTAV", "Epic Games/GTAV", "Program Files/Rockstar Games/Grand Theft Auto V"];
         const guesses = this.windows ? drives.flatMap((drive) => tails.map((tail) => `${drive}:/${tail}`)) : [];
-        return this.first([process.env.EZ_GTA_DIR, ...guesses]);
+        return this.first([process.env.INF_GTA_DIR, ...guesses]);
     }
 
     find() {
@@ -126,13 +127,13 @@ class Pipeline {
         const found = this.find();
         const values = {
             BLENDER: found.blender,
-            EZ_CW_DIR: found.codewalker,
+            INF_CW_DIR: found.codewalker,
             CSC: found.compiler,
-            EZ_GTA_DIR: found.game,
+            INF_GTA_DIR: found.game,
             PROP_SCRIPTS: join(this.root, this.suites.prop),
-            EZ_SNAPSHOT_ROOT: process.env.EZ_SNAPSHOT_ROOT || join(this.cache, "map-snapshot"),
+            INF_SNAPSHOT_ROOT: process.env.INF_SNAPSHOT_ROOT || join(this.cache, "map-snapshot"),
             INFRONTOFX_CACHE: this.cache,
-            STUDIO_FAST: "off",
+            POWERSHELL_TELEMETRY_OPTOUT: "1",
             PYTHONUTF8: "1",
             PYTHONDONTWRITEBYTECODE: "1",
         };
@@ -150,7 +151,7 @@ class Pipeline {
             ["Blender", found.blender, "install Blender, or set BLENDER"],
             ["Sollumz", found.sollumz, "install the Sollumz add-on in that Blender"],
             ["browser modules", this.modulesReady() ? join(this.cache, "node") : "", "node scripts/pipeline.mjs setup"],
-            ["GTA V folder", found.game, "set EZ_GTA_DIR"],
+            ["GTA V folder", found.game, "set INF_GTA_DIR"],
         ];
         for (const [name, value, fix] of rows) {
             console.log(`${value ? "READY  " : "MISSING"} ${name.padEnd(22)} ${value || fix}`);
@@ -160,6 +161,7 @@ class Pipeline {
             "build a prop": Boolean(this.shell()) && has("modules", "codewalker", "blender", "sollumz"),
             "place and check a map": has("modules", "codewalker", "compiler", "game"),
             "render or build a map": this.windows && has("modules", "codewalker", "compiler", "game", "blender", "sollumz"),
+            "build an animation": Boolean(this.shell()) && has("modules", "codewalker"),
             "check UI, make boards": this.modulesReady(),
             "build a car": this.windows && has("modules", "codewalker", "blender", "sollumz") && Boolean(process.env.CAR_VANILLA),
         };
@@ -316,14 +318,14 @@ class Pipeline {
     }
 
     list(suite) {
-        const names = readdirSync(join(this.root, this.suites[suite])).filter((name) => /\.(py|ps1|sh)$/.test(name));
+        const names = readdirSync(join(this.root, this.suites[suite])).filter((name) => /\.(py|ps1|sh|mjs)$/.test(name));
         console.log(`${suite}: ${names.join(" ")}`);
         return 0;
     }
 
     start(suite, name, args) {
         const folder = join(this.root, this.suites[suite]);
-        const script = this.first(["", ".py", ".sh", ".ps1"].map((tail) => join(folder, name + tail)).filter((path) => existsSync(path) && statSync(path).isFile()));
+        const script = this.first(["", ".py", ".sh", ".ps1", ".mjs"].map((tail) => join(folder, name + tail)).filter((path) => existsSync(path) && statSync(path).isFile()));
         if (!script) {
             console.error(`no script "${name}" in ${suite}`);
             this.list(suite);
@@ -336,6 +338,7 @@ class Pipeline {
         const inBlender = /^(import bpy|from bpy)\b/m.test(code) && !code.slice(0, 6000).includes(`python -I ${basename(script)}`);
         const commands = {
             py: inBlender ? [found.blender, ["-b", "--factory-startup", "--python-exit-code", "1", "-P", slash, "--", ...args]] : [found.python, ["-I", "-X", "utf8", slash, ...args]],
+            mjs: [process.execPath, [script, ...args]],
             sh: [this.bash(), [slash, ...args]],
             ps1: [this.shell() || "powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args]],
         };
@@ -352,14 +355,14 @@ class Pipeline {
     }
 
     async test(name) {
-        if (name === "prop") {
-            return this.start("prop", "selftest", []);
+        if (["prop", "anim", "car"].includes(name)) {
+            return this.start(name, "selftest", []);
         }
         const work = join(this.cache, "pipeline-test");
         mkdirSync(work, { recursive: true });
         const python = this.find().python;
         const folder = join(this.root, this.suites.map);
-        const jobs = [["region_selftest"], ["lodlights_selftest", join(work, "lodlights")], ["game_check_selftest", "--fast"], ["selftest", join(work, "map")]];
+        const jobs = [["region_selftest"], ["lodlights_selftest", join(work, "lodlights")], ["game_check_selftest"], ["selftest", join(work, "map")]];
         const results = await Promise.all(jobs.map(([name, ...args]) => new Promise((done) => {
             const child = spawn(python, ["-I", "-X", "utf8", join(folder, `${name}.py`), ...args], { env: this.environment(), windowsHide: true });
             let text = "";
@@ -386,7 +389,7 @@ class Pipeline {
         if (this.suites[first]) {
             return name ? this.start(first, name, args) : this.list(first);
         }
-        console.log("node scripts/pipeline.mjs doctor | setup | test [prop] | mcp [bridge|launch]\nnode scripts/pipeline.mjs <prop|map|car|livery|tools> [script] [arguments]");
+        console.log("node scripts/pipeline.mjs doctor | setup | test [prop|anim|car] | mcp [bridge|launch]\nnode scripts/pipeline.mjs <prop|map|car|livery|anim|tools> [script] [arguments]");
         return first ? 2 : 0;
     }
 }

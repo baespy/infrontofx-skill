@@ -1,24 +1,16 @@
-"""Seamless procedural PBR textures for kit pieces (ref): no download, no paid generator, crisp at any size.
+"""Seamless procedural PBR textures for kit pieces: no download, no paid generator, crisp at any size.
 
     python -I texgen.py <kind> <out_prefix> [--size 1024] [--seed 7] [--tint r,g,b]
         kind: marble (polished white stone with grey veins) | gold (cast metal, fine brushed grain)
-              | slab (marble cut into slabs with joint grooves, running bond: --cols/--rows per tile, ref)
+              | slab (marble cut into slabs with joint grooves, running bond: --cols/--rows per tile)
               | water (dark teal, soft ripples) | goldenv, skyenv (small environment maps for a *_reflect shader)
         writes <out_prefix>_Diffuse.png, _Rough.png, _nor_gl.png (OpenGL convention, like Poly Haven nor_gl);
         goldenv/skyenv write only <out_prefix>_Env.png
 
 Every map tiles: noise is built in the frequency domain (an FFT of random phases is periodic by construction) and veins
 use integer wave counts across the tile, so nothing breaks at the edges. Why: the CC0 stone on hand had no polished
-veined marble, and Gemini's pre-grade gate read the tinted plaster stand-in as "blurry matte cement" (ref).
+veined marble, and Gemini's pre-grade gate read the tinted plaster stand-in as "blurry matte cement".
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'texgen'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, 2 + "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or (_r.returncode == 2 and b'unknown subcommand' in _r.stderr)):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import argparse
 import os
 
@@ -80,7 +72,7 @@ def gold(n, rng, tint, rough0=0.28):
 def slab(n, rng, tint, veins_k=0.6, cols=2, rows=2, joint_px=None, bond=True):
     """Marble cut into cols x rows slabs per tile. Each slab takes a different window of the vein field (periodic, so
     every window is seamless) and a slightly different tone; joints are narrow dark grooves, every other row shifted by
-    half a slab (running bond). cols/rows are integers so the tile repeats without a break (ref)."""
+    half a slab (running bond). cols/rows are integers so the tile repeats without a break."""
     col, rough, nor = marble(n, rng, tint, veins_k)
     cw, ch = n / cols, n / rows
     out_c, out_r = np.empty_like(col), np.empty_like(rough)
@@ -186,7 +178,7 @@ def main():
     save(rough, a.out + '_Rough.png', False)
     save(nor, a.out + '_nor_gl.png', False)
     # seam check: the step across the wrap (column n-1 -> 0, row n-1 -> 0) must look like an ordinary step inside the tile.
-    # ref: compared by the 99th percentile as well as the mean, because a joint groove is a legitimate steep step
+    # compared by the 99th percentile as well as the mean, because a joint groove is a legitimate steep step
     c = np.asarray(Image.open(a.out + '_Diffuse.png'), float).mean(axis=2)
     steps_in = np.concatenate([np.abs(np.diff(c, axis=1)).ravel(), np.abs(np.diff(c, axis=0)).ravel()])
     steps_edge = np.concatenate([np.abs(c[:, 0] - c[:, -1]), np.abs(c[0, :] - c[-1, :])])
@@ -196,7 +188,7 @@ def main():
     if a.kind == 'slab':
         # a joint sits exactly on the wrap line: the step there must equal the step at the same joint pixel of the next
         # joint inside the tile (columns n/cols, rows n/rows), not an ordinary pixel step
-        jc, jr = a.size // a.cols % a.size, a.size // a.rows % a.size   # ref: cols/rows 1 = joint on the wrap (was IndexError)
+        jc, jr = a.size // a.cols % a.size, a.size // a.rows % a.size   # cols/rows 1 = joint on the wrap (was IndexError)
         ref = np.concatenate([np.abs(c[:, jc] - c[:, jc - 1]), np.abs(c[jr, :] - c[jr - 1, :])])
         ok = abs(steps_edge.mean() - ref.mean()) <= 0.25 * ref.mean() + 1.0
         inner, p_in = ref.mean(), np.percentile(ref, 99)

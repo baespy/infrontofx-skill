@@ -22,9 +22,10 @@ Answers "what can I use" from the files on disk, never from memory, so the list 
 | เขียนโค้ด FiveM | `infrontofx`, `dev-flow`, `terse` |
 | หน้าตา UI | `ui-forge` |
 | ความลื่น / performance | `perf-forge`, `perf-architect` |
-| ปั้น 3D และแมพ | `sculpt-forge`, `prop-forge`, `map-forge`, `car-forge`, `weapon-forge` |
+| ปั้น 3D และแมพ | `sculpt-forge`, `prop-forge`, `map-forge`, `car-forge`, `anim-forge`, `weapon-forge` |
 | แบบให้เลือก และกราฟิก | `concept-forge`, `poster-forge` |
 | ช่วยเหลือ | `help-inf-skills` |
+| ลงมาพร้อมกัน (ปลั๊กอินของผู้เขียนเอง) | `companions` from the script: `superpowers`, `ponytail`, `unslop`, `impeccable` |
 | อื่นๆ ในโปรเจกต์ | any `source: project` skill the script finds that is not above |
 
 A skill the script finds but the table does not name goes under its closest group; never drop one.

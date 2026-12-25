@@ -3,8 +3,8 @@ Generalised from a single-map collision script; with one material and no rooms
 the output is byte-identical to it.
 
     python make_ybn.py <mesh.json> <out.ybn.xml>
-    dotnet ../ezxml/bin/ezxml.dll xml2ybn <out.ybn.xml> <out.ybn>
-    dotnet ../ezxml/bin/ezxml.dll ybnrooms <out.ybn> --expect 0,1,2,3
+    the CodeWalker XML converter: xml2ybn <out.ybn.xml> <out.ybn>
+    the CodeWalker XML converter: ybnrooms <out.ybn> --expect 0,1,2,3
 
 mesh.json
   verts      [[x, y, z], ...]  world space, or local to "frame"

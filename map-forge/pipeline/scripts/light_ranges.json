@@ -1,5 +1,5 @@
 {
- "source": "<WORK_DIR>/job-mapkit/lights/ref/wide.jsonl",
+ "source": "22,759 lights of the base game (light_ref.py)",
  "models_scanned": 6579,
  "models_with_lights": 1367,
  "lights": 22759,

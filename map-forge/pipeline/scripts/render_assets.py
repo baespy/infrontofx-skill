@@ -1,7 +1,7 @@
-"""Asset side of map_render.py / map_catalog.py (ref): the render_assets.exe bridge, the per-name model cache and
+"""Asset side of map_render.py / map_catalog.py: the render_assets.exe bridge, the per-name model cache and
 the live-server snapshot index.
 
-Cache root: env EZ_MAPRENDER_CACHE or %LOCALAPPDATA%/infrontofx/maprender/cache
+Cache root: env INF_MAPRENDER_CACHE or %LOCALAPPDATA%/infrontofx/maprender/cache
     models/<key>.json + .bin   one textured model (all geometries of the high LOD, model space)
     tex/<txd>/<texture>.png    textures at most 512 px (embedded ones under "@<key>")
     scenes/<id>.csv            base-game entities of a region (render_assets.exe S rows)
@@ -28,8 +28,8 @@ import mapkit  # noqa: E402
 
 LOCAL = os.environ.get('LOCALAPPDATA', os.path.expanduser('~')).replace('\\', '/')
 EXE = LOCAL + '/infrontofx/maprender/render_assets.exe'
-CACHE = os.environ.get('EZ_MAPRENDER_CACHE', LOCAL + '/infrontofx/maprender/cache').replace('\\', '/')
-SNAPSHOT_PTR = os.environ.get('EZ_MAP_SNAPSHOT_PTR', (os.environ.get('EZ_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json')  # ref: render against a what-if copy of the live maps
+CACHE = os.environ.get('INF_MAPRENDER_CACHE', LOCAL + '/infrontofx/maprender/cache').replace('\\', '/')
+SNAPSHOT_PTR = os.environ.get('INF_MAP_SNAPSHOT_PTR', (os.environ.get('INF_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json')  # render against a what-if copy of the live maps
 MODEL_EXT = ('.ydr', '.yft')
 
 
@@ -53,7 +53,7 @@ def ensure_exe():
 
 class Loose:
     """name.ext -> path over several folders. The NEWEST file of a name wins (a model rebuilt in its source folder must beat
-    the older copy in the build's stream/ folder, ref); equal mtimes: the earlier folder wins. render_assets.exe takes the
+    the older copy in the build's stream/ folder); equal mtimes: the earlier folder wins. render_assets.exe takes the
     first folder that holds a name, so where the newest file is not in the first folder holding that name, hard links of the
     winners (same mtime, so the same cache key) go into a pick folder that is passed first in `dirs`."""
 
@@ -132,9 +132,9 @@ def save_names(names, cache=CACHE):
 
 def load_missing(cache=CACHE):
     """Requests render_assets.exe could not resolve or export before (an unknown hash, an escrow-encrypted file):
-    skipped on later runs so one bad name does not cost a 15-50 s CodeWalker start every time. EZ_RENDER_RETRY=1 retries."""
+    skipped on later runs so one bad name does not cost a 15-50 s CodeWalker start every time. INF_RENDER_RETRY=1 retries."""
     p = cache + '/missing.json'
-    if os.environ.get('EZ_RENDER_RETRY') or not os.path.exists(p):
+    if os.environ.get('INF_RENDER_RETRY') or not os.path.exists(p):
         return {}
     with open(p, encoding='utf-8') as f:
         return json.load(f)

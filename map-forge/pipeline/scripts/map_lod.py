@@ -1,20 +1,20 @@
-"""LOD chain for new map pieces (ref): HD drawables -> drawable LOD levels, merged LOD and SLOD1 models with a baked diffuse,
+"""LOD chain for new map pieces: HD drawables -> drawable LOD levels, merged LOD and SLOD1 models with a baked diffuse,
 an HD ymap and a LOD ymap with real parent links, then the gate. Nothing here touches a server.
 
     python -I map_lod.py spec.json [--from pieces|place|lodmesh|slod|build|ymaps|gate]
 
 spec.json:
-  name, out            ymap base name (ez_ prefix) and the work folder
+  name, out            ymap base name (inf_ prefix) and the work folder
   world                [world csv, vanilla csv] for the real ground (mapkit.World)
   region               [x0, y0, x1, y1] of the ground to load
   pieces               {archetype: {"source": "<.blend|.glb|.fbx|.obj>", "yaw_deg": 0, "height_m": null, "lods": [0.34, 0.13],
-                         "lod_dists": [45, 100], "lod_dist": 180, "collision": "box"}}   built by prop-pipeline (build_prop.py), run in parallel
+                         "lod_dists": [45, 100], "lod_dist": 180, "collision": "box"}}   built by prop pipeline (build_prop.py), run in parallel
   placements           [{"id", "archetype", "x", "y", "heading", "z_hint": 2.0}]   z comes from the real ground under the point
   lod                  optional overrides: hd_lod_dist, lod_dist, slod_dist, orphan_lod_dist, cluster_m, lod_ratio, slod_over_lod, lod_tex,
                        slod_tex, lod_min_dim_m, slod_min_dim_m, slod ("auto" | true | false),
-                       lod_method ("decimate" | "box": one smallest-rectangle prism per piece, for box-shaped compounds; ref)
+                       lod_method ("decimate" | "box": one smallest-rectangle prism per piece, for box-shaped compounds)
 Steps (seconds of each go to report.json): pieces -> place (ground + overlap with the real map) -> cluster -> lodmesh (Blender: merge, decimate,
-bake) -> slod -> build (LOD models become .ydr/.ytyp through the same prop-pipeline) -> ymaps (HD + LOD, xml2bin) -> gate (lod_gate.py).
+bake) -> slod -> build (LOD models become .ydr/.ytyp through the same prop pipeline) -> ymaps (HD + LOD, xml2bin) -> gate (lod_gate.py).
 Exit 0 only when the gate passed.
 """
 import concurrent.futures
@@ -53,7 +53,7 @@ def build_prop(spec, out):
     sp = os.path.join(out, 'spec.json')
     json.dump(spec, open(sp, 'w'), indent=1)
     code, txt = sh([sys.executable, '-I', os.path.join(PROP, 'build_prop.py'), sp])
-    if code != 0:   # several Blender runs enabling the Sollumz add-on at once sometimes lose the race (ref): one retry
+    if code != 0:   # several Blender runs enabling the Sollumz add-on at once sometimes lose the race: one retry
         code, txt = sh([sys.executable, '-I', os.path.join(PROP, 'build_prop.py'), sp])
     return code, txt
 
@@ -146,7 +146,7 @@ def main():
             results = {n: f.result() for n, f in futs.items()}
         bad = {n: r[1][-600:] for n, r in results.items() if r[0] != 0}
         if bad:
-            raise SystemExit('prop-pipeline failed for %s' % json.dumps(bad, indent=1))
+            raise SystemExit('prop pipeline failed for %s' % json.dumps(bad, indent=1))
         state['level_tuning'] = {n: r[2] for n, r in results.items()}
         state['pieces'] = {n: {'ydr': fw(os.path.join(s['out'], 'stream', n + '.ydr')), 'ytyp': fw(os.path.join(s['out'], 'stream', n + '.ytyp'))} for n, s in jobs.items()}
         done('pieces', t0, built=len(jobs), final_lods={n: s.get('lods') for n, s in jobs.items()}, attempts={n: len(v) for n, v in state['level_tuning'].items()})
@@ -250,7 +250,7 @@ def main():
         state['slod_model']['members'] = members
         done('slod', t0, model=(state['slod_model']['name'], state['slod_model']['hd_tris'], state['slod_model']['tris']), ratio=round(ratio, 4))
 
-    # ---- build: the LOD models go through prop-pipeline like any prop (no collision, base-game LOD archetype flags)
+    # ---- build: the LOD models go through prop pipeline like any prop (no collision, base-game LOD archetype flags)
     if STEPS.index(start) <= 4:
         t0 = time.time()
         mods = list(state.get('lod_models', [])) + ([state['slod_model']] if state.get('slod_model') else [])
@@ -266,7 +266,7 @@ def main():
             results = {n: f.result() for n, f in futs.items()}
         bad = {n: t[-600:] for n, (c, t) in results.items() if c != 0}
         if bad:
-            raise SystemExit('prop-pipeline failed for LOD models: %s' % json.dumps(bad, indent=1))
+            raise SystemExit('prop pipeline failed for LOD models: %s' % json.dumps(bad, indent=1))
         state['lod_files'] = {s['name']: {'ydr': fw(os.path.join(s['out'], 'stream', s['name'] + '.ydr')), 'ytyp': fw(os.path.join(s['out'], 'stream', s['name'] + '.ytyp'))} for s in jobs}
         done('build', t0, built=len(jobs))
 
@@ -392,7 +392,7 @@ def preview(spec, state, out, P):
     def far_enough(cam, ents, need):
         return min(np.linalg.norm(np.array(cam) - np.array(e['pos'])) for e in ents) >= need
 
-    # the near shot frames the biggest HD piece (ref: this looked for the ref test piece '*block' by name
+    # the near shot frames the biggest HD piece (this looked for the test test piece '*block' by name
     # and stopped every other site with StopIteration; a name rule would also frame a small 'curb_block', review)
     b1 = max(hd, key=lambda e: state['pinfo'].get(e['archetype'], {}).get('dim', 0.0))
     gnear = world.ground(b1['pos'][0] + 38 * direction[0], b1['pos'][1] + 38 * direction[1], b1['pos'][2], up=6, down=8)

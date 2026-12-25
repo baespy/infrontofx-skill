@@ -1,15 +1,15 @@
-"""Area route (ref): a new piece of map (plaza, platform, building shell) = .ydr + .ytyp (prop-pipeline) + world-space
+"""Area route: a new piece of map (plaza, platform, building shell) = .ydr + .ytyp (prop pipeline) + world-space
 .ybn collision (<KIT>/tools/mapcol/make_ybn.py, house layout) + .ymap (map_build.py), every file read back.
 
     python -I map_area.py area.json [--no-preview]
 
 area.json:
-  name        archetype name (ez_ prefix); the ymap is <name>_map, the collision <name>_col
+  name        archetype name (inf_ prefix); the ymap is <name>_map, the collision <name>_col
   out         output folder
   mesh        visual model (.obj/.glb/.fbx/.blend), front +Y, origin at the base centre, metres
   collision   collision mesh (.obj, same frame; default: the visual mesh). Keep it simple: floors and walls
   at          {"x", "y", "heading"}; the base is snapped to the real ground (map_build gate checks it)
-  world       live-map snapshot CSVs (as map_build); max_tris, texture_max, lod_dist (default 300) go to prop-pipeline
+  world       live-map snapshot CSVs (as map_build); max_tris, texture_max, lod_dist (default 300) go to prop pipeline
 Steps: prop (build_prop.py, collision none) -> ground z -> collision .ybn (make_ybn + MapKit xml2bin + read-back:
 triangle count and world box) -> ymap + gate + preview (map_build.py with the ybn in archetypes).
 Writes <out>/area.json (seconds per step, checks). Exit 0 only when every step passed.
@@ -31,30 +31,6 @@ PROP = os.path.join(os.path.dirname(HERE), '..', '..', 'prop-forge', 'pipeline',
 MAKE_YBN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/mapcol/make_ybn.py'
 
 
-def _fast(a):
-    """studio-fast.exe map-area (optional accelerator, not included): main() in Rust, same stdout, stderr,
-    exit code and side files. STUDIO_FAST=off forces Python; STUDIO_FAST=<path>
-    picks another exe; exit 4 (or any unexpected failure) returns None so the Python path below answers."""
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return None
-    try:
-        child_env = dict(os.environ, STUDIO_FAST_PY=sys.executable)
-        r = subprocess.run([exe, 'map-area'] + list(a), capture_output=True, env=child_env)
-        if r.returncode not in (0, 1):
-            sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, ' '.join(r.stderr[:300].decode('utf-8', 'replace').split())))
-            return None
-        if r.stdout:
-            sys.stdout.write(r.stdout.decode('utf-8'))
-        if r.stderr:
-            sys.stderr.write(r.stderr.decode('utf-8'))
-        return r.returncode
-    except Exception as e:  # noqa: BLE001 - locked/missing exe: the Python path still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return None
-
-
 def read_obj(path):
     v, f = [], []
     for ln in open(path, encoding='utf-8', errors='replace'):
@@ -63,7 +39,7 @@ def read_obj(path):
             continue
         if p[0] == 'v':
             # OBJ is Y-up; Blender's importer (and so the .ydr) turns (x, y, z) into (x, -z, y). Do the same here, or the
-            # collision lies flat while the model stands up (ref: the test stage became a wall and only the
+            # collision lies flat while the model stands up (the test stage became a wall and only the
             # visual/collision agreement check caught it)
             x_, y_, z_ = (float(x) for x in p[1:4])
             v.append([x_, -z_, y_])
@@ -76,16 +52,13 @@ def read_obj(path):
 
 
 def main(path, preview=True):
-    rc = _fast([path] + ([] if preview else ['--no-preview']))
-    if rc is not None:
-        return rc
     a = json.load(open(path, encoding='utf-8'))
     out, name = a['out'], a['name']
     os.makedirs(out, exist_ok=True)
     T, checks = {}, []
     t0 = time.time()
 
-    # 1 visual prop through prop-pipeline (its own gate: lint, CodeWalker read-back, triangles, archetype)
+    # 1 visual prop through prop pipeline (its own gate: lint, CodeWalker read-back, triangles, archetype)
     t = time.time()
     pspec = {'name': name, 'out': os.path.join(out, 'prop').replace('\\', '/'), 'source': {'type': 'file', 'path': a['mesh']},
              'max_tris': a.get('max_tris', 20000), 'texture_max': a.get('texture_max', 1024), 'collision': 'none',
@@ -95,7 +68,7 @@ def main(path, preview=True):
     r = subprocess.run([sys.executable, '-I', os.path.abspath(PROP), sp], capture_output=True, text=True)
     T['prop'] = time.time() - t
     ok = r.returncode == 0
-    checks.append({'check': 'prop-pipeline gate', 'ok': ok, 'detail': (r.stdout.strip().splitlines() or ['?'])[-1][:300]})
+    checks.append({'check': 'prop pipeline gate', 'ok': ok, 'detail': (r.stdout.strip().splitlines() or ['?'])[-1][:300]})
     if not ok:
         print(r.stdout[-1500:] + r.stderr[-500:])
         return finish(out, T, checks, t0)
@@ -121,7 +94,7 @@ def main(path, preview=True):
     # 3 collision ybn in world space, read back
     t = time.time()
     cv, cf = read_obj(a.get('collision') or a['mesh'])
-    # prop-pipeline puts the origin at the base centre (XY box centre, lowest z = 0): apply the same shift to the
+    # prop pipeline puts the origin at the base centre (XY box centre, lowest z = 0): apply the same shift to the
     # collision, measured on the visual mesh when it is an OBJ
     ref = np.array(read_obj(a['mesh'])[0] if a['mesh'].lower().endswith('.obj') else cv, float)
     shift = np.array([(ref[:, 0].min() + ref[:, 0].max()) / 2, (ref[:, 1].min() + ref[:, 1].max()) / 2, ref[:, 2].min()])

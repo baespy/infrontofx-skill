@@ -193,7 +193,7 @@ function testTools() {
     }
     const doctor = run("scripts/pipeline.mjs", ["doctor"]);
     check("pipeline doctor lists every tool", doctor.status === 0 && doctor.stdout.includes("build a car") && doctor.stdout.includes("Sollumz"), doctor.stdout + doctor.stderr);
-    for (const [suite, script] of [["prop", "build_prop.py"], ["map", "map_build.py"], ["car", "car_build.py"], ["livery", "uvraster.py"]]) {
+    for (const [suite, script] of [["prop", "build_prop.py"], ["map", "map_build.py"], ["car", "car_build.py"], ["livery", "uvraster.py"], ["anim", "anim_build.py"]]) {
         const listed = run("scripts/pipeline.mjs", [suite]);
         check(`pipeline lists ${suite}`, listed.stdout.includes(script), listed.stdout + listed.stderr);
     }

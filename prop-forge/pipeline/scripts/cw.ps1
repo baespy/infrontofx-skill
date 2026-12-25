@@ -1,7 +1,7 @@
-# XML <-> RSC7 binary for FiveM prop files through CodeWalker.Core (Windows PowerShell 5.1). From ref job-aurora, used by prop-pipeline (ref).
+# XML <-> RSC7 binary for FiveM prop files through CodeWalker.Core (Windows PowerShell 5.1). Used by the prop, map, car and animation tools.
 #   powershell -File cw.ps1 toxml  <file.ydr|yft|ycd|ytd|ytyp> <outDir>   -> <outDir>\<name>.xml (textures as .dds beside it)
 #   powershell -File cw.ps1 frombin <file.xml> <outFile>              -> <outFile> (type from <name>.<ydr|yft|ycd|ytd|ytyp>.xml;
-#   yft added in ref (cars).
+#   yft added for cars.
 #                                                                        textures are read from the folder of the xml)
 param(
     [Parameter(Mandatory = $true)][ValidateSet('toxml', 'frombin')][string]$Mode,
@@ -9,7 +9,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Out
 )
 $ErrorActionPreference = 'Stop'
-$dll = $env:EZ_CW_DIR
+$dll = $env:INF_CW_DIR
 if (-not $dll) { $dll = Join-Path $PSScriptRoot '..\..\..\tools\cw' }
 foreach ($n in 'SharpDX.dll', 'SharpDX.Mathematics.dll', 'CodeWalker.Core.dll') { [void][Reflection.Assembly]::LoadFrom((Join-Path $dll $n)) }
 $In = (Resolve-Path -LiteralPath $In).Path

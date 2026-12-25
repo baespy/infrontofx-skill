@@ -1,4 +1,4 @@
-"""Renders of a LOD chain from the written binaries, with the model the game would draw at each distance (ref). Blender, no window:
+"""Renders of a LOD chain from the written binaries, with the model the game would draw at each distance. Blender, no window:
 
     blender -b --factory-startup -P lod_preview.py -- <cfg.json>
 
@@ -23,12 +23,7 @@ from mathutils import Quaternion, Vector
 
 
 def eevee(sc):
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            return
-        except TypeError:
-            pass
+    SollumzBridge.engine(sc)
 
 
 def level_for(lv, d):

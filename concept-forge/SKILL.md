@@ -85,6 +85,7 @@ Keep the board. Work out only the picked design: missing views one change at a t
 
 | Need | Open |
 | --- | --- |
+| Every spec field, how designs differ, UI boards at true size | `references/spec.md` |
 | Engine limits, real sizes, light, colours that work in GTA V | `references/gta-look.md` |
 | Prompting an image model, with sources | `references/prompting.md` |
 | Form, size and usual faults per kind of job | `references/templates.md` |

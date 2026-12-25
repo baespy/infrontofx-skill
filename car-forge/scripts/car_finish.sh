@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # After car_build.py (or car_edit.py): make the game files, check them, render them.
 #   car_finish.sh <build dir with native/> <name> <ytd> <out dir> <donor model> <donor handling> <calibration harness.json> [paint r,g,b] [--drop-flag F]...
-# <calibration harness.json> = car_harness.py run on the donor game car itself (see SKILL.md). Needs CAR_VANILLA and EZ_CW_DIR.
+# <calibration harness.json> = car_harness.py run on the donor game car itself (see SKILL.md). Needs CAR_VANILLA and INF_CW_DIR.
 # Steps (each writes into <out dir>):
 #   1. CodeWalker re-save with geometries split at 5000 vertices (cwxml_split.py) -> yft/
 #   2. resource pack (car_pack.py) -> pack/<name>/
@@ -16,7 +16,7 @@ shift 8 2>/dev/null || shift $#
 T=$(cd "$(dirname "$0")" && pwd)
 BL=${BLENDER:-blender}
 command -v "$BL" >/dev/null || { echo "set BLENDER to the Blender executable"; exit 2; }
-CWPS=${PROP_SCRIPTS:-$T/../../prop-forge/pipeline/scripts}/cw.ps1; [ -f "$CWPS" ] || { echo "cw.ps1 not found: copy the prop-pipeline skill beside this one or set PROP_SCRIPTS"; exit 2; }
+CWPS=${PROP_SCRIPTS:-$T/../../prop-forge/pipeline/scripts}/cw.ps1; [ -f "$CWPS" ] || { echo "cw.ps1 not found: copy the prop pipeline beside this one or set PROP_SCRIPTS"; exit 2; }
 CW="powershell -NoProfile -ExecutionPolicy Bypass -File $CWPS"
 mkdir -p "$OUT/yft/x" "$OUT/yft/s" "$OUT/rb"
 for f in "$NAME" "${NAME}_hi"; do

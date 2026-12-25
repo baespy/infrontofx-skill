@@ -1,4 +1,4 @@
-"""Automatic gate for a built .ymap (ref). Called by map_build.py; can re-run alone:
+"""Automatic gate for a built .ymap. Called by map_build.py; can re-run alone:
 
     python -I map_gate.py <out>/build.json
 
@@ -8,10 +8,10 @@ real ped/prop ground under it), overlap (oriented box vs live collision + visibl
 extents (file extents contain every entity box and its LOD distance and equal the recomputed values), names (prefix,
 not an existing stream name, not reserved), borrowed (only when the spec names resources it modifies or removes).
 Soft checks are warnings: LOD sanity, declared-only archetype sizes, footprint slope.
-ref: visible-ground (the drawable ground mesh must not cover a ground piece: pad, road, floor, a thin slab or
+visible-ground (the drawable ground mesh must not cover a ground piece: pad, road, floor, a thin slab or
 "ground_piece": true; tolerance.visible_m, default 0.05; other pieces only get a warning), attach (an entity fixed
 to a parent with attach_to sits on parent + offset; the pair is not an overlap).
-ref: soft WARNs `foliage` (X and T collision rows tagged FOLIAGE anywhere in nested @ chains intersecting a
+soft WARNs `foliage` (X and T collision rows tagged FOLIAGE anywhere in nested @ chains intersecting a
 placement's oriented box), `unread-model` (live E rows inside the oriented footprint + 0.35 m and entity height
 z window whose archetype has no triangles/box, separating "no model file" from "model file unreadable"), and
 `txd-unverified` (unverified textureDictionary, e.g. external or old snapshot predating ytd listing); hard check
@@ -44,7 +44,7 @@ _PAIR = {}
 
 
 def _vkey(p):
-    """30 cm voxel of each point packed into one int64 (same cells as the tuple set it replaces; ref: the set lookups
+    """30 cm voxel of each point packed into one int64 (same cells as the tuple set it replaces; the set lookups
     were 24.8 M Python steps for 62 entities and grow with the square of the entity count)"""
     k = np.floor(np.asarray(p, float).reshape(-1, 3) / 0.3).astype(np.int64) + (1 << 20)
     return (k[:, 0] << 42) | (k[:, 1] << 21) | k[:, 2]
@@ -63,7 +63,7 @@ def _pair_init(ents, models):
 
 
 def _pair_inside(ij):
-    """surface points of one new entity inside the other's solid, for a pair that stands within 30 cm (ref: run in a pool)"""
+    """surface points of one new entity inside the other's solid, for a pair that stands within 30 cm (run in a pool)"""
     ents, models, clear = _PAIR['ents'], _PAIR['models'], ij[2]
 
     def solid(k):
@@ -126,7 +126,7 @@ def _parse_foliage_tag(tag):
 
 
 def _load_foliage(csv_paths, world):
-    """Collect FOLIAGE collision boxes (X) and triangles (T) from world CSVs in one pass (ref 7b).
+    """Collect FOLIAGE collision boxes (X) and triangles (T) from world CSVs in one pass .
     Reuses existing fresh .cache.pkl beside big CSVs (no second text parse of 400 MB snapshots, no new caches);
     streams uncached CSVs once in binary chunks. ybn rows are world-space; ydrcol rows are placed via world.entities."""
     boxes, ydrcol_b, seen_b = [], {}, set()
@@ -485,7 +485,7 @@ def _vanilla_ytds():
     """Base-game textureDictionary hashes from the local maprender catalogue (build <= 3095, source='vanilla').
     Returns (found {hash: label}, checked_label_or_None, unavailable_note_or_None)."""
     local = os.environ.get('LOCALAPPDATA', os.path.expanduser('~')).replace('\\', '/')
-    cache = os.environ.get('EZ_MAPRENDER_CACHE', local + '/infrontofx/maprender/cache').replace('\\', '/')
+    cache = os.environ.get('INF_MAPRENDER_CACHE', local + '/infrontofx/maprender/cache').replace('\\', '/')
     found = {}
     db = cache + '/catalog.sqlite'
     csv = cache + '/catalog_vanilla.csv'
@@ -526,14 +526,14 @@ def _vanilla_ytds():
 
 
 def _check_txd(build, world, get_snap_inv):
-    """Hard check `txd` + soft `txd-unverified` (ref): check every archetype in THIS build's new .ytyp files.
+    """Hard check `txd` + soft `txd-unverified`: check every archetype in THIS build's new .ytyp files.
     Only spec archetypes + extra_stream + files this build wrote count as shipped (never stale files in out/stream).
     Hard FAIL: missing spec .ytyp input, unreadable .ytyp, .ytyp with 0 archetypes, or missing textureDictionary when
     it matches own_hashes, build prefix (when ytd inventory is available or no server snapshot exists), or is hash-only
     with snapshot ytd_listed=true. Old snapshots without ytd_listed downgrade prefix-only and unnamed hashes to soft
     `txd-unverified` ('snapshot predates ytd listing, take a new snapshot'); own_hashes stays hard."""
     spec, ents = build['spec'], build['entities']
-    prefix = (spec.get('prefix', 'ez_') or '').lower()
+    prefix = (spec.get('prefix', 'inf_') or '').lower()
     stream_dir = os.path.dirname(build['ymap']) if build.get('ymap') else ''
     ytyps = {}       # basename.lower() -> preferred binary path
     hint_xmls = []   # optional sibling .ytyp.xml paths for human-readable name lookup (hash-verified)
@@ -714,12 +714,12 @@ def run(build, world=None):
     gtol, clear = tol.get('ground_m', 0.10), tol.get('clear_m', 0.05)
     vtol = tol.get('visible_m', 0.05)
     atol = tol.get('attach_m', 0.05)
-    if world is None:  # map_build passes the World it already loaded (ref: the gate loaded it a second time)
+    if world is None:  # map_build passes the World it already loaded (the gate loaded it a second time)
         world = mapkit.World(build['world'], region=build['region'])
     res, per = [], {e['id']: {'id': e['id'], 'archetype': e['archetype']} for e in ents}
     models = dict(world.models)  # real shapes: snapshot ydrs + base-game models MapVanilla dumped for these archetypes
     if build.get('archetypes_csv') and os.path.exists(build['archetypes_csv']):
-        fresh = {}  # this build's own model files replace a same-name snapshot model (ref: world.models holds arrays)
+        fresh = {}  # this build's own model files replace a same-name snapshot model (world.models holds arrays)
         for p_ in mapkit.read_rows([build['archetypes_csv']]).get('T', []):
             k, n = p_[1].split(':', 1)
             if k == 'ydr':
@@ -809,7 +809,7 @@ def run(build, world=None):
                     fz.append(gg[0])
             if fz and max(fz) - min(fz) > 0.3:
                 slope_warn.append('%s: ground under the footprint varies %.2f m' % (e['id'], max(fz) - min(fz)))
-        # visible ground (ref): the drawable ground mesh across the footprint against the piece's base and top
+        # visible ground: the drawable ground mesh across the footprint against the piece's base and top
         if not attached:
             size = bbmax - bbmin
             is_ground = e['ground_piece'] if 'ground_piece' in e else bool(size[2] <= 0.5 and min(size[0], size[1]) >= 2.0)
@@ -858,7 +858,7 @@ def run(build, world=None):
         h = np.maximum(half - shrink, 0.01)
         floor_top = (floor_g if floor_g is not None else bottom) + 0.15
         # raise the box bottom above the floor band so resting on the ground is not a hit
-        # (an entity fixed to a parent has no ground band: nothing of it is floor; ref review)
+        # (an entity fixed to a parent has no ground band: nothing of it is floor)
         lo_z = -half[2] if attached else max(-half[2], floor_top - (e['pos'][2] + centre_local[2]))
         hz = (half[2] - lo_z) / 2
         cz = (half[2] + lo_z) / 2
@@ -883,7 +883,7 @@ def run(build, world=None):
             if rest:
                 oapprox.append('%s: near %s' % (e['id'], ', '.join(rest[:5])))
     # new entities against each other: real shapes when both models are known, else bounding boxes (warning)
-    # (ref: pairs whose boxes cannot touch are skipped and model samples are cached; 435 pairs of far-apart kiosks
+    # (pairs whose boxes cannot touch are skipped and model samples are cached; 435 pairs of far-apart kiosks
     # cost 200 s of the 30-point gate before)
     spread = [(b.mean(0), float(np.linalg.norm(b.max(0) - b.min(0))) / 2) for b in boxes]
     touching, close = [], []
@@ -925,7 +925,7 @@ def run(build, world=None):
                 pj = (samples(j)[1] @ Rj.T + np.array(ents[j]['pos']) - np.array(ents[i]['pos'])) @ Ri
                 if np.isin(_vkey(pj), occ).any():
                     # the voxels only say "within 30 cm": modular kit pieces are built to touch at their seams
-                    # (ref), so a real overlap needs surface points of one inside the other's solid beyond clear
+                    #, so a real overlap needs surface points of one inside the other's solid beyond clear
                     close.append((i, j, clear))
                 continue
             Ri = mapkit.rot_matrix(ents[i]['q'])
@@ -1049,7 +1049,7 @@ def run(build, world=None):
     res.append(check('extents', m and not xb, xb or 'extents contain every box and LOD range, equal the computed values, flags 0/1'))
 
     # 6 names
-    prefix = spec.get('prefix', 'ez_')
+    prefix = spec.get('prefix', 'inf_')
     nb = []
     new_names = [build['name']] + build.get('new_archetypes', [])
     allow = {k.lower(): v for k, v in (spec.get('allow_names') or {}).items()}   # name -> reason: a base-game override keeps its original name on purpose
@@ -1089,7 +1089,7 @@ def run(build, world=None):
             snap_inv_box.append(_snapshot_inventory(build['world']))
         return snap_inv_box[0]
 
-    # 7b texture dictionaries for new .ytyp archetypes (hard txd + soft txd-unverified, ref)
+    # 7b texture dictionaries for new .ytyp archetypes (hard txd + soft txd-unverified)
     try:
         res.extend(_check_txd(build, world, get_snap_inv))
     except Exception as ex:  # noqa: BLE001 - hard FAIL verdict must come back instead of losing gate.json
@@ -1101,9 +1101,9 @@ def run(build, world=None):
     if lw:
         res.append(check('lod', False, lw, hard=False))
 
-    # shortcut: soft checks only; any error here becomes a WARN so the hard verdicts above always come back (ref review)
+    # shortcut: soft checks only; any error here becomes a WARN so the hard verdicts above always come back (review)
     try:
-        # 9 foliage boxes/triangles & unread-model entities (soft, ref)
+        # 9 foliage boxes/triangles & unread-model entities (soft)
         fnames, flos, fhis, ftnames, ftris = _load_foliage(build['world'], world)
         ftlo = ftris.min(1) if len(ftris) else np.zeros((0, 3))
         fthi = ftris.max(1) if len(ftris) else np.zeros((0, 3))

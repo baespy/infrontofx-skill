@@ -1,4 +1,4 @@
-"""4x super-resolution for concept art before it becomes a texture (ref round 3: jagged, unsharp texture).
+"""4x super-resolution for concept art before it becomes a texture.
 
 Concept turnarounds from Gemini/ChatGPT are ~390 px wide per view, so a 2 m prop got about 400 px/m and soft,
 stair-stepped light strips once magnified. Real-ESRGAN x4plus_anime_6B (BSD-3, xinntao) restores clean edges on
@@ -7,7 +7,7 @@ illustration-style art; plain bicubic only makes the blur bigger.
     python -I upscale.py <in.png> <out.png> [--model PATH] [--tile 256]
 
 Library use: `upscale4(bgr_uint8) -> bgr_uint8` (alpha is not handled; pass RGB). CPU torch, ~10-40 s per view.
-Model weights: <WORK_DIR>/_models/RealESRGAN_x4plus_anime_6B.pth (sha256 f872d837...99da,
+Model weights (set PROPKIT_ESRGAN to the file): RealESRGAN_x4plus_anime_6B.pth (sha256 f872d837...99da,
 github.com/xinntao/Real-ESRGAN/releases v0.2.2.4) or env PROPKIT_ESRGAN.
 """
 import argparse

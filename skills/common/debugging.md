@@ -44,3 +44,22 @@
 - `resmon 1` (client ms), `profiler record 500` + `profiler view`.
 - `restart <resource>` and `ensure <resource>` in server console; watch for stop/start cleanup leaks (doubled blips/points = missing cleanup).
 - NUI devtools: `nui_devtools` or remote debugging port in the FiveM client.
+
+## What A Message Means
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- `Access denied` for `resmon`, `profiler` or `netEventLog` in F8: these are developer commands. Start the game with `+set moo 31337`. `cl_drawPerf` works without it.
+- `FiveM has stopped responding (script deadloop)`: a client loop ran 45 seconds without a yield. Ask the player for the script stack in that message, it names the resource and the event.
+- `native <16 hex digits>: exception at address ...`: a native crashed on a wrong argument. It ends only that thread or handler. Look the hash up with `node scripts/natives.mjs` and fix the argument instead of hiding it with `pcall`.
+- `Tried to access invalid entity: N`: a server getter on a deleted handle. For handle `0` it returns 0 without this line.
+- `Invalid ref call attempt`: a function that came from another resource is gone, because that resource stopped or the function was kept in a state bag.
+- `Execution of function reference in script host failed`: the provider had just restarted and your `onResourceStart` handler used the old export. Move the call to `onServerResourceStart`.
+- `Keeping existing #typ <name> as it is in use`: a changed `.ytyp` was not taken over by this client. It needs a reconnect.
+- `unknown font file`: the `.gfx` was not streamed yet when `RegisterFontFile` ran. That name is lost until the player reconnects.
+- `makeWheelFunction: No such entity` and `makeTrainFunction: ...` in F8: a wheel or train native got a dead vehicle.
+- A blank error from an export means that it failed before its first yield. After a yield the real message does reach the caller.
+- `netEventLog` is written before the size check and before the server's limiter: a `C->S` line proves only that the script called the native. `TriggerLatentServerEvent` never appears. Print in the server handler.
+- Log the whole reason in `playerDropped`. After a timeout it can list up to 7 of the largest packets that were not confirmed, by event name and size: the largest is the first suspect.
+- A state bag update dropped by the limiter is logged on the channel `sbag-update-dropped`.
+- "Works for me, not for others" on a networked entity: compare the routing bucket and the scope of both players first, and print `NetworkGetEntityOwner` at the moment of use, not at creation.

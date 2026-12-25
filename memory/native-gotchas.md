@@ -1,12 +1,12 @@
 # Native Gotchas
 
-### InvokeNative BOOL is 1/0
+### BOOL returns: what the manifest decides
 
-- Date: 2026-10-18
+- Date: 2026-12-25 (replaces three older notes that disagreed)
 - Game build: any
-- Symptom: `if Citizen.InvokeNative(hash, ped) then` always true.
-- Cause: BOOL returns numeric `0`/`1`; `0` is truthy in Lua.
-- Fix: compare `== 1`.
+- Symptom: `== 1` never matches in one resource, `== true` never matches in another, and `if value then` is always true in a third.
+- Cause: with `use_experimental_fxv2_oal` in the manifest a named native returns a real `true` or `false`. Without it, and always with a bare `Citizen.InvokeNative`, it returns `1` or `false`. Only `Citizen.ResultAsInteger()` gives `1` or `0`, and `0` is truthy in Lua. `IsVehicleTyreBurst` gave `true` on this server on 2026-11-23, which fits a manifest with that flag (not checked).
+- Fix: test with `if value then`, never `== 1` or `== true`. With `ResultAsInteger` compare `~= 0`.
 
 ### Float subtype required
 
@@ -65,8 +65,7 @@
 - Date: 2026-11-23
 - Game build: any
 - Symptom: `IsVehicleTyreBurst(...) == 1` was always false, so the HUD burst-tyre indicator never lit.
-- Cause: generated CfxLua natives return `true`/`false`. The 1/0 rule above only applies to raw `Citizen.InvokeNative`.
-- Fix: compare `== true`, or accept both (`v == true or v == 1`).
+- Cause and fix: BOOL returns, first entry of this file. Plain truthiness is right in both modes.
 
 ### Linter crashes on paths with brackets
 
@@ -102,7 +101,7 @@
 ### GetEntityModel returns 0 inside entityCreating
 
 - Date: 2026-11-27
-- Game build: reported for FiveM artifact 30707 (client-created vehicles, citizenfx/fivem#4053), RedM 1491 (peds and objects, #2944, #2241); imported from b3sty-skill, not reproduced on this server
+- Game build: reported for FiveM artifact 30707 (client-created vehicles, citizenfx/fivem#4053), RedM 1491 (peds and objects, #2944, #2241); taken from an outside source, not reproduced on this server
 - Symptom: `GetEntityModel(entity)` is `0` for a valid network entity while `entityCreating` runs, so a model allowlist rejects legitimate entities.
 - Cause: creation data may not have reached the server when the event fires.
 - Fix: never reject or `CancelEvent()` on a `0` model. Check what is known at creation (type, source, routing bucket) and recheck the model in `entityCreated` or a thread keyed by the handle; once the entity exists it cannot be cancelled, so delete it after `DoesEntityExist` if the recheck fails. Never `Wait` inside `entityCreating`.
@@ -111,8 +110,8 @@
 
 - Date: 2026-11-27
 - Game build: any
-- Symptom: two sources disagree. This server (2026-11-23, `IsVehicleTyreBurst`) saw `true` and `false` from a named native, so `== 1` never matched. b3sty-skill reports `1` or `false` from named natives and bare `Citizen.InvokeNative`, and `1` or `0` with `Citizen.ResultAsInteger()`, where `0` is truthy.
-- Cause: not settled; it may depend on the native or the artifact codegen.
+- Symptom: two sources disagree. This server (2026-11-23, `IsVehicleTyreBurst`) saw `true` and `false` from a named native, so `== 1` never matched. an outside source reports `1` or `false` from named natives and bare `Citizen.InvokeNative`, and `1` or `0` with `Citizen.ResultAsInteger()`, where `0` is truthy.
+- Cause: the manifest flag `use_experimental_fxv2_oal` (first entry of this file).
 - Fix: test BOOL with plain truthiness (`if native(x) then`) for named natives, never `== true` or `== 1`; with `ResultAsInteger` compare `~= 0`. Print `type(native(x))` once on the running build before writing a stricter comparison.
 
 ### Server InvokeNative with a game hash returns nothing

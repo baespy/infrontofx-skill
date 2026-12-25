@@ -1,15 +1,15 @@
-"""Spec -> .ymap (+ the new archetypes' ytyp/ydr/ybn beside it) -> CodeWalker read-back -> gate -> preview (ref).
+"""Spec -> .ymap (+ the new archetypes' ytyp/ydr/ybn beside it) -> CodeWalker read-back -> gate -> preview.
 
     python -I map_build.py spec.json [--no-preview] [--sheets N]
 
 --sheets N renders only the first N cluster sheets (every placements_*.json is still written); default all.
 
 spec.json keys:
-  name         ymap name (prefix ez_ by default), also the stream folder's file name
+  name         ymap name (prefix inf_ by default), also the stream folder's file name
   out          output folder (stream/ holds what a resource would stream)
   world        list of world CSVs from `python -I mapkit.py dump <out.csv> <live map files...>` (the live-map snapshot);
                world_files: raw .ybn/.ydr/.ymap/.ytyp files to dump into <out>/world.csv instead
-  archetypes   new .ytyp/.ydr/.ybn files to ship (prop-pipeline output or area route); their sizes come from the ytyp;
+  archetypes   new .ytyp/.ydr/.ybn files to ship (prop pipeline output or area route); their sizes come from the ytyp;
                a kit's shared .ytd (kit_txd.py) goes here too and is copied to stream/ unread
   declared     {"<archetype>": {"bbmin": [..], "bbmax": [..], "lod": 100, "note": "where the size came from"}} for
                base-game props without a file on this PC (gate warns: declared, not proven)
@@ -30,7 +30,7 @@ spec.json keys:
                --names); only upward faces count, each footprint point is compared with the collision at its own x, y,
                and a point standing far above the others (a bench, a kerb) is left out of the lift; falls back to the
                collision with a gate warning when no visible mesh is found.
-  tolerance    {"ground_m": 0.10, "clear_m": 0.05, "visible_m": 0.05, "attach_m": 0.05}; prefix "ez_"; reserved [names]
+  tolerance    {"ground_m": 0.10, "clear_m": 0.05, "visible_m": 0.05, "attach_m": 0.05}; prefix "inf_"; reserved [names]
   borrow_check {"root": "<resources folder>", "targets": ["map_x"]} when the job modifies or removes live resources
   site         {"cx", "cy", "half", "base_z"} preview framing (default: around the placements)
 Writes <out>/build.json, readback.csv, gate.json, report.json (seconds per step), preview/ (top, oblique, sheet).
@@ -135,15 +135,15 @@ def main(spec_path, preview=True, sheets_limit=None):
         else:
             xyq[p['id']] = ((p['x'], p['y']), local_q(p))
     xy_of = {k: v[0] for k, v in xyq.items()}
-    # one box per placement (ref): a job spread over the map loads only the ground around its points
+    # one box per placement: a job spread over the map loads only the ground around its points
     region = [[xy_of[p['id']][0] - 60, xy_of[p['id']][1] - 60, xy_of[p['id']][0] + 60, xy_of[p['id']][1] + 60] for p in pl]
 
-    # new archetypes (prop-pipeline / area route output) are read first: they need no world
+    # new archetypes (prop pipeline / area route output) are read first: they need no world
     t = time.time()
     new, new_names, stream_files, has_acsv = {}, [], [], False
     if spec.get('archetypes'):
         acsv = os.path.join(out, 'archetypes.csv')
-        # a shared texture dictionary (.ytd, prop-pipeline kit_txd.py) is shipped, not dumped: MapKit has no .ytd reader (ref)
+        # a shared texture dictionary (.ytd, prop pipeline kit_txd.py) is shipped, not dumped: MapKit has no .ytd reader
         dump_files = [f for f in spec['archetypes'] if not f.lower().endswith('.ytd')]
         if dump_files:
             mapkit.dump(dump_files, acsv)
@@ -181,7 +181,7 @@ def main(spec_path, preview=True, sheets_limit=None):
         print('vanilla: ' + mapkit.vanilla(regions, vcsv, served, want))
         worlds.append(vcsv)
         # real models of the base-game props standing near each placement (server ymaps and base game): without them
-        # such props are only boxes and a hit is a warning (ref real-session: kiosk inside prop_parking_hut_2)
+        # such props are only boxes and a hit is a warning (real-session: kiosk inside prop_parking_hut_2)
         near_r = spec.get('near_model_radius', 12)
         vrows, vblocks = mapkit.read_rows_fast([vcsv])
         rows = {k: wrows.get(k, []) + vrows.get(k, []) for k in ('A', 'E')}

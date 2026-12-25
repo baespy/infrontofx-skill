@@ -5,7 +5,7 @@ In game, a court floor at median 4.05 with white walls read as too bright (blown
 python -I tools/lightcheck.py [out.png]    exit 1 when less than NEED of the surface samples reach MIN, or a piece of 200+ samples has a median over MAXMED"""
 import sys, json, glob, math, os
 import numpy as np
-B = (sys.argv[2] if len(sys.argv) > 2 else os.environ.get('EZ_BUILD', '.')).rstrip('/') + '/'; MIN, NEED, STEP, MAXMED = 0.5, 0.97, 1.5, 1.8
+B = (sys.argv[2] if len(sys.argv) > 2 else os.environ.get('INF_BUILD', '.')).rstrip('/') + '/'; MIN, NEED, STEP, MAXMED = 0.5, 0.97, 1.5, 1.8
 spec = {}
 for f in glob.glob(B + 'lights/spec*.json'): spec.update({k: v['lights'] for k, v in json.load(open(f))['models'].items()})
 Ls = []                                                     # world pos, world dir, intensity, range, exp, cos inner, cos outer (point: cos -2)

@@ -1,6 +1,6 @@
 # Server Facts
 
-What FXServer really does, for code that already follows the house rules. Read from the FXServer source by b3sty (citizenfx/fivem `7ed0acb0`, Legacy server) and reworded for this pack. Details and examples: `node scripts/lookup.mjs <words>`.
+What FXServer really does, for code that already follows the house rules. Read from the FXServer source (citizenfx/fivem `7ed0acb0`, Legacy server) and reworded for this pack.
 
 ## Natives That Only Ask A Client
 
@@ -44,11 +44,11 @@ What FXServer really does, for code that already follows the house rules. Read f
 - All convars of the `server.cfg` tree are read before the first resource starts. A wrong value is a wrong name or path, not the order.
 - A name once written with `setr` or `sets` stays public until the server restarts, even after `set`: never reuse it for a secret.
 - Read engine booleans with `GetConvarInt(name, 0) == 1`.
-- When a command name is taken, `RegisterCommand` swaps the handler but keeps the old `restricted` value, so an admin command can inherit open access. Prefix names and check the ACE inside. A command and a convar never share a name.
+- When a command name is taken, `RegisterCommand` swaps the handler but keeps the old `restricted` value, so an admin command can inherit open access. Prefix names and check an ACE object of your own inside (`<resource>.admin`), never `command.<name>`: that one is open to everybody after an unrestricted registration. A command and a convar never share a name.
 
 ## What Things Cost
 
-Timed by b3sty on FXServer 38435 (Linux). Another CPU moves the numbers, hardly the ratios.
+Timed on FXServer 38435 (Linux), not on this server. Another CPU moves the numbers, hardly the ratios.
 
 | Operation | Time |
 | --- | --- |
@@ -64,3 +64,43 @@ Timed by b3sty on FXServer 38435 (Linux). Another CPU moves the numbers, hardly 
 - One export call costs a thousand function calls: inside a resource call methods, across resources ask once for a list. 200 export calls in one tick are 6 of its 50 ms.
 - A thread is for something that waits long; short work for many goes in one loop, sliced by time (`os.nanotime()`, about 8 ms, then `Wait(0)`), not by count.
 - Tables never shrink: replace one that spiked. `table.create` takes both numbers. `s = s .. x` in a loop is quadratic: `table.concat`.
+
+## FiveM For GTAV Enhanced
+
+Documented by Cfx, not tested here. Check before a resource moves to Enhanced.
+
+- A freed player id can go to the next player at once: compare the identifier after every yield.
+- `stream_enhanced/` replaces the whole `stream/` folder instead of adding to it.
+- NUI callbacks accept only the resource's own page.
+- State bag handlers fire only while the entity exists; join and leave events reach a client only for players in range.
+- Send rate is `sv_syncTickRate`. Mumble needs `setr sv_mumble true`. Asset Escrow is not there yet.
+
+## More On Server Natives
+
+- Also only requests to the owning client: `SetEntityRotation`, `SetEntityVelocity`, `ApplyForceToEntity`, `SetPlayerModel`, `SetPlayerControl`, `SetPlayerInvincible`, `SetPlayerWantedLevel`, `SetPedIntoVehicle`, `SetPedComponentVariation`, `SetPedPropIndex`, `SetPedConfigFlag`, `SetPedToRagdoll`, `RemoveWeaponFromPed`, `SetPedAmmo`, `SetCurrentPedWeapon`, `ClearPedTasks`, `ClearPedTasksImmediately`, `SetVehicleColours`, `SetVehicleBodyHealth`.
+- Pass a ped, never a server id: forwarded setters accept `src` in place of the ped, but getters raise `Tried to access invalid entity`.
+- Call `GetVehicleNeonColour` only after `GetEntityType(entity) == 2`. On anything else it reads a null pointer, which `pcall` cannot catch. `-1, -1, -1` means no neon.
+- `GetGamePool` on the server knows `CPed`, `CVehicle`, `CObject` and `CNetObject`. `CPickup` or a typo gives unrelated or empty results without an error; real pickups are in `CObject`.
+- `TempBanPlayer` and `FlagServerAsPrivate` are documented but do nothing. Kick with `DropPlayer` and keep your own ban list for `playerConnecting`.
+- Vehicle speed read on the server moves in steps of 0.0625 m/s and ends near 128 m/s per axis: a speed check needs a margin and cannot see more.
+
+## More On Event Delivery
+
+- From `playerJoining` on, `TriggerClientEvent` needs no `Wait`: a loading client collects its events and handles all of them together after its last script. Put `os.time()` into notices and countdowns, and let the client drop the old ones.
+- An event from the client above 384 KiB is never sent. F8 prints `Serialization of the ... packet failed` and Lua gets no error.
+- Server commands typed or executed by a client (also with `ExecuteCommand` in a script) are limited apart from events. Above 7 per second (burst 14) they are lost silently; above 25 per second (burst 45) or 1 KiB per second (burst 8 KiB) the player is kicked with `Reliable server command overflow.`. A single command ends at 4096 bytes. Use events for loops and held keys.
+- A latent transfer is blind: no progress, no end, no failure, no way to cancel it, and it simply vanishes when the player leaves. For a progress bar send numbered parts as normal events and have the last one confirmed.
+- `bps` counts for each event and each recipient: ten transfers at 25000 are 250 KB per second to one player, so queue them per player. One transfer never passes about 2 MB per second.
+- Latent uploads do not get past the event limiter: each finished one counts against its own 50 per second (burst 200), and above that the complete data is lost without a message.
+- `onResourceStop` on the server is too late to tell the own client script anything: it is stopped before the event runs. Client cleanup goes into `onResourceStop` on the client.
+
+## More On Restart, Folders, Manifest
+
+- A resource never stops or restarts itself. `StopResource` refuses its own name, but stopping something it depends on, or `ExecuteCommand("restart " .. scriptname)`, closes the Lua state in the middle of the call. Let another resource do it.
+- While `server.cfg` is still running, `ensure x` does not restart a started resource, also not through `ExecuteCommand`. Use `stop x`, then `start x`.
+- Moving a resource folder and running `refresh` stops the resource and everything that depends on it, and leaves it stopped at the new place: `ensure` it afterwards.
+- A resource folder sits in `resources/` itself or under a `[bracket]` folder. Inside a plain folder it is never found, because that folder counts as a resource.
+- `fxmanifest.lua` cannot call natives or decide anything: an unknown name there just stores metadata and gives back a function. A test such as `GetConvar("x", "no") == "yes"` never holds and prints nothing. Such choices belong in the scripts.
+- Call a provider by its real name, not by one it takes over with `provide`. An export cached under the provided name is never refreshed: after a provider restart every call fails until your resource restarts too.
+- `sets` values are the exception to early reading: they exist only once their line of `server.cfg` has run.
+- Enhanced, also documented and not tested here: entity lockdown has a mode `full` that blocks local dummy objects of clients too, `sv_syncTickRate` is 60 (1 to 120), KVP files have to be migrated (`citizenfx/kvdb-migrator`), and C# runs on .NET 10.

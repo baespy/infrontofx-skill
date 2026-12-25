@@ -1,8 +1,8 @@
-"""One shared texture dictionary (.ytd) for a whole kit instead of the same textures embedded in every piece (ref).
+"""One shared texture dictionary (.ytd) for a whole kit instead of the same textures embedded in every piece.
 
     python -I kit_txd.py kit.json            (run by build_kit.py when kit.json has "txd")
 
-kit.json: {"txd": "ez_wp_shared", ...}. Each piece is built with spec.txd = that name (propkit.py): its textures are named
+kit.json: {"txd": "inf_wp_shared", ...}. Each piece is built with spec.txd = that name (propkit.py): its textures are named
 <txd>_<material>[_n|_s|_e], the .ydr embeds none, the archetype's textureDictionary is the txd name. This step
   1. collects the DDS files of every piece (tex/<name>.dds); a name that appears in two pieces must be byte-identical
   2. writes <out>/ytd/<txd>/<name>.dds + <txd>.ytd.xml and builds <out>/pack/<txd>.ytd with CodeWalker (cw.ps1 frombin)
@@ -10,14 +10,6 @@ kit.json: {"txd": "ez_wp_shared", ...}. Each piece is built with spec.txd = that
   4. copies every piece's .ydr/.ytyp next to it in <out>/pack/ (the shippable set: one .ytd, pieces without textures)
 and kit_gate.py checks the result (every texture a piece names exists with mips, nothing stray, sizes).
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'kit-txd'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or b'unknown subcommand' in _r.stderr[:200]):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import hashlib
 import json
 import os
@@ -39,7 +31,7 @@ def dds_head(path):
 
 
 def ps(*args):
-    r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', CW] + [str(a) for a in args],
+    r = subprocess.run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', CW] + [str(a) for a in args],
                        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300)
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 

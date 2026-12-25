@@ -1,4 +1,4 @@
-"""Measure the real LOD rules of the base game from lod_probe.exe dumps (ref). Read-only.
+"""Measure the real LOD rules of the base game from lod_probe.exe dumps. Read-only.
 
     python -I lod_measure.py <out.json> <dump.csv> [<dump.csv> ...]
 
@@ -252,30 +252,7 @@ def measure(paths):
     return out
 
 
-def _fast():
-    """studio-fast.exe lod-measure (optional accelerator, not included): this script in Rust, same file and stdout
-    STUDIO_FAST=off forces Python; STUDIO_FAST=<path> picks another exe; any failure
-    (exit 4 = an input it cannot match byte for byte, e.g. a fit value at a rounding edge; it writes nothing then): False,
-    and the Python below runs."""
-    import subprocess
-    env = os.environ.get('STUDIO_FAST', '')
-    exe = env or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'bin', 'studio-fast.exe')
-    if env == 'off' or not os.path.exists(exe):
-        return False
-    try:
-        r = subprocess.run([exe, 'lod-measure'] + sys.argv[1:], capture_output=True)
-        if r.returncode != 0:
-            sys.stderr.write('studio-fast failed (%s), using Python: %s\n' % (r.returncode, r.stderr[:300].decode('utf-8', 'replace').strip()))
-            return False
-        sys.stdout.write(r.stdout.decode('utf-8'))
-        return True
-    except Exception as e:  # noqa: BLE001 - locked/missing exe: the Python below still gives the right answer
-        sys.stderr.write('studio-fast failed (%s), using Python\n' % e)
-        return False
-
-
 if __name__ == '__main__':
-    if not _fast():
-        res = measure(sys.argv[2:])
-        json.dump(res, open(sys.argv[1], 'w'), indent=1)
-        print(json.dumps(res, indent=1)[:6000])
+    res = measure(sys.argv[2:])
+    json.dump(res, open(sys.argv[1], 'w'), indent=1)
+    print(json.dumps(res, indent=1)[:6000])

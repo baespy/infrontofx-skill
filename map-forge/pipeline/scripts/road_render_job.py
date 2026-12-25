@@ -1,4 +1,4 @@
-"""Renders for map_road.py (ref road track): the built chunk meshes with their CC0 textures on the base-game
+"""Renders for map_road.py (road track): the built chunk meshes with their CC0 textures on the base-game
 surroundings (base collision, textured by its material), sun and sky, three views: the join close-up, the whole
 spur from above, a driver's eye view. Blender runs headless (-b) with road_render.py. These are renders of the map
 files, not in-game captures: base-game buildings and terrain appear as their collision shapes.

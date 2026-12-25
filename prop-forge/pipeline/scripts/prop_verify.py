@@ -1,4 +1,4 @@
-"""Read an exported prop back in a fresh Blender (Sollumz) and render the grade views from what is in the files (ref).
+"""Read an exported prop back in a fresh Blender (Sollumz) and render the grade views from what is in the files.
 
     blender -b --factory-startup -P prop_verify.py -- <spec.json>
 
@@ -27,17 +27,7 @@ def enable():
 
 
 def engine(sc):
-    if os.environ.get('INFRONTOFX_CPU'):
-        sc.render.engine = 'CYCLES'
-        sc.cycles.samples = 12
-        sc.cycles.use_denoising = True
-        return
-    for eng in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
-        try:
-            sc.render.engine = eng
-            return
-        except TypeError:
-            pass
+    SollumzBridge.engine(sc)
 
 
 def world(sc, color, strength):
@@ -201,7 +191,7 @@ def main():
     # lit 3/4 views
     sc.render.film_transparent = False
     sc.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in bpy.types.ColorManagedViewSettings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
-    rs = float(spec.get('render_scale', 1.0))   # ref round 3: 2.0 for hero props, the grade looks at these pixels
+    rs = float(spec.get('render_scale', 1.0))   # 2.0 for hero props, the grade looks at these pixels
     sc.render.resolution_x, sc.render.resolution_y = int(720 * rs), int(900 * rs)
     try:
         sc.eevee.taa_render_samples = max(sc.eevee.taa_render_samples, 64)
@@ -230,7 +220,7 @@ def main():
     top = mid + Vector((0, 0, size.z * 0.18))
     camera(sc, top + Vector((0.95, 0.6, 0.12)).normalized() * dist * 0.62, top, lens=50)
     render(sc, os.path.join(vdir, 'detail.png'))
-    # closeup: what a player standing 1.2 m in front sees (texel sharpness at use distance, ref round 3)
+    # closeup: what a player standing 1.2 m in front sees (texel sharpness at use distance, round 3)
     if spec.get('closeup', rs > 1.0):
         eye = mid + Vector((0.25, 1.0, 0.0)).normalized() * max(1.2, size.y * 1.5) + Vector((0, 0, size.z * 0.2))
         eye.z = min(eye.z, lo.z + 1.65)

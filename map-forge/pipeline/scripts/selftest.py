@@ -1,13 +1,13 @@
-"""map-pipeline self-test for lab/smoke.sh (ref), about 10 s, no game files and no Blender needed:
+"""map pipeline self-test for lab/smoke.sh, about 10 s, no game files and no Blender needed:
 1. MapKit.exe builds (or is current) and MapVanilla.exe builds;
 2. a synthetic world (20 x 20 m floor at z 10 + a 2 m wall, house collision layout via make_ybn) round-trips through
    CodeWalker (xml2bin -> dump);
 3. map_build + gate on three placements: one good (PASS), one floating 1 m over the floor with snap none (ground FAIL),
    one inside the wall (overlap FAIL), one inside a box-only prop (WARN), one wholly inside a closed block with no
-   inner parts (overlap FAIL by ray parity, ref). The gate must give exactly those verdicts.
+   inner parts (overlap FAIL by ray parity). The gate must give exactly those verdicts.
 
     python -I selftest.py [work dir]
-ref adds more tests (each prints one ok / FAIL line): visible_* (gate fails a pad that drawable ground buries, warns
+More tests (each prints one ok / FAIL line): visible_* (gate fails a pad that drawable ground buries, warns
 for a prop, snap "visible" lifts onto upward ground only, not onto a bench or a ceiling, cap 0.5 m, 0.31 m deep, floor
 band), snap_visible_no_collision, road_visible (map_road's lift and check), attach_* (a placement fixed to its parent:
 position, contact, floor band, status), duplicate_ids. Exit 0 and one "ok" line when everything passed.
@@ -44,9 +44,9 @@ def main(work):
     v, f = [], []
     box(v, f, -10, -10, 9.5, 10, 10, 10.0)   # floor top at z 10
     box(v, f, 3, -5, 10.0, 3.4, 5, 12.0)     # wall x 3..3.4
-    box(v, f, 6, -9, 10.0, 9.5, -5.5, 13.0)  # closed solid block, no inner parts (ref containment case)
+    box(v, f, 6, -9, 10.0, 9.5, -5.5, 13.0)  # closed solid block, no inner parts (containment case)
     # open flat plate 0.22 m over the floor (a kerb top whose sides are outside the footprint): not ground, must hit.
-    # ref regression: a 35 % grade allowance passed ref v6's real 0.22 m kerb 0.6 m from the kiosk
+    # regression: a 35 % grade allowance passed a build with a real 0.22 m kerb 0.6 m from the kiosk
     kb = len(v)
     v += [[0, 5.3, 10.22], [2, 5.3, 10.22], [2, 5.6, 10.22], [0, 5.6, 10.22]]
     f += [[kb, kb + 1, kb + 2], [kb, kb + 2, kb + 3]]
@@ -69,18 +69,18 @@ def main(work):
     box(mv, mf, -0.5, -0.5, 0, 0.5, 0.5, 1.0)
     with open(wcsv, 'a', encoding='utf-8') as fh:
         for t in mf:
-            fh.write('T,ydr:ez_selftest_box,' + ','.join('%g' % c for i in t for c in mv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_box,' + ','.join('%g' % c for i in t for c in mv[i]) + '\n')
         # a base-game prop known only by its box (no model here), standing at (-4, -6): a new object wholly inside it
-        # touches none of its faces (ref real-session: kiosk inside prop_parking_hut_2 passed); must be a warning
+        # touches none of its faces (real-session: kiosk inside prop_parking_hut_2 passed); must be a warning
         fh.write('A,vanilla,304890764,prop_parking_hut_2,-1.892,-1.341,0.0004,1.8942,1.3409,3.1795,0.0011,-0.0001,1.5899,2.8122,100,671219712,ASSET_TYPE_FRAGMENT' + chr(10))
         fh.write('E,v.selftest,304890764,-4,-6,10,0,0,0,1,1,1,100,1572872,0,LODTYPES_DEPTH_HD,0' + chr(10))
-        # ref: the same closed 2 x 2 x 2 m mesh placed by a SLOD2 entity (drawn only far away: must not count) and by
+        # the same closed 2 x 2 x 2 m mesh placed by a SLOD2 entity (drawn only far away: must not count) and by
         # an HD entity (must still fail); the prison kiosk sat "inside cs6_lod_slod2_07"
         sv, sf = [], []
         box(sv, sf, -1, -1, 0, 1, 1, 2.0)
         for t in sf:
-            fh.write('T,ydr:ez_selftest_lodblock,' + ','.join('%g' % c for i in t for c in sv[i]) + chr(10))
-        lh = mapkit.joaat('ez_selftest_lodblock')
+            fh.write('T,ydr:inf_selftest_lodblock,' + ','.join('%g' % c for i in t for c in sv[i]) + chr(10))
+        lh = mapkit.joaat('inf_selftest_lodblock')
         fh.write('E,v.selftest_lod,%d,0,-8,9.9,0,0,0,1,1,1,1000,1572864,3,LODTYPES_DEPTH_SLOD2,1000' % lh + chr(10))
         fh.write('E,v.selftest_lod,%d,7,3,9.9,0,0,0,1,1,1,100,1572872,0,LODTYPES_DEPTH_HD,0' % lh + chr(10))
         # an SLOD row listed BEFORE an HD row of the same model at the same spot must not hide it (dedupe), and a plain
@@ -89,23 +89,23 @@ def main(work):
         fh.write('E,v.selftest_lod,%d,-8,-8,9.9,0,0,0,1,1,1,100,1572872,0,LODTYPES_DEPTH_HD,0' % lh + chr(10))
         fh.write('E,v.selftest_lod,%d,0,8,9.9,0,0,0,1,1,1,300,1572864,0,LODTYPES_DEPTH_LOD,100' % lh + chr(10))
     size = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0]}
-    spec = {'name': 'ez_selftest', 'out': os.path.join(work, 'build').replace('\\', '/'), 'world': [wcsv], 'vanilla': False,
-            'declared': {'ez_selftest_box': dict(size, note='selftest')},
-            'placements': [{'id': 'good', 'archetype': 'ez_selftest_box', 'x': -4, 'y': 0, 'z': 10.3},
-                           {'id': 'float', 'archetype': 'ez_selftest_box', 'x': -4, 'y': 4, 'z': 11.0, 'snap': 'none'},
-                           {'id': 'wall', 'archetype': 'ez_selftest_box', 'x': 3.2, 'y': 0, 'z': 10.0},
-                           {'id': 'inhut', 'archetype': 'ez_selftest_box', 'x': -4.2, 'y': -6.1, 'z': 10.0},
-                           {'id': 'inblock', 'archetype': 'ez_selftest_box', 'x': 7.7, 'y': -7.2, 'z': 10.0, 'snap': 'none'},
-                           {'id': 'kerb', 'archetype': 'ez_selftest_box', 'x': 1, 'y': 5.0, 'z': 10.0},
-                           # ref: kit pieces touch at seams (shared face) and must pass; 0.6 m interpenetration must fail
-                           {'id': 'seam_a', 'archetype': 'ez_selftest_box', 'x': -7, 'y': -2, 'z': 10.0},
-                           {'id': 'seam_b', 'archetype': 'ez_selftest_box', 'x': -6, 'y': -2, 'z': 10.0},
-                           {'id': 'lap_a', 'archetype': 'ez_selftest_box', 'x': -7, 'y': 6, 'z': 10.0},
-                           {'id': 'lap_b', 'archetype': 'ez_selftest_box', 'x': -6.4, 'y': 6, 'z': 10.0},
-                           {'id': 'inslod', 'archetype': 'ez_selftest_box', 'x': 0, 'y': -8, 'z': 10.0},
-                           {'id': 'inhdmesh', 'archetype': 'ez_selftest_box', 'x': 7, 'y': 3, 'z': 10.0},
-                           {'id': 'inslodhd', 'archetype': 'ez_selftest_box', 'x': -8, 'y': -8, 'z': 10.0},
-                           {'id': 'inlod', 'archetype': 'ez_selftest_box', 'x': 0, 'y': 8, 'z': 10.0}]}
+    spec = {'name': 'inf_selftest', 'out': os.path.join(work, 'build').replace('\\', '/'), 'world': [wcsv], 'vanilla': False,
+            'declared': {'inf_selftest_box': dict(size, note='selftest')},
+            'placements': [{'id': 'good', 'archetype': 'inf_selftest_box', 'x': -4, 'y': 0, 'z': 10.3},
+                           {'id': 'float', 'archetype': 'inf_selftest_box', 'x': -4, 'y': 4, 'z': 11.0, 'snap': 'none'},
+                           {'id': 'wall', 'archetype': 'inf_selftest_box', 'x': 3.2, 'y': 0, 'z': 10.0},
+                           {'id': 'inhut', 'archetype': 'inf_selftest_box', 'x': -4.2, 'y': -6.1, 'z': 10.0},
+                           {'id': 'inblock', 'archetype': 'inf_selftest_box', 'x': 7.7, 'y': -7.2, 'z': 10.0, 'snap': 'none'},
+                           {'id': 'kerb', 'archetype': 'inf_selftest_box', 'x': 1, 'y': 5.0, 'z': 10.0},
+                           # kit pieces touch at seams (shared face) and must pass; 0.6 m interpenetration must fail
+                           {'id': 'seam_a', 'archetype': 'inf_selftest_box', 'x': -7, 'y': -2, 'z': 10.0},
+                           {'id': 'seam_b', 'archetype': 'inf_selftest_box', 'x': -6, 'y': -2, 'z': 10.0},
+                           {'id': 'lap_a', 'archetype': 'inf_selftest_box', 'x': -7, 'y': 6, 'z': 10.0},
+                           {'id': 'lap_b', 'archetype': 'inf_selftest_box', 'x': -6.4, 'y': 6, 'z': 10.0},
+                           {'id': 'inslod', 'archetype': 'inf_selftest_box', 'x': 0, 'y': -8, 'z': 10.0},
+                           {'id': 'inhdmesh', 'archetype': 'inf_selftest_box', 'x': 7, 'y': 3, 'z': 10.0},
+                           {'id': 'inslodhd', 'archetype': 'inf_selftest_box', 'x': -8, 'y': -8, 'z': 10.0},
+                           {'id': 'inlod', 'archetype': 'inf_selftest_box', 'x': 0, 'y': 8, 'z': 10.0}]}
     sp = os.path.join(work, 'spec.json')
     json.dump(spec, open(sp, 'w'))
     r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'map_build.py'), sp, '--no-preview'], capture_output=True, text=True)
@@ -134,7 +134,7 @@ def main(work):
         problems.append('flat kerb top 0.22 m over the floor not caught: %s' % od[:200])
     if 'inblock' not in od:
         problems.append('object inside a closed mesh not caught: %s' % od[:200])
-    if 'inhdmesh: inside ez_selftest_lodblock' not in od or 'inslod:' in od:
+    if 'inhdmesh: inside inf_selftest_lodblock' not in od or 'inslod:' in od:
         problems.append('HD mesh must fail and the same mesh as a SLOD entity must not count: %s' % od[:300])
     ad = json.dumps(chk.get('overlap-approx', {}).get('detail'))
     if 'inhut' not in ad or 'prop_parking_hut_2' not in ad:
@@ -143,11 +143,11 @@ def main(work):
         problems.append('map_build exit 0 with failing entities')
     if problems:
         return fail('; '.join(problems))
-    SUMMARY.append('map-pipeline selftest ok: exes built, ybn round trip %d tris, gate verdicts good/float/wall = ok/fail/fail, inside a box-only prop = warning, inside a closed mesh = fail, kerb top = fail, inside an HD mesh = fail, inside a SLOD mesh = ok, SLOD+HD same spot = fail, plain LOD = fail, touching kit seam = ok, overlapping pair = fail' % len(tris))
+    SUMMARY.append('map pipeline selftest ok: exes built, ybn round trip %d tris, gate verdicts good/float/wall = ok/fail/fail, inside a box-only prop = warning, inside a closed mesh = fail, kerb top = fail, inside an HD mesh = fail, inside a SLOD mesh = ok, SLOD+HD same spot = fail, plain LOD = fail, touching kit seam = ok, overlapping pair = fail' % len(tris))
     return 0
 
 
-# ---------------------------------------------------------------- ref: visible ground, fixed-to-parent placements
+# ---------------------------------------------------------------- visible ground, fixed-to-parent placements
 
 _CACHE = {}
 
@@ -178,8 +178,8 @@ def _plate(name, half, z_down=False, slope=0.0):
 
 
 def _sand_world(work):
-    """A second synthetic world (ref): collision floor at z 10 (x 11..60, y 11..60) and drawable plates over it, the way
-    Paleto beach is (sand mesh +0.12 m over its collision, ref): sand 16 x 16 at +0.12 (20, 22); a 1 m bench top at
+    """A second synthetic world: collision floor at z 10 (x 11..60, y 11..60) and drawable plates over it, the way
+    Paleto beach is (sand mesh +0.12 m over its collision): sand 16 x 16 at +0.12 (20, 22); a 1 m bench top at
     +0.40 (26.5, 28); a 6 m ceiling facing DOWN at +0.45 (16, 40); sand 6 x 6 at +0.35 (34, 38), +0.20 (34, 25), +0.12
     (50, 20), and one at z 20.12 (70, 20) with no collision under it."""
     v, f = [], []
@@ -202,7 +202,7 @@ def _sand_world(work):
     box(mv, mf, -0.5, -0.5, 0, 0.5, 0.5, 1.0)
     with open(wcsv, 'a', encoding='utf-8') as fh:
         for t in mf:   # the unit box model, for a placement with a real shape
-            fh.write('T,ydr:ez_selftest_box,' + ','.join('%g' % c for i in t for c in mv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_box,' + ','.join('%g' % c for i in t for c in mv[i]) + '\n')
         fh.write(_plate('st_sand', 8) + _plate('st_sand_s', 3) + _plate('st_bench', 0.5) + _plate('st_ceil', 3, z_down=True) + _plate('st_slope', 3, slope=0.1))
         for nm, x, y, z in (('st_sand', 20, 22, 10.12), ('st_bench', 26.5, 28, 10.40), ('st_ceil', 16, 40, 10.45), ('st_sand_s', 34, 38, 10.35),
                             ('st_sand_s', 34, 25, 10.20), ('st_sand_s', 50, 20, 10.12), ('st_sand_s', 70, 20, 20.12),
@@ -220,32 +220,32 @@ def _vis(work):
         return _CACHE[('vis', work)]
     wcsv = _sand_world(work)
     pad = {'bbmin': [-2, -2, 0], 'bbmax': [2, 2, 0.04]}
-    pl = [{'id': 'pad_buried', 'archetype': 'ez_selftest_pad', 'x': 16, 'y': 20},                                  # on the collision: buried 0.12
-          {'id': 'pad_lifted', 'archetype': 'ez_selftest_pad', 'x': 24, 'y': 20, 'snap': 'visible'},
-          {'id': 'prop_sand', 'archetype': 'ez_selftest_box', 'x': 20, 'y': 27},                                   # prop: warning only
-          {'id': 'pad_optout', 'archetype': 'ez_selftest_pad', 'x': 16, 'y': 27, 'ground_piece': False},
-          {'id': 'pad_clean', 'archetype': 'ez_selftest_pad', 'x': 37, 'y': 14},                                   # no drawable ground there
-          {'id': 'pad_bench', 'archetype': 'ez_selftest_pad', 'x': 25, 'y': 26.5, 'snap': 'visible'},             # a bench top at one corner
-          {'id': 'pad_ceil', 'archetype': 'ez_selftest_pad', 'x': 16, 'y': 40, 'snap': 'visible'},                # a downward-facing ceiling over it
-          {'id': 'pad_cap', 'archetype': 'ez_selftest_pad', 'x': 50, 'y': 20, 'snap': 'visible', 'visible_max_m': 0.9},
-          {'id': 'pad_deep', 'archetype': 'ez_selftest_pad', 'x': 34, 'y': 38},                                    # buried 0.31 m
-          {'id': 'box_hi', 'archetype': 'ez_selftest_box', 'x': 34, 'y': 25, 'snap': 'visible'},                  # real shape, lifted 0.20 m
-          {'id': 'pad_nocol', 'archetype': 'ez_selftest_pad_low', 'x': 70, 'y': 20, 'z': 20.30, 'snap': 'visible', 'ground': 'unverified-ok'},
-          {'id': 'pad_edge', 'archetype': 'ez_selftest_pad_low', 'x': 74.5, 'y': 20, 'z': 20.30, 'snap': 'visible', 'ground': 'unverified-ok'},  # nothing under its centre
-          {'id': 'pad_onebench', 'archetype': 'ez_selftest_pad', 'x': 44, 'y': 50, 'snap': 'visible'},            # bare collision, one bench at a corner
-          {'id': 'deck_awning', 'archetype': 'ez_selftest_deck', 'x': 30, 'y': 50},                               # an awning 0.45 m over its top
-          {'id': 'pad_tilt', 'archetype': 'ez_selftest_pad', 'x': 50, 'y': 35,                                    # tilted flush with its slope
+    pl = [{'id': 'pad_buried', 'archetype': 'inf_selftest_pad', 'x': 16, 'y': 20},                                  # on the collision: buried 0.12
+          {'id': 'pad_lifted', 'archetype': 'inf_selftest_pad', 'x': 24, 'y': 20, 'snap': 'visible'},
+          {'id': 'prop_sand', 'archetype': 'inf_selftest_box', 'x': 20, 'y': 27},                                   # prop: warning only
+          {'id': 'pad_optout', 'archetype': 'inf_selftest_pad', 'x': 16, 'y': 27, 'ground_piece': False},
+          {'id': 'pad_clean', 'archetype': 'inf_selftest_pad', 'x': 37, 'y': 14},                                   # no drawable ground there
+          {'id': 'pad_bench', 'archetype': 'inf_selftest_pad', 'x': 25, 'y': 26.5, 'snap': 'visible'},             # a bench top at one corner
+          {'id': 'pad_ceil', 'archetype': 'inf_selftest_pad', 'x': 16, 'y': 40, 'snap': 'visible'},                # a downward-facing ceiling over it
+          {'id': 'pad_cap', 'archetype': 'inf_selftest_pad', 'x': 50, 'y': 20, 'snap': 'visible', 'visible_max_m': 0.9},
+          {'id': 'pad_deep', 'archetype': 'inf_selftest_pad', 'x': 34, 'y': 38},                                    # buried 0.31 m
+          {'id': 'box_hi', 'archetype': 'inf_selftest_box', 'x': 34, 'y': 25, 'snap': 'visible'},                  # real shape, lifted 0.20 m
+          {'id': 'pad_nocol', 'archetype': 'inf_selftest_pad_low', 'x': 70, 'y': 20, 'z': 20.30, 'snap': 'visible', 'ground': 'unverified-ok'},
+          {'id': 'pad_edge', 'archetype': 'inf_selftest_pad_low', 'x': 74.5, 'y': 20, 'z': 20.30, 'snap': 'visible', 'ground': 'unverified-ok'},  # nothing under its centre
+          {'id': 'pad_onebench', 'archetype': 'inf_selftest_pad', 'x': 44, 'y': 50, 'snap': 'visible'},            # bare collision, one bench at a corner
+          {'id': 'deck_awning', 'archetype': 'inf_selftest_deck', 'x': 30, 'y': 50},                               # an awning 0.45 m over its top
+          {'id': 'pad_tilt', 'archetype': 'inf_selftest_pad', 'x': 50, 'y': 35,                                    # tilted flush with its slope
            'q': [0, -math.sin(math.atan(0.1) / 2), 0, math.cos(math.atan(0.1) / 2)]},
-          {'id': 'deck_sunk', 'archetype': 'ez_selftest_deck', 'x': 56, 'y': 45, 'z': 9.45, 'snap': 'none', 'sink_m': 0.55},   # top 0.27 m under the sand
-          {'id': 'deck_mound', 'archetype': 'ez_selftest_deck', 'x': 54.5, 'y': 19},                              # a corner under the terrace
-          {'id': 'pad_terrace', 'archetype': 'ez_selftest_pad', 'x': 18.5, 'y': 53},                              # thin, a corner 0.56 m under a terrace
-          {'id': 'pad_sunk', 'archetype': 'ez_selftest_pad', 'x': 40, 'y': 30, 'z': 9.45, 'snap': 'none', 'sink_m': 0.55},  # thin, 0.63 m under the sand
-          {'id': 'pad_liftawn', 'archetype': 'ez_selftest_pad', 'x': 14, 'y': 50, 'snap': 'visible'},             # on the sand, an awning over it
-          {'id': 'deck_edge', 'archetype': 'ez_selftest_deck', 'x': 90, 'y': 20, 'z': 20.0, 'snap': 'none', 'ground': 'unverified-ok'}]  # edge under sand, no collision
-    spec = {'name': 'ez_selftest_vis', 'world': [wcsv], 'vanilla': False,
-            'declared': {'ez_selftest_pad': dict(pad, note='selftest'), 'ez_selftest_box': {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'},
-                         'ez_selftest_deck': {'bbmin': [-2, -2, 0], 'bbmax': [2, 2, 0.40], 'note': 'selftest'},
-                         'ez_selftest_pad_low': {'bbmin': [-2, -2, -0.30], 'bbmax': [2, 2, 0.04], 'note': 'selftest: origin 0.30 m above the base'}},
+          {'id': 'deck_sunk', 'archetype': 'inf_selftest_deck', 'x': 56, 'y': 45, 'z': 9.45, 'snap': 'none', 'sink_m': 0.55},   # top 0.27 m under the sand
+          {'id': 'deck_mound', 'archetype': 'inf_selftest_deck', 'x': 54.5, 'y': 19},                              # a corner under the terrace
+          {'id': 'pad_terrace', 'archetype': 'inf_selftest_pad', 'x': 18.5, 'y': 53},                              # thin, a corner 0.56 m under a terrace
+          {'id': 'pad_sunk', 'archetype': 'inf_selftest_pad', 'x': 40, 'y': 30, 'z': 9.45, 'snap': 'none', 'sink_m': 0.55},  # thin, 0.63 m under the sand
+          {'id': 'pad_liftawn', 'archetype': 'inf_selftest_pad', 'x': 14, 'y': 50, 'snap': 'visible'},             # on the sand, an awning over it
+          {'id': 'deck_edge', 'archetype': 'inf_selftest_deck', 'x': 90, 'y': 20, 'z': 20.0, 'snap': 'none', 'ground': 'unverified-ok'}]  # edge under sand, no collision
+    spec = {'name': 'inf_selftest_vis', 'world': [wcsv], 'vanilla': False,
+            'declared': {'inf_selftest_pad': dict(pad, note='selftest'), 'inf_selftest_box': {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'},
+                         'inf_selftest_deck': {'bbmin': [-2, -2, 0], 'bbmax': [2, 2, 0.40], 'note': 'selftest'},
+                         'inf_selftest_pad_low': {'bbmin': [-2, -2, -0.30], 'bbmax': [2, 2, 0.04], 'note': 'selftest: origin 0.30 m above the base'}},
             'placements': pl}
     rc, out, g, b = _run_build(work, 'vis', spec)
     res = {'rc': rc, 'out': out, 'g': g, 'b': b}
@@ -496,21 +496,21 @@ def _att(work):
         return _CACHE[('att', work)]
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
     plq = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 0.1], 'note': 'selftest: a 10 cm plaque'}
-    pl = [{'id': 'flag_top', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_a', 'offset': [0, 0, 1.0]},   # child listed before its parent
-          {'id': 'flag_side', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_a', 'offset': [1.0, 0, 0.5], 'heading_offset': 90},
-          {'id': 'flag_far', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_a', 'offset': [0, 0, 4.0]},   # floats 3 m over the pole
-          {'id': 'pole_a', 'archetype': 'ez_selftest_box', 'x': 8, 'y': 8, 'heading': 90},
-          {'id': 'pole_b', 'archetype': 'ez_selftest_box', 'x': 8, 'y': 1},
-          {'id': 'flag_in', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_b', 'offset': [0, 0, 0.5]},      # half inside its parent
-          {'id': 'flag_free', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_b', 'offset': [0, 0, 4.0], 'attach_free': True},
-          {'id': 'pole_c', 'archetype': 'ez_selftest_box', 'x': 2.0, 'y': -3},
-          {'id': 'flag_w', 'archetype': 'ez_selftest_box', 'attach_to': 'pole_c', 'offset': [1.0, 0, 0.5]},    # reaches into the wall
-          {'id': 'pole_d', 'archetype': 'ez_selftest_box', 'x': 8, 'y': -2},
-          {'id': 'ctl_in', 'archetype': 'ez_selftest_box', 'x': 8.3, 'y': -2},                                 # control: overlaps pole_d, not attached
-          {'id': 'pole_e', 'archetype': 'ez_selftest_box', 'x': 2.0, 'y': 3},
-          {'id': 'plaque', 'archetype': 'ez_selftest_plaque', 'attach_to': 'pole_e', 'offset': [1.0, 0, 0.5]}]  # 10 cm thick, inside the wall
-    spec = {'name': 'ez_selftest_att', 'world': [os.path.join(work, 'world.csv')], 'vanilla': False,
-            'declared': {'ez_selftest_box': box_, 'ez_selftest_plaque': plq}, 'placements': pl}
+    pl = [{'id': 'flag_top', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_a', 'offset': [0, 0, 1.0]},   # child listed before its parent
+          {'id': 'flag_side', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_a', 'offset': [1.0, 0, 0.5], 'heading_offset': 90},
+          {'id': 'flag_far', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_a', 'offset': [0, 0, 4.0]},   # floats 3 m over the pole
+          {'id': 'pole_a', 'archetype': 'inf_selftest_box', 'x': 8, 'y': 8, 'heading': 90},
+          {'id': 'pole_b', 'archetype': 'inf_selftest_box', 'x': 8, 'y': 1},
+          {'id': 'flag_in', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_b', 'offset': [0, 0, 0.5]},      # half inside its parent
+          {'id': 'flag_free', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_b', 'offset': [0, 0, 4.0], 'attach_free': True},
+          {'id': 'pole_c', 'archetype': 'inf_selftest_box', 'x': 2.0, 'y': -3},
+          {'id': 'flag_w', 'archetype': 'inf_selftest_box', 'attach_to': 'pole_c', 'offset': [1.0, 0, 0.5]},    # reaches into the wall
+          {'id': 'pole_d', 'archetype': 'inf_selftest_box', 'x': 8, 'y': -2},
+          {'id': 'ctl_in', 'archetype': 'inf_selftest_box', 'x': 8.3, 'y': -2},                                 # control: overlaps pole_d, not attached
+          {'id': 'pole_e', 'archetype': 'inf_selftest_box', 'x': 2.0, 'y': 3},
+          {'id': 'plaque', 'archetype': 'inf_selftest_plaque', 'attach_to': 'pole_e', 'offset': [1.0, 0, 0.5]}]  # 10 cm thick, inside the wall
+    spec = {'name': 'inf_selftest_att', 'world': [os.path.join(work, 'world.csv')], 'vanilla': False,
+            'declared': {'inf_selftest_box': box_, 'inf_selftest_plaque': plq}, 'placements': pl}
     rc, out, g, b = _run_build(work, 'att', spec)
     res = {'rc': rc, 'out': out, 'g': g, 'b': b, 'spec': spec}
     if g is not None:
@@ -552,9 +552,9 @@ def test_attach(work):
     qs, qw = e['flag_side']['q'], mapkit.quat_heading(180)
     if max(min(abs(a - c), abs(a + c)) for a, c in zip(qs, qw)) > 1e-6:
         problems.append('flag_side q %s, want heading 180 (parent 90 + heading_offset 90)' % qs)
-    for nm, bad, needle in (('missing parent', [{'id': 'f', 'archetype': 'ez_selftest_box', 'attach_to': 'nope', 'offset': [0, 0, 1]}], 'nope'),
-                            ('cycle', [{'id': 'a', 'archetype': 'ez_selftest_box', 'attach_to': 'b', 'offset': [0, 0, 1]},
-                                       {'id': 'b', 'archetype': 'ez_selftest_box', 'attach_to': 'a', 'offset': [0, 0, 1]}], 'cycle')):
+    for nm, bad, needle in (('missing parent', [{'id': 'f', 'archetype': 'inf_selftest_box', 'attach_to': 'nope', 'offset': [0, 0, 1]}], 'nope'),
+                            ('cycle', [{'id': 'a', 'archetype': 'inf_selftest_box', 'attach_to': 'b', 'offset': [0, 0, 1]},
+                                       {'id': 'b', 'archetype': 'inf_selftest_box', 'attach_to': 'a', 'offset': [0, 0, 1]}], 'cycle')):
         rc2, out2, g2, _ = _run_build(work, 'att_' + nm.replace(' ', '_'), dict(r['spec'], placements=bad))
         if rc2 == 0 or needle not in out2 or 'KeyError' in out2:
             problems.append('%s must stop the build naming it (exit %s): %s' % (nm, rc2, out2[-200:]))
@@ -616,7 +616,7 @@ def test_attach_status(work):
 def test_duplicate_ids(work):
     """P2: duplicate placement ids stop map_build with a clear message (the gate, preview and attach_to key on the id)."""
     r = _att(work)
-    pl = [{'id': 'same', 'archetype': 'ez_selftest_box', 'x': 8, 'y': 8}, {'id': 'same', 'archetype': 'ez_selftest_box', 'x': 8, 'y': 4}]
+    pl = [{'id': 'same', 'archetype': 'inf_selftest_box', 'x': 8, 'y': 8}, {'id': 'same', 'archetype': 'inf_selftest_box', 'x': 8, 'y': 4}]
     rc, out, g, _ = _run_build(work, 'dup', dict(r['spec'], placements=pl))
     if rc == 0 or 'duplicate placement id' not in out or 'KeyError' in out:
         return 'duplicate ids: exit %s: %s' % (rc, out[-200:])
@@ -640,10 +640,10 @@ def main_ai360(work):
     return 1 if problems else 0
 
 
-# ---------------------------------------------------------------- ref: foliage boxes & unread-model entities
+# ---------------------------------------------------------------- foliage boxes & unread-model entities
 
 def _fol_world(work):
-    """Synthetic world in its own folder (ref): collision floor at z 10 (x -70..-20, y -70..20), FOLIAGE boxes
+    """Synthetic world in its own folder: collision floor at z 10 (x -70..-20, y -70..20), FOLIAGE boxes
     (hit on a 60 deg rotated wall, >1 m clear including wrong-sign/world-AABB trap, above z range), and two unread
     live E rows (one with an unreadable .ydr file on the server, one with no model file at all)."""
     wd = os.path.join(work, 'fol_world')
@@ -666,9 +666,9 @@ def _fol_world(work):
     h_unr = mapkit.joaat('st_unreadable_prop')
     with open(wcsv, 'a', encoding='utf-8') as fh:
         for t in bf:
-            fh.write('T,ydr:ez_selftest_box,' + ','.join('%g' % c for i in t for c in bv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_box,' + ','.join('%g' % c for i in t for c in bv[i]) + '\n')
         for t in wf:
-            fh.write('T,ydr:ez_selftest_wall,' + ','.join('%g' % c for i in t for c in wv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_wall,' + ','.join('%g' % c for i in t for c in wv[i]) + '\n')
         # foliage_hit: wall at (-50, -50, 10) heading 60 -> local (2, 0, 1) is world (-49.0, -48.268, 11.0)
         fh.write('X,ybn:st_bush_hit@FOLIAGE,-49.3,-48.6,10.2,-48.7,-48.0,11.6\n')
         # foliage_clear: wall at (-50, -30, 10) heading 60 -> st_bush_far is >1 m away from the +60 deg OBB
@@ -696,13 +696,13 @@ def _fol(work):
     wcsv = _fol_world(work)
     wall = {'bbmin': [-3.0, -0.5, 0.0], 'bbmax': [3.0, 0.5, 2.0], 'note': 'selftest'}
     box_ = {'bbmin': [-0.5, -0.5, 0.0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
-    pl = [{'id': 'foliage_hit', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -50, 'heading': 60},
-          {'id': 'foliage_clear', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -30, 'heading': 60},
-          {'id': 'foliage_z', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -10, 'heading': 0},
-          {'id': 'unread_inside', 'archetype': 'ez_selftest_wall', 'x': -35, 'y': -50, 'heading': 60},
-          {'id': 'nomodel', 'archetype': 'ez_selftest_box', 'x': -35, 'y': -30, 'heading': 0}]
-    spec = {'name': 'ez_selftest_fol', 'world': [wcsv], 'vanilla': False,
-            'declared': {'ez_selftest_wall': wall, 'ez_selftest_box': box_}, 'placements': pl}
+    pl = [{'id': 'foliage_hit', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -50, 'heading': 60},
+          {'id': 'foliage_clear', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -30, 'heading': 60},
+          {'id': 'foliage_z', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -10, 'heading': 0},
+          {'id': 'unread_inside', 'archetype': 'inf_selftest_wall', 'x': -35, 'y': -50, 'heading': 60},
+          {'id': 'nomodel', 'archetype': 'inf_selftest_box', 'x': -35, 'y': -30, 'heading': 0}]
+    spec = {'name': 'inf_selftest_fol', 'world': [wcsv], 'vanilla': False,
+            'declared': {'inf_selftest_wall': wall, 'inf_selftest_box': box_}, 'placements': pl}
     rc, out, g, b = _run_build(work, 'fol', spec)
     res = {'rc': rc, 'out': out, 'g': g, 'b': b}
     if g is not None:
@@ -713,7 +713,7 @@ def _fol(work):
 
 
 def test_foliage_hit(work):
-    """ref: a FOLIAGE box intersecting a rotated placement gives a soft WARN naming entity, box id/centre, depth."""
+    """a FOLIAGE box intersecting a rotated placement gives a soft WARN naming entity, box id/centre, depth."""
     r = _fol(work)
     p = _need(r, ('foliage_hit',))
     if p:
@@ -734,7 +734,7 @@ def test_foliage_hit(work):
 
 
 def test_foliage_clear(work):
-    """ref: a FOLIAGE box 1 m away (including inside the rotated entity's world AABB / wrong-sign box) gives no entry."""
+    """a FOLIAGE box 1 m away (including inside the rotated entity's world AABB / wrong-sign box) gives no entry."""
     r = _fol(work)
     p = _need(r, ('foliage_clear',))
     if p:
@@ -750,7 +750,7 @@ def test_foliage_clear(work):
 
 
 def test_foliage_z(work):
-    """ref: a FOLIAGE box above the entity's z range gives no entry."""
+    """a FOLIAGE box above the entity's z range gives no entry."""
     r = _fol(work)
     p = _need(r, ('foliage_z',))
     if p:
@@ -766,7 +766,7 @@ def test_foliage_z(work):
 
 
 def test_unread_inside(work):
-    """ref: an E row with an unknown archetype whose file exists on the server gives unread-model WARN (not no model file)."""
+    """an E row with an unknown archetype whose file exists on the server gives unread-model WARN (not no model file)."""
     r = _fol(work)
     p = _need(r, ('unread_inside', 'foliage_z'))
     if p:
@@ -795,7 +795,7 @@ def test_unread_inside(work):
 
 
 def test_nomodel(work):
-    """ref: an E row at the footprint whose archetype has no model file on the server is listed as 'no model file'."""
+    """an E row at the footprint whose archetype has no model file on the server is listed as 'no model file'."""
     r = _fol(work)
     p = _need(r, ('nomodel',))
     if p:
@@ -835,23 +835,23 @@ def main_ai395(work):
 
 
 def fail(msg):
-    print('FAIL map-pipeline selftest: ' + msg)
+    print('FAIL map pipeline selftest: ' + msg)
     return 1
 
 
-# ---------------------------------------------------------------- ref round 4: 6A, 7b, 5-gate
+# ---------------------------------------------------------------- 6A, 7b, 5-gate
 
 def test_attach_grandchild(work):
-    """ref 6A: attach_to exempts the whole ancestor chain from overlap (grandchild vs grandparent passes and notes
+    """6A: attach_to exempts the whole ancestor chain from overlap (grandchild vs grandparent passes and notes
     skipped pairs + why), while siblings attached to the same parent are still compared and fail when overlapping."""
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
     wcsv = os.path.join(work, 'world.csv')
     # 3-level chain: pole (z 10..11) -> arm (z 10.5..11.5) -> flag (z 10.2..11.2, overlaps both arm and grandparent pole)
-    pl_chain = [{'id': 'pole', 'archetype': 'ez_selftest_box', 'x': -7, 'y': 0},
-                {'id': 'arm', 'archetype': 'ez_selftest_box', 'attach_to': 'pole', 'offset': [0, 0, 0.5]},
-                {'id': 'flag', 'archetype': 'ez_selftest_box', 'attach_to': 'arm', 'offset': [0, 0, -0.3]}]
-    spec = {'name': 'ez_selftest_att6a', 'world': [wcsv], 'vanilla': False,
-            'declared': {'ez_selftest_box': box_}, 'placements': pl_chain}
+    pl_chain = [{'id': 'pole', 'archetype': 'inf_selftest_box', 'x': -7, 'y': 0},
+                {'id': 'arm', 'archetype': 'inf_selftest_box', 'attach_to': 'pole', 'offset': [0, 0, 0.5]},
+                {'id': 'flag', 'archetype': 'inf_selftest_box', 'attach_to': 'arm', 'offset': [0, 0, -0.3]}]
+    spec = {'name': 'inf_selftest_att6a', 'world': [wcsv], 'vanilla': False,
+            'declared': {'inf_selftest_box': box_}, 'placements': pl_chain}
     rc, out, g, _ = _run_build(work, 'att6a_chain', spec)
     if g is None:
         return 'att6a_chain wrote no gate.json: ' + out[-300:]
@@ -865,10 +865,10 @@ def test_attach_grandchild(work):
         if '3' not in od or 'ancestor' not in od.lower():
             problems.append('overlap message must note 3 skipped ancestor-chain pairs and why: %s' % od[:300])
     # Siblings attached to the same pole and overlapping each other must still FAIL overlap
-    pl_sib = [{'id': 'pole', 'archetype': 'ez_selftest_box', 'x': -7, 'y': 0},
-              {'id': 'sib_a', 'archetype': 'ez_selftest_box', 'attach_to': 'pole', 'offset': [0, 0, 0.5]},
-              {'id': 'sib_b', 'archetype': 'ez_selftest_box', 'attach_to': 'pole', 'offset': [0.2, 0, 0.5]}]
-    rc2, out2, g2, _ = _run_build(work, 'att6a_sib', dict(spec, name='ez_selftest_att6a_sib', placements=pl_sib))
+    pl_sib = [{'id': 'pole', 'archetype': 'inf_selftest_box', 'x': -7, 'y': 0},
+              {'id': 'sib_a', 'archetype': 'inf_selftest_box', 'attach_to': 'pole', 'offset': [0, 0, 0.5]},
+              {'id': 'sib_b', 'archetype': 'inf_selftest_box', 'attach_to': 'pole', 'offset': [0.2, 0, 0.5]}]
+    rc2, out2, g2, _ = _run_build(work, 'att6a_sib', dict(spec, name='inf_selftest_att6a_sib', placements=pl_sib))
     if g2 is None:
         return 'att6a_sib wrote no gate.json: ' + out2[-300:]
     ov2 = {c['check']: c for c in g2['checks']}.get('overlap', {})
@@ -881,7 +881,7 @@ def test_attach_grandchild(work):
 
 
 def _fol7b_world(work):
-    """Synthetic world for ref 7b: T,...@FOLIAGE triangles (ybn + ydrcol), nested a@b@c tags, and tall unread E rows."""
+    """Synthetic world for an earlier job 7b: T,...@FOLIAGE triangles (ybn + ydrcol), nested a@b@c tags, and tall unread E rows."""
     wd = os.path.join(work, 'fol7b_world')
     os.makedirs(os.path.join(wd, 'files'), exist_ok=True)
     v, f = [], []
@@ -903,9 +903,9 @@ def _fol7b_world(work):
     h_unr = mapkit.joaat('st_tall_unreadable')
     with open(wcsv, 'a', encoding='utf-8') as fh:
         for t in wf:
-            fh.write('T,ydr:ez_selftest_wall,' + ','.join('%g' % c for i in t for c in wv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_wall,' + ','.join('%g' % c for i in t for c in wv[i]) + '\n')
         for t in tf:
-            fh.write('T,ydr:ez_selftest_tall,' + ','.join('%g' % c for i in t for c in tv[i]) + '\n')
+            fh.write('T,ydr:inf_selftest_tall,' + ','.join('%g' % c for i in t for c in tv[i]) + '\n')
         # 7b-i: T,...@FOLIAGE triangle intersecting wall at (-50, -50, 10) heading 60 (local (1.5,0,1) = (-49.25,-48.701,11))
         fh.write('T,ybn:st_tri_hit@FOLIAGE,-49.5,-48.9,10.5,-49.0,-48.5,10.5,-49.25,-48.7,11.5\n')
         # 7b-i: T,...@FOLIAGE triangle >1 m away from wall at (-50, -30, 10) heading 60 (inside world AABB, outside OBB)
@@ -934,17 +934,17 @@ def _fol7b(work):
     wcsv = _fol7b_world(work)
     wall = {'bbmin': [-3.0, -0.5, 0.0], 'bbmax': [3.0, 0.5, 2.0], 'note': 'selftest'}
     tall = {'bbmin': [-1.0, -1.0, 0.0], 'bbmax': [1.0, 1.0, 8.0], 'note': 'selftest'}
-    pl = [{'id': 'tri_hit', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -50, 'heading': 60},
-          {'id': 'tri_clear', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -30, 'heading': 60},
-          {'id': 'tri_ydrcol', 'archetype': 'ez_selftest_wall', 'x': -50, 'y': -10, 'heading': 0},
-          {'id': 'nest_mid', 'archetype': 'ez_selftest_wall', 'x': -35, 'y': -50, 'heading': 0},
-          {'id': 'nest_tri', 'archetype': 'ez_selftest_wall', 'x': -35, 'y': -30, 'heading': 0},
-          {'id': 'nest_hi', 'archetype': 'ez_selftest_wall', 'x': -35, 'y': -10, 'heading': 0},
-          {'id': 'nest_clear', 'archetype': 'ez_selftest_wall', 'x': -35, 'y': 10, 'heading': 0},
-          {'id': 'tall_hit', 'archetype': 'ez_selftest_tall', 'x': -50, 'y': 10, 'heading': 0},
-          {'id': 'tall_clear', 'archetype': 'ez_selftest_tall', 'x': -25, 'y': 10, 'heading': 0}]
-    spec = {'name': 'ez_selftest_fol7b', 'world': [wcsv], 'vanilla': False,
-            'declared': {'ez_selftest_wall': wall, 'ez_selftest_tall': tall}, 'placements': pl}
+    pl = [{'id': 'tri_hit', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -50, 'heading': 60},
+          {'id': 'tri_clear', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -30, 'heading': 60},
+          {'id': 'tri_ydrcol', 'archetype': 'inf_selftest_wall', 'x': -50, 'y': -10, 'heading': 0},
+          {'id': 'nest_mid', 'archetype': 'inf_selftest_wall', 'x': -35, 'y': -50, 'heading': 0},
+          {'id': 'nest_tri', 'archetype': 'inf_selftest_wall', 'x': -35, 'y': -30, 'heading': 0},
+          {'id': 'nest_hi', 'archetype': 'inf_selftest_wall', 'x': -35, 'y': -10, 'heading': 0},
+          {'id': 'nest_clear', 'archetype': 'inf_selftest_wall', 'x': -35, 'y': 10, 'heading': 0},
+          {'id': 'tall_hit', 'archetype': 'inf_selftest_tall', 'x': -50, 'y': 10, 'heading': 0},
+          {'id': 'tall_clear', 'archetype': 'inf_selftest_tall', 'x': -25, 'y': 10, 'heading': 0}]
+    spec = {'name': 'inf_selftest_fol7b', 'world': [wcsv], 'vanilla': False,
+            'declared': {'inf_selftest_wall': wall, 'inf_selftest_tall': tall}, 'placements': pl}
     rc, out, g, b = _run_build(work, 'fol7b', spec)
     res = {'rc': rc, 'out': out, 'g': g, 'b': b}
     if g is not None:
@@ -955,7 +955,7 @@ def _fol7b(work):
 
 
 def test_foliage_tri(work):
-    """ref 7b-i: T,...@FOLIAGE collision triangles (ybn and ydrcol) trigger soft foliage WARN against the rotated box."""
+    """7b-i: T,...@FOLIAGE collision triangles (ybn and ydrcol) trigger soft foliage WARN against the rotated box."""
     r = _fol7b(work)
     p = _need(r, ('tri_hit', 'tri_clear', 'tri_ydrcol'))
     if p:
@@ -980,7 +980,7 @@ def test_foliage_tri(work):
 
 
 def test_foliage_nested_tag(work):
-    """ref 7b-ii: nested @ tag chains (a@b@c, hi@name@FOLIAGE) find FOLIAGE anywhere in the chain without false hits."""
+    """7b-ii: nested @ tag chains (a@b@c, hi@name@FOLIAGE) find FOLIAGE anywhere in the chain without false hits."""
     r = _fol7b(work)
     p = _need(r, ('nest_mid', 'nest_tri', 'nest_hi', 'nest_clear'))
     if p:
@@ -1000,7 +1000,7 @@ def test_foliage_nested_tag(work):
 
 
 def test_unread_tall(work):
-    """ref 7b-iii: unread-model uses the entity's own height (top of rotated box + margin), not fixed base + 4 m."""
+    """7b-iii: unread-model uses the entity's own height (top of rotated box + margin), not fixed base + 4 m."""
     r = _fol7b(work)
     p = _need(r, ('tall_hit', 'tall_clear'))
     if p:
@@ -1037,21 +1037,21 @@ def _make_ytyp(path_no_ext, name, txd):
 
 
 def test_txd_check(work):
-    """ref 5-gate: hard check `txd` verifies every new .ytyp archetype's textureDictionary exists (build stream/inputs,
+    """5-gate: hard check `txd` verifies every new .ytyp archetype's textureDictionary exists (build stream/inputs,
     live snapshot, base game, embedded, or same name as drawable); 3-piece shared kit passes when present and fails when missing."""
     td = os.path.join(work, 'txd_assets')
     os.makedirs(td, exist_ok=True)
     wcsv = os.path.join(work, 'world.csv')
     # 3 kit pieces sharing one .ytd (kit_txd.py pattern)
-    kit = [_make_ytyp(os.path.join(td, n), n, 'ez_st_kit_shared') for n in ('ez_st_kit_a', 'ez_st_kit_b', 'ez_st_kit_c')]
-    ytd = os.path.join(td, 'ez_st_kit_shared.ytd')
+    kit = [_make_ytyp(os.path.join(td, n), n, 'inf_st_kit_shared') for n in ('inf_st_kit_a', 'inf_st_kit_b', 'inf_st_kit_c')]
+    ytd = os.path.join(td, 'inf_st_kit_shared.ytd')
     open(ytd, 'wb').write(b'RSC7_SELFTEST_YTD')
-    pl_kit = [{'id': 'ka', 'archetype': 'ez_st_kit_a', 'x': -7, 'y': -6},
-              {'id': 'kb', 'archetype': 'ez_st_kit_b', 'x': -4, 'y': -2},
-              {'id': 'kc', 'archetype': 'ez_st_kit_c', 'x': -1, 'y': -2}]
+    pl_kit = [{'id': 'ka', 'archetype': 'inf_st_kit_a', 'x': -7, 'y': -6},
+              {'id': 'kb', 'archetype': 'inf_st_kit_b', 'x': -4, 'y': -2},
+              {'id': 'kc', 'archetype': 'inf_st_kit_c', 'x': -1, 'y': -2}]
     problems = []
     # Case 1: 3 pieces share one present .ytd -> PASS
-    spec_ok = {'name': 'ez_st_txd_ok', 'world': [wcsv], 'vanilla': False,
+    spec_ok = {'name': 'inf_st_txd_ok', 'world': [wcsv], 'vanilla': False,
                'archetypes': kit, 'extra_stream': [ytd], 'placements': pl_kit}
     rc, out, g, _ = _run_build(work, 'txd_present', spec_ok)
     if g is None:
@@ -1060,7 +1060,7 @@ def test_txd_check(work):
     if rc != 0 or not g.get('pass') or not tc or not tc.get('ok') or not tc.get('hard'):
         problems.append('txd_present (3 pieces sharing present .ytd) must PASS hard txd: rc=%s pass=%s txd=%s' % (rc, g.get('pass'), tc))
     # Case 2: same 3 pieces, shared .ytd MISSING -> hard FAIL naming archetypes and dictionary
-    spec_miss = {'name': 'ez_st_txd_miss', 'world': [wcsv], 'vanilla': False,
+    spec_miss = {'name': 'inf_st_txd_miss', 'world': [wcsv], 'vanilla': False,
                  'archetypes': kit, 'placements': pl_kit}
     rc2, out2, g2, _ = _run_build(work, 'txd_missing', spec_miss)
     if g2 is None:
@@ -1070,18 +1070,18 @@ def test_txd_check(work):
         problems.append('txd_missing must FAIL hard txd: rc=%s pass=%s txd=%s' % (rc2, g2.get('pass'), tc2))
     else:
         d2 = json.dumps(tc2.get('detail'))
-        for n in ('ez_st_kit_a', 'ez_st_kit_b', 'ez_st_kit_c'):
+        for n in ('inf_st_kit_a', 'inf_st_kit_b', 'inf_st_kit_c'):
             if n not in d2:
                 problems.append('txd_missing detail omits archetype %s: %s' % (n, d2[:300]))
-        hhex = 'hash_%08X' % mapkit.joaat('ez_st_kit_shared')
-        if 'ez_st_kit_shared' not in d2 and hhex.lower() not in d2.lower():
+        hhex = 'hash_%08X' % mapkit.joaat('inf_st_kit_shared')
+        if 'inf_st_kit_shared' not in d2 and hhex.lower() not in d2.lower():
             problems.append('txd_missing detail omits dictionary name/hash: %s' % d2[:300])
     # Case 3: embedded (empty textureDictionary) + same-as-drawable -> PASS without any .ytd
-    emb = _make_ytyp(os.path.join(td, 'ez_st_emb'), 'ez_st_emb', '')
-    same = _make_ytyp(os.path.join(td, 'ez_st_same'), 'ez_st_same', 'ez_st_same')
-    spec_es = {'name': 'ez_st_txd_es', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb, same],
-               'placements': [{'id': 'e1', 'archetype': 'ez_st_emb', 'x': -7, 'y': -6},
-                              {'id': 's1', 'archetype': 'ez_st_same', 'x': -4, 'y': -2}]}
+    emb = _make_ytyp(os.path.join(td, 'inf_st_emb'), 'inf_st_emb', '')
+    same = _make_ytyp(os.path.join(td, 'inf_st_same'), 'inf_st_same', 'inf_st_same')
+    spec_es = {'name': 'inf_st_txd_es', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb, same],
+               'placements': [{'id': 'e1', 'archetype': 'inf_st_emb', 'x': -7, 'y': -6},
+                              {'id': 's1', 'archetype': 'inf_st_same', 'x': -4, 'y': -2}]}
     rc3, out3, g3, _ = _run_build(work, 'txd_emb_same', spec_es)
     if g3 is None:
         return 'txd_emb_same wrote no gate.json: ' + out3[-300:]
@@ -1089,11 +1089,11 @@ def test_txd_check(work):
     if rc3 != 0 or not g3.get('pass') or not tc3 or not tc3.get('ok'):
         problems.append('embedded and same-as-drawable must PASS txd: rc=%s txd=%s' % (rc3, tc3))
     # Case 4: .ytd provided in live snapshot files/ -> PASS
-    snap_ytyp = _make_ytyp(os.path.join(td, 'ez_st_snap_p'), 'ez_st_snap_p', 'ez_st_snap_txd')
+    snap_ytyp = _make_ytyp(os.path.join(td, 'inf_st_snap_p'), 'inf_st_snap_p', 'inf_st_snap_txd')
     fol_wcsv = _fol7b_world(work)
-    open(os.path.join(os.path.dirname(fol_wcsv), 'files', 'ez_st_snap_txd.ytd'), 'wb').write(b'RSC7_SNAP_YTD')
-    spec_snap = {'name': 'ez_st_txd_snap', 'world': [fol_wcsv], 'vanilla': False, 'archetypes': [snap_ytyp],
-                 'placements': [{'id': 'sn1', 'archetype': 'ez_st_snap_p', 'x': -40, 'y': -40}]}
+    open(os.path.join(os.path.dirname(fol_wcsv), 'files', 'inf_st_snap_txd.ytd'), 'wb').write(b'RSC7_SNAP_YTD')
+    spec_snap = {'name': 'inf_st_txd_snap', 'world': [fol_wcsv], 'vanilla': False, 'archetypes': [snap_ytyp],
+                 'placements': [{'id': 'sn1', 'archetype': 'inf_st_snap_p', 'x': -40, 'y': -40}]}
     rc4, out4, g4, _ = _run_build(work, 'txd_snap', spec_snap)
     if g4 is None:
         return 'txd_snap wrote no gate.json: ' + out4[-300:]
@@ -1118,7 +1118,7 @@ def main_ai395_gate(work):
     return 1 if problems else 0
 
 
-# ---------------------------------------------------------------- ref review fixes
+# ---------------------------------------------------------------- review fixes
 
 def _make_empty_ytyp(path_no_ext, name):
     """Compile a valid CMapTypes .ytyp with 0 archetypes via CodeWalker xml2bin."""
@@ -1132,7 +1132,7 @@ def _make_empty_ytyp(path_no_ext, name):
 
 
 def test_txd_severity(work):
-    """ref review fix 1: missing external dictionary -> hard txd PASS + soft txd-unverified WARN naming archetype,
+    """review fix 1: missing external dictionary -> hard txd PASS + soft txd-unverified WARN naming archetype,
     dictionary, checked and unavailable sources; missing build-owned dictionary (prefix or own archetype/ytd name) -> hard FAIL."""
     td = os.path.join(work, 'rev_txd_sev')
     empty_cache = os.path.join(work, 'rev_empty_cache')
@@ -1140,13 +1140,13 @@ def test_txd_severity(work):
     os.makedirs(empty_cache, exist_ok=True)
     wcsv = os.path.join(work, 'world.csv')
     problems = []
-    old_cache = os.environ.get('EZ_MAPRENDER_CACHE')
-    os.environ['EZ_MAPRENDER_CACHE'] = empty_cache
+    old_cache = os.environ.get('INF_MAPRENDER_CACHE')
+    os.environ['INF_MAPRENDER_CACHE'] = empty_cache
     try:
         # 1) External (non-prefixed, non-build-owned) dictionary not found -> txd PASS + txd-unverified WARN
-        ext_ytyp = _make_ytyp(os.path.join(td, 'ez_rev_ext'), 'ez_rev_ext', 'srv_external_txd')
-        spec_ext = {'name': 'ez_rev_ext_build', 'world': [wcsv], 'vanilla': False, 'archetypes': [ext_ytyp],
-                    'placements': [{'id': 'e1', 'archetype': 'ez_rev_ext', 'x': -7, 'y': -6}]}
+        ext_ytyp = _make_ytyp(os.path.join(td, 'inf_rev_ext'), 'inf_rev_ext', 'srv_external_txd')
+        spec_ext = {'name': 'inf_rev_ext_build', 'world': [wcsv], 'vanilla': False, 'archetypes': [ext_ytyp],
+                    'placements': [{'id': 'e1', 'archetype': 'inf_rev_ext', 'x': -7, 'y': -6}]}
         rc, out, g, _ = _run_build(work, 'rev_txd_ext', spec_ext)
         if g is None:
             return 'rev_txd_ext wrote no gate.json: ' + out[-300:]
@@ -1158,7 +1158,7 @@ def test_txd_severity(work):
             problems.append('external missing txd must emit soft WARN txd-unverified, got %s' % tu)
         else:
             ud = json.dumps(tu.get('detail')).lower()
-            for tok in ('ez_rev_ext', 'srv_external_txd', 'checked', 'unavailable', 'catalog', 'snapshot', '.ytd'):
+            for tok in ('inf_rev_ext', 'srv_external_txd', 'checked', 'unavailable', 'catalog', 'snapshot', '.ytd'):
                 if tok not in ud:
                     problems.append('txd-unverified detail omits %r: %s' % (tok, ud[:400]))
 
@@ -1209,14 +1209,14 @@ def test_txd_severity(work):
                     problems.append('txd-unverified must name rev_ext_c/other_srv_txd only: %s' % u3[:300])
     finally:
         if old_cache is None:
-            os.environ.pop('EZ_MAPRENDER_CACHE', None)
+            os.environ.pop('INF_MAPRENDER_CACHE', None)
         else:
-            os.environ['EZ_MAPRENDER_CACHE'] = old_cache
+            os.environ['INF_MAPRENDER_CACHE'] = old_cache
     return '; '.join(problems)
 
 
 def test_txd_catalog_formats(work):
-    """ref review fix 2 (formats/fallback/no PIL): unpadded hex stems (0x123456, hash_234567), empty catalog.sqlite
+    """review fix 2 (formats/fallback/no PIL): unpadded hex stems (0x123456, hash_234567), empty catalog.sqlite
     falling back to catalog_vanilla.csv without importing map_catalog/PIL, #<uint32> parsing, and newer DLC filtering."""
     import sqlite3
     sys.path.insert(0, HERE)
@@ -1231,19 +1231,19 @@ def test_txd_catalog_formats(work):
     problems = []
 
     # 1) Unpadded hex stems 0x123456.ytd and hash_234567.ytd resolve hash_00123456 / hash_00234567
-    hex1 = _make_ytyp(os.path.join(td, 'ez_rev_hex1'), 'ez_rev_hex1', 'hash_00123456')
-    hex2 = _make_ytyp(os.path.join(td, 'ez_rev_hex2'), 'ez_rev_hex2', 'hash_00234567')
+    hex1 = _make_ytyp(os.path.join(td, 'inf_rev_hex1'), 'inf_rev_hex1', 'hash_00123456')
+    hex2 = _make_ytyp(os.path.join(td, 'inf_rev_hex2'), 'inf_rev_hex2', 'hash_00234567')
     ytd1 = os.path.join(td, '0x123456.ytd')
     ytd2 = os.path.join(td, 'hash_234567.ytd')
     open(ytd1, 'wb').write(b'RSC7_HEX1')
     open(ytd2, 'wb').write(b'RSC7_HEX2')
-    old_cache = os.environ.get('EZ_MAPRENDER_CACHE')
-    os.environ['EZ_MAPRENDER_CACHE'] = empty_cache
+    old_cache = os.environ.get('INF_MAPRENDER_CACHE')
+    os.environ['INF_MAPRENDER_CACHE'] = empty_cache
     try:
-        spec_hex = {'name': 'ez_rev_hex', 'prefix': '', 'world': [wcsv], 'vanilla': False,
+        spec_hex = {'name': 'inf_rev_hex', 'prefix': '', 'world': [wcsv], 'vanilla': False,
                     'archetypes': [hex1, hex2], 'extra_stream': [ytd1, ytd2],
-                    'placements': [{'id': 'h1', 'archetype': 'ez_rev_hex1', 'x': -7, 'y': -6},
-                                   {'id': 'h2', 'archetype': 'ez_rev_hex2', 'x': -4, 'y': -2}]}
+                    'placements': [{'id': 'h1', 'archetype': 'inf_rev_hex1', 'x': -7, 'y': -6},
+                                   {'id': 'h2', 'archetype': 'inf_rev_hex2', 'x': -4, 'y': -2}]}
         rc, out, g, _ = _run_build(work, 'rev_txd_hex', spec_hex)
         if g is None:
             problems.append('rev_txd_hex wrote no gate.json: ' + out[-300:])
@@ -1265,19 +1265,19 @@ def test_txd_catalog_formats(work):
             fh.write('C,v_ok,1,y,T,0,0,0,1,1,1,100,0,A,v_rev_csv_txd,,0,mp2023_02\n')
             fh.write('C,v_hash,2,y,T,0,0,0,1,1,1,100,0,A,#19088743,,0,mp2023_02\n')   # 0x01234567
             fh.write('C,v_fut,3,y,T,0,0,0,1,1,1,100,0,A,v_rev_future_txd,,0,mp2025_02\n')
-        cat_ok = _make_ytyp(os.path.join(td, 'ez_rev_cat_ok'), 'ez_rev_cat_ok', 'v_rev_csv_txd')
-        cat_h = _make_ytyp(os.path.join(td, 'ez_rev_cat_h'), 'ez_rev_cat_h', 'hash_01234567')
-        cat_fut = _make_ytyp(os.path.join(td, 'ez_rev_cat_fut'), 'ez_rev_cat_fut', 'v_rev_future_txd')
-        spec_cat = {'name': 'ez_rev_cat', 'world': [wcsv], 'vanilla': False,
+        cat_ok = _make_ytyp(os.path.join(td, 'inf_rev_cat_ok'), 'inf_rev_cat_ok', 'v_rev_csv_txd')
+        cat_h = _make_ytyp(os.path.join(td, 'inf_rev_cat_h'), 'inf_rev_cat_h', 'hash_01234567')
+        cat_fut = _make_ytyp(os.path.join(td, 'inf_rev_cat_fut'), 'inf_rev_cat_fut', 'v_rev_future_txd')
+        spec_cat = {'name': 'inf_rev_cat', 'world': [wcsv], 'vanilla': False,
                     'archetypes': [cat_ok, cat_h, cat_fut],
-                    'placements': [{'id': 'c1', 'archetype': 'ez_rev_cat_ok', 'x': -7, 'y': -6},
-                                   {'id': 'c2', 'archetype': 'ez_rev_cat_h', 'x': -4, 'y': -2},
-                                   {'id': 'c3', 'archetype': 'ez_rev_cat_fut', 'x': -1, 'y': -2}]}
+                    'placements': [{'id': 'c1', 'archetype': 'inf_rev_cat_ok', 'x': -7, 'y': -6},
+                                   {'id': 'c2', 'archetype': 'inf_rev_cat_h', 'x': -4, 'y': -2},
+                                   {'id': 'c3', 'archetype': 'inf_rev_cat_fut', 'x': -1, 'y': -2}]}
         _, out2, _, b2 = _run_build(work, 'rev_txd_cat', spec_cat)
         if b2 is None:
             problems.append('rev_txd_cat wrote no build.json: ' + out2[-300:])
         else:
-            os.environ['EZ_MAPRENDER_CACHE'] = cat_cache
+            os.environ['INF_MAPRENDER_CACHE'] = cat_cache
             saved_mods = {k: sys.modules.get(k) for k in ('map_catalog', 'PIL')}
             sys.modules['map_catalog'] = None
             sys.modules['PIL'] = None
@@ -1297,21 +1297,21 @@ def test_txd_catalog_formats(work):
                 problems.append('newer-DLC txd must remain unverified (WARN): %s' % tu2)
             else:
                 u2 = json.dumps(tu2.get('detail'))
-                if 'ez_rev_cat_fut' not in u2 or 'v_rev_future_txd' not in u2:
+                if 'inf_rev_cat_fut' not in u2 or 'v_rev_future_txd' not in u2:
                     problems.append('newer-DLC txd missing from txd-unverified: %s' % u2[:300])
-                for good in ('ez_rev_cat_ok', 'v_rev_csv_txd', 'ez_rev_cat_h', '01234567'):
+                for good in ('inf_rev_cat_ok', 'v_rev_csv_txd', 'inf_rev_cat_h', '01234567'):
                     if good in u2:
                         problems.append('catalog_vanilla.csv / #<uint32> entry %s failed to resolve: %s' % (good, u2[:300]))
     finally:
         if old_cache is None:
-            os.environ.pop('EZ_MAPRENDER_CACHE', None)
+            os.environ.pop('INF_MAPRENDER_CACHE', None)
         else:
-            os.environ['EZ_MAPRENDER_CACHE'] = old_cache
+            os.environ['INF_MAPRENDER_CACHE'] = old_cache
     return '; '.join(problems)
 
 
 def test_txd_empty_ytyp_and_crash(work):
-    """ref review fix 2 (0-archetype ytyp & crash handling): a .ytyp yielding 0 archetypes FAILS hard txd with
+    """review fix 2 (0-archetype ytyp & crash handling): a .ytyp yielding 0 archetypes FAILS hard txd with
     'no archetypes read from <file>'; any exception inside _check_txd becomes hard FAIL 'txd check crashed: ...'."""
     td = os.path.join(work, 'rev_txd_edge')
     crash_wd = os.path.join(work, 'rev_txd_crash_world')
@@ -1323,11 +1323,11 @@ def test_txd_empty_ytyp_and_crash(work):
     problems = []
 
     # 1) 0-archetype .ytyp -> FAIL in hard txd naming the file
-    empty_ytyp = _make_empty_ytyp(os.path.join(td, 'ez_rev_empty'), 'ez_rev_empty')
+    empty_ytyp = _make_empty_ytyp(os.path.join(td, 'inf_rev_empty'), 'inf_rev_empty')
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
-    spec_emp = {'name': 'ez_rev_empty_build', 'world': [wcsv], 'vanilla': False,
-                'archetypes': [empty_ytyp], 'declared': {'ez_selftest_box': box_},
-                'placements': [{'id': 'e1', 'archetype': 'ez_selftest_box', 'x': -7, 'y': -6}]}
+    spec_emp = {'name': 'inf_rev_empty_build', 'world': [wcsv], 'vanilla': False,
+                'archetypes': [empty_ytyp], 'declared': {'inf_selftest_box': box_},
+                'placements': [{'id': 'e1', 'archetype': 'inf_selftest_box', 'x': -7, 'y': -6}]}
     rc, out, g, _ = _run_build(work, 'rev_txd_empty', spec_emp)
     if g is None:
         problems.append('rev_txd_empty wrote no gate.json: ' + out[-300:])
@@ -1335,13 +1335,13 @@ def test_txd_empty_ytyp_and_crash(work):
         tc = {c['check']: c for c in g['checks']}.get('txd')
         if rc == 0 or g.get('pass') or not tc or not tc.get('hard') or tc.get('ok'):
             problems.append('0-archetype .ytyp must hard FAIL txd: rc=%s txd=%s' % (rc, tc))
-        elif 'no archetypes read from ez_rev_empty.ytyp' not in json.dumps(tc.get('detail')).lower():
-            problems.append('0-archetype .ytyp detail must say "no archetypes read from ez_rev_empty.ytyp": %s' % tc)
+        elif 'no archetypes read from inf_rev_empty.ytyp' not in json.dumps(tc.get('detail')).lower():
+            problems.append('0-archetype .ytyp detail must say "no archetypes read from inf_rev_empty.ytyp": %s' % tc)
 
     # 2) Exception inside _check_txd -> hard FAIL 'txd check crashed: ...', gate.json still written
-    ext_ytyp = _make_ytyp(os.path.join(td, 'ez_rev_crash_p'), 'ez_rev_crash_p', 'srv_triggers_snap')
-    spec_cr = {'name': 'ez_rev_crash', 'world': [crash_wcsv], 'vanilla': False,
-               'archetypes': [ext_ytyp], 'placements': [{'id': 'c1', 'archetype': 'ez_rev_crash_p', 'x': -7, 'y': -6}]}
+    ext_ytyp = _make_ytyp(os.path.join(td, 'inf_rev_crash_p'), 'inf_rev_crash_p', 'srv_triggers_snap')
+    spec_cr = {'name': 'inf_rev_crash', 'world': [crash_wcsv], 'vanilla': False,
+               'archetypes': [ext_ytyp], 'placements': [{'id': 'c1', 'archetype': 'inf_rev_crash_p', 'x': -7, 'y': -6}]}
     rc2, out2, g2, _ = _run_build(work, 'rev_txd_crash', spec_cr)
     if g2 is None:
         problems.append('exception in txd check crashed run() and wrote no gate.json: ' + out2[-300:])
@@ -1358,7 +1358,7 @@ def test_txd_empty_ytyp_and_crash(work):
 
 
 def test_txd_no_stale_stream(work):
-    """ref review fix 3: only this build's own inputs count as shipped; stale .ytd or .ytyp left in out/stream from
+    """review fix 3: only this build's own inputs count as shipped; stale .ytd or .ytyp left in out/stream from
     an older run must neither satisfy a missing .ytd nor cause a false txd FAIL."""
     td = os.path.join(work, 'rev_stale_assets')
     os.makedirs(td, exist_ok=True)
@@ -1366,12 +1366,12 @@ def test_txd_no_stale_stream(work):
     problems = []
 
     # 1) Stale .ytd left in out/stream must NOT mask a missing build-owned .ytd
-    kit_a = _make_ytyp(os.path.join(td, 'ez_rev_sa'), 'ez_rev_sa', 'ez_rev_stale_shared')
+    kit_a = _make_ytyp(os.path.join(td, 'inf_rev_sa'), 'inf_rev_sa', 'inf_rev_stale_shared')
     stale_dir1 = os.path.join(work, 'rev_stale_ytd', 'build', 'stream')
     os.makedirs(stale_dir1, exist_ok=True)
-    open(os.path.join(stale_dir1, 'ez_rev_stale_shared.ytd'), 'wb').write(b'RSC7_STALE_YTD')
-    spec1 = {'name': 'ez_rev_stale1', 'world': [wcsv], 'vanilla': False, 'archetypes': [kit_a],
-             'placements': [{'id': 'a1', 'archetype': 'ez_rev_sa', 'x': -7, 'y': -6}]}
+    open(os.path.join(stale_dir1, 'inf_rev_stale_shared.ytd'), 'wb').write(b'RSC7_STALE_YTD')
+    spec1 = {'name': 'inf_rev_stale1', 'world': [wcsv], 'vanilla': False, 'archetypes': [kit_a],
+             'placements': [{'id': 'a1', 'archetype': 'inf_rev_sa', 'x': -7, 'y': -6}]}
     rc1, out1, g1, _ = _run_build(work, 'rev_stale_ytd', spec1)
     if g1 is None:
         problems.append('rev_stale_ytd wrote no gate.json: ' + out1[-300:])
@@ -1381,12 +1381,12 @@ def test_txd_no_stale_stream(work):
             problems.append('stale .ytd in out/stream falsely satisfied missing txd: rc=%s txd=%s' % (rc1, tc1))
 
     # 2) Stale corrupt .ytyp left in out/stream must NOT cause a false txd FAIL
-    emb = _make_ytyp(os.path.join(td, 'ez_rev_sb'), 'ez_rev_sb', '')
+    emb = _make_ytyp(os.path.join(td, 'inf_rev_sb'), 'inf_rev_sb', '')
     stale_dir2 = os.path.join(work, 'rev_stale_ytyp', 'build', 'stream')
     os.makedirs(stale_dir2, exist_ok=True)
-    open(os.path.join(stale_dir2, 'ez_rev_stale_junk.ytyp'), 'wb').write(b'NOT_A_YTYP')
-    spec2 = {'name': 'ez_rev_stale2', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb],
-             'placements': [{'id': 'b1', 'archetype': 'ez_rev_sb', 'x': -7, 'y': -6}]}
+    open(os.path.join(stale_dir2, 'inf_rev_stale_junk.ytyp'), 'wb').write(b'NOT_A_YTYP')
+    spec2 = {'name': 'inf_rev_stale2', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb],
+             'placements': [{'id': 'b1', 'archetype': 'inf_rev_sb', 'x': -7, 'y': -6}]}
     rc2, out2, g2, _ = _run_build(work, 'rev_stale_ytyp', spec2)
     if g2 is None:
         problems.append('rev_stale_ytyp wrote no gate.json: ' + out2[-300:])
@@ -1398,19 +1398,19 @@ def test_txd_no_stale_stream(work):
 
 
 def test_ytd_in_archetypes_names(work):
-    """ref review fix 4: stems of .ytd files given in spec['archetypes'] enter new_names so hard `names` catches
+    """review fix 4: stems of .ytd files given in spec['archetypes'] enter new_names so hard `names` catches
     unprefixed dictionaries like prop_bench_01.ytd."""
     td = os.path.join(work, 'rev_names_assets')
     os.makedirs(td, exist_ok=True)
     wcsv = os.path.join(work, 'world.csv')
-    emb = _make_ytyp(os.path.join(td, 'ez_rev_nm'), 'ez_rev_nm', '')
+    emb = _make_ytyp(os.path.join(td, 'inf_rev_nm'), 'inf_rev_nm', '')
     bad_ytd = os.path.join(td, 'prop_bench_01.ytd')
     open(bad_ytd, 'wb').write(b'RSC7_UNPREFIXED_YTD')
     problems = []
 
     # 1) .ytd alongside .ytyp in spec['archetypes'] -> must FAIL hard names
-    spec1 = {'name': 'ez_rev_names1', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb, bad_ytd],
-             'placements': [{'id': 'n1', 'archetype': 'ez_rev_nm', 'x': -7, 'y': -6}]}
+    spec1 = {'name': 'inf_rev_names1', 'world': [wcsv], 'vanilla': False, 'archetypes': [emb, bad_ytd],
+             'placements': [{'id': 'n1', 'archetype': 'inf_rev_nm', 'x': -7, 'y': -6}]}
     rc1, out1, g1, b1 = _run_build(work, 'rev_names_ytd', spec1)
     if g1 is None:
         return 'rev_names_ytd wrote no gate.json: ' + out1[-300:]
@@ -1424,9 +1424,9 @@ def test_ytd_in_archetypes_names(work):
 
     # 2) Only a .ytd in spec['archetypes'] (no .ytyp/.ydr to dump) -> must not crash dump, must FAIL names
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
-    spec2 = {'name': 'ez_rev_names2', 'world': [wcsv], 'vanilla': False, 'archetypes': [bad_ytd],
-             'declared': {'ez_selftest_box': box_},
-             'placements': [{'id': 'n2', 'archetype': 'ez_selftest_box', 'x': -7, 'y': -6}]}
+    spec2 = {'name': 'inf_rev_names2', 'world': [wcsv], 'vanilla': False, 'archetypes': [bad_ytd],
+             'declared': {'inf_selftest_box': box_},
+             'placements': [{'id': 'n2', 'archetype': 'inf_selftest_box', 'x': -7, 'y': -6}]}
     rc2, out2, g2, _ = _run_build(work, 'rev_names_ytd_only', spec2)
     if g2 is None:
         problems.append('ytd-only archetypes wrote no gate.json: ' + out2[-300:])
@@ -1438,7 +1438,7 @@ def test_ytd_in_archetypes_names(work):
 
 
 def test_foliage_cache_rules(work):
-    """ref review fix 5: _load_foliage only uses .cache.pkl when csv size > 20e6 and cache mtime >= csv mtime,
+    """review fix 5: _load_foliage only uses .cache.pkl when csv size > 20e6 and cache mtime >= csv mtime,
     and stages cache results in locals so a half-read cache falling back to CSV cannot leak or double rows."""
     import pickle
     import numpy as np
@@ -1513,7 +1513,7 @@ def main_ai395_review(work):
     return 1 if problems else 0
 
 
-# ---------------------------------------------------------------- ref review2 fixes
+# ---------------------------------------------------------------- review2 fixes
 
 def _make_ytyp_no_xml(xml_dir, bin_dir, name, txd):
     """Compile a minimal CBaseArchetypeDef .ytyp into bin_dir while keeping its .ytyp.xml in a separate xml_dir,
@@ -1537,7 +1537,7 @@ def _make_ytyp_no_xml(xml_dir, bin_dir, name, txd):
 
 
 def test_snapshot_ytd_listing_and_pull(work):
-    """ref review2 fix 1: map_snapshot lists .ytd in files.txt (LIST_EXT) without adding it to MAP_EXT or pulling
+    """review2 fix 1: map_snapshot lists .ytd in files.txt (LIST_EXT) without adding it to MAP_EXT or pulling
     any .ytd; other pulled files are identical to the same listing without .ytd lines."""
     sys.path.insert(0, HERE)
     import map_snapshot
@@ -1550,34 +1550,34 @@ def test_snapshot_ytd_listing_and_pull(work):
         return '; '.join(problems + ['map_snapshot.select_pull missing'])
     ensure_lines = [
         'ensure [MAP]',
-        'ensure ez_kiosk',
-        'ensure ez_other_pack',
-        'ensure ez_txd_only',
-        'stop ez_stopped_map',
+        'ensure inf_kiosk',
+        'ensure inf_other_pack',
+        'ensure inf_txd_only',
+        'stop inf_stopped_map',
     ]
     listing_base = [
-        'M ./[local]/[MAP]/ez_live_map/fxmanifest.lua',
-        'M ./[local]/ez_kiosk/fxmanifest.lua',
-        'M ./[local]/ez_other_pack/fxmanifest.lua',
-        'M ./[local]/ez_txd_only/fxmanifest.lua',
-        'M ./[local]/[MAP]/ez_stopped_map/fxmanifest.lua',
-        'F 100 ./[local]/[MAP]/ez_live_map/stream/a.ymap',
-        'F 200 ./[local]/[MAP]/ez_live_map/stream/a.ybn',
-        'F 300 ./[local]/[MAP]/ez_live_map/stream/a.ytyp',
-        'F 400 ./[local]/[MAP]/ez_live_map/stream/a.ydr',
-        'F 500 ./[local]/ez_kiosk/stream/kiosk.ydr',
-        'F 600 ./[local]/ez_other_pack/stream/other.ydr',
-        'F 700 ./[local]/[MAP]/ez_stopped_map/stream/s.ymap',
-        'F 800 ./[local]/[MAP]/ez_stopped_map/stream/s.ydr',
+        'M ./[local]/[MAP]/inf_live_map/fxmanifest.lua',
+        'M ./[local]/inf_kiosk/fxmanifest.lua',
+        'M ./[local]/inf_other_pack/fxmanifest.lua',
+        'M ./[local]/inf_txd_only/fxmanifest.lua',
+        'M ./[local]/[MAP]/inf_stopped_map/fxmanifest.lua',
+        'F 100 ./[local]/[MAP]/inf_live_map/stream/a.ymap',
+        'F 200 ./[local]/[MAP]/inf_live_map/stream/a.ybn',
+        'F 300 ./[local]/[MAP]/inf_live_map/stream/a.ytyp',
+        'F 400 ./[local]/[MAP]/inf_live_map/stream/a.ydr',
+        'F 500 ./[local]/inf_kiosk/stream/kiosk.ydr',
+        'F 600 ./[local]/inf_other_pack/stream/other.ydr',
+        'F 700 ./[local]/[MAP]/inf_stopped_map/stream/s.ymap',
+        'F 800 ./[local]/[MAP]/inf_stopped_map/stream/s.ydr',
     ]
     ytd_lines = [
-        'F 1024 ./[local]/[MAP]/ez_live_map/stream/ez_live_map_txd.ytd',
-        'F 2048 ./[local]/ez_kiosk/stream/ez_kiosk_txd.ytd',
-        'F 3072 ./[local]/ez_other_pack/stream/ez_other_txd.ytd',
-        'F 4096 ./[local]/ez_txd_only/stream/ez_txd_only.ytd',
-        'F 5120 ./[local]/[MAP]/ez_stopped_map/stream/ez_stopped_txd.ytd',
+        'F 1024 ./[local]/[MAP]/inf_live_map/stream/inf_live_map_txd.ytd',
+        'F 2048 ./[local]/inf_kiosk/stream/inf_kiosk_txd.ytd',
+        'F 3072 ./[local]/inf_other_pack/stream/inf_other_txd.ytd',
+        'F 4096 ./[local]/inf_txd_only/stream/inf_txd_only.ytd',
+        'F 5120 ./[local]/[MAP]/inf_stopped_map/stream/inf_stopped_txd.ytd',
     ]
-    map_snapshot.PROP_PACKS = {'ez_kiosk'}   # kit: prop packs come from EZ_PROP_PACKS; this case declares one
+    map_snapshot.PROP_PACKS = {'inf_kiosk'}   # kit: prop packs come from INF_PROP_PACKS; this case declares one
     res1, files1, owner1 = map_snapshot.live_resources(ensure_lines, listing_base + ytd_lines)
     res0, _, owner0 = map_snapshot.live_resources(ensure_lines, listing_base)
     pull1 = map_snapshot.select_pull(res1, owner1)
@@ -1592,24 +1592,24 @@ def test_snapshot_ytd_listing_and_pull(work):
     if pull1 != pull0:
         problems.append('pulled files changed when .ytd lines added: with=%s without=%s' % (pull1, pull0))
     want = sorted([
-        './[local]/[MAP]/ez_live_map/stream/a.ymap',
-        './[local]/[MAP]/ez_live_map/stream/a.ybn',
-        './[local]/[MAP]/ez_live_map/stream/a.ytyp',
-        './[local]/[MAP]/ez_live_map/stream/a.ydr',
-        './[local]/ez_kiosk/stream/kiosk.ydr',
+        './[local]/[MAP]/inf_live_map/stream/a.ymap',
+        './[local]/[MAP]/inf_live_map/stream/a.ybn',
+        './[local]/[MAP]/inf_live_map/stream/a.ytyp',
+        './[local]/[MAP]/inf_live_map/stream/a.ydr',
+        './[local]/inf_kiosk/stream/kiosk.ydr',
     ])
     if pull1 != want:
         problems.append('unexpected pull selection: got=%s want=%s' % (pull1, want))
     by_name = {r['name']: r for r in res1}
-    if not by_name.get('ez_txd_only', {}).get('live') or by_name['ez_txd_only']['counts'].get('ytd') != 1:
-        problems.append('ez_txd_only should be live with ytd count 1, got %s' % by_name.get('ez_txd_only'))
-    if by_name.get('ez_stopped_map', {}).get('live') is not False:
-        problems.append('ez_stopped_map must stay not live, got %s' % by_name.get('ez_stopped_map'))
+    if not by_name.get('inf_txd_only', {}).get('live') or by_name['inf_txd_only']['counts'].get('ytd') != 1:
+        problems.append('inf_txd_only should be live with ytd count 1, got %s' % by_name.get('inf_txd_only'))
+    if by_name.get('inf_stopped_map', {}).get('live') is not False:
+        problems.append('inf_stopped_map must stay not live, got %s' % by_name.get('inf_stopped_map'))
     return '; '.join(problems)
 
 
 def test_txd_hash_only_with_ytd_inventory(work):
-    """ref review2 fix 2 (new snapshot ytd_listed=true): hash-only textureDictionary (no sibling .ytyp.xml)
+    """review2 fix 2 (new snapshot ytd_listed=true): hash-only textureDictionary (no sibling .ytyp.xml)
     hard-FAILs when absent from build inputs, live snapshot resources and base-game catalog; resolves when listed
     in a live resource; ignores .ytd listed only in a stopped resource."""
     xdir = os.path.join(work, 'rev2_xml_tmp')
@@ -1624,35 +1624,35 @@ def test_txd_hash_only_with_ytd_inventory(work):
         'taken_utc': '2026-12-04T0000Z',
         'ytd_listed': True,
         'live_resources': [
-            {'name': 'ez_live_pack', 'res': './[local]/[MAP]/ez_live_pack', 'why': 'ensure ez_live_pack',
+            {'name': 'inf_live_pack', 'res': './[local]/[MAP]/inf_live_pack', 'why': 'ensure inf_live_pack',
              'counts': {'ymap': 1, 'ytd': 1}, 'mb': 0.1},
         ],
-        'live_ytd_resources': ['./[local]/[MAP]/ez_live_pack', './[local]/ez_txd_pack'],
+        'live_ytd_resources': ['./[local]/[MAP]/inf_live_pack', './[local]/inf_txd_pack'],
     }, open(os.path.join(snap_new, 'manifest.json'), 'w', encoding='utf-8'))
     open(os.path.join(snap_new, 'files.txt'), 'w', encoding='utf-8').write(
-        'M ./[local]/[MAP]/ez_live_pack/fxmanifest.lua\n'
-        'M ./[local]/ez_txd_pack/fxmanifest.lua\n'
-        'M ./[local]/[MAP]/ez_stopped_pack/fxmanifest.lua\n'
-        'F 100 ./[local]/[MAP]/ez_live_pack/stream/a.ymap\n'
-        'F 1024 ./[local]/[MAP]/ez_live_pack/stream/ez_r2_live_txd.ytd\n'
-        'F 1024 ./[local]/ez_txd_pack/stream/ez_r2_txdonly.ytd\n'
-        'F 1024 ./[local]/[MAP]/ez_stopped_pack/stream/ez_r2_stopped_txd.ytd\n'
+        'M ./[local]/[MAP]/inf_live_pack/fxmanifest.lua\n'
+        'M ./[local]/inf_txd_pack/fxmanifest.lua\n'
+        'M ./[local]/[MAP]/inf_stopped_pack/fxmanifest.lua\n'
+        'F 100 ./[local]/[MAP]/inf_live_pack/stream/a.ymap\n'
+        'F 1024 ./[local]/[MAP]/inf_live_pack/stream/inf_r2_live_txd.ytd\n'
+        'F 1024 ./[local]/inf_txd_pack/stream/inf_r2_txdonly.ytd\n'
+        'F 1024 ./[local]/[MAP]/inf_stopped_pack/stream/inf_r2_stopped_txd.ytd\n'
     )
     problems = []
-    old_cache = os.environ.get('EZ_MAPRENDER_CACHE')
-    os.environ['EZ_MAPRENDER_CACHE'] = empty_cache
+    old_cache = os.environ.get('INF_MAPRENDER_CACHE')
+    os.environ['INF_MAPRENDER_CACHE'] = empty_cache
     try:
         # 1) P1: hash-only (no .ytyp.xml) missing everywhere -> hard FAIL txd with exact message, no txd-unverified
-        miss_yp = _make_ytyp_no_xml(xdir, bdir, 'ez_r2_miss', 'ez_r2_forgotten_txd')
-        spec1 = {'name': 'ez_r2_miss_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [miss_yp],
-                 'placements': [{'id': 'm1', 'archetype': 'ez_r2_miss', 'x': -7, 'y': -6}]}
+        miss_yp = _make_ytyp_no_xml(xdir, bdir, 'inf_r2_miss', 'inf_r2_forgotten_txd')
+        spec1 = {'name': 'inf_r2_miss_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [miss_yp],
+                 'placements': [{'id': 'm1', 'archetype': 'inf_r2_miss', 'x': -7, 'y': -6}]}
         rc1, out1, g1, _ = _run_build(work, 'rev2_hash_miss', spec1)
         if g1 is None:
             return 'rev2_hash_miss wrote no gate.json: ' + out1[-300:]
         chk1 = {c['check']: c for c in g1['checks']}
         tc1 = chk1.get('txd')
-        h_miss = 'hash_%08X' % mapkit.joaat('ez_r2_forgotten_txd')
-        want_msg1 = 'textureDictionary %s of ez_r2_miss not found in build inputs, live snapshot or base-game catalog; ship the .ytd with the archetypes' % h_miss
+        h_miss = 'hash_%08X' % mapkit.joaat('inf_r2_forgotten_txd')
+        want_msg1 = 'textureDictionary %s of inf_r2_miss not found in build inputs, live snapshot or base-game catalog; ship the .ytd with the archetypes' % h_miss
         if rc1 == 0 or g1.get('pass') or not tc1 or not tc1.get('hard') or tc1.get('ok'):
             problems.append('hash-only missing txd with ytd_listed must hard FAIL: rc=%s txd=%s unv=%s' % (rc1, tc1, chk1.get('txd-unverified')))
         elif want_msg1 not in json.dumps(tc1.get('detail')):
@@ -1661,11 +1661,11 @@ def test_txd_hash_only_with_ytd_inventory(work):
             problems.append('hash-only missing txd with ytd_listed must not emit txd-unverified: %s' % chk1['txd-unverified'])
 
         # 2) Hash-only resolved by live snapshot .ytd listing (both map resource and ytd-only resource) -> PASS
-        live_yp = _make_ytyp_no_xml(xdir, bdir, 'ez_r2_live', 'ez_r2_live_txd')
-        txdo_yp = _make_ytyp_no_xml(xdir, bdir, 'ez_r2_txdo', 'ez_r2_txdonly')
-        spec2 = {'name': 'ez_r2_live_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [live_yp, txdo_yp],
-                 'placements': [{'id': 'l1', 'archetype': 'ez_r2_live', 'x': -7, 'y': -6},
-                                {'id': 'l2', 'archetype': 'ez_r2_txdo', 'x': -4, 'y': -2}]}
+        live_yp = _make_ytyp_no_xml(xdir, bdir, 'inf_r2_live', 'inf_r2_live_txd')
+        txdo_yp = _make_ytyp_no_xml(xdir, bdir, 'inf_r2_txdo', 'inf_r2_txdonly')
+        spec2 = {'name': 'inf_r2_live_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [live_yp, txdo_yp],
+                 'placements': [{'id': 'l1', 'archetype': 'inf_r2_live', 'x': -7, 'y': -6},
+                                {'id': 'l2', 'archetype': 'inf_r2_txdo', 'x': -4, 'y': -2}]}
         rc2, out2, g2, _ = _run_build(work, 'rev2_hash_live', spec2)
         if g2 is None:
             problems.append('rev2_hash_live wrote no gate.json: ' + out2[-300:])
@@ -1677,47 +1677,47 @@ def test_txd_hash_only_with_ytd_inventory(work):
                     rc2, tc2, chk2.get('txd-unverified')))
 
         # 3) .ytd listed ONLY in a STOPPED resource -> NOT present -> hard FAIL txd
-        stop_yp = _make_ytyp_no_xml(xdir, bdir, 'ez_r2_stop', 'ez_r2_stopped_txd')
-        spec3 = {'name': 'ez_r2_stop_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [stop_yp],
-                 'placements': [{'id': 's1', 'archetype': 'ez_r2_stop', 'x': -7, 'y': -6}]}
+        stop_yp = _make_ytyp_no_xml(xdir, bdir, 'inf_r2_stop', 'inf_r2_stopped_txd')
+        spec3 = {'name': 'inf_r2_stop_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [stop_yp],
+                 'placements': [{'id': 's1', 'archetype': 'inf_r2_stop', 'x': -7, 'y': -6}]}
         rc3, out3, g3, _ = _run_build(work, 'rev2_hash_stopped', spec3)
         if g3 is None:
             problems.append('rev2_hash_stopped wrote no gate.json: ' + out3[-300:])
         else:
             chk3 = {c['check']: c for c in g3['checks']}
             tc3 = chk3.get('txd')
-            h_stop = 'hash_%08X' % mapkit.joaat('ez_r2_stopped_txd')
+            h_stop = 'hash_%08X' % mapkit.joaat('inf_r2_stopped_txd')
             if rc3 == 0 or g3.get('pass') or not tc3 or not tc3.get('hard') or tc3.get('ok'):
                 problems.append('stopped-resource ytd must NOT count as present: rc=%s txd=%s' % (rc3, tc3))
-            elif h_stop not in json.dumps(tc3.get('detail')) or 'ez_r2_stop' not in json.dumps(tc3.get('detail')):
+            elif h_stop not in json.dumps(tc3.get('detail')) or 'inf_r2_stop' not in json.dumps(tc3.get('detail')):
                 problems.append('stopped-resource fail omits hash/archetype: %s' % tc3)
 
         # 4) Named build-owned prefix missing with ytd_listed -> hard FAIL with exact message
         pref_dir = os.path.join(work, 'rev2_pref_xml')
         os.makedirs(pref_dir, exist_ok=True)
-        pref_yp = _make_ytyp(os.path.join(pref_dir, 'ez_r2_pref'), 'ez_r2_pref', 'ez_r2_pref_miss')
-        spec4 = {'name': 'ez_r2_pref_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [pref_yp],
-                 'placements': [{'id': 'p1', 'archetype': 'ez_r2_pref', 'x': -7, 'y': -6}]}
+        pref_yp = _make_ytyp(os.path.join(pref_dir, 'inf_r2_pref'), 'inf_r2_pref', 'inf_r2_pref_miss')
+        spec4 = {'name': 'inf_r2_pref_b', 'world': [wcsv], 'vanilla': False, 'archetypes': [pref_yp],
+                 'placements': [{'id': 'p1', 'archetype': 'inf_r2_pref', 'x': -7, 'y': -6}]}
         rc4, out4, g4, _ = _run_build(work, 'rev2_pref_new', spec4)
         if g4 is None:
             problems.append('rev2_pref_new wrote no gate.json: ' + out4[-300:])
         else:
             tc4 = {c['check']: c for c in g4['checks']}.get('txd')
-            want_msg4 = 'textureDictionary ez_r2_pref_miss of ez_r2_pref not found in build inputs, live snapshot or base-game catalog; ship the .ytd with the archetypes'
+            want_msg4 = 'textureDictionary inf_r2_pref_miss of inf_r2_pref not found in build inputs, live snapshot or base-game catalog; ship the .ytd with the archetypes'
             if rc4 == 0 or g4.get('pass') or not tc4 or not tc4.get('hard') or tc4.get('ok'):
                 problems.append('named prefix missing with ytd_listed must hard FAIL: rc=%s txd=%s' % (rc4, tc4))
             elif want_msg4 not in json.dumps(tc4.get('detail')):
                 problems.append('named prefix fail message mismatch: got=%s want=%s' % (tc4.get('detail'), want_msg4))
     finally:
         if old_cache is None:
-            os.environ.pop('EZ_MAPRENDER_CACHE', None)
+            os.environ.pop('INF_MAPRENDER_CACHE', None)
         else:
-            os.environ['EZ_MAPRENDER_CACHE'] = old_cache
+            os.environ['INF_MAPRENDER_CACHE'] = old_cache
     return '; '.join(problems)
 
 
 def test_txd_old_snapshot_rules(work):
-    """ref review2 fix 2 (old snapshot without ytd_listed): prefix-only matches and unnamed hashes go to soft
+    """review2 fix 2 (old snapshot without ytd_listed): prefix-only matches and unnamed hashes go to soft
     txd-unverified saying 'snapshot predates ytd listing, take a new snapshot'; own_hashes matches stay hard FAIL."""
     xdir = os.path.join(work, 'rev2_old_xml_tmp')
     bdir = os.path.join(work, 'rev2_old_noxml')
@@ -1730,23 +1730,23 @@ def test_txd_old_snapshot_rules(work):
     shutil.copy2(os.path.join(work, 'world.csv'), wcsv)
     json.dump({
         'taken_utc': '2026-12-01T2212Z',
-        'live_resources': [{'name': 'ez_old_map', 'res': './[local]/ez_old_map', 'why': 'ensure ez_old_map',
+        'live_resources': [{'name': 'inf_old_map', 'res': './[local]/inf_old_map', 'why': 'ensure inf_old_map',
                             'counts': {'ymap': 1}, 'mb': 0.1}],
     }, open(os.path.join(snap_old, 'manifest.json'), 'w', encoding='utf-8'))
     open(os.path.join(snap_old, 'files.txt'), 'w', encoding='utf-8').write(
-        'M ./[local]/ez_old_map/fxmanifest.lua\n'
-        'F 100 ./[local]/ez_old_map/stream/a.ymap\n'
+        'M ./[local]/inf_old_map/fxmanifest.lua\n'
+        'F 100 ./[local]/inf_old_map/stream/a.ymap\n'
     )
     problems = []
-    old_cache = os.environ.get('EZ_MAPRENDER_CACHE')
-    os.environ['EZ_MAPRENDER_CACHE'] = empty_cache
+    old_cache = os.environ.get('INF_MAPRENDER_CACHE')
+    os.environ['INF_MAPRENDER_CACHE'] = empty_cache
     try:
         # 1) Old snapshot: prefix-only + unnamed hash -> hard txd PASS + soft txd-unverified with predates notice
-        pref_yp = _make_ytyp(os.path.join(pdir, 'ez_r2_old_pref'), 'ez_r2_old_pref', 'ez_r2_other_live_txd')
-        hash_yp = _make_ytyp_no_xml(xdir, bdir, 'ez_r2_old_hash', 'ez_r2_other_unnamed')
-        spec1 = {'name': 'ez_r2_old_soft', 'world': [wcsv], 'vanilla': False, 'archetypes': [pref_yp, hash_yp],
-                 'placements': [{'id': 'o1', 'archetype': 'ez_r2_old_pref', 'x': -7, 'y': -6},
-                                {'id': 'o2', 'archetype': 'ez_r2_old_hash', 'x': -4, 'y': -2}]}
+        pref_yp = _make_ytyp(os.path.join(pdir, 'inf_r2_old_pref'), 'inf_r2_old_pref', 'inf_r2_other_live_txd')
+        hash_yp = _make_ytyp_no_xml(xdir, bdir, 'inf_r2_old_hash', 'inf_r2_other_unnamed')
+        spec1 = {'name': 'inf_r2_old_soft', 'world': [wcsv], 'vanilla': False, 'archetypes': [pref_yp, hash_yp],
+                 'placements': [{'id': 'o1', 'archetype': 'inf_r2_old_pref', 'x': -7, 'y': -6},
+                                {'id': 'o2', 'archetype': 'inf_r2_old_hash', 'x': -4, 'y': -2}]}
         rc1, out1, g1, _ = _run_build(work, 'rev2_old_soft', spec1)
         if g1 is None:
             return 'rev2_old_soft wrote no gate.json: ' + out1[-300:]
@@ -1758,18 +1758,18 @@ def test_txd_old_snapshot_rules(work):
             problems.append('old snapshot prefix-only/unnamed must emit soft txd-unverified: %s' % tu1)
         else:
             ud = json.dumps(tu1.get('detail'))
-            h_un = 'hash_%08X' % mapkit.joaat('ez_r2_other_unnamed')
-            for tok in ('ez_r2_old_pref', 'ez_r2_other_live_txd', 'ez_r2_old_hash', h_un,
+            h_un = 'hash_%08X' % mapkit.joaat('inf_r2_other_unnamed')
+            for tok in ('inf_r2_old_pref', 'inf_r2_other_live_txd', 'inf_r2_old_hash', h_un,
                         'snapshot predates ytd listing, take a new snapshot'):
                 if tok not in ud:
                     problems.append('old snapshot txd-unverified omits %r: %s' % (tok, ud[:400]))
 
         # 2) Old snapshot: match of build's own name (own_hashes) -> MUST stay hard FAIL
-        own_a = _make_ytyp(os.path.join(pdir, 'ez_r2_old_own_a'), 'ez_r2_old_own_a', 'ez_r2_old_own_b')
-        own_b = _make_ytyp(os.path.join(pdir, 'ez_r2_old_own_b'), 'ez_r2_old_own_b', '')
-        spec2 = {'name': 'ez_r2_old_own', 'world': [wcsv], 'vanilla': False, 'archetypes': [own_a, own_b],
-                 'placements': [{'id': 'w1', 'archetype': 'ez_r2_old_own_a', 'x': -7, 'y': -6},
-                                {'id': 'w2', 'archetype': 'ez_r2_old_own_b', 'x': -4, 'y': -2}]}
+        own_a = _make_ytyp(os.path.join(pdir, 'inf_r2_old_own_a'), 'inf_r2_old_own_a', 'inf_r2_old_own_b')
+        own_b = _make_ytyp(os.path.join(pdir, 'inf_r2_old_own_b'), 'inf_r2_old_own_b', '')
+        spec2 = {'name': 'inf_r2_old_own', 'world': [wcsv], 'vanilla': False, 'archetypes': [own_a, own_b],
+                 'placements': [{'id': 'w1', 'archetype': 'inf_r2_old_own_a', 'x': -7, 'y': -6},
+                                {'id': 'w2', 'archetype': 'inf_r2_old_own_b', 'x': -4, 'y': -2}]}
         rc2, out2, g2, _ = _run_build(work, 'rev2_old_own', spec2)
         if g2 is None:
             problems.append('rev2_old_own wrote no gate.json: ' + out2[-300:])
@@ -1778,20 +1778,20 @@ def test_txd_old_snapshot_rules(work):
             tc2 = chk2.get('txd')
             if rc2 == 0 or g2.get('pass') or not tc2 or not tc2.get('hard') or tc2.get('ok'):
                 problems.append('old snapshot own_hashes match must stay hard FAIL: rc=%s txd=%s' % (rc2, tc2))
-            elif 'ez_r2_old_own_b' not in json.dumps(tc2.get('detail')) or 'ez_r2_old_own_a' not in json.dumps(tc2.get('detail')):
+            elif 'inf_r2_old_own_b' not in json.dumps(tc2.get('detail')) or 'inf_r2_old_own_a' not in json.dumps(tc2.get('detail')):
                 problems.append('old snapshot own_hashes fail omits names: %s' % tc2)
             if 'txd-unverified' in chk2:
                 problems.append('old snapshot own_hashes match must not emit txd-unverified: %s' % chk2['txd-unverified'])
     finally:
         if old_cache is None:
-            os.environ.pop('EZ_MAPRENDER_CACHE', None)
+            os.environ.pop('INF_MAPRENDER_CACHE', None)
         else:
-            os.environ['EZ_MAPRENDER_CACHE'] = old_cache
+            os.environ['INF_MAPRENDER_CACHE'] = old_cache
     return '; '.join(problems)
 
 
 def test_txd_missing_spec_ytyp(work):
-    """ref review2 fix 3: a spec .ytyp input that does not exist at gate time must hard FAIL txd with
+    """review2 fix 3: a spec .ytyp input that does not exist at gate time must hard FAIL txd with
     'archetype file missing: <path>', not silently skip."""
     import copy
     sys.path.insert(0, HERE)
@@ -1803,13 +1803,13 @@ def test_txd_missing_spec_ytyp(work):
 
     # 1) Only spec .ytyp input is missing -> hard FAIL txd (not silent empty return)
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
-    spec1 = {'name': 'ez_r2_miss_base', 'world': [wcsv], 'vanilla': False,
-             'declared': {'ez_selftest_box': box_},
-             'placements': [{'id': 'b1', 'archetype': 'ez_selftest_box', 'x': -7, 'y': -6}]}
+    spec1 = {'name': 'inf_r2_miss_base', 'world': [wcsv], 'vanilla': False,
+             'declared': {'inf_selftest_box': box_},
+             'placements': [{'id': 'b1', 'archetype': 'inf_selftest_box', 'x': -7, 'y': -6}]}
     _, out1, _, b1 = _run_build(work, 'rev2_miss_ytyp_only', spec1)
     if b1 is None:
         return 'rev2_miss_ytyp_only wrote no build.json: ' + out1[-300:]
-    ghost = os.path.join(work, 'no_such_dir', 'ez_r2_ghost.ytyp')
+    ghost = os.path.join(work, 'no_such_dir', 'inf_r2_ghost.ytyp')
     b1_mut = copy.deepcopy(b1)
     b1_mut['spec']['archetypes'] = [ghost]
     g1 = map_gate.run(b1_mut)
@@ -1820,9 +1820,9 @@ def test_txd_missing_spec_ytyp(work):
         problems.append('missing-only spec .ytyp wrong detail: %s' % tc1)
 
     # 2) Mix of one valid .ytyp and one missing .ytyp -> still hard FAIL naming the missing path
-    real_yp = _make_ytyp(os.path.join(td, 'ez_r2_real_ok'), 'ez_r2_real_ok', '')
-    spec2 = {'name': 'ez_r2_miss_mix', 'world': [wcsv], 'vanilla': False, 'archetypes': [real_yp],
-             'placements': [{'id': 'r1', 'archetype': 'ez_r2_real_ok', 'x': -7, 'y': -6}]}
+    real_yp = _make_ytyp(os.path.join(td, 'inf_r2_real_ok'), 'inf_r2_real_ok', '')
+    spec2 = {'name': 'inf_r2_miss_mix', 'world': [wcsv], 'vanilla': False, 'archetypes': [real_yp],
+             'placements': [{'id': 'r1', 'archetype': 'inf_r2_real_ok', 'x': -7, 'y': -6}]}
     _, out2, _, b2 = _run_build(work, 'rev2_miss_ytyp_mix', spec2)
     if b2 is None:
         problems.append('rev2_miss_ytyp_mix wrote no build.json: ' + out2[-300:])
@@ -1853,20 +1853,20 @@ def main_ai395_review2(work):
             problems.append(name)
     return 1 if problems else 0
 
-# ---------------------------------------------------------------- ref (carried into ref round 4)
+# ---------------------------------------------------------------- carried over
 
 def test_own_model_same_name(work):
-    """ref: a build's own .ydr with the same name as a model already in the world (world.models holds numpy arrays)
+    """a build's own .ydr with the same name as a model already in the world (world.models holds numpy arrays)
     crashed map_gate.run with 'numpy.ndarray' object has no attribute 'append'; the build's own triangles must win.
-    world.csv already models ez_selftest_box as a 1 m cube, which hits the wall at x 3..3.4; the build's own copy is
+    world.csv already models inf_selftest_box as a 1 m cube, which hits the wall at x 3..3.4; the build's own copy is
     one small triangle 40 m above its origin, so only an own-model-wins gate passes the piece at the wall."""
     import copy
     sys.path.insert(0, HERE)
     import map_gate
     box_ = {'bbmin': [-0.5, -0.5, 0], 'bbmax': [0.5, 0.5, 1.0], 'note': 'selftest'}
-    spec = {'name': 'ez_st_own441', 'world': [os.path.join(work, 'world.csv')], 'vanilla': False,
-            'declared': {'ez_selftest_box': box_},
-            'placements': [{'id': 'atwall', 'archetype': 'ez_selftest_box', 'x': 3.2, 'y': 0, 'z': 10.0}]}
+    spec = {'name': 'inf_st_own441', 'world': [os.path.join(work, 'world.csv')], 'vanilla': False,
+            'declared': {'inf_selftest_box': box_},
+            'placements': [{'id': 'atwall', 'archetype': 'inf_selftest_box', 'x': 3.2, 'y': 0, 'z': 10.0}]}
     _, out, g0, b = _run_build(work, 'own441', spec)
     if b is None or g0 is None:
         return 'own441 wrote no build.json/gate.json: ' + out[-300:]
@@ -1875,7 +1875,7 @@ def test_own_model_same_name(work):
         return 'snapshot cube at the wall must fail first, got %s' % st0
     acsv = os.path.join(work, 'own441', 'own_archetypes.csv')
     with open(acsv, 'w', encoding='utf-8') as fh:
-        fh.write('T,ydr:ez_selftest_box,0,0,40,0.2,0,40,0,0.2,40' + chr(10))
+        fh.write('T,ydr:inf_selftest_box,0,0,40,0.2,0,40,0,0.2,40' + chr(10))
     bm = copy.deepcopy(b)
     bm['archetypes_csv'] = acsv
     g = map_gate.run(bm)
@@ -1887,7 +1887,7 @@ def test_own_model_same_name(work):
 
 
 def test_vox_noise():
-    """ref: a model face at z 0 sampled as a + u(b-a) + v(c-a) lands at -2.8e-17, and floor(z / 0.3) put it in voxel -1,
+    """a model face at z 0 sampled as a + u(b-a) + v(c-a) lands at -2.8e-17, and floor(z / 0.3) put it in voxel -1,
     which holds the ground 0.16 m under an attached piece (no ground band): tool walls on a bay floor failed `overlap`
     with the ground mesh. Voxel keys must not move on float noise; a real point 1 mm below 0 must still be -1."""
     import numpy as np
@@ -1924,7 +1924,7 @@ if __name__ == '__main__':
             rc = main_ai360(tmp)
             if rc == 0:
                 rc = main_ai395(tmp)
-            if rc == 0:  # ref: catalogue hides DLC packs newer than the server's game build 3095 (mp2023_02)
+            if rc == 0:  # catalogue hides DLC packs newer than the server's game build 3095 (mp2023_02)
                 from map_catalog import newer_dlc
                 ok478 = all(newer_dlc(p) for p in ('mp2023_03', 'mp2024_01', 'mp2025_02_g9ec', 'patch2026_01')) and \
                     not any(newer_dlc(p) for p in ('mp2023_02', 'mp2023_02_g9ec', 'mp2023_01', 'patchday27ng', 'mpheist4', ''))
@@ -1938,7 +1938,7 @@ if __name__ == '__main__':
                 rc = main_ai395_review2(tmp)
             if rc == 0:
                 rc = main_ai441(tmp)
-            print(SUMMARY[0] + ', ref cases ok, ref cases ok' if rc == 0 else 'FAIL map-pipeline selftest: ref/ref cases')
+            print(SUMMARY[0] + ', ref cases ok, ref cases ok' if rc == 0 else 'FAIL map pipeline selftest: ref/ref cases')
     finally:
         if len(sys.argv) <= 1:
             shutil.rmtree(tmp, ignore_errors=True)

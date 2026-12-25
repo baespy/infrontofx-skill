@@ -1,10 +1,10 @@
-"""Mock-up of the exported prop standing in a real in-game screenshot (ref), until it can be captured in game.
+"""Mock-up of the exported prop standing in a real in-game screenshot, until it can be captured in game.
 
     blender -b --factory-startup -P preview_ingame.py -- <spec.json>       (run by build_prop.py when spec has "ingame")
 
 spec "ingame": {"shot": "<path>/street.jpg", "at": [u, v], "horizon": 470, "cam_h": 1.72, "fov_v": 60, "yaw": 25,
                 "sun": [0.6, -0.4, -0.7], "sun_energy": 3.0}
-  shot     a daytime screenshot taken with a level camera (ez_pilot/shots on the game box: scripted camera, 60 deg
+  shot     a daytime screenshot taken with a level camera (inf_pilot/shots on the game box: scripted camera, 60 deg
            vertical FOV). Copy it locally first (read-only).
   at       pixel where the prop's base centre stands on the ground
   horizon  pixel row of the horizon (sea line, or where parallel ground lines meet)

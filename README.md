@@ -28,7 +28,7 @@ Only the skills:
 
 | Plugin | Gives | Needs |
 | --- | --- | --- |
-| `infrontofx-skill` | every skill below and the routing hook | bash (Git Bash on Windows) |
+| `infrontofx-skill` | every skill below, the routing hook, and four skills that install with it: [superpowers](https://github.com/obra/superpowers), [ponytail](https://github.com/DietrichGebert/ponytail), [unslop](https://github.com/heydamir/unslop), [impeccable](https://github.com/pbakaus/impeccable) | bash (Git Bash on Windows), git |
 | `infrontofx-blender` | live Blender 4.2+ through [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | Node 18+, and its bridge installed in Blender once: `weapon-forge/references/blender-mcp.md` |
 | `infrontofx-nui` | a real browser for NUI pages through [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Node 22+, Chrome |
 | `infrontofx-full` | the three above and `skill-creator` | the same |
@@ -50,12 +50,13 @@ Copy inside a project instead of a plugin: `git clone https://github.com/baespy/
 | `prop-forge` | branded props: signs, ATM, safe, crates, markers; realistic props from a turnaround picture with LODs and a pass/fail gate |
 | `map-forge` | maps for 144-200 FPS, modular kit, scatter; placement, roads, buildings with rooms, lamps and LOD checked against the live world |
 | `car-forge` | new cars, edits of game cars, liveries on the UV template, drive harness |
+| `anim-forge` | emotes, dances from a video, moving props, checks of the animations a script plays, camera shot previews |
 | `concept-forge` | one board of 3 or 4 different looks to pick from before a build |
 | `weapon-forge` | weapon skins, particles, hit and kill screens, sounds |
 | `poster-forge` | support, welfare and giveaway posters |
 | `help-inf-skills` | `/help-inf-skills` lists all of it |
 
-The content of ui-ux-pro-max, impeccable, unslop, ui-craft, superpowers, ponytail, caveman, b3sty-skill and six SakEasy skills is inside this pack: installing it installs them, edited for FiveM; their names and commands still work, and `references/skill-map.md` shows where each one is. Unchanged copies of the originals are in `originals/` for websites, apps, bots and other work outside FiveM; they never load by themselves. Do not install the originals next to this pack: they load on the same words and give opposite orders.
+superpowers, ponytail, unslop and impeccable are installed from their authors' repositories at fixed commits. In FiveM work the house rules win over them; `TOOLING.md` says what each one adds. ui-ux-pro-max, ui-craft and caveman are built into the skills above, so do not install those next to the pack. `references/skill-map.md` shows where every name and command ended up, and `originals/` holds unchanged copies for work outside FiveM or for a copy install without plugins; they never load by themselves.
 
 ## Cache folder
 
@@ -154,8 +155,9 @@ The first checks structure, links and size budgets (root `SKILL.md` 10 KB, sub-s
 
 - The hook, linter, UI tools and plugin install are tested on Linux with every change; the plugin was also used on Windows 10.
 - Props: built and exported with Blender 4.2.3 and Sollumz 2.9.1, not yet confirmed in game.
-- The prop pipeline builds a cube and a prop from a three-view picture to a passed gate on Linux with Blender 4.2.3, Sollumz 2.9.1 as an extension and no PyMateria.
-- `infrontofx-blender` drove a live Blender 4.2.3 window and `infrontofx-nui` answered with its tools, both on Linux. Cars, and every map job that needs the GTA V files, are not tested here.
+- Built from nothing to a passed gate on Linux with Blender 4.2.3, Sollumz 2.9.1 as an extension and no PyMateria: a prop from a mesh, a prop from a three-view picture, a modular kit (`node scripts/pipeline.mjs test prop`), and a street with its whole LOD chain (`node scripts/pipeline.mjs map lod_selftest demo <folder>`).
+- Animations: a `.ycd` is written, read back and judged, and five broken clips are caught (`node scripts/pipeline.mjs test anim`). Ped clips, video and mocap need the owner's own ped extract and were not run here.
+- `infrontofx-blender` drove a live Blender 4.2.3 window and `infrontofx-nui` answered with its tools, both on Linux. Cars, and every map job that needs the GTA V files, are not tested here. Nothing was tested in game.
 - Maps: exported packages pass `inspect_map.py`; FPS has to be measured on a running server.
 
 ## Notes

@@ -128,7 +128,7 @@ Cross-resource calls:
 - Do not frame-cache a cross-resource getter in general when the provider changes state and then calls back into you in the same frame (inventory switches the weapon, then calls weaponskin).
 
 Database:
-- Flush dirty rows with one multi-row `INSERT ... ON DUPLICATE KEY UPDATE` per chunk of 100-200 rows. Wrap it in `pcall` and re-mark the batch dirty on failure. An await inside `onResourceStop` never resumes, so one query per row loses everything after the first.
+- Flush dirty rows of existing players with one multi-row `UPDATE` per chunk (`skills/common/database.md` -> Save Throughput). `INSERT ... ON DUPLICATE KEY UPDATE` brings back a row that was deleted while its owner was online and can hit another unique key: only for rows the resource creates itself. Wrap it in `pcall` and re-mark the batch dirty on failure. An await inside `onResourceStop` never resumes, so one query per row loses everything after the first.
 - Resolve phone numbers or identifiers from the in-memory cache first, then one `IN (...)` query for the rest.
 
 Loops and threads:
@@ -185,10 +185,10 @@ Client fan-out and world ownership (2026-11-24):
 - Read every config-derived budget with a fallback when the consumer is a bare thread loop: a nil compare kills the thread for the session.
 - Cell interest management lessons (growth_garden, 2026-11-25): the server must answer area syncs only after its data load finishes; every failed or lost sync must fall back to a full resync because the server already moved the subscription; a client reconcile must drop held rows the server no longer sends for cells it did send, and refresh newer values of rows it already holds; paging a snapshot must un-subscribe the deferred cells so their live events are not sent before their rows; never iterate a consumed queue with the length operator, keep head and tail counters.
 
-## Lessons Imported From b3sty-skill (2026-11-27)
+## Lessons From An Outside Source (2026-11-27)
 
 - Date: 2026-11-27
-- Game build: FXServer 35945 and artifacts 35945/37850 (b3sty); none re-measured on this server
+- Game build: FXServer 35945 and artifacts 35945/37850 (external); none re-measured on this server
 
 Reported measurements, to re-run with the luabench template before copying a number:
 

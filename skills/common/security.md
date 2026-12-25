@@ -229,3 +229,23 @@ Red flags: obfuscated Lua, `load()` of HTTP responses, `PerformHttpRequest` to u
 - The FXServer sandbox blocks `os.execute` and `io.popen` (only an emulated `ls`/`dir`) and limits `SaveResourceFile` to the calling resource. It does not block `load()`: a resource that `load()`s a fetched string is a live backdoor, so that is the red flag to hunt.
 - `server.cfg` grants widen the sandbox: `add_filesystem_permission`, `add_convar_permission`, `add_unsafe_worker_permission`, `add_unsafe_child_process_permission` (a child process escapes the sandbox entirely). Audit them before adding a resource that asks for one.
 - CFX Asset Escrow encrypts Lua, `.yft`, `.ydd` and `.ydr` files; NUI (HTML, CSS, JS) is not covered, so a value in a NUI file is public. A resource that must hide something keeps the value on the server.
+
+## Locks, Permissions, Client Claims
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Hold the in-flight lock as a token and release only your own: `local lock = {}`, `self.ServerState.inFlight[src] = lock`, and after a yield clear it only when `self.ServerState.inFlight[src] == lock`. The id can belong to another player by then.
+- Stock ESX money methods do not refuse an overdraft and return nothing (check the installed `1nfx_core`). Read the balance and debit in one step without a yield, compare the balance with the expected value afterwards, then add the item, compare the item count, and pay back when it did not arrive.
+- Throttle floors that fit most actions: 50 ms only for cheap, coalesced state updates, 250 to 500 ms for normal player actions, 1000 ms and more for rewards, crafting, database and webhook work.
+- In the ACL any matching `deny` wins and everybody inherits `builtin.everyone`: `add_ace builtin.everyone <object> deny` also locks the admins out. Give `allow` to groups and leave the rest out.
+- A resource granted the bare object `command` can run every console command. Grant single ones: `add_ace resource.<name> command.add_principal allow`.
+- A value put into `ExecuteCommand` can add arguments or cut the line: spaces split, and an argument that starts with `#` or `//` ends the command. Match every inserted field against `^[%w_:%.%-]+$`; quotes are not enough.
+- More game events a client can send at will: `respawnPlayerPedEvent`, `fireEvent`, `vehicleComponentControlEvent`, `givePedScriptedTaskEvent`. Treat them like `weaponDamageEvent`.
+- Do not cancel `explosionEvent` by default: Cfx staff advise against it because clients drift apart. Decide per `explosionType` and write the decision down. `sender` is often the victim's client and `ownerNetId` is an entity, not a player, so the owner of that entity is only a lead and never a reason to punish `sender`.
+- Never call a value that came from a client. A function from another resource arrives as a table: recognise it with `rawget(value, "__cfx_functionReference")`, not with `type(value) == "function"`.
+- Refuse a position report that is old or needs an impossible speed, measured against the server's own last position of the ped.
+- Count refused calls per player and action. Ignore that player for a while, then alert staff, and only after that kick.
+- Before a public event or export changes something, ask whether the entity was made by the server and stands in `ServerState`: a client claim that it is theirs, empty, near or damaged decides nothing. Refuse entities the server did not create for anything valuable.
+- Selling a resource with Asset Escrow: upload a zip (1 GB at most) at portal.cfx.re, again for every update; there is no public API. On a server that did not buy it the start fails with `You lack the required entitlement`. Test the escrowed build itself, not only the source.
+- Escrowed Lua is no place for a secret either: a cracked copy shows it. Search a build for keys, bearer tokens and webhook addresses before it leaves the server, and keep `.git`, tests and notes out of the zip.
+- Protect value by keeping it on the server, not by obfuscating Lua. Obfuscation stops nobody for long, and to an honest owner it looks like a backdoor.

@@ -133,3 +133,9 @@ Answer from code and grep results, do not ask the owner. Items you cannot answer
 - [ ] Someone calls at 3 AM because this system broke: how would you know (logs with `src` and identifier), and does it shut itself off without losing items
 - [ ] Is there a shorter way with the same in-game result
 - [ ] What will prove it is done; if you cannot answer, the goal is still unclear, so write the goal first
+
+## Questions That Break A Design
+
+- Ask of a design with entities: the owner is some client and changes in the middle of the action, the entity leaves the scope of the player who started it, and two players are in different buckets. What breaks?
+- Ask of every setting: the owner edits only `config/` and `server.cfg`, and starts things in the wrong order. Does it fail with a clear message, or silently?
+- A good idea with the check on the wrong side is repaired, not thrown away: the client shows the result early, the server decides. Compare the repaired version with the others.

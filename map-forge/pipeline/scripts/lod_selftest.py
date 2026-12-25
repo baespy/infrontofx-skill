@@ -1,5 +1,6 @@
-"""Mutation tests for the LOD gate (ref): break one rule at a time in the written files and check that exactly that rule fails.
+"""Mutation tests for the LOD gate: break one rule at a time in the written files and check that exactly that rule fails.
 
+    python -I lod_selftest.py demo <empty folder>                       builds a small street with map_lod.py first, then tests it
     python -I lod_selftest.py <build dir of a passing map_lod.py run> [--only name,name]
 
 Each case edits the binaries the gate reads (ymap XML -> xml2bin, ytyp XML -> xml2bin, ydr XML -> cw.ps1 frombin, or swaps a ydr file) and
@@ -43,7 +44,57 @@ def top(xml, tag, value):
     return new
 
 
+def house_obj(path, size, storeys, bays):
+    """a house with a plinth, window frames on four sides and a parapet, so every level of detail has something to lose"""
+    v, f = [], []
+
+    def box(x0, y0, z0, x1, y1, z1):
+        b = len(v)
+        v.extend((x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+        f.extend([b + i for i in q] for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)))
+
+    w, d, h = size
+    box(-w / 2, -d / 2, 0, w / 2, d / 2, h * storeys)
+    box(-w / 2 - 0.15, -d / 2 - 0.15, 0, w / 2 + 0.15, d / 2 + 0.15, 0.5)
+    box(-w / 2 - 0.12, -d / 2 - 0.12, h * storeys, w / 2 + 0.12, d / 2 + 0.12, h * storeys + 0.5)
+    for k in range(storeys):
+        z = h * k + 1.0
+        for i in range(bays):
+            for side in (-1, 1):
+                x, y = -w / 2 + w * (i + 0.5) / bays, -d / 2 + d * (i + 0.5) / bays
+                box(x - 0.45, side * d / 2 - 0.07, z, x + 0.45, side * d / 2 + 0.07, z + 1.5)
+                box(side * w / 2 - 0.07, y - 0.45, z, side * w / 2 + 0.07, y + 0.45, z + 1.5)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('o house\n' + ''.join('v %g %g %g\n' % p for p in v) + 'vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\n')
+        fh.write(''.join('f ' + ' '.join('%d/%d' % (i + 1, k + 1) for k, i in enumerate(q)) + '\n' for q in f))
+
+
+def demo(folder):
+    """flat ground of 120 x 60 m and six houses in two groups; returns the build folder of a passing map_lod run"""
+    folder = os.path.abspath(folder).replace('\\', '/')
+    os.makedirs(folder, exist_ok=True)
+    mesh = {'verts': [[-60, -30, 20], [60, -30, 20], [60, 30, 20], [-60, 30, 20]], 'tris': [[0, 1, 2], [0, 2, 3]]}
+    json.dump(mesh, open(folder + '/ground.json', 'w'))
+    maker = os.path.join(HERE, '..', '..', '..', 'tools', 'mapcol', 'make_ybn.py')
+    subprocess.run([sys.executable, '-I', maker, folder + '/ground.json', folder + '/ground.ybn.xml'], check=True)
+    mapkit.xml2bin(folder + '/ground.ybn.xml', folder + '/ground.ybn')
+    mapkit.dump([folder + '/ground.ybn'], folder + '/world.csv')
+    house_obj(folder + '/block.obj', (10, 9, 3.2), 5, 4)
+    house_obj(folder + '/shop.obj', (9, 8, 3.4), 3, 3)
+    spots = [(-44, 0), (-32, 2), (-20, 0), (24, 0), (36, 2), (48, 0)]
+    spec = {'name': 'inf_lodt', 'out': folder + '/build', 'world': [folder + '/world.csv'], 'region': [-60, -30, 60, 30],
+            'pieces': {'inf_lodt_block': {'source': folder + '/block.obj', 'lods': [0.4, 0.2]}, 'inf_lodt_shop': {'source': folder + '/shop.obj', 'lods': [0.4, 0.2]}},
+            'placements': [{'id': 'h%d' % i, 'archetype': 'inf_lodt_block' if i % 2 == 0 else 'inf_lodt_shop', 'x': x, 'y': y, 'heading': 0, 'z_hint': 20.5} for i, (x, y) in enumerate(spots)],
+            'lod': {'cluster_m': 16.0}}
+    json.dump(spec, open(folder + '/spec.json', 'w'), indent=1)
+    if subprocess.run([sys.executable, '-I', os.path.join(HERE, 'map_lod.py'), folder + '/spec.json', '--no-preview']).returncode:
+        raise SystemExit('FAIL lod_selftest: the demo street did not pass map_lod')
+    return folder + '/build'
+
+
 def main():
+    if sys.argv[1:2] == ['demo']:
+        sys.argv[1:3] = [demo(sys.argv[2])]
     out = os.path.abspath(sys.argv[1]).replace('\\', '/')
     only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
     ctx = json.load(open(os.path.join(out, 'build.json'), encoding='utf-8'))
@@ -62,7 +113,7 @@ def main():
     lod_idx = [i for i in range(len(items(lod_xml)))]
     slod_i = next(i for i in lod_idx if 'LODTYPES_DEPTH_SLOD1' in lod_xml[slice(*items(lod_xml)[i])])
     first_lod = next(i for i in lod_idx if 'LODTYPES_DEPTH_LOD<' in lod_xml[slice(*items(lod_xml)[i])])
-    block = next(i for i in range(n_hd) if hd_xml[slice(*items(hd_xml)[i])].count('LODTYPES_DEPTH_HD<') and 'ez_lodt_block' in hd_xml[slice(*items(hd_xml)[i])])
+    block = next(i for i in range(n_hd) if hd_xml[slice(*items(hd_xml)[i])].count('LODTYPES_DEPTH_HD<') and 'inf_lodt_block' in hd_xml[slice(*items(hd_xml)[i])])
 
     def ymaps(hd=None, lod=None, tag='m'):
         c = dict(ctx)
@@ -95,7 +146,7 @@ def main():
         assert new != txt, 'ydr xml not changed'
         open(p, 'w', encoding='utf-8').write(new)
         o = os.path.join(wd, tag + '.ydr')
-        r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.normpath(lod_gate.CW_PS1), 'frombin', p, o], capture_output=True, text=True)
+        r = subprocess.run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.normpath(lod_gate.CW_PS1), 'frombin', p, o], capture_output=True, text=True)
         assert r.returncode == 0 and os.path.exists(o), r.stdout + r.stderr
         c = copy.deepcopy(ctx)
         c['ydrs'][name] = o.replace('\\', '/')
@@ -143,7 +194,7 @@ def main():
         ('HD entity moved 30 m out of its LOD parent', 'extents', lambda: ymaps(hd=re.sub(r'(<position x=")([^"]+)', lambda m: m.group(1) + str(float(m.group(2)) + 30), hd_xml, count=1))),
         ('LOD archetype flags 32', 'archetypes', lambda: ytyp_edit(lods[0], lambda t: re.sub(r'<flags value="536870912"', '<flags value="32"', t), 'arch')),
         ('LOD model as heavy as the HD pieces', 'tri-budget', lambda: swap_ydr(lods[-1], big_hd)),
-        ('LOD model of another shape', 'silhouette', lambda: swap_ydr(lods[-1], next(n for n in names if n.endswith('crate')))),
+        ('LOD model of another shape', 'silhouette', lambda: swap_ydr(lods[-1], next(n for n in names if n not in lods and n != big_hd))),
         ('Med switch before the High switch', 'drawable-levels', lambda: edited_ydr(big_hd, lambda t: re.sub(r'<LodDistMed value="[^"]+"', '<LodDistMed value="20"', t), 'dist')),
         ('Low level torn', 'drawable-level-shape', lambda: edited_ydr(big_hd, torn_low, 'torn')),
         ('big building without a LOD parent', 'coverage', lambda: ymaps(hd=set_field(set_field(hd_xml, block, 'parentIndex', -1), block, 'lodLevel', 'LODTYPES_DEPTH_ORPHANHD'))),

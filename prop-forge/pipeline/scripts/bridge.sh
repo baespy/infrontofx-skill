@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Headless Blender for the "MCP for Blender" tools (ref): no window, no focus, paid generators off.
+# Headless Blender for the "MCP for Blender" tools: no window, no focus, paid generators off.
 #   bash bridge.sh start [idle-seconds]   start `blender -b` with the add-on's socket server on localhost:9876
 #                                         (quits by itself after idle-seconds without a command, default 1800)
 #   bash bridge.sh status                 is something listening on 9876, and which process

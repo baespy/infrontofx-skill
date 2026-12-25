@@ -79,6 +79,7 @@ Art projected from flat side views reads as a sticker. Paint on the car's own UV
 
 | Need | Open |
 | --- | --- |
+| Every command and spec key, liveries step by step | `references/workflow.md` |
 | Bones, joints, LOD, shaders, lights, bounds, metas, traps T1 to T11 | `references/technique.md` |
 | Fast search in it | `node scripts/lookup.mjs <words> --area car` |
 | Full self-test (about 4 minutes, needs the game extracts) | `car selftest` |

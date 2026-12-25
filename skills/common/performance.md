@@ -118,3 +118,13 @@ Fixed universal millisecond budgets are misleading across hardware and scenarios
 
 - In NUI WebGL/canvas capture, never call `readPixels` / `getImageData` every frame. Each call forces the GPU to finish all queued work before it returns. Check at an interval (e.g. every 500 ms) and reuse the result between checks.
 - `TriggerEvent` on the client enters the runtime of every resource that registered the event. Do not fire alias events (such as `ox_lib:*` next to `1nfx_lib:*`) unless a real listener exists.
+
+## Slices, Tests, Timings
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- Each `Wait(0)` on the server adds 50 ms: work cut into N slices ends after about N x 50 ms. All queued net events of a tick run in that same tick, so one slow handler delays them all.
+- Test a change with an idle server, a crowd and a short burst. A version that wins on one can lose several times over on another.
+- 1024 tables with the fields `x`, `y`, `z` take about 287 KB, 1024 `vector3` about 33 KB.
+- More timings from the same measurement: another handler for one event 10 us, an event nobody handles 2 us, `string.format` 0.6 us, `GlobalState` write 1 us, `msgpack.pack` and `unpack` of 40 rows 34 and 69 us. Several changes for one player in one tick go into one event.
+- The second opening of a menu costs no request: the client keeps the snapshot and the server sends only changes. A `SELECT` on every open is a full fetch where RAM should answer.

@@ -1,5 +1,5 @@
 // MapVanilla: base-game (vanilla) map data around a region, read from the retail GTA V RPFs through CodeWalker.Core
-// (ref; the loading pattern is a CodeWalker GameFileCache loader). Output rows use MapKit's CSV format so
+// (the loading pattern is a CodeWalker GameFileCache loader). Output rows use MapKit's CSV format so
 // mapkit.World reads them beside the live-map snapshot:
 //   T,ybn:v.<name>@<type flags>,9 floats     static collision triangles (world space)
 //   X,ybn:v.<name>@<type flags>,min(3),max(3) collision primitives as AABBs

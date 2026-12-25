@@ -1,9 +1,9 @@
-"""Build a whole procedural kit (modular structure pieces and hero props) and check it as a set (ref).
+"""Build a whole procedural kit (modular structure pieces and hero props) and check it as a set.
 
     python -I build_kit.py kit.json [--only a,b] [--jobs 3] [--no-build]
 
-kit.json (ref: "txd": "ez_wp_shared" builds one shared .ytd for the kit, see kit_txd.py; "ao": true bakes corner AO):
-  {"prefix": "ez_wp_", "out": "<WORK_DIR>/<issue>-kit/kit", "script": "<path>/builder.py",
+kit.json ("txd": "inf_wp_shared" builds one shared .ytd for the kit, see kit_txd.py; "ao": true bakes corner AO):
+  {"prefix": "inf_wp_", "out": "work/<job>/kit", "script": "<path>/builder.py",
    "defaults": {"texture_max": 512, "collision": "kit", "pbr": {"normal": "file"}, "lod_dist": 100, ...},
    "pieces": {"wall_4m": {"category": "wall", "max_tris": 3500, "kit": {"size": [4, 0.76], "connect": ["+x", "-x"],
                           "profile": "wall"}}, "fountain": {"category": "fountain", "lod_dist": 90}, ...}}
@@ -36,7 +36,7 @@ def main():
         spec = dict(kit.get('defaults', {}))
         spec.update({k: v for k, v in over.items()})
         spec['name'] = kit['prefix'] + key
-        if kit.get('txd'):   # ref: one shared .ytd for the kit (kit_txd.py), no texture embedded per piece
+        if kit.get('txd'):   # one shared .ytd for the kit (kit_txd.py), no texture embedded per piece
             spec['txd'] = kit['txd']
         spec['out'] = '%s/%s' % (out, key)
         spec['source'] = {'type': 'procedural', 'script': kit['script'], 'piece': key, 'args': over.get('args', {})}

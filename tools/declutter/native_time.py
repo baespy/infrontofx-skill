@@ -11,9 +11,9 @@ g.FILE_N = len(files)
 g.NOW = time.perf_counter
 for i, rel in enumerate(files, 1):
     g[f'FILE_{i}_NAME'] = rel
-    g[f'FILE_{i}_SRC'] = open(os.path.join(root, 'ez_decor', rel), encoding='utf-8').read()
+    g[f'FILE_{i}_SRC'] = open(os.path.join(root, 'inf_decor', rel), encoding='utf-8').read()
 
-src = open(os.path.join(root, 'ez_decor', 'config', 'declutter_cells.lua'), encoding='utf-8').read()
+src = open(os.path.join(root, 'inf_decor', 'config', 'declutter_cells.lua'), encoding='utf-8').read()
 mem = lua.execute("""
 local src = ...
 collectgarbage('collect') local a = collectgarbage('count')

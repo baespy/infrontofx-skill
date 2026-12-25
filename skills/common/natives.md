@@ -52,3 +52,25 @@ Server Lua has a reduced native set (OneSync server natives): `GetEntityCoords`,
 ## Verify Before Use
 
 When unsure of a native's parameters or game-build availability, check https://docs.fivem.net/natives/ and record confirmed quirks in `memory/native-gotchas.md`.
+
+## Calls By Hash, Vectors, Silent Limits
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- A native that returns nothing gives `false` or the number `2146290430` in Lua. Never branch on it.
+- Text returns can be `nil`: check before joining or hashing them.
+- Pointer outputs come back as extra return values, in order, after the normal one, and are not in the argument list: `local found, z = GetGroundZFor_3dCoord(x, y, z, false)`. When the only pointer is the last parameter, a start value can still be passed there.
+- By hash the outputs are asked for: `Citizen.PointerValueInt()`, `Citizen.PointerValueFloat()`, `Citizen.PointerValueVector()`. With one of them only the outputs come back; add `Citizen.ReturnResultAnyway()` to get the return value first.
+- Other return types by hash: `Citizen.ResultAsFloat()`, `Citizen.ResultAsString()`, `Citizen.ResultAsVector()`, `Citizen.ResultAsLong()`.
+- `Citizen.PointerValueFloatInitialized(v)` ignores `v` and starts at 0.0.
+- Count the arguments. Missing ones at the end become `0`, one left out in the middle moves all later ones, and `nil` counts as `0`: a misspelled variable gives no error. Write defaults out.
+- A string in an integer parameter is passed as an address, never read as a number: `tonumber` ids from `GetPlayers()`, from commands and from the page first. `bucket / 2` is a float, so use `//`.
+- Whole numbers above 32 bits lose their upper half in natives the runtime does not know and in arguments behind the known ones. Pass them as text or in two halves.
+- `IsDuplicityVersion()` is `1` on the server and `false` on the client: `if IsDuplicityVersion() then`, never `== true`.
+- The parts of a vector are float32: `vector3(0.1, 0.0, 0.0).x == 0.1` is false. Compare positions with a tolerance, `#(a - b) < 0.01`.
+- `v.x = 5.0` raises `attempt to mutate a vector value`: vectors are values, so make a new one. `a * b` works part by part and is no dot product, and `<` between vectors is an error.
+- A vector works as a table key by value, after rounding to float32; a NaN part raises an error.
+- With `use_experimental_fxv2_oal` a float in an integer parameter is cut off instead of misread, and a Cfx getter that ends early can return the bits of its first argument instead of 0: check indexes yourself.
+- The game silently skips calls with an index that is too large and returns 0 or `false`: component above 11 in `SetPedComponentVariation` and its getters, window above 7, hour above 23 or minute and second above 59 in `NetworkOverrideClockTime`. Midnight is `0`.
+- `SetBit`, `ClearBit`, `SetBitsInRange`, `StringToInt` and `SetInstancePriorityMode` are switched off in FiveM and return 0. Use `|`, `&`, `~`, `<<` and `math.tointeger`.
+- Server natives that create something take the model hash directly: no `RequestModel` on the server.

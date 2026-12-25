@@ -1,4 +1,4 @@
-"""light_render (ref): night and day renders of a lit map piece with the light values read back from the files.
+"""light_render: night and day renders of a lit map piece with the light values read back from the files.
 
     blender -b --factory-startup -P light_render.py -- <lights.json>
 
@@ -14,8 +14,8 @@ Needs map_lights.py steps lights, readback and place (and <out>/render/ground.js
   P = 4 pi^2 * Intensity watts with constant falloff. Emissive faces: emission strength = emissiveMultiplier.
 - A light is on in a render only when its TimeFlags hold that hour (night 22:00, day 13:00); emissivenight faces are
   dark by day.
-EZ_LR_SAMPLES=<n> overrides the samples (quick look-dev runs). Writes <out>/render/night.png, night_close.png, night_top.png (orthographic: where the light pools fall), night_far.png (300-600 m LODLights glow points from the ymap read-back), day.png.
-Cameras (ref, ref): wide, close (the sign, else a lamp), top and far (300-600 m) are placed from the real light positions, azimuth chosen by a ray-cast clear line.
+INF_LR_SAMPLES=<n> overrides the samples (quick look-dev runs). Writes <out>/render/night.png, night_close.png, night_top.png (orthographic: where the light pools fall), night_far.png (300-600 m LODLights glow points from the ymap read-back), day.png.
+Cameras (ref): wide, close (the sign, else a lamp), top and far (300-600 m) are placed from the real light positions, azimuth chosen by a ray-cast clear line.
 """
 import json
 import math
@@ -42,7 +42,7 @@ def setup_engine(sc, samples):
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     # the light tree ranks lights by their inverse-square power, which the falloff node tree replaces; with a handful of
-    # lights plain sampling is cheap (precaution, not a measured fault: ref's "missing" canopy pool was a misread top
+    # lights plain sampling is cheap (precaution, not a measured fault: an earlier "missing" canopy pool was a misread top
     # view, the dark square is the roof's shadow from the street lamp)
     if hasattr(sc.cycles, 'use_light_tree'):
         sc.cycles.use_light_tree = False
@@ -222,13 +222,13 @@ def fix_emissive(night):
         bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
         mix = next((n for n in nt.nodes if n.type == 'MIX_SHADER'), None)
         outn = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
-        if 'ez_mix_from' not in m and mix is not None:
-            m['ez_mix_from'] = 1
+        if 'inf_mix_from' not in m and mix is not None:
+            m['inf_mix_from'] = 1
         if outn is not None:                         # by day an emissivenight face is plain lit texture
             src = mix if (mix is not None and (night or not fn.startswith('emissivenight'))) else bsdf
             if src is not None:
                 nt.links.new(src.outputs[0], outn.inputs['Surface'])
-        m['ez_emissive'] = '%s x%.3g' % (fn, mv)
+        m['inf_emissive'] = '%s x%.3g' % (fn, mv)
         print('EMISSIVE', m.name, fn, 'x%.3g' % mv, 'night' if night else 'day', 'strength', em.inputs['Strength'].default_value)
 
 
@@ -266,7 +266,7 @@ def figure(loc):
 
 
 def pick_camera(sc, target, points, dist, height, start_az, require_ground=True):
-    """Camera position that sees `target` and the lit `points` (ref). The fixed cameras of ref stood at one offset from
+    """Camera position that sees `target` and the lit `points`. The fixed cameras of an earlier job stood at one offset from
     the site origin and looked at one fixed spot: on any other layout (a car-dealer map: seven lamps over 30 m beside the
     showroom) they faced a wall or empty ground and the night views came out black. Here the camera stands `dist` m from
     the target (az 0 = south of it, looking north) and the azimuth nearest `start_az` with a clear line to most points wins
@@ -512,7 +512,7 @@ def main():
             sc.collection.objects.link(so)
             so.rotation_euler = (math.radians(40), 0, math.radians(-35))
             sc.view_settings.exposure = -0.4
-        setup_engine(sc, int(os.environ.get('EZ_LR_SAMPLES', samples)))
+        setup_engine(sc, int(os.environ.get('INF_LR_SAMPLES', samples)))
         cam_d.type = 'ORTHO' if name.endswith('_top') else 'PERSP'
         cam_d.lens = 50 if name == 'night_far' else 24
         cam_d.ortho_scale = ortho

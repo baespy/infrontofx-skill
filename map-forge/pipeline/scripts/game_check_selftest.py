@@ -1,5 +1,5 @@
-"""map_game_check can go red and green: a withdrawn police-station map must FAIL, a small correct lot must PASS, and each fault put into that lot must fail its own check.
-python -X utf8 game_check_selftest.py [--fast]     (--fast skips the withdrawn map, which needs <WORK_DIR>/police-map)"""
+"""map_game_check can go red and green: a small correct lot must PASS, and each fault put into that lot must fail its own check.
+python -X utf8 -I game_check_selftest.py"""
 import glob, json, os, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import map_game_check as m, ymap_entities as Y
@@ -46,8 +46,6 @@ def room(refl, lamp):
     with open(os.devnull, 'w') as d: o, sys.stdout = sys.stdout, d; m.judge_rooms('t', {1: ('r', G, L, set(), 9)}, lim, m.teller(R)); sys.stdout = o
     return {q['check'] for q in R if not q['ok']}
 expect('MLO room, good', room(.3, 1.5), set()); expect('MLO room, lamps too strong', room(.3, 9), {'mlo-white'}); expect('MLO room, pale and dark', room(.85, 0), {'mlo-pale', 'mlo-dark'})
-D = glob.glob('<YOUR_SERVER_REPO>/resources/*ez*/myserver_map_dealer/stream/ez_dealer_hall.ytyp') if '--fast' not in sys.argv else []
-if D: expect('rooms read from a shipped .ytyp', {q[0] for v in m.rooms(D[0], m.LOCAL + 'maprender/gamecheck').values() for q in v}, {'limbo', 'hall', 'bay'})
 F = HERE + '/fixtures/ymap_split.ymap'; expect('split ymap', {'ymap'} if Y.fault(Y.entities(F)) else set(), {'ymap'})
 def lodfile(t, parent, child):                           # one SLOD1 over one LOD, written in the given order
     import lod_ymap as LY, mapkit; E = [dict(archetype='a', pos=[0, 0, 0], rot=[0, 0, 0, 1], lod=500, child_lod=170, level='LOD', parent=parent, num_children=0, flags=0), dict(archetype='b', pos=[0, 0, 0], rot=[0, 0, 0, 1], lod=1500, child_lod=500, level='SLOD1', parent=-1, num_children=1, flags=0)]
@@ -94,11 +92,4 @@ expect('interiors: nothing switches the interior off', inside({}), {'interiors'}
 expect('interiors: the point is outside its box', inside({'p/client.lua': off % '50.0, 15.0, 2.0'}), {'interiors'}); expect('interiors: a point but no DisableInterior', inside({'p/client.lua': 'local i = GetInteriorAtCoords(15.0, 15.0, 2.0)\n'}), {'interiors'})
 expect('interiors: the point is only in a comment', inside({'p/client.lua': off % '50.0, 15.0, 2.0' + '-- vector3(15.0, 15.0, 2.0)\n'}), {'interiors'}); expect('interiors: 40 m above our ground is not ours', inside({}, (10, 10, 40), (20, 20, 50)), set())
 expect('interiors: 2 m below our ground still counts', inside({}, (10, 10, -6), (20, 20, -1)), {'interiors'}); expect('interiors: 9 m below our ground does not', inside({}, (10, 10, -15), (20, 20, -9)), set())
-if '--fast' not in sys.argv:
-    hq = glob.glob('<WORK_DIR>/police-map/ship/removed_hq_*/stream'); sc = glob.glob(m.CACHE + '/scenes/-402_-442_18_-22_*.csv')
-    if not hq or not sc: print('BAD  the withdrawn map or its scene is not on this PC (use --fast)'); out.append(False)
-    else:
-        with tempfile.TemporaryDirectory() as t: r = subprocess.run([sys.executable, '-X', 'utf8', '-I', HERE + '/map_game_check.py', 'check', '--stream', hq[0], '--scene', sc[0], '--json', t + '/j'], capture_output=True, text=True, encoding='utf-8'); R = json.load(open(t + '/j', encoding='utf-8'))
-        expect('withdrawn police-station map (exit %d)' % r.returncode, {q['check'] for q in R if not q['ok']} - {'facing', 'interiors'} if r.returncode else set(), {'ymap', 'drawn', 'decals', 'reflectance', 'white', 'lit', 'lights', 'entities', 'lod', 'interior'})
-        expect('withdrawn police-station map: facing and interiors fail too', {q['check'] for q in R if not q['ok']} & {'facing', 'interiors'}, {'facing', 'interiors'})
 print('GAME_CHECK SELFTEST', 'OK' if all(out) else 'FAIL', '%d/%d' % (sum(out), len(out))); sys.exit(not all(out))

@@ -1,4 +1,4 @@
-"""Quality gate and grade sheet for a built prop (ref). Runs after propkit export and prop_verify.
+"""Quality gate and grade sheet for a built prop. Runs after propkit export and prop_verify.
 
     python -I prop_gate.py <spec.json>
 
@@ -10,24 +10,17 @@ Checks (hard = must pass before anyone is shown the prop):
   hard  per concept view (when spec.concept_dir or a turnaround source gives view_<name>.png): silhouette IoU >= spec.iou_min
         (default 0.85) after scaling the render to the concept's height, aligned bottom-centre
   hard  not mirrored: colour error against the concept is not clearly worse than against the flipped concept
-  hard  (ref) materials per file <= 128 (CodeWalker's shader count)
-  hard  (ref) spec.txd: no texture embedded in the .ydr, every sampler names a texture of the kit's shared .ytd
+  hard materials per file <= 128 (CodeWalker's shader count)
+  hard spec.txd: no texture embedded in the .ydr, every sampler names a texture of the kit's shared .ytd
         (checked as a set by kit_gate.py), the archetype's textureDictionary = spec.txd
-  warn  (ref) a .ydr/.ytyp over 16 MiB
+  warn a .ydr/.ytyp over 16 MiB
   info  mean colour difference (CIE76 delta E) per view, triangle and texture budgets, file sizes
 Writes <out>/gate.json and <out>/sheet.jpg (concept beside render per view, day/night/scale, facts, "render, not in-game").
 Exit code 0 = gate passed, 1 = failed.
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'prop-gate'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, 2 + "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or (_r.returncode == 2 and b'unknown subcommand' in _r.stderr)):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import json
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -38,14 +31,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # High-LOD triangle budgets per kind of prop: about the largest game prop of that kind plus headroom, measured on 90
-# game props (ref, lab/results/job/tris). A one-off hero prop may pass it (soft check) but then needs a Medium LOD.
+# game props (lab/results/job/tris). A one-off hero prop may pass it (soft check) but then needs a Medium LOD.
 BUDGETS = {'bench': 2000, 'bin': 1200, 'barrier': 400, 'cone': 400, 'road_sign': 100, 'vending': 800, 'atm': 400,
            'kiosk': 800, 'box': 800, 'bus_stop': 1800, 'phone_box': 1800, 'street_light': 2000}
 LOD_TAGS = (('high', 'DrawableModelsHigh'), ('medium', 'DrawableModelsMedium'), ('low', 'DrawableModelsLow'),
             ('very_low', 'DrawableModelsVeryLow'))
 IDX_RE = r'<IndexBuffer>\s*<Data>(.*?)</Data>'
-CW_DIR = os.environ.get('EZ_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
-YTYP_DIR = os.environ.get('EZ_YTYP_DIR', CW_DIR)
+CW_DIR = os.environ.get('INF_CW_DIR', os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')).replace(os.sep, '/') + '/tools/cw')
+YTYP_DIR = os.environ.get('INF_YTYP_DIR', CW_DIR)
 
 
 def joaat(s):
@@ -161,7 +154,7 @@ def main():
     want = '%08X' % joaat(name)
     ck('CodeWalker ListYtyp: archetype hash = joaat(name)', code == 0 and want in txt.upper(), 'want %s, got %s' % (want, ' '.join(txt.split())[:80]))
     xml_dir = os.path.join(out, 'cwread')
-    code, txt = run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(HERE, 'cw.ps1'), 'toxml', ydr, xml_dir], timeout=180)
+    code, txt = run([shutil.which('powershell') or shutil.which('pwsh') or 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(HERE, 'cw.ps1'), 'toxml', ydr, xml_dir], timeout=180)
     xml_path = os.path.join(xml_dir, name + '.ydr.xml')
     cw_tris = None
     if code == 0 and os.path.exists(xml_path):
@@ -182,7 +175,7 @@ def main():
         info['codewalker_texture_refs'] = sorted(set(re.findall(r'<Item name="(?:Diffuse|Bump|Spec|Environment)Sampler" type="Texture">\s*<Name>([^<]+)</Name>', x)))
         info['codewalker_embedded'] = len(re.findall(r'<TextureDictionary>\s*<Item>', x))
     ck('CodeWalker XML triangles = Sollumz read-back triangles (High LOD)', cw_tris == sol_tris, 'codewalker %s, sollumz %s' % (cw_tris, sol_tris))
-    n_sh = len(info.get('codewalker_shaders', []))   # ref: a drawable with more than 128 materials breaks the game's shader group
+    n_sh = len(info.get('codewalker_shaders', []))   # a drawable with more than 128 materials breaks the game's shader group
     ck('materials per file <= 128 (CodeWalker reads the .ydr shaders)', 0 < n_sh <= 128, '%d shaders' % n_sh)
     if spec.get('txd'):
         refs = info.get('codewalker_texture_refs', [])
@@ -197,7 +190,7 @@ def main():
         for k, v in (m.get('lods') or {}).items():
             sol_lod[k] = sol_lod.get(k, 0) + v
     want_lods = spec.get('lods') or []
-    if not want_lods and os.path.exists(os.path.join(out, 'prep.json')):   # procedural: LODs the builder made (ref)
+    if not want_lods and os.path.exists(os.path.join(out, 'prep.json')):   # procedural: LODs the builder made
         want_lods = [l['tris'] for l in json.load(open(os.path.join(out, 'prep.json'), encoding='utf-8')).get('lods') or []]
     if want_lods:
         levels = ['medium', 'low', 'very_low'][:len(want_lods)]
@@ -228,7 +221,7 @@ def main():
         ck('every relief layer built as geometry', built == len(spec['source']['relief']) and built > 0,
            'raised %s, recessed %s of %d layers' % (rel.get('raised'), rel.get('recessed'), len(spec['source']['relief'])))
         want_m = sorted(L.get('name', '') for L in spec['source']['relief'] if L.get('view') == 'right' and L.get('mirror', True))
-        if want_m:   # ref: a right-view layer is built on the left side too
+        if want_m:   # a right-view layer is built on the left side too
             ck('every right-view relief layer mirrored onto the left side', sorted(rel.get('mirrored', [])) == want_m,
                'mirrored %s of %s' % (rel.get('mirrored'), want_m))
     cat = spec.get('category')
@@ -242,7 +235,7 @@ def main():
     if spec.get('collision', 'box') in ('box', 'boxes', 'kit'):
         boxes = [b for b in rb['bounds'] if b['type'] == 'sollumz_bound_box']
         ck('collision bound present', boxes, json.dumps(rb['bounds'])[:160])
-        if spec.get('collision') == 'kit':   # ref: every builder box (kit.collide) reached the .ydr
+        if spec.get('collision') == 'kit':   # every builder box (kit.collide) reached the .ydr
             want = json.load(open(os.path.join(out, 'prep.json'), encoding='utf-8')).get('builder_boxes')
             ck('collision: every builder box exported', want is None or len(boxes) == want, '%d boxes read back, builder %s' % (len(boxes), want))
         if spec.get('collision') == 'boxes' and ar:
@@ -253,7 +246,7 @@ def main():
     ck('triangle budget', sol_tris <= max_tris, '%d <= %d' % (sol_tris, max_tris), hard=False)
     ck('textures embedded, DDS with mips', rb['textures'] and all(t['mips'] > 1 for t in rb['textures']), json.dumps(rb['textures'])[:200])
     info['bytes'] = {f: os.path.getsize(os.path.join(stream, f)) for f in os.listdir(stream) if os.path.isfile(os.path.join(stream, f))}
-    big = {k: v for k, v in info['bytes'].items() if v > 16 * 1024 * 1024}   # ref: file size warning
+    big = {k: v for k, v in info['bytes'].items() if v > 16 * 1024 * 1024}   # file size warning
     ck('no file over 16 MiB (.ydr, .ytyp)', not big, ', '.join('%s %.1f MiB' % (k, v / 1048576.0) for k, v in info['bytes'].items()), hard=False)
 
     cdir = spec.get('concept_dir') or (spec['source'].get('dir') if spec['source']['type'] == 'turnaround' else None)
@@ -272,7 +265,7 @@ def main():
                            'dE %.1f vs flipped %.1f' % (r['delta_e'], r['delta_e_flipped']))
                         if spec['source']['type'] == 'turnaround':
                             # the design is painted on by projection, so colours must match; faces without UVs
-                            # (black pieces) gave dE 26.8 against 7.7 while every other check passed (ref)
+                            # (black pieces) gave dE 26.8 against 7.7 while every other check passed
                             de_max = float(spec.get('delta_e_max', 15.0))
                             ck('colour difference %s <= %.0f (turnaround paints the design on)' % (v, de_max),
                                r['delta_e'] <= de_max, 'mean dE %.1f' % r['delta_e'])
@@ -282,7 +275,7 @@ def main():
         info['concept'] = 'none given: silhouette and colour checks skipped'
     passed = all(c['ok'] for c in checks if c['hard'])
 
-    # grade sheet (spec.sheet_h: 540 for hero props; ref round 3 was judged on a 1948 px JPEG)
+    # grade sheet (spec.sheet_h: 540 for hero props; round 3 was judged on a 1948 px JPEG)
     H = int(spec.get('sheet_h', 360))
     tiles = []
     for v in ('front', 'right', 'back'):

@@ -7,10 +7,11 @@ class Lookup {
     constructor(argv) {
         this.root = join(dirname(fileURLToPath(import.meta.url)), "..");
         this.areas = {
-            code: ["skills", "memory", "references", "rules", "checklists", "perf-forge/references", "originals/b3sty/skills", "originals/b3sty/memory", "originals/b3sty/modes"],
+            code: ["skills", "memory", "references", "rules", "checklists", "perf-forge/references"],
             map: ["map-forge/references", "map-forge/pipeline"],
             prop: ["prop-forge/references", "prop-forge/pipeline", "sculpt-forge/references"],
             car: ["car-forge/references"],
+            anim: ["anim-forge/references"],
             ui: ["skills/ui", "ui-forge/references"],
             weapon: ["weapon-forge/references"],
             concept: ["concept-forge/references", "concept-forge/kit"],
@@ -68,8 +69,7 @@ class Lookup {
                 hits += count || titled ? 1 : 0;
                 score += rarity.get(word) * (Math.min(count, 4) ** 0.5 + (titled ? 2 : 0));
             }
-            const outside = part.name.startsWith("originals/");
-            return { ...part, outside, score: score * (hits / this.words.length) ** 2 * (outside ? 0.9 : 1) / (1 + texts[index].length / 9000) };
+            return { ...part, score: score * (hits / this.words.length) ** 2 / (1 + texts[index].length / 9000) };
         }).filter((part) => part.score > 0).sort((a, b) => b.score - a.score);
     }
 
@@ -107,9 +107,6 @@ class Lookup {
         }
         for (const part of found) {
             console.log(`== ${part.name}:${part.line} ${part.heading}\n${this.clip(part)}\n`);
-        }
-        if (found.some((part) => part.outside)) {
-            console.log("House rules win over text from originals/: events scriptname .. \":SV:x\", Core and 1nfx_lib, module methods, no comments, no dependencies in the manifest.");
         }
         return 0;
     }

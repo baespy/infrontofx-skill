@@ -8,7 +8,7 @@ Confirmed engine quirks, exploit classes, and reusable patterns discovered while
 - `memory/security-exploits.md` - exploit classes and fixes.
 - `memory/patterns.md` - reusable implementation patterns.
 - `memory/performance-research.md` - sourced ESX inventory, network, and oxmysql findings; client-only evidence limits.
-- `memory/engine-limits.md` - rate limiters and kick messages, OneSync cadence, culling, build list, scheduler facts (each marked local or b3sty).
+- `memory/engine-limits.md` - rate limiters and kick messages, OneSync cadence, culling, build list, scheduler facts (each marked local or external).
 - `memory/common-errors.md` - recurring error messages and mistakes with the fix.
 
 ## Adding An Entry

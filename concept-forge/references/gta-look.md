@@ -79,7 +79,7 @@ Conflict: one guide calls 16 MiB a warning that still streams, another says Five
 
 ## C. Size table (metres)
 
-M = measured from base-game archetype boxes with `map_catalog.py` of the map-pipeline skill (w x d x h).
+M = measured from base-game archetype boxes with `map_catalog.py` of the map pipeline (w x d x h).
 
 | Thing | Size | Basis |
 |---|---|---|

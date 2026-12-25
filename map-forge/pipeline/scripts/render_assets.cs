@@ -1,4 +1,4 @@
-// render_assets: textured models, scene entities and the archetype catalogue for map_render.py / map_catalog.py (ref).
+// render_assets: textured models, scene entities and the archetype catalogue for map_render.py / map_catalog.py.
 // Reads the retail GTA V files through CodeWalker.Core (read-only, BelowNormal priority) and loose server files.
 //
 //   render_assets.exe <cwDir> <gtaDir> <cacheDir> run [--region x0,y0,x1,y1] [--scene-out f.csv] [--exclude names.txt]
@@ -61,7 +61,7 @@ static class RenderAssets
         GC.EnableDlc = true; GC.LoadPeds = false; GC.LoadVehicles = false; GC.LoadAudio = false; GC.LoadArchetypes = true;
         GC.Init(_ => { }, e => Console.WriteLine("[cache] " + e));
         // Init empties CodeWalker's name table: without these a new piece's shared .ytd is only a hash and the first render of a
-        // new region draws it white (ref)
+        // new region draws it white
         foreach (var n in Loose.Keys) JenkIndex.Ensure(Path.GetFileNameWithoutExtension(n));
         Console.WriteLine("init " + sw.Elapsed.TotalSeconds.ToString("0.0", IC) + " s");
     }
@@ -272,7 +272,7 @@ static class RenderAssets
             string td;
             if (LooseTxdOf.TryGetValue(name, out td) && td.Length > 0) txd = td.StartsWith("#") ? uint.Parse(td.Substring(1), IC) : JenkHash.GenHash(td);
             else if (Loose.ContainsKey(name + ".ytd")) txd = JenkHash.GenHash(name);
-            // a loose copy of a base-game model (e.g. an edited hei_dt1_20_ground2) keeps its base archetype's txd; GC may not be up yet (ref)
+            // a loose copy of a base-game model (e.g. an edited hei_dt1_20_ground2) keeps its base archetype's txd; GC may not be up yet
             if (txd == 0) { InitCache(); var a0 = GC.GetArchetype(h); if (a0 != null) txd = a0.TextureDict.Hash; }
             return d;
         }
@@ -555,7 +555,7 @@ static class RenderAssets
         Console.WriteLine("catalog archetypes=" + n);
     }
 
-    // ref: the dlcpacks folder an archetype's ytyp comes from ("" = base game or update.rpf), so the catalogue can hide
+    // the dlcpacks folder an archetype's ytyp comes from ("" = base game or update.rpf), so the catalogue can hide
     // packs newer than the server's sv_enforceGameBuild
     static string DlcOf(Archetype a)
     {

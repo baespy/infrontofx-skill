@@ -72,3 +72,9 @@ Prices may be shared for display, but the server always re-reads them from its o
 ## No Integration Layer In Config
 
 There is no `config/function/` folder and no `FC` table. Owners tune values in `config/*.lua`; integration calls (inventory, money, notify, text UI, progress, logs) live in `core/` as module methods. See `skills/common/core-api.md`.
+
+## Texts
+
+- A text with a value in it is one `Config.Text` entry with `%s` or `%d`. Never join translated parts: the word order differs between languages.
+- A `Config.Text` key is a contract with the page and with owners' own files. Give a new meaning a new key.
+- The side that shows a text builds it. When only the server knows the value, it sends the finished line, never the table of texts. The page gets its texts once with `open` or the answer to `uiReady`, not with every message.

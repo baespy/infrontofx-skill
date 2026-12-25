@@ -1,4 +1,4 @@
-"""prop-pipeline self-test for lab/smoke.sh (ref): a textured cube .obj -> .ydr/.ytyp -> both read-backs -> gate.
+"""prop pipeline self-test for lab/smoke.sh: a textured cube .obj -> .ydr/.ytyp -> both read-backs -> gate.
 
     python -I selftest.py [work dir]
 
@@ -51,13 +51,13 @@ def draw_sheet(path):
 
 
 def relief_case(work, bad):
-    """ref: drawn three-view sheet -> turnaround with a raised panel and a pocket, Medium LOD, stacked collision
+    """drawn three-view sheet -> turnaround with a raised panel and a pocket, Medium LOD, stacked collision
     boxes and normal_spec.sps; the gate must pass and report each of those."""
     sheet = os.path.join(work, 'sheet.png')
     draw_sheet(sheet)
     fw = lambda p: p.replace(os.sep, '/')
     out = fw(os.path.join(work, 'build_relief'))
-    spec = {'name': 'ez_selftest_relief', 'out': out,   # picks are view pixels: centres of the panel and the slot
+    spec = {'name': 'inf_selftest_relief', 'out': out,   # picks are view pixels: centres of the panel and the slot
             'source': {'type': 'turnaround', 'dir': fw(os.path.join(work, 'ta')), 'relief': [
                 {'name': 'panel', 'view': 'front', 'pick': [150, 175], 'tol': 30, 'depth_m': 0.03},
                 {'name': 'slot', 'view': 'front', 'pick': [150, 435], 'tol': 30, 'depth_m': -0.02}]},
@@ -92,7 +92,7 @@ def build(piece, args, kit):
 
 
 def kit_case(work, bad):
-    """ref procedural route: texgen tiles, two touching kit pieces pass build_kit + kit_gate, and an asymmetric logo
+    """procedural route: texgen tiles, two touching kit pieces pass build_kit + kit_gate, and an asymmetric logo
     (mass on the image's left) lands on the viewer's left in the front view (round 3 found every logo mirrored)."""
     from PIL import Image
     kd = os.path.join(work, 'kit').replace('\\', '/')
@@ -114,7 +114,7 @@ def kit_case(work, bad):
     a.save(png)
     open(kd + '/st_builder.py', 'w').write(KIT_BUILDER % (tex, png))
     piece = {'category': 'wall', 'kit': {'size': [2, 0.5], 'connect': ['+x', '-x'], 'profile': 'w'}}
-    kit = {'prefix': 'ez_selftest_', 'out': kd + '/out', 'script': kd + '/st_builder.py',
+    kit = {'prefix': 'inf_selftest_', 'out': kd + '/out', 'script': kd + '/st_builder.py',
            'defaults': {'texture_max': 256, 'collision': 'kit', 'pbr': {'normal': 'file'}, 'lod_dist': 100, 'flags': 32,
                         'max_tris': 4000},
            'pieces': {'wa': piece, 'wb': dict(piece)}}
@@ -147,7 +147,7 @@ def main():
     obj = os.path.join(work, 'cube.obj')
     open(obj, 'w').write(OBJ)
     out = os.path.join(work, 'build').replace('\\', '/')
-    spec = {'name': 'ez_selftest_cube', 'out': out, 'source': {'type': 'file', 'path': obj.replace('\\', '/')},
+    spec = {'name': 'inf_selftest_cube', 'out': out, 'source': {'type': 'file', 'path': obj.replace('\\', '/')},
             'height_m': 0.5, 'max_tris': 100, 'collision': 'box'}
     sp = os.path.join(work, 'spec.json')
     json.dump(spec, open(sp, 'w'))

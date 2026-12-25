@@ -9,7 +9,7 @@ No game file is shipped: extract your own copies to repeat the measurements.
 
 | What | Where it came from | Tool |
 |---|---|---|
-| 6 car models (`<car>.yft`, `<car>_hi.yft`, `<car>.ytd`) | `x64e.rpf\levels\gta5\vehicles.rpf\` (base game archive) | CodeWalker (RPF Explorer, export XML) or the anim-pipeline skill's `GtaAssets extract` |
+| 6 car models (`<car>.yft`, `<car>_hi.yft`, `<car>.ytd`) | `x64e.rpf\levels\gta5\vehicles.rpf\` (base game archive) | CodeWalker (RPF Explorer, export XML) or the anim-forge skill's `GtaAssets extract` |
 | `vehshare.ytd`, `vehshare_worn.ytd` | same archive | same |
 | `vehicles.meta`, `handling.meta`, `carcols.ymt`, `carvariations.ymt` | `update\update.rpf\common\data\levels\gta5\` and `x64\data` (base update archive) | same; put the metas in `<CAR_VANILLA>/meta/` |
 | Per-car numbers (bones, tags, flags, joints, LOD tris, shaders, groups, children, bounds, masses, windows) | `<car>.yft.xml` | `scripts/carsurvey.py` |

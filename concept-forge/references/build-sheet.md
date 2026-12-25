@@ -12,7 +12,7 @@ Picture: <path>. Other views: <eye level> <back> <night> <underside>. Words of t
 | Part | Material, colour hex | Finish | Texture, tile m | Joints, trim, wear |
 |---|---|---|---|---|
 
-**Triangles and LODs** (props: the prop-pipeline skill's budgets; maps: the map-pipeline skill and your project's map budget)
+**Triangles and LODs** (props: the prop pipeline's budgets; maps: the map pipeline and your project's map budget)
 | Part | Tris high | LODs |
 |---|---|---|
 

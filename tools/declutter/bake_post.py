@@ -1,7 +1,7 @@
 """python bake_post.py <bake dir> <box copy root (…/work/box)> <started.tsv>
 After DeclBake: writes <bake>/MANIFEST (sha256, size, path, and for in-place edits the sha256 of the box file it
 replaces), lays out <bake>/_work/boxlike/resources = box copy + edited files + map_declutter for
-ez streamcheck, and prints the counts bake.md quotes."""
+streamcheck, and prints the counts bake.md quotes."""
 import collections, csv, hashlib, os, shutil, sys
 
 bake, box, started_tsv = sys.argv[1:4]

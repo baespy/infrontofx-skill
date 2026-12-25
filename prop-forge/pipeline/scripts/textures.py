@@ -1,26 +1,18 @@
-"""PNG -> DDS (DXT1, or DXT5 when the image has real alpha) with a full mip chain, power-of-two sides (ref).
+"""PNG -> DDS (DXT1, or DXT5 when the image has real alpha) with a full mip chain, power-of-two sides.
 
-Also writes the normal and spec maps a normal_spec.sps material asks for (ref), before compressing:
+Also writes the normal and spec maps a normal_spec.sps material asks for, before compressing:
   normal_from "file": the source map, green flipped when it is OpenGL (the game reads DirectX: green = down; game
                       normal maps are plain DXT1, X in R, Y in G, Z in B - measured on 7 game textures)
   normal_from "auto": height = blurred brightness of the diffuse (dark = low), slopes -> DirectX normal map;
-    with pbr.mode "seams" only thin dark lines (panel seams, holes, vents) become height (ref round 3).
+    with pbr.mode "seams" only thin dark lines (panel seams, holes, vents) become height.
   manifest normal_max (spec.normal_max) caps the normal and spec maps separately from texture_max.
   spec_from "roughness": (1 - roughness) * 0.8; "brightness": 0.12 + 0.45 * brightness (specMapIntMask reads red)
 
     python -I textures.py <out>/prep.json        every texture listed by propkit prep (tex/<name>.png -> tex/<name>.dds)
     python -I textures.py <in.png> <out.dds> [max side]
 
-Pillow writes one DXT level per save; the levels are concatenated and the header patched (from ref garagekiosk/tex.py).
+Pillow writes one DXT level per save; the levels are concatenated and the header patched (from an earlier job garagekiosk/tex.py).
 """
-import os as _os, subprocess as _sp, sys as _sys  # ref: studio-fast runs this tool; STUDIO_FAST=off = the Python below
-if __name__ == '__main__' and _os.environ.get('STUDIO_FAST', '') != 'off':
-    _exe = _os.environ.get('STUDIO_FAST') or ''
-    if _os.path.isfile(_exe):
-        _r = _sp.run([_exe, 'textures'] + _sys.argv[1:], capture_output=True)
-        # 101 = a Rust panic, "unknown subcommand" = an exe older than this tool: run the Python below instead
-        if not (_r.returncode == 101 or b'unknown subcommand' in _r.stderr[:200]):
-            _sys.stdout.buffer.write(_r.stdout); _sys.stderr.buffer.write(_r.stderr); _sys.exit(_r.returncode)
 import json
 import os
 import sys
@@ -53,7 +45,7 @@ def write_dds(src, dst, max_side=1024):
     tmp = dst + '.lvl.dds'
     blobs = []
     for lv in levels:
-        if fmt == 'DXT1':   # ref round 3: Pillow's DXT1 left 4x4 staircase blocks on sharp edges (jagged look)
+        if fmt == 'DXT1':   # Pillow's DXT1 left 4x4 staircase blocks on sharp edges (jagged look)
             blobs.append(bc1.encode(np.asarray(lv)))
             continue
         lv.save(tmp, pixel_format=fmt)
@@ -71,7 +63,7 @@ def write_dds(src, dst, max_side=1024):
 
 def convention_scores(path):
     """Share of the normal map's slope field that is curl-free under each convention (a real height field is
-    curl-free). DirectX if the dx share is larger. Same test that showed the game's own maps are DirectX (ref)."""
+    curl-free). DirectX if the dx share is larger. Same test that showed the game's own maps are DirectX."""
     n = np.asarray(Image.open(path).convert('RGB')).astype(np.float64) / 255.0
     rp, gp = n[..., 0] - 0.5, n[..., 1] - 0.5
     win = np.outer(np.hanning(n.shape[0]), np.hanning(n.shape[1]))
@@ -100,7 +92,7 @@ def make_pbr(tex, m):
         else:
             k = float(m.get('normal_strength', 2.0)) * 1024.0 / max(base.size)   # same slope at any texture size
             if m.get('normal_mode') == 'seams':
-                # ref round 3: brightness of painted concept art is shading, not height; turned into bumps it gave
+                # brightness of painted concept art is shading, not height; turned into bumps it gave
                 # blotchy dents all over the body (jagged look). Only thin dark lines (panel seams, screw holes, vents) are
                 # height: black-hat of the luminance, so flat paint and soft highlights stay flat.
                 import cv2

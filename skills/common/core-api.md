@@ -159,3 +159,12 @@ end
 - Swapping a notify or inventory provider means editing the one method that talks to it.
 
 See `references/esx-api.md` (ESX-compatible `Core` surface) and `references/pnotify-api.md` (notification payload).
+
+## Characters And Restarts
+
+Read from the FiveM source or measured outside this server; not tested here.
+
+- `1nfx_core:playerLoaded` is not sent again when your own resource restarts. At server start walk `Core.GetExtendedPlayers()` once and set up everybody who is already loaded.
+- When the server lets players change character without leaving, the logout is no `playerDropped`: clear per-character state on the logout event of `1nfx_core` too, and load a new snapshot instead of merging into the old one.
+- Data of a character is keyed by `xPlayer.getIdentifier()`, not by the plain license: with several characters one license owns more than one.
+- Money methods of stock ESX accept a reason as their last argument, which goes into the money log. Pass it when the installed `1nfx_core` takes it.

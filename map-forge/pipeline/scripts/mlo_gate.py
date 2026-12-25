@@ -1,4 +1,4 @@
-"""Gate checks for MLO buildings (ref), called by map_mlo when the spec has shell parts, portal kinds or a site:
+"""Gate checks for MLO buildings, called by map_mlo when the spec has shell parts, portal kinds or a site:
 textures read back from the .ydrs, glass shader and where glass sits, window and door portals against the read-back
 visual and collision triangles, walkable floors per room, timecycle names that exist in the game, the real ground.
 Also the read-back injections and collision edits the mutation tests use. `M` is the map_mlo module (shared helpers).

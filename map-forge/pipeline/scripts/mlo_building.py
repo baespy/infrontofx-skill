@@ -1,4 +1,4 @@
-"""A real-looking MLO building through map_mlo (ref training track): a 14 x 10 m car showroom with a back office.
+"""A real-looking MLO building through map_mlo (training track): a 14 x 10 m car showroom with a back office.
 
     python -I mlo_building.py <out dir> [--assets <dir of CC0 materials>] [--at x,y,heading] [--no-mutations] [--no-render]
 
@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import mapkit  # noqa: E402
 from mlo_geom import Mesh  # noqa: E402
 
-NAME = 'ez_mlo_showroom'
+NAME = 'inf_mlo_showroom'
 W2, D2, T = 7.0, 5.0, 0.3            # half outer width / depth, exterior wall thickness
 XI, YI = W2 - T, D2 - T               # inner faces
 H, C, PAR, CAP = 4.5, 4.2, 5.2, 5.3   # wall top = roof top, ceiling, parapet top, cap top
@@ -429,7 +429,7 @@ def main(argv):
     at = tuple(float(v) for v in argv[argv.index('--at') + 1].split(',')) if '--at' in argv else (-440.0, 6478.0, 45.0)
     os.makedirs(out, exist_ok=True)
     T, t0 = {}, time.time()
-    snap = json.load(open((os.environ.get('EZ_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))
+    snap = json.load(open((os.environ.get('INF_SNAPSHOT_ROOT') or os.path.expanduser('~/map-kit-data/map-snapshot')).replace(os.sep, '/').rstrip('/') + '/latest.json'))
     t = time.time()
     s = site(out + '/site', at, [snap['world_csv']])
     T['site'] = time.time() - t

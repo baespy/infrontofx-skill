@@ -1,4 +1,4 @@
-"""ymap files with LOD parent links: writer and CodeWalker read-back parser (ref).
+"""ymap files with LOD parent links: writer and CodeWalker read-back parser.
 
 mapkit.ymap_xml writes every entity as an orphan (parentIndex -1, numChildren 0). A chain needs the full set of fields,
 and the ymap-level parent name, so this writes its own CMapData. Reading goes through MapKit's bin2xml (CodeWalker reads
