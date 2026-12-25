@@ -155,8 +155,9 @@ The first checks structure, links and size budgets (root `SKILL.md` 10 KB, sub-s
 
 - The hook, linter, UI tools and plugin install are tested on Linux with every change; the plugin was also used on Windows 10.
 - Props: built and exported with Blender 4.2.3 and Sollumz 2.9.1, not yet confirmed in game.
-- The prop pipeline builds a cube and a prop from a three-view picture to a passed gate on Linux with Blender 4.2.3, Sollumz 2.9.1 as an extension and no PyMateria.
-- `infrontofx-blender` drove a live Blender 4.2.3 window and `infrontofx-nui` answered with its tools, both on Linux. Cars, and every map job that needs the GTA V files, are not tested here.
+- Built from nothing to a passed gate on Linux with Blender 4.2.3, Sollumz 2.9.1 as an extension and no PyMateria: a prop from a mesh, a prop from a three-view picture, a modular kit (`node scripts/pipeline.mjs test prop`), and a street with its whole LOD chain (`node scripts/pipeline.mjs map lod_selftest demo <folder>`).
+- Animations: a `.ycd` is written, read back and judged, and five broken clips are caught (`node scripts/pipeline.mjs test anim`). Ped clips, video and mocap need the owner's own ped extract and were not run here.
+- `infrontofx-blender` drove a live Blender 4.2.3 window and `infrontofx-nui` answered with its tools, both on Linux. Cars, and every map job that needs the GTA V files, are not tested here. Nothing was tested in game.
 - Maps: exported packages pass `inspect_map.py`; FPS has to be measured on a running server.
 
 ## Notes
