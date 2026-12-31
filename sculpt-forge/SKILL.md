@@ -71,6 +71,7 @@ $work = '<project>\work\<set>'
 | --- | --- |
 | Shape numbers (radii, puff, tubes, letters, drips, fillets, sagitta, tris/m², normals, colour, night, don'ts) | `references/smooth-craft.md` |
 | Engine: stages, parameters, nodes, spec schema, Python and MCP, library target, speed, fixes | `references/pipeline.md` |
+| Clean signs and cabinets without voxels: band, letters, icing, bow, logo; results that look melted | `references/clean-toy-props.md` |
 | QA checks, thresholds, fixes, renders, baselines | `references/qa.md` |
 | Map pieces: `SweepBuilder`, paths, profiles, budgets, vertex colour, UV tiling | `references/map-pieces.md` |
 | Recipes: signs, cabinets, containers, organics, rounds, map kit | `references/recipes-signs.md`, `references/recipes-cabinets.md`, `references/recipes-containers.md`, `references/recipes-organics.md`, `references/recipes-rounds.md`, `references/recipes-mapkit.md` |

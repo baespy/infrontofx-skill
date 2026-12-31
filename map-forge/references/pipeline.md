@@ -72,11 +72,11 @@ Sky Maps or Custom Islands floating high in the air (`z = 200..800m`) often have
 
 ## 5. `_manifest.ymf` & `fxmanifest.lua`
 
-- `_manifest.ymf` uses XML format `<CPackFileMetaData>` declaring `imapDependencies_2` linking the `.ymap` name to every `.ytyp` used (both our custom `.ytyp` and vanilla `.ytyp` such as `v_trees`, `v_bush`, `v_lighting`, `v_fences`, `h4_prop_h4_bush`)
+- `_manifest.ymf` uses XML format `<CPackFileMetaData>` declaring `imapDependencies_2` linking the `.ymap` name to every `.ytyp` used (both our custom `.ytyp` and vanilla `.ytyp` such as `v_trees`, `v_bush`, `v_traffic_lights`, `v_fences`, `h4_prop_h4_ground_cover`)
 - `fxmanifest.lua` uses a clean structure per `templates/fxmanifest.lua`:
   - declare `this_is_a_map "yes"`
   - declare `data_file "DLC_ITYP_REQUEST" "stream/<ytyp_name>.ytyp"`
-  - **Never** put `.ydr`/`.ytd`/`.ymap`/`.ybn` files in `files { ... }` (FiveM loads the `stream/` folder automatically; list only `.ytyp` if it must be referenced, or let `DLC_ITYP_REQUEST` reference `stream/<ytyp>.ytyp` directly)
+  - **Never** put `.ydr`/`.ytd`/`.ymap`/`.ybn` files in `files { ... }` (FiveM loads the `stream/` folder automatically; list the `.ytyp` there as well as in `DLC_ITYP_REQUEST`: when a line is missing the model can stay undrawn while its collision is there)
 
 ## 6. MLO overview (buildings with interiors)
 
@@ -95,8 +95,9 @@ For buildings with interiors (e.g. hospital, council, casino):
 | floor/walls blurry and jelly-like | Smart-UV single atlas or forgot `hdTextureDist = lodDist` | switch to World-Scale Tiled UV + set `hd_texture_distance = lod_distance` |
 | Normal Map grooves inverted (bumps look like dents) | Green channel not flipped to DirectX `-Y` | use `export_map.py` (flips `G = 1.0 - G` automatically for `*_n.png`) |
 | Prop rotated wrong left-right | forgot `.inverted()` on the `.ymap` quaternion | invert the quaternion before writing and check round-trip with `inspect_map.py` |
-| `h4_*` trees/shrubs do not appear in game | server on game build below 2189 or missing `h4_prop_h4_bush` in `_manifest.ymf` | add `h4_prop_h4_bush` in `vanilla_ytyps` or switch to base game `v_bush` |
+| `h4_*` trees/shrubs do not appear in game | server on game build below 2189 or missing `.ytyp` in `_manifest.ymf` | add `h4_prop_h4_ground_cover` / `h4_prop_h4_trees` in `vanilla_ytyps` or switch to base game `v_bush` |
 | Sollumz disappears in headless `-b` script | called `bpy.ops.wm.read_factory_settings(use_empty=True)` or passed `--factory-startup` | never pass `--factory-startup` when exporting; clear the scene with `bpy.data.objects.remove` instead |
+| prop or tree pops in late, a whole row vanishes, a door stays shut | the model's own short distance, LOD order, flag 32 on a door | tables in `clean-yards.md` |
 | map crashes `<<unknown pool>> Pool Full, Size == 256` | `e.flags = 1572896` set (`524288\|1048576`) or more than 200+ entities near a city zone + `MAP_TYPE_*` mixed into `include_flags` | use `e.flags = 32` on every piece, remove `MAP_TYPE_*` from `include_flags` and keep floating plaza entities `<= 180` |
 | logo sign visible in Blender but gone/blank in CodeWalker & FiveM | `recalc_face_normals()` flipped the open quad's normal inward, so RAGE culls it (backface culling) | separate `explicit_uvs` from `recalc_face_normals()`, check outward normal in `.ydr` and enable `use_backface_culling = True` in preview |
 | brand prop disappears seen from height/road | `lod_dist = 55m` too short, or prop resource starts after the map | `lod_dist >= 120m` and `ensure [prop]` before the map resource in `server.cfg` |

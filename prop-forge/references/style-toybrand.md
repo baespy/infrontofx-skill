@@ -1,5 +1,7 @@
 # Toy-brand prop style
 
+Before a new stylised set also read `toy-quality.md`: silhouette, baked light, colour roles, traps.
+
 Extracted from the owner's reference clip (recorded 2026-11-11, 43 s, another server's prop set lined up on an airstrip): Garage and Pound Center arrow post signs, safe with a wheel door, floor-standing Shop sign, ATM, large stash box with a mascot head floating above it, small open chest with gold, craft table with a tool panel. Every piece uses the same purple, lime green and cream white. Usable only as "style direction": the brand name, logo and mascot in the clip belong to their original owner.
 
 ## DNA: 5 axes
