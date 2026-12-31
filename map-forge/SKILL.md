@@ -45,7 +45,7 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 
 ## Hard rules
 
-- **Golden rules**: the model/place split, tiled PBR, texture tiers, `G = 0` outdoors, night lights and sky-map dual collision in Choose are the studio standard.
+- **Golden rules**: the Choose table is the studio standard.
 - **100% original**: never copy meshes, textures, `.ydr`, `.ytd`, logos or layouts from other studios' maps; use only engineering principles and standard proportions.
 - **Never touch `.fxap`**: never edit, delete or try to open a resource with `.fxap`; if the map overlaps one, ask the owner to move or disable it in `server.cfg`.
 - **Blender**: build and export with the 4.2.3 CLI; Windows paths with `[ ]` use `-LiteralPath` (`references/blender-live.md`).
@@ -73,4 +73,6 @@ $mf = '<project>\.claude\skills\infrontofx\map-forge\scripts\blender'
 | Blender MCP (4.2.3 vs 5.3 `BLENDER17`), `-LiteralPath`, 6-view checklist | `references/blender-live.md` |
 | Poly Haven CC0 PBR and HDRI: choose, convert normals, roughness to spec, pow2, DDS, shared `.ytd` | `references/polyhaven-cc0.md` |
 | City block: survey, vanilla clearing, AVB, script coords, QA gates, budgets | `references/city-parcel.md` |
+| Any yard: trees, benches, bins, lamps, pop-in, doors, night | `references/clean-yards.md` |
+| Faults that passed every check | `pipeline/LESSONS.md` |
 | Golden rules in full, commands, tool catalog | `references/details.md` |

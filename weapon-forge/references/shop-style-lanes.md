@@ -102,7 +102,7 @@ What code does best is a real hard-surface knife with flat graphic print: `templ
 
 **Silhouette first.** Before any material, the four must be told apart as black shapes: hook with a ring, long blade with a round guard, fat bar on a stick, open V. Then give each its own construction (ring tang and scales, cord wrap over ray skin with gold fittings, glaze over ice with a bite, two pierced handles on pivots) and its own floor colour. A new print never counts as a new design.
 
-`scripts/blender/picture_kit.py` makes that kind of picture, `templates/silhouette_board/` holds four worked examples (`claw`, `samurai`, `ice`, `fly`), run as `blender -b -P <example> -- out.png 40 1200` (needs scipy; `ice` also scikit-image). In centimetres, the knife lies in XY and Z looks at the camera:
+`scripts/blender/picture_kit.py` makes that kind of picture, `templates/silhouette_board/` holds four worked examples (`claw`, `samurai`, `ice`, `fly`; all four on `templates/silhouette_board/board.jpg`, shown to the owner on 2026-12-24, no pick yet), run as `blender -b -P <example> -- out.png 40 1200` (needs scipy; `ice` also scikit-image). In centimetres, the knife lies in XY and Z looks at the camera:
 
 - `blade(spine, edge, half, grind, mats, swedge)` grinds any curve, hooked or straight; `plate` cuts scales and tangs with holes; `lathe`, `tube`, `bolt`; `sdf_mesh` for soft or melted shapes; `Mat` with `brushed`, `noise`, `bmp`, `ramp`.
 - What made metal look real: a studio HDRI, three strip lights and one very large card above the camera, seen only in reflections, that goes from bright to dark. Without the card flat steel is black. Set `card` per knife.

@@ -24,6 +24,8 @@ Use a kit when the same wall, floor or roof repeats 4 times or more; use a singl
 
 ## Scatter
 
+For wild ground only: a yard, street or plaza is laid out in rows by hand, `clean-yards.md`.
+
 `scripts/blender/scatter_props.py` places GTA V props over meshes of the blockout and writes them into `entities` of `map-spec.json`, ready for `export_map.py`. The Blender origin of the scene must be the `anchor.center` of the spec.
 
 ```powershell
@@ -37,9 +39,9 @@ Copy `templates/scatter-rules.example.json`. Order of layers matters: large firs
 | `surface` | object name, or a list, to place on; make a separate mesh for planting areas |
 | `models` | names from `references/gta-prop-catalog.md`, as a list or `name: weight` |
 | `count` | wanted amount; fewer is reported as `WARN` when the space runs out |
-| `min_distance`, `clearance` | metres to the same layer, and to every other layer and vanilla entity already in the spec |
+| `min_distance`, `clearance` | metres to the same layer, and to every other layer and vanilla entity already in the spec; for trees at least one crown width (`gta-prop-catalog.md`) |
 | `max_slope_deg`, `z_range` | where it may stand |
-| `edge_margin` | ground needed all round, so that nothing hangs over a rim |
+| `edge_margin` | ground needed all round, so that nothing hangs over a rim; for trees half a crown |
 | `sink` | metres into the ground: trees 0.1-0.15, bushes 0.05-0.1, furniture 0 |
 | `scale_xy` | random range, for plants only |
 | `open_sky` | default true: never under a roof |
@@ -49,7 +51,7 @@ Copy `templates/scatter-rules.example.json`. Order of layers matters: large firs
 ## Looks planted, not sprinkled
 
 - Three sizes together: tree, shrub at its foot, ground cover. A single size over a whole area reads as noise.
-- Groups of 3 or 5 with empty ground between them; even spacing looks like an orchard.
+- Groups of 3 or 5 with empty ground between them; even spacing looks like an orchard on wild ground, and right in a yard.
 - 2-3 models per layer are enough; more costs archetypes and adds nothing.
 - Leave the first view from the warp point and every sign clear.
 - Entity count stays inside `references/studio-benchmarks.md`. Open the proxy file from above and from eye height before export, then run `probe_floor.py --ymap` for props that float or sink.
